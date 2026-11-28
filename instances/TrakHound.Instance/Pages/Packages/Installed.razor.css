@@ -188,6 +188,22 @@
     min-width: 140px;
 }
 
+    /* One per line, so a long Prerelease Version and a short one line up */
+    .col-versions .version-chip {
+        display: block;
+        width: fit-content;
+    }
+
+    .col-versions .version-chip .prerelease {
+        color: var(--textMild);
+    }
+
+    .col-versions .version-chip.more {
+        color: var(--textMild);
+        border-style: dotted;
+        cursor: pointer;
+    }
+
 .col-usage {
     width: 150px;
     white-space: nowrap;
@@ -218,6 +234,13 @@
 .col-actions .btn {
     height: 32px;
     padding: 0 12px;
+}
+
+.update-version {
+    display: block;
+    margin-top: 3px;
+    font-size: var(--fontSizeSm);
+    color: var(--textMild);
 }
 
 .up-to-date {

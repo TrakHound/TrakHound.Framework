@@ -29,6 +29,18 @@
                 }
             </span>
             <span class="description">@description</span>
+            @* Under the description, so a long Prerelease Version (ex. 0.6.11-dev.20261116022622) doesn't take width from the ID *@
+            <div class="meta">
+                <span class="version"><span class="symbol">v</span>@Package.Version</span>
+                @if (IsInstalled && !string.IsNullOrEmpty(InstalledVersion) && InstalledVersion != Package.Version)
+                {
+                    <span class="installed-version">v@(InstalledVersion) installed</span>
+                }
+                @if (licenseRequired)
+                {
+                    <span class="license-label"><span class="icon fa-solid fa-sharp fa-key"></span>License Required</span>
+                }
+            </div>
             @if (ManifestCheck != null)
             {
                 <div class="signature">
@@ -39,17 +51,6 @@
                     }
                 </div>
             }
-        </div>
-
-        @if (licenseRequired)
-        {
-            <div class="license-container">
-                <span class="license-label"><span class="icon fa-solid fa-sharp fa-key"></span>License Required</span>
-            </div>
-        }
-
-        <div class="version-container">
-            <span class="version"><span class="symbol">v</span>@Package.Version</span>
         </div>
 
         <div class="buttons-container">
@@ -65,14 +66,10 @@
             else if (!IsUpdated)
             {
                 <button class="admin-write btn-install btn-command btn" @onclick="Select" @onclick:stopPropagation="true" title="Update from v@(InstalledVersion) to v@(Package.Version)"><span class="icon fa-solid fa-sharp fa-up-to-line"></span>Update</button>
-                @if (!string.IsNullOrEmpty(InstalledVersion))
-                {
-                    <span class="installed-version">v@(InstalledVersion) installed</span>
-                }
             }
             else
             {
-                <span class="installed"><span class="icon fa-solid fa-sharp fa-check"></span>Installed@(!string.IsNullOrEmpty(InstalledVersion) && InstalledVersion != Package.Version ? $" v{InstalledVersion}" : "")</span>
+                <span class="installed"><span class="icon fa-solid fa-sharp fa-check"></span>Installed</span>
             }
 
         </div>

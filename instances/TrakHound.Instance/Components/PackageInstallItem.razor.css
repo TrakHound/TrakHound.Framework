@@ -1,7 +1,7 @@
 .package-install-item {
     display: grid;
-    /* Icon, identity, license (only when required), version and buttons */
-    grid-template-columns: max-content minmax(0, 1fr) max-content max-content max-content;
+    /* Icon, identity (with the version and license under the description) and buttons */
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
     align-items: start;
     grid-column-gap: 20px;
     padding: 10px 10px 10px 25px;
@@ -122,57 +122,46 @@
     }
 
 
-    .package-install-item .license-container {
-        grid-column: 3;
+    .package-install-item .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 12px;
+        margin-top: 4px;
     }
 
-        .package-install-item .license-container .license {
-            display: inline-block;
-            padding: 3px 30px 3px 10px;
-            background: red;
-        }
+    .package-install-item .license-label {
+        color: var(--accent);
+        font-size: 11px;
+        padding: 0 6px;
+        border: 1px solid var(--borderColor);
+        border-radius: 2px;
+    }
 
-        .package-install-item .license-container .license-label {
-            color: var(--accent);
-            font-size: 11px;
-            padding: 5px 10px;
-            border: 1px solid var(--borderColor);
-            border-radius: 2px;
-        }
-
-    .package-install-item.active .license-container .license-label {
+    .package-install-item.active .license-label {
         border: 1px solid var(--accentLight);
     }
 
-    .package-install-item .license-container .license-label .icon {
-        color: var(--accent);
-        margin-right: 10px;
-        font-size: 11px;
-    }
-
-
-    .package-install-item .version-container {
-        grid-column: 4;
-        padding-top: 6px;
-    }
+        .package-install-item .license-label .icon {
+            color: var(--accent);
+            margin-right: 6px;
+            font-size: 10px;
+        }
 
     .package-install-item .version {
-        display: inline-block;
-        font-size: 12px;
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
         color: var(--textMild);
+        overflow-wrap: anywhere;
     }
 
     .package-install-item.active .version {
         color: var(--textDark);
     }
 
-    .package-install-item .version .symbol {
-        font-size: 12px;
-    }
-
 
     .package-install-item .buttons-container {
-        grid-column: 5;
+        grid-column: 3;
     }
 
         .package-install-item .buttons-container .btn {
@@ -244,39 +233,18 @@
     }
 
 
-/* Narrow list : the publisher goes under the ID, and the license and version under the description */
+/* Narrow list : the publisher goes under the ID */
 @container package-list (max-width: 520px) {
 
     .package-install-item {
-        grid-template-columns: max-content minmax(0, 1fr) max-content;
-        grid-row-gap: 6px;
         padding-left: 15px;
     }
-
-        .package-install-item .icon-container {
-            grid-row: 1 / 4;
-        }
 
         .package-install-item .identity-container .publisher {
             display: block;
             margin: 0;
         }
 
-        .package-install-item .version-container {
-            grid-row: 2;
-            grid-column: 2;
-            padding-top: 0;
-        }
-
-        .package-install-item .license-container {
-            grid-row: 3;
-            grid-column: 2;
-        }
-
-        .package-install-item .buttons-container {
-            grid-row: 1 / 4;
-            grid-column: 3;
-        }
 }
 
 
@@ -286,9 +254,7 @@
 }
 
 .package-install-item .installed-version {
-    display: block;
-    margin-top: 4px;
     font-size: 11px;
-    text-align: center;
     color: var(--textMild);
+    overflow-wrap: anywhere;
 }

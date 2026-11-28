@@ -151,9 +151,17 @@
                                 </td>
                                 <td class="col-category"><span class="category-chip @row.Category">@row.Category.ToTitleCase()</span></td>
                                 <td class="col-versions">
-                                    @foreach (var version in row.Versions)
+                                    @{
+                                        var shownVersions = GetShownVersions(row);
+                                        var hiddenVersions = row.Versions.Count - shownVersions.Count;
+                                    }
+                                    @foreach (var version in shownVersions)
                                     {
-                                        <span class="version-chip @(version.IsLatest ? "latest" : "") @(version.IsUsed ? "used" : "unused")" title="@GetVersionTitle(version)">v@(version.Version)</span>
+                                        <span class="version-chip @(version.IsLatest ? "latest" : "") @(version.IsUsed ? "used" : "unused")" title="@GetVersionTitle(version)">v@(GetRelease(version.Version))<span class="prerelease">@GetPrerelease(version.Version)</span></span>
+                                    }
+                                    @if (hiddenVersions > 0)
+                                    {
+                                        <span class="version-chip more" title="@(expanded ? "Hide the versions" : $"Show all {row.Versions.Count} installed versions")">+@hiddenVersions more</span>
                                     }
                                 </td>
                                 <td class="col-usage">
@@ -175,7 +183,9 @@
                                     {
                                         @if (!updating)
                                         {
-                                            <button class="admin-write btn btn-sm btn-primary btn-update" title="Install v@(update.Version) from @GetUpdateSourceName(row.Id)" @onclick="() => Update(row.Id, update)"><span class="icon fa-solid fa-sharp fa-up-to-line"></span>Update to v@(update.Version)</button>
+                                            <button class="admin-write btn btn-sm btn-primary btn-update" title="Install v@(update.Version) from @GetUpdateSourceName(row.Id)" @onclick="() => Update(row.Id, update)"><span class="icon fa-solid fa-sharp fa-up-to-line"></span>Update</button>
+                                            @* Under the button, since a Prerelease Version is too long for it *@
+                                            <span class="update-version">to v@(update.Version)</span>
                                         }
                                         else
                                         {
@@ -922,6 +932,33 @@
     {
         if (revert.CanRevert) return $"Go back from v{revert.CurrentVersion} to an older installed version (previous : v{revert.TargetVersion})";
         return $"Can't revert to v{revert.TargetVersion} : {revert.Message}";
+    }
+
+    /// <summary>
+    /// The versions shown in the row : the latest and the used ones (newest first, up to 3). The rest are in the row's details,
+    /// since a Package built often has many dev versions installed
+    /// </summary>
+    private static List<VersionItem> GetShownVersions(PackageRow row)
+    {
+        return row.Versions.Where(o => o.IsLatest).Concat(row.Versions.Where(o => o.IsUsed && !o.IsLatest)).Take(3).ToList();
+    }
+
+    /// <summary>
+    /// The Version without its Prerelease Label (ex. 0.8.125 of 0.8.125-dev.20261128155402)
+    /// </summary>
+    private static string GetRelease(string version)
+    {
+        var i = version?.IndexOf('-') ?? -1;
+        return i > 0 ? version.Substring(0, i) : version;
+    }
+
+    /// <summary>
+    /// The Prerelease Label with its dash (ex. -dev.20261128155402), shown muted so the versions can be told apart at a glance
+    /// </summary>
+    private static string GetPrerelease(string version)
+    {
+        var i = version?.IndexOf('-') ?? -1;
+        return i > 0 ? version.Substring(i) : null;
     }
 
     private static string GetVersionTitle(VersionItem version)
