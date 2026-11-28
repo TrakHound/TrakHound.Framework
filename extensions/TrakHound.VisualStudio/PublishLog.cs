@@ -23,6 +23,8 @@ namespace TrakHound.VisualStudio
         private readonly Stopwatch _lastUpdate = new();
         private string _outputText = string.Empty;
         private string _status = "No TrakHound Package has been Published";
+        private string _statusIcon;
+        private bool _isRunning;
 
 
         [DataMember]
@@ -30,6 +32,29 @@ namespace TrakHound.VisualStudio
         {
             get => _status;
             set => SetProperty(ref _status, value);
+        }
+
+        /// <summary>
+        /// The Visual Studio image for the state (a "KnownMonikers." name, which the Remote UI Image reads), or null before the first Publish
+        /// </summary>
+        [DataMember]
+        public string StatusIcon
+        {
+            get => _statusIcon;
+            private set
+            {
+                if (SetProperty(ref _statusIcon, value)) RaiseNotifyPropertyChangedEvent(nameof(HasStatusIcon));
+            }
+        }
+
+        [DataMember]
+        public bool HasStatusIcon => !string.IsNullOrEmpty(_statusIcon);
+
+        [DataMember]
+        public bool IsRunning
+        {
+            get => _isRunning;
+            private set => SetProperty(ref _isRunning, value);
         }
 
         [DataMember]
@@ -48,6 +73,8 @@ namespace TrakHound.VisualStudio
                 _lastUpdate.Restart();
                 Output = string.Empty;
                 Status = status;
+                StatusIcon = "KnownMonikers.StatusRunning";
+                IsRunning = true;
             }
         }
 
@@ -65,13 +92,27 @@ namespace TrakHound.VisualStudio
             }
         }
 
-        public void Complete(string status)
+        public void Complete(string status, PublishResult result)
         {
             lock (_lock)
             {
                 Output = _output.ToString();
                 Status = status;
+                StatusIcon = result switch
+                {
+                    PublishResult.Succeeded => "KnownMonikers.StatusOK",
+                    PublishResult.Cancelled => "KnownMonikers.StatusStopped",
+                    _ => "KnownMonikers.StatusError",
+                };
+                IsRunning = false;
             }
         }
+    }
+
+    internal enum PublishResult
+    {
+        Succeeded,
+        Failed,
+        Cancelled
     }
 }

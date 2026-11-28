@@ -261,6 +261,13 @@ namespace TrakHound.VisualStudio
             Name = target.Name;
             IsDefault = isDefault;
 
+            // Clicking the card outside its RadioButton
+            SelectCommand = new AsyncCommand((parameter, cancellationToken) =>
+            {
+                IsSelected = true;
+                return Task.CompletedTask;
+            });
+
             Destinations = target.Destinations.Count > 0
                 ? string.Join(Environment.NewLine, target.Destinations.Select(o => $"{o.PackageServer} | {o.Organization}"))
                 : "(no Destinations)";
@@ -308,6 +315,9 @@ namespace TrakHound.VisualStudio
 
         [DataMember]
         public bool HasWarning => !string.IsNullOrEmpty(Warning);
+
+        [DataMember]
+        public AsyncCommand SelectCommand { get; }
 
         [DataMember]
         public bool IsSelected

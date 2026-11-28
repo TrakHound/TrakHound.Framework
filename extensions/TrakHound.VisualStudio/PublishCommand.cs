@@ -126,13 +126,13 @@ namespace TrakHound.VisualStudio
             catch (OperationCanceledException)
             {
                 await WriteOutputAsync("Publish Cancelled", CancellationToken.None);
-                Log.Complete("Publish Cancelled");
+                Log.Complete("Publish Cancelled", PublishResult.Cancelled);
                 return null;
             }
             catch (Exception ex)
             {
                 await WriteOutputAsync($"Error : Unable to run the TrakHound CLI : {ex.Message}", cancellationToken);
-                Log.Complete($"Publish Failed : Unable to run the TrakHound CLI : {ex.Message}");
+                Log.Complete($"Publish Failed : Unable to run the TrakHound CLI : {ex.Message}", PublishResult.Failed);
                 await ShowMessageAsync($"Unable to run the TrakHound CLI : {ex.Message}", PromptOptions.ErrorConfirm, cancellationToken);
                 return null;
             }

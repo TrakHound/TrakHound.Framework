@@ -130,13 +130,13 @@ namespace TrakHound.VisualStudio
             {
                 var status = $"Publish Succeeded : {summary ?? $"{projects.Count} Project(s)"} ({stopwatch.Elapsed.TotalSeconds:0.0}s)";
                 await WriteOutputAsync(status, cancellationToken);
-                Log.Complete(status);
+                Log.Complete(status, PublishResult.Succeeded);
             }
             else
             {
                 var status = $"Publish Failed : {summary ?? $"Exit Code {exitCode}"}";
                 await WriteOutputAsync(status, cancellationToken);
-                Log.Complete(status);
+                Log.Complete(status, PublishResult.Failed);
                 await ShowMessageAsync($"TrakHound Packages Publish Failed : {summary ?? $"Exit Code {exitCode}"}. See the TrakHound Publish window for details", PromptOptions.ErrorConfirm, cancellationToken);
             }
         }
