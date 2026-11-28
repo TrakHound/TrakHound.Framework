@@ -238,7 +238,7 @@ Packages (`/_admin/packages`) installs, updates and removes packages. Choose the
 
 Installing a package doesn't run it. Add a configuration that uses it (section 2.5).
 
-**Readme:** Browse shows the Readme in the package (`Readme.md` or `Readme.txt`) for the selected version, from the installed copy if that version is installed, else from the package server. A package server from before Readmes (or a TrakHound Package Manager) doesn't provide them, so the section isn't shown. A Readme from a package server is shown without any HTML in it, and its links open in a new tab.
+**Readme:** Browse shows the Readme in the package (`Readme.md` or `Readme.txt`) for the selected version, from the installed copy if that version is installed, else from the package server. A package server (or TrakHound Package Manager) from before Readmes doesn't provide them, so the section isn't shown. A Readme from a package server is shown without any HTML in it, and its links open in a new tab.
 
 **Other organizations:** a package installed from **All Organizations** is downloaded from its own organization, with the source's access token, and so are its dependencies. A package server from before search (or a TrakHound Package Manager) can't list every organization, and Browse says so.
 
