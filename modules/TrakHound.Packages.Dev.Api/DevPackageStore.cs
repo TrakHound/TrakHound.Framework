@@ -234,6 +234,21 @@ namespace TrakHound.Packages.Dev.Api
             }
         }
 
+        /// <summary>
+        /// The Readme of a Package (its Content is null if the Package doesn't have one). Null if the file can't be read
+        /// </summary>
+        public async Task<TrakHoundPackageReadMeJson> ReadReadMe(DevPackageEntry entry)
+        {
+            if (entry == null) return null;
+
+            using (var stream = await _volume.ReadStream(entry.Path))
+            {
+                if (stream == null) return null;
+
+                return TrakHoundPackageReadMeJson.ReadFromArchive(stream, entry.Uuid);
+            }
+        }
+
         #endregion
 
         #region "Write"

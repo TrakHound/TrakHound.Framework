@@ -258,6 +258,23 @@ namespace TrakHound.Packages.Dev.Api
         }
 
         /// <summary>
+        /// Get the Readme of a Package without downloading the Package. A Version with a wildcard (ex. 1.*) returns the highest matching Version
+        /// </summary>
+        [ApiGet("{organization}/{id}/{version}/readme", Description = "Gets the readme of a package version (Readme.md or Readme.txt in the package), without downloading the package. Its content is null if the package doesn't have one. A version with a * wildcard returns the highest matching version.")]
+        [TrakHoundPermission("read")]
+        public async Task<TrakHoundApiResponse> GetReadMe(
+            [FromRoute(Description = "The organization the packages belong to")] string organization,
+            [FromRoute(Description = "The package ID, ex. Contoso.Hello.App")] string id,
+            [FromRoute(Description = "The version, ex. 1.2.3, 1.* or *")] string version
+            )
+        {
+            if (string.IsNullOrEmpty(organization) || string.IsNullOrEmpty(id) || string.IsNullOrEmpty(version)) return BadRequest();
+
+            var readMe = await Store.ReadReadMe(await FindPackage(organization, id, version));
+            return readMe != null ? Ok(readMe) : NotFound("Package Not Found");
+        }
+
+        /// <summary>
         /// Get the Manifests and signatures of multiple Packages. A Package that isn't found is left out of the result
         /// </summary>
         [ApiPost("{organization}/manifests", Description = "Gets the manifests and signatures of up to 200 package versions, without downloading the packages. A package that isn't found is left out of the result.")]

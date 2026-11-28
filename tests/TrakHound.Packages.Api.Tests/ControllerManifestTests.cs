@@ -237,6 +237,26 @@ namespace TrakHound.Packages.Api.Tests
         }
 
         [SqlServerFact]
+        public async Task ReadMe_IsReadFromTheUploadedPackage_AndReplacedByAnUploadAgain()
+        {
+            var readMePath = Path.Combine(_source, "Readme.md");
+            File.WriteAllText(readMePath, "# Before");
+            await Upload(Pack());
+
+            var response = await _controller.GetReadMe(Organization, PackageId, "1.0.0");
+            Assert.Equal(200, response.StatusCode);
+            Assert.Equal("# Before", JsonSerializer.Deserialize<TrakHoundPackageReadMeJson>(response.GetContentBytes()).Content);
+
+            File.WriteAllText(readMePath, "# After");
+            await Upload(Pack());
+
+            response = await _controller.GetReadMe(Organization, PackageId, "1.*");
+            Assert.Equal("# After", JsonSerializer.Deserialize<TrakHoundPackageReadMeJson>(response.GetContentBytes()).Content);
+
+            Assert.Equal(404, (await _controller.GetReadMe(Organization, "Test.Missing", "1.0.0")).StatusCode);
+        }
+
+        [SqlServerFact]
         public async Task Delete_RemovesTheManifest()
         {
             await Upload(Pack());

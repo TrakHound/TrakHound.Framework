@@ -230,13 +230,15 @@ Packages (`/_admin/packages`) installs, updates and removes packages. Choose the
 | --- | --- |
 | Installed | Search installed packages and see Category, Version, Used by, Size and Latest. **Remove** versions, **Revert** to the previous version, or install an update. **Clean Unused** removes packages no configuration uses |
 | Updates | The installed packages that have a newer version |
-| Browse | Packages on the source, by category, with **Install**. **All Organizations** lists the packages of every organization on the source's server instead (its search), with each package's organization. Search there matches a package ID or description |
+| Browse | Packages on the source, by category, with **Install**. Select a package to see its versions, dependencies, source and Readme. **All Organizations** lists the packages of every organization on the source's server instead (its search), with each package's organization. Search there matches a package ID or description |
 | Upload | Drop `.thp` package files, then click **Install** |
 | Sources | **Add Source** (Name, Base URL, Organization, Access Token Name, Access Token, TrakHound Package Manager), **Edit**, **Copy** (opens a new Source with the same settings, including the Access Token), **Remove** and **Test Connection** |
 
 **TrakHound Public:** on first run the Instance adds the TrakHound public Package Server (`https://packages.trakhound.com`, Organization `TrakHound`) as a source. If it was removed, add it back with **Add TrakHound Public** (shown when there are no sources) or **Use TrakHound Public** in the Add Source dialog, which fills in the form so an Access Token or TrakHound Package Manager can still be set. Both are hidden while a source with that Base URL and Organization exists.
 
 Installing a package doesn't run it. Add a configuration that uses it (section 2.5).
+
+**Readme:** Browse shows the Readme in the package (`Readme.md` or `Readme.txt`) for the selected version, from the installed copy if that version is installed, else from the package server. A package server from before Readmes (or a TrakHound Package Manager) doesn't provide them, so the section isn't shown. A Readme from a package server is shown without any HTML in it, and its links open in a new tab.
 
 **Other organizations:** a package installed from **All Organizations** is downloaded from its own organization, with the source's access token, and so are its dependencies. A package server from before search (or a TrakHound Package Manager) can't list every organization, and Browse says so.
 

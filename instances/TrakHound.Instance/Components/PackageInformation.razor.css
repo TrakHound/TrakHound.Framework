@@ -331,6 +331,25 @@
     color: var(--textMild);
 }
 
+/* Readme */
+
+.readme {
+    padding-top: 12px;
+    border-top: 1px solid var(--borderColorLight);
+}
+
+.readme-text {
+    margin: 0;
+    font-size: var(--fontSizeSm, 12px);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--textDark);
+}
+
+.readme-section .none .icon {
+    margin-right: 6px;
+}
+
 
 @media (max-width: 700px) {
     .information-toolbar {

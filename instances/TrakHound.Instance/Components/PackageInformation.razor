@@ -301,6 +301,35 @@
                 </div>
             </div>
 
+            @* Readme : last, since it's usually the longest *@
+            @if (readMeLoading || readMe?.Content != null || readMe?.Error != null)
+            {
+                <div class="section readme-section">
+                    <span class="section-title">Readme</span>
+                    @if (readMeLoading)
+                    {
+                        <span class="none"><span class="icon fa-solid fa-sharp fa-loader spin"></span>Loading..</span>
+                    }
+                    else if (readMe.Content != null)
+                    {
+                        <div class="readme">
+                            @if (IsMarkdown(readMe.Filename))
+                            {
+                                <MarkdownContent Markdown="@readMe.Content" Untrusted="@readMeUntrusted" />
+                            }
+                            else
+                            {
+                                <pre class="readme-text">@readMe.Content</pre>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="verification-problem">@readMe.Error</span>
+                    }
+                </div>
+            }
+
         </div>
 
     </div>
@@ -325,6 +354,12 @@
     TrakHoundPackageClient previousPackageClient;
     string previousPackagePath;
     int versionsLoad;
+
+    TrakHoundPackageReadMeJson readMe;
+    bool readMeUntrusted;
+    bool readMeLoading;
+    string readMePackageUuid;
+    int readMeLoad;
 
     TrakHoundPackageVerificationInformation verification;
     List<TrakHoundPackageSbomComponent> verificationComponents;
@@ -377,6 +412,13 @@
                 verifying = false;
             }
 
+            // Not awaited, so the Versions don't wait for the Readme
+            if (Package.Uuid != readMePackageUuid)
+            {
+                readMePackageUuid = Package.Uuid;
+                _ = LoadReadMe(Package, PackageClient);
+            }
+
             // Only reload the Versions when the Package (or where it comes from) changes, not on every parent render
             if (Package.Id != previousPackageId || PackageClient != previousPackageClient || PackagePath != previousPackagePath)
             {
@@ -416,6 +458,64 @@
             await InvokeAsync(StateHasChanged);
         }
     }
+
+    /// <summary>
+    /// The installed copy of the Version if there is one (so the Source isn't asked), else the Source's (a Source without Readmes returns none)
+    /// </summary>
+    private async Task LoadReadMe(TrakHoundPackage package, TrakHoundPackageClient packageClient)
+    {
+        var load = ++readMeLoad;
+        readMe = null;
+        readMeLoading = true;
+        await InvokeAsync(StateHasChanged);
+
+        TrakHoundPackageReadMeJson result = null;
+        var untrusted = false;
+
+        try
+        {
+            var installed = await Task.Run(() => GetInstalledReadMe(package));
+            if (installed != null)
+            {
+                result = installed;
+            }
+            else if (packageClient != null)
+            {
+                result = await packageClient.GetReadMe(package.Id, package.Version);
+                untrusted = true;
+            }
+        }
+        catch { } // Shown without a Readme (the Source may be unreachable)
+
+        // Another Package or Version was selected while it was loading
+        if (load != readMeLoad) return;
+
+        readMe = result;
+        readMeUntrusted = untrusted;
+        readMeLoading = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private TrakHoundPackageReadMeJson GetInstalledReadMe(TrakHoundPackage package)
+    {
+        foreach (var extension in TrakHoundPackage.ReadMeFileExtensions)
+        {
+            var filename = TrakHoundPackage.ReadMeFilename + extension;
+            var directory = PackageManager != null
+                ? TrakHoundPackage.GetPackageVersionDirectory(PackageManager.Path, package.Category, package.Id, package.Version)
+                : !string.IsNullOrEmpty(PackagePath) ? TrakHoundPackage.GetPackageVersionDirectory(PackagePath, package.Category, package.Id, package.Version) : null;
+
+            var path = directory != null ? System.IO.Path.Combine(directory, filename) : null;
+            if (path != null && System.IO.File.Exists(path))
+            {
+                return new TrakHoundPackageReadMeJson { Uuid = package.Uuid, Filename = filename, Content = System.IO.File.ReadAllText(path) };
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsMarkdown(string filename) => filename?.EndsWith(".md", StringComparison.OrdinalIgnoreCase) == true;
 
     private async Task CheckPackage()
     {

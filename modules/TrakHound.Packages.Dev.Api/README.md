@@ -105,6 +105,7 @@ Changing the mode later also applies to Packages already installed, when the Ins
 | GET | `{organization}/{id}/{version}/download` | The package file |
 | GET | `{organization}/{id}/{version}/manifest` | The manifest and signature |
 | POST | `{organization}/manifests` | Manifests of up to 200 package UUIDs |
+| GET | `{organization}/{id}/{version}/readme` | The Readme (`Readme.md` or `Readme.txt` at the root of the package), as shown in Packages > Browse |
 | POST | `{organization}` | Upload a package file (`application/octet-stream`) |
 | DELETE | `{organization}?packageUuid=` | Delete a version |
 | DELETE | `{organization}/{packageId}` | Delete every version |

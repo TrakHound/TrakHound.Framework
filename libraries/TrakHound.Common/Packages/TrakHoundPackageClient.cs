@@ -317,6 +317,26 @@ namespace TrakHound.Packages
         }
 
         /// <summary>
+        /// Gets the Readme of a Package without downloading it (null if the Package isn't found or the server doesn't provide Readmes).
+        /// Its Content is null if the Package doesn't have one
+        /// </summary>
+        public async Task<TrakHoundPackageReadMeJson> GetReadMe(string packageId, string packageVersion)
+        {
+            if (!string.IsNullOrEmpty(Organization) && !string.IsNullOrEmpty(packageId) && !string.IsNullOrEmpty(packageVersion))
+            {
+                var url = Url.Combine(BaseUrl, "packages");
+                url = Url.Combine(url, Organization);
+                url = Url.Combine(url, packageId);
+                url = Url.Combine(url, packageVersion);
+                url = Url.Combine(url, "readme");
+
+                return await TrakHoundHttpRequests.Get<TrakHoundPackageReadMeJson>(url, ApiTokenHeader);
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// Gets the Manifests and signatures of multiple Packages without downloading them. A Package that isn't found is left out.
         /// Null if the server doesn't provide Manifests
         /// </summary>

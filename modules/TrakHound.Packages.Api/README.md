@@ -164,6 +164,23 @@ The server doesn't check the signature, because each client decides who it trust
 
 `signature` is empty for an unsigned package, and `manifest` is empty for a package without one. `error` is set if the manifest couldn't be read from the stored file, ex. it's over the 16 MB limit or the file isn't a package.
 
+### Read Readmes
+| Method | Route | Description |
+|---|---|---|
+| GET | `{organization}/{id}/{version}/readme` | Get the Readme of a package version, without downloading the package. A version with a `*` wildcard returns the highest matching version. |
+
+The Readme is `Readme.md` (else `Readme.txt`) at the root of the package, where the TrakHound CLI puts it. Instances show it in Packages > Browse:
+
+```json
+{
+  "uuid": "...",
+  "filename": "Readme.md",
+  "content": "# TrakHound.Functions.Api ..."
+}
+```
+
+`filename` and `content` are null for a package without a Readme (the response is still 200, since the package was found). `error` is set if the Readme couldn't be read, ex. it's over the 1 MB limit. Like the manifests, each Readme is read from the stored file once and cached; uploading the version again or deleting it clears the cache.
+
 ### Upload Packages
 | Method | Route | Description |
 |---|---|---|

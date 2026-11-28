@@ -141,6 +141,28 @@ namespace TrakHound.Packages.Dev.Api.Tests
         }
 
         [Fact]
+        public async Task ReadMe_IsReadFromTheFile_AndIsNoneWithoutOne()
+        {
+            var controller = await CreateController();
+            File.WriteAllText(Path.Combine(_source, "Readme.md"), "# Test.Function");
+            await Upload(controller, Pack("1.0.0"));
+            File.Delete(Path.Combine(_source, "Readme.md"));
+            await Upload(controller, Pack("2.0.0"));
+
+            var readMe = Read<TrakHoundPackageReadMeJson>(await controller.GetReadMe(Organization, PackageId, "1.0.0"));
+            Assert.Equal("Readme.md", readMe.Filename);
+            Assert.Equal("# Test.Function", readMe.Content);
+
+            // A Package without a Readme is found, so the Instance can tell it apart from a Server without Readmes
+            var none = await controller.GetReadMe(Organization, PackageId, "2.0.0");
+            Assert.Equal(200, none.StatusCode);
+            Assert.Null(Read<TrakHoundPackageReadMeJson>(none).Content);
+
+            Assert.Equal("# Test.Function", Read<TrakHoundPackageReadMeJson>(await controller.GetReadMe(Organization, PackageId, "1.*")).Content);
+            Assert.Equal(404, (await controller.GetReadMe(Organization, "Test.Missing", "1.0.0")).StatusCode);
+        }
+
+        [Fact]
         public async Task QueryLatest_ListsEachPackage_AndFiltersByCategoryAndPrefix()
         {
             var controller = await CreateController();

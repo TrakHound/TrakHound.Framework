@@ -1,5 +1,3 @@
-@using Markdig
-
 @if (!string.IsNullOrEmpty(markup))
 {
     <div class="markdown-content">
@@ -9,22 +7,27 @@
 
 @code {
 
-    // Advanced Extensions adds GitHub style Markdown support (pipe tables, auto-links, task lists, etc.)
-    private static readonly MarkdownPipeline _pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
-
     private string markdown;
+    private bool untrusted;
     private string markup;
 
     [Parameter]
     public string Markdown { get; set; }
 
+    /// <summary>
+    /// The Markdown comes from outside the Instance (ex. a Package Source), so it's rendered without HTML, and links only to web addresses (in a new tab)
+    /// </summary>
+    [Parameter]
+    public bool Untrusted { get; set; }
+
 
     protected async override Task OnParametersSetAsync()
     {
-        if (Markdown != markdown)
+        if (Markdown != markdown || Untrusted != untrusted)
         {
             markdown = Markdown;
-            markup = !string.IsNullOrEmpty(markdown) ? Markdig.Markdown.ToHtml(markdown, _pipeline) : null;
+            untrusted = Untrusted;
+            markup = untrusted ? MarkdownRenderer.ToUntrustedHtml(markdown) : MarkdownRenderer.ToHtml(markdown);
 
             await InvokeAsync(StateHasChanged);
         }

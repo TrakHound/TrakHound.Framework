@@ -706,6 +706,48 @@ namespace TrakHound.Packages.Api
         }
 
         /// <summary>
+        /// Get the Readme of a Package without downloading the Package. A Version with a wildcard (ex. 1.*) returns the highest matching Version
+        /// </summary>
+        /// <param name="organization">Organization the Package belongs to</param>
+        /// <param name="id">ID of the Package</param>
+        /// <param name="version">Version of the Package (ex. 1.2.3 or 1.*)</param>
+        /// <returns>The Readme (its content is null if the Package doesn't have one)</returns>
+        [ApiGet("{organization}/{id}/{version}/readme", Description = "Gets the readme of a package version (Readme.md or Readme.txt in the package), without downloading the package. Its content is null if the package doesn't have one. A version with a * wildcard returns the highest matching version.")]
+        [ApiMcpTool]
+        public async Task<TrakHoundApiResponse> GetReadMe(
+            [FromRoute(Description = "The organization the packages belong to")] string organization,
+            [FromRoute(Description = "The package ID, ex. TrakHound.Functions.Api")] string id,
+            [FromRoute(Description = "The version, ex. 1.2.3, 1.* or *")] string version
+            )
+        {
+            organization = await ResolveOrganization(organization);
+
+            if (!string.IsNullOrEmpty(organization) && !string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(version))
+            {
+                string uuid;
+                if (version.Contains('*'))
+                {
+                    var (success, packageUuid, message) = await FindMatchingPackage(organization, id, version);
+                    if (!success) return InternalError(message);
+                    uuid = packageUuid;
+                }
+                else
+                {
+                    uuid = TrakHoundPackage.GenerateUuid(id, version);
+                }
+
+                var readMe = !string.IsNullOrEmpty(uuid) ? await new PackageReadMeStore(Client).Read(organization, uuid) : null;
+                if (readMe != null) return Ok(readMe);
+
+                return NotFound("Package Not Found");
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+        /// <summary>
         /// Get the Manifests and signatures of multiple Packages. A Package that isn't found is left out of the result
         /// </summary>
         /// <param name="organization">Organization the Packages belong to</param>
@@ -776,6 +818,10 @@ namespace TrakHound.Packages.Api
                                     if (!await new PackageManifestStore(Client).Remove(organization, package.Uuid))
                                     {
                                         Log(TrakHoundLogLevel.Warning, $"Unable to remove the cached Manifest of {package.Id} v{package.Version}, so the previous one may still be returned");
+                                    }
+                                    if (!await new PackageReadMeStore(Client).Remove(organization, package.Uuid))
+                                    {
+                                        Log(TrakHoundLogLevel.Warning, $"Unable to remove the cached Readme of {package.Id} v{package.Version}, so the previous one may still be returned");
                                     }
 
                                     return Ok(package);
@@ -872,7 +918,7 @@ namespace TrakHound.Packages.Api
                     {
                         var cacheKey = $"{organization}:{packageUuid}";
 
-                        var cacheResponse = await Client.Services.KeyValues.Delete("trakhound.packages", new[] { cacheKey, PackageManifestStore.GetCacheKey(organization, packageUuid) });
+                        var cacheResponse = await Client.Services.KeyValues.Delete("trakhound.packages", new[] { cacheKey, PackageManifestStore.GetCacheKey(organization, packageUuid), PackageReadMeStore.GetCacheKey(organization, packageUuid) });
                         if (cacheResponse.Success)
                         {
                             return Ok();
