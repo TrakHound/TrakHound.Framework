@@ -27,7 +27,9 @@ namespace TrakHound.VisualStudio
 
         public override CommandConfiguration CommandConfiguration => new("%TrakHound.VisualStudio.PublishPackagesCommand.DisplayName%")
         {
-            Icon = new(ImageMoniker.KnownValues.Upload, IconSettings.IconAndText),
+            // A Build File : a document of Projects (Publish TrakHound Package is Upload). The toolbar shows the icon, menus always show the text
+            Icon = new(ImageMoniker.KnownValues.UploadDocument, IconSettings.IconOnly),
+            TooltipText = "%TrakHound.VisualStudio.PublishPackagesCommand.TooltipText%",
             Placements =
             [
                 // Solution Explorer Project context menu, below Publish TrakHound Package
@@ -75,7 +77,7 @@ namespace TrakHound.VisualStudio
 
                 // The Projects and the Target they are published to. The dialog only offers the Targets the selected Projects can all use,
                 // and none when the Build File sets a selected Project's server (--target applies to every Project that publishes)
-                var data = new PublishDialogData(buildFilePath, projects);
+                var data = new PublishDialogData(buildFilePath, projects, solutionDirectory);
                 var result = await this.Extensibility.Shell().ShowDialogAsync(new PublishDialog(data), "Publish TrakHound Packages", DialogOption.OKCancel, cancellationToken);
                 if (result != DialogResult.OK) return;
 
@@ -87,7 +89,8 @@ namespace TrakHound.VisualStudio
                 var cliPath = await FindCliAsync(cancellationToken);
                 if (cliPath == null) return;
 
-                await PublishAsync(cliPath, buildFilePath, selected, selected.Count == projects.Count, target, cancellationToken);
+                var all = selected.Count == projects.Count;
+                await RunPublishAsync(token => PublishAsync(cliPath, buildFilePath, selected, all, target, token), cancellationToken);
             }
             finally
             {
@@ -190,17 +193,6 @@ namespace TrakHound.VisualStudio
                 // A Build File that can't be read is reported if it is selected
                 return false;
             }
-        }
-
-        private async Task<string> GetSolutionDirectoryAsync(IClientContext context, CancellationToken cancellationToken)
-        {
-            var solutions = await this.Extensibility.Workspaces().QuerySolutionAsync(solution => solution.With(s => s.Directory), cancellationToken);
-            var directory = solutions.FirstOrDefault()?.Directory;
-            if (!string.IsNullOrEmpty(directory)) return directory;
-
-            // A Project opened without a Solution file
-            var project = await context.GetActiveProjectAsync(project => project.With(p => p.Path), cancellationToken);
-            return project?.Path != null ? Path.GetDirectoryName(project.Path) : null;
         }
     }
 }

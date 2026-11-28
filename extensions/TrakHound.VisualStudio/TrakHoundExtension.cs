@@ -22,6 +22,9 @@ namespace TrakHound.VisualStudio
                 description: "Publish TrakHound Packages from Visual Studio using the TrakHound CLI")
             {
                 MoreInfo = "https://www.trakhound.com",
+
+                // Shown in Manage Extensions (from the brand kit : the TH mark on the blue square, 128 pixels)
+                Icon = "Images\\trakhound-icon.png",
                 Preview = false,
             },
         };

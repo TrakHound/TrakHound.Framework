@@ -2,6 +2,7 @@
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using Microsoft.VisualStudio.Extensibility;
+using Microsoft.VisualStudio.Extensibility.Commands;
 using Microsoft.VisualStudio.Extensibility.ToolWindows;
 using Microsoft.VisualStudio.RpcContracts.RemoteUI;
 
@@ -25,9 +26,22 @@ namespace TrakHound.VisualStudio
             Title = "TrakHound Publish";
         }
 
+        [VisualStudioContribution]
+        private static ToolbarConfiguration Toolbar => new("%TrakHound.VisualStudio.PublishToolWindow.Toolbar.DisplayName%")
+        {
+            Children =
+            [
+                ToolbarChild.Command<CancelPublishCommand>(),
+                ToolbarChild.Command<PublishAgainCommand>(),
+                ToolbarChild.Separator,
+                ToolbarChild.Command<ClearPublishOutputCommand>(),
+            ],
+        };
+
         public override ToolWindowConfiguration ToolWindowConfiguration => new()
         {
             Placement = ToolWindowPlacement.DockedTo(_outputWindowId),
+            Toolbar = new ToolWindowToolbar(Toolbar),
         };
 
         public override Task<IRemoteUserControl> GetContentAsync(CancellationToken cancellationToken)

@@ -18,11 +18,13 @@ namespace TrakHound.VisualStudio
         // Each Output update sends the whole text to Visual Studio, so lines are batched
         private static readonly TimeSpan _updateInterval = TimeSpan.FromMilliseconds(200);
 
+        private const string IdleStatus = "No TrakHound Package has been Published";
+
         private readonly object _lock = new();
         private readonly StringBuilder _output = new();
         private readonly Stopwatch _lastUpdate = new();
         private string _outputText = string.Empty;
-        private string _status = "No TrakHound Package has been Published";
+        private string _status = IdleStatus;
         private string _statusIcon;
         private bool _isRunning;
 
@@ -89,6 +91,21 @@ namespace TrakHound.VisualStudio
                     Output = _output.ToString();
                     _lastUpdate.Restart();
                 }
+            }
+        }
+
+        /// <summary>
+        /// Back to how it was before the first Publish (the Output pane keeps its text)
+        /// </summary>
+        public void Clear()
+        {
+            lock (_lock)
+            {
+                _output.Clear();
+                Output = string.Empty;
+                Status = IdleStatus;
+                StatusIcon = null;
+                IsRunning = false;
             }
         }
 

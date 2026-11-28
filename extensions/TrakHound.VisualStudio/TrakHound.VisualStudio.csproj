@@ -26,4 +26,12 @@
     <Page Remove="PublishDialog.xaml" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The extension's icon (ExtensionMetadata.Icon) -->
+    <Content Include="Images\trakhound-icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <IncludeInVSIX>true</IncludeInVSIX>
+    </Content>
+  </ItemGroup>
+
 </Project>

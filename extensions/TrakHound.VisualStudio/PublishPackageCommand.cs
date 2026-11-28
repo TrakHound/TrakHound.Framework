@@ -25,7 +25,9 @@ namespace TrakHound.VisualStudio
 
         public override CommandConfiguration CommandConfiguration => new("%TrakHound.VisualStudio.PublishPackageCommand.DisplayName%")
         {
-            Icon = new(ImageMoniker.KnownValues.Upload, IconSettings.IconAndText),
+            // The toolbar shows the icon (with the tooltip), menus always show the text
+            Icon = new(ImageMoniker.KnownValues.Upload, IconSettings.IconOnly),
+            TooltipText = "%TrakHound.VisualStudio.PublishPackageCommand.TooltipText%",
             Placements =
             [
                 // Solution Explorer Project context menu (same group as Build / Rebuild / Publish)
@@ -61,7 +63,7 @@ namespace TrakHound.VisualStudio
                 var target = choices.Targets.Count == 1 ? choices.Targets[0].Name : null;
                 if (choices.Targets.Count > 1)
                 {
-                    var data = new PublishDialogData(projectPath, choices);
+                    var data = new PublishDialogData(projectPath, choices, await GetSolutionDirectoryAsync(context, cancellationToken));
                     var result = await this.Extensibility.Shell().ShowDialogAsync(new PublishDialog(data), "Publish TrakHound Package", DialogOption.OKCancel, cancellationToken);
                     if (result != DialogResult.OK || data.SelectedTarget == null) return;
 
@@ -71,7 +73,7 @@ namespace TrakHound.VisualStudio
                 var cliPath = await FindCliAsync(cancellationToken);
                 if (cliPath == null) return;
 
-                await PublishAsync(cliPath, projectPath, projectDirectory, target, cancellationToken);
+                await RunPublishAsync(token => PublishAsync(cliPath, projectPath, projectDirectory, target, token), cancellationToken);
             }
             finally
             {

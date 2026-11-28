@@ -14,7 +14,7 @@ namespace TrakHound.VisualStudio
     {
         public override CommandConfiguration CommandConfiguration => new("%TrakHound.VisualStudio.ShowPublishToolWindowCommand.DisplayName%")
         {
-            Icon = new(ImageMoniker.KnownValues.Upload, IconSettings.IconAndText),
+            Icon = new(ImageMoniker.KnownValues.Output, IconSettings.IconAndText),
             Placements = [CommandPlacement.KnownPlacements.ViewOtherWindowsMenu],
         };
 

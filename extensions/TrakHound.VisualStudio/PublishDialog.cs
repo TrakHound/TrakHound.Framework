@@ -22,20 +22,26 @@ namespace TrakHound.VisualStudio
     internal class PublishDialogData : NotifyPropertyChangedObject
     {
         private readonly PublishTargetChoices _fixedChoices;
+        private readonly string _solutionDirectory;
         private bool _showTargets;
         private string _targetsSource;
+        private string _targetsSourceToolTip;
         private string _targetsNote;
         private string _targetsHiddenNote;
+        private string _selectionSummary;
 
 
         /// <summary>
         /// Select the Projects in a Build File and the Target they are published to. The Targets are those of the selected Projects
         /// that publish, and change as Projects are selected
         /// </summary>
-        public PublishDialogData(string buildFilePath, IEnumerable<BuildFileProject> projects)
+        /// <param name="solutionDirectory">Paths in the Solution are shown relative to it (null to show full paths)</param>
+        public PublishDialogData(string buildFilePath, IEnumerable<BuildFileProject> projects, string solutionDirectory)
         {
+            _solutionDirectory = solutionDirectory;
             Title = "Select the Projects to Build and Publish";
-            Subtitle = buildFilePath;
+            Subtitle = GetDisplayPath(buildFilePath);
+            SubtitleToolTip = buildFilePath;
             ShowProjects = true;
 
             // Everything is selected to start with, the same as running 'th packages build'
@@ -50,10 +56,12 @@ namespace TrakHound.VisualStudio
         /// <summary>
         /// Select the Target one Package is published to
         /// </summary>
-        public PublishDialogData(string projectPath, PublishTargetChoices choices)
+        public PublishDialogData(string projectPath, PublishTargetChoices choices, string solutionDirectory)
         {
+            _solutionDirectory = solutionDirectory;
             Title = $"Publish {Path.GetFileNameWithoutExtension(projectPath)}";
-            Subtitle = projectPath;
+            Subtitle = GetDisplayPath(projectPath);
+            SubtitleToolTip = projectPath;
             _fixedChoices = choices;
 
             SelectAllCommand = new AsyncCommand((parameter, cancellationToken) => Task.CompletedTask);
@@ -66,8 +74,24 @@ namespace TrakHound.VisualStudio
         [DataMember]
         public string Title { get; }
 
+        /// <summary>
+        /// The path relative to the Solution (when it is in the Solution directory)
+        /// </summary>
         [DataMember]
         public string Subtitle { get; }
+
+        [DataMember]
+        public string SubtitleToolTip { get; }
+
+        /// <summary>
+        /// How many of the Projects are selected (ex. "3 of 5 selected")
+        /// </summary>
+        [DataMember]
+        public string SelectionSummary
+        {
+            get => _selectionSummary;
+            private set => SetProperty(ref _selectionSummary, value);
+        }
 
         [DataMember]
         public bool ShowProjects { get; }
@@ -101,6 +125,13 @@ namespace TrakHound.VisualStudio
             private set => SetProperty(ref _targetsSource, value);
         }
 
+        [DataMember]
+        public string TargetsSourceToolTip
+        {
+            get => _targetsSourceToolTip;
+            private set => SetProperty(ref _targetsSourceToolTip, value);
+        }
+
         /// <summary>
         /// Shown under the file the Targets are from when it hides one in a parent directory
         /// </summary>
@@ -124,8 +155,14 @@ namespace TrakHound.VisualStudio
         public string TargetsNote
         {
             get => _targetsNote;
-            private set => SetProperty(ref _targetsNote, value);
+            private set
+            {
+                if (SetProperty(ref _targetsNote, value)) RaiseNotifyPropertyChangedEvent(nameof(HasTargetsNote));
+            }
         }
+
+        [DataMember]
+        public bool HasTargetsNote => !string.IsNullOrEmpty(_targetsNote);
 
         [DataMember]
         public ObservableList<PublishDialogTarget> Targets { get; } = new();
@@ -142,6 +179,17 @@ namespace TrakHound.VisualStudio
         /// </summary>
         public string SelectedTarget { get; private set; }
 
+
+        /// <summary>
+        /// The path relative to the Solution directory, or the full path when it's outside of it
+        /// </summary>
+        private string GetDisplayPath(string path)
+        {
+            if (string.IsNullOrEmpty(_solutionDirectory) || string.IsNullOrEmpty(path)) return path;
+
+            var relative = Path.GetRelativePath(_solutionDirectory, path);
+            return relative.StartsWith("..") || Path.IsPathRooted(relative) ? path : relative;
+        }
 
         private Task SetSelectedAsync(bool selected)
         {
@@ -190,7 +238,9 @@ namespace TrakHound.VisualStudio
             foreach (var target in choices.Targets) Targets.Add(new PublishDialogTarget(this, target, string.Equals(target.Name, choices.DefaultTarget, StringComparison.OrdinalIgnoreCase)));
 
             ShowTargets = Targets.Count > 1;
-            TargetsSource = choices.Files.Count > 0 ? choices.Source : null;
+            TargetsSource = choices.Files.Count == 1 ? GetDisplayPath(choices.Files[0].Path) : choices.Files.Count > 0 ? choices.Source : null;
+            TargetsSourceToolTip = choices.Files.Count > 0 ? string.Join(Environment.NewLine, choices.Files.Select(o => o.Path)) : null;
+            if (ShowProjects) SelectionSummary = $"{Projects.Count(o => o.IsSelected)} of {Projects.Count} selected";
             TargetsHiddenNote = choices.HiddenNote;
             TargetsNote = note;
 

@@ -2,5 +2,14 @@
   "TrakHound.VisualStudio.PublishPackageCommand.DisplayName": "Publish TrakHound Package",
   "TrakHound.VisualStudio.PublishPackagesCommand.DisplayName": "Publish TrakHound Packages...",
   "TrakHound.VisualStudio.ShowPublishToolWindowCommand.DisplayName": "TrakHound Publish",
-  "TrakHound.VisualStudio.Toolbar.DisplayName": "TrakHound"
+  "TrakHound.VisualStudio.Toolbar.DisplayName": "TrakHound",
+  "TrakHound.VisualStudio.PublishPackageCommand.TooltipText": "Publish TrakHound Package : Build, Pack and Publish the selected Project",
+  "TrakHound.VisualStudio.PublishPackagesCommand.TooltipText": "Publish TrakHound Packages : Build and Publish the Projects in a Build File",
+  "TrakHound.VisualStudio.CancelPublishCommand.DisplayName": "Cancel Publish",
+  "TrakHound.VisualStudio.CancelPublishCommand.TooltipText": "Cancel Publish : Stop the running TrakHound CLI",
+  "TrakHound.VisualStudio.PublishAgainCommand.DisplayName": "Publish Again",
+  "TrakHound.VisualStudio.PublishAgainCommand.TooltipText": "Publish Again : Run the last Publish with the same Projects and Target",
+  "TrakHound.VisualStudio.ClearPublishOutputCommand.DisplayName": "Clear",
+  "TrakHound.VisualStudio.ClearPublishOutputCommand.TooltipText": "Clear the Publish output",
+  "TrakHound.VisualStudio.PublishToolWindow.Toolbar.DisplayName": "TrakHound Publish"
 }

@@ -26,8 +26,16 @@ namespace TrakHound.VisualStudio
         private static OutputChannel _outputChannel;
         private static int _running;
 
+        // The running Publish (cancelled from the Publish window), and the last one started (repeated by Publish Again)
+        private static CancellationTokenSource _cancellation;
+        private static Func<CancellationToken, Task> _lastPublish;
+
 
         protected PublishLog Log { get; }
+
+        internal static bool IsPublishing => Volatile.Read(ref _running) == 1;
+
+        protected static Func<CancellationToken, Task> LastPublish => _lastPublish;
 
 
         protected PublishCommand(PublishLog log)
@@ -52,6 +60,41 @@ namespace TrakHound.VisualStudio
         }
 
         protected static void Stop() => Interlocked.Exchange(ref _running, 0);
+
+        /// <summary>
+        /// Run a Publish (after <see cref="TryStartAsync"/>) so that the Publish window can Cancel it and Publish Again can repeat it
+        /// </summary>
+        /// <param name="publish">Runs the CLI with the settings already chosen (the dialogs aren't shown again)</param>
+        protected static async Task RunPublishAsync(Func<CancellationToken, Task> publish, CancellationToken cancellationToken)
+        {
+            _lastPublish = publish;
+
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            _cancellation = cancellation;
+            try
+            {
+                await publish(cancellation.Token);
+            }
+            finally
+            {
+                _cancellation = null;
+            }
+        }
+
+        /// <summary>
+        /// Cancel the running Publish (stops the CLI). Does nothing if none is running
+        /// </summary>
+        internal static void CancelPublish()
+        {
+            try
+            {
+                _cancellation?.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                // The Publish finished as it was cancelled
+            }
+        }
 
         /// <summary>
         /// Find the TrakHound CLI. Returns null (and shows a message) if it isn't installed
@@ -182,6 +225,19 @@ namespace TrakHound.VisualStudio
             if (project?.Path != null && IsProjectFile(project.Path)) return project.Path;
 
             return null;
+        }
+
+        /// <summary>
+        /// The directory of the open Solution, or of the Active Project when it was opened without a Solution file
+        /// </summary>
+        protected async Task<string> GetSolutionDirectoryAsync(IClientContext context, CancellationToken cancellationToken)
+        {
+            var solutions = await this.Extensibility.Workspaces().QuerySolutionAsync(solution => solution.With(s => s.Directory), cancellationToken);
+            var directory = solutions.FirstOrDefault()?.Directory;
+            if (!string.IsNullOrEmpty(directory)) return directory;
+
+            var project = await context.GetActiveProjectAsync(project => project.With(p => p.Path), cancellationToken);
+            return project?.Path != null ? Path.GetDirectoryName(project.Path) : null;
         }
 
         protected static bool IsProjectFile(string path) => path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase);

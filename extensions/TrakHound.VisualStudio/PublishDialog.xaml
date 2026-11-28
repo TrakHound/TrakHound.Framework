@@ -3,177 +3,199 @@
               xmlns:vs="http://schemas.microsoft.com/visualstudio/extensibility/2022/xaml"
               xmlns:colors="clr-namespace:Microsoft.VisualStudio.PlatformUI;assembly=Microsoft.VisualStudio.Shell.15.0"
               xmlns:styles="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0">
-  <!-- A dialog, so the Themed Dialog colors and styles (not the Tool Window ones) match the window Visual Studio shows it in -->
+  <!-- A dialog, so the Themed Dialog colors and styles (not the Tool Window ones) match the window Visual Studio shows it in.
+       Spacing : 12 around the dialog and between sections, 4 between a heading and its content -->
   <Grid Width="560"
         Background="{DynamicResource {x:Static colors:ThemedDialogColors.WindowPanelBrushKey}}"
         TextElement.Foreground="{DynamicResource {x:Static colors:ThemedDialogColors.WindowPanelTextBrushKey}}">
     <Grid.Resources>
       <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+
+      <!-- Secondary text (paths, notes) is faded, except in a High Contrast theme where fading would lower its contrast -->
+      <Style x:Key="SecondaryText" TargetType="TextBlock">
+        <Setter Property="Opacity" Value="0.7" />
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding Path=(SystemParameters.HighContrast)}" Value="True">
+            <Setter Property="Opacity" Value="1" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+
+      <Style x:Key="SectionHeading" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+      </Style>
     </Grid.Resources>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-    </Grid.RowDefinitions>
 
-    <!-- What is published -->
-    <TextBlock Grid.Row="0"
-               Margin="10,10,10,2"
-               FontWeight="SemiBold"
-               Text="{Binding Title}" />
+    <StackPanel Margin="12">
 
-    <TextBlock Grid.Row="1"
-               Margin="10,0,10,8"
-               Opacity="0.7"
-               TextTrimming="CharacterEllipsis"
-               ToolTip="{Binding Subtitle}"
-               Text="{Binding Subtitle}" />
-
-    <!-- The Build File's Projects (Publish TrakHound Packages...) -->
-    <Grid Grid.Row="2"
-          Visibility="{Binding ShowProjects, Converter={StaticResource BooleanToVisibility}}">
-      <Grid.RowDefinitions>
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="Auto" />
-      </Grid.RowDefinitions>
-
-      <ScrollViewer Grid.Row="0"
-                    Margin="10,0"
-                    MinHeight="120"
-                    MaxHeight="260"
-                    Style="{DynamicResource {x:Static styles:VsResourceKeys.ScrollViewerStyleKey}}"
-                    VerticalScrollBarVisibility="Auto"
-                    HorizontalScrollBarVisibility="Disabled">
-        <ItemsControl ItemsSource="{Binding Projects}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <CheckBox Margin="0,3"
-                        Style="{DynamicResource {x:Static styles:VsResourceKeys.ThemedDialogCheckBoxStyleKey}}"
-                        IsChecked="{Binding IsSelected}">
-                <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="{Binding Name}" />
-                  <TextBlock Margin="8,0,0,0"
-                             Opacity="0.6"
-                             Text="{Binding Note}" />
-                </StackPanel>
-              </CheckBox>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
-
-      <StackPanel Grid.Row="1"
-                  Margin="10,8,10,6"
-                  Orientation="Horizontal">
-        <Button MinWidth="80"
-                Style="{DynamicResource {x:Static styles:VsResourceKeys.ThemedDialogButtonStyleKey}}"
-                Content="Select All"
-                Command="{Binding SelectAllCommand}" />
-        <Button MinWidth="80"
-                Margin="6,0,0,0"
-                Style="{DynamicResource {x:Static styles:VsResourceKeys.ThemedDialogButtonStyleKey}}"
-                Content="Select None"
-                Command="{Binding SelectNoneCommand}" />
-      </StackPanel>
-    </Grid>
-
-    <!-- The Publish Targets (two or more) : a card for each, clicking anywhere on it selects it -->
-    <StackPanel Grid.Row="3"
-                Margin="10,6,10,0"
-                Visibility="{Binding ShowTargets, Converter={StaticResource BooleanToVisibility}}">
-      <TextBlock FontWeight="SemiBold"
-                 Text="Publish Target" />
-      <TextBlock Margin="0,0,0,6"
-                 Opacity="0.7"
+      <!-- What is published -->
+      <TextBlock Style="{DynamicResource {x:Static styles:VsResourceKeys.TextBlockEnvironment122PercentFontSizeStyleKey}}"
+                 Foreground="{DynamicResource {x:Static colors:ThemedDialogColors.WindowPanelTextBrushKey}}"
+                 FontWeight="SemiBold"
                  TextTrimming="CharacterEllipsis"
-                 ToolTip="{Binding TargetsSource}"
-                 Text="{Binding TargetsSource}" />
-      <TextBlock Margin="0,0,0,6"
-                 TextWrapping="Wrap"
-                 Visibility="{Binding HasTargetsHiddenNote, Converter={StaticResource BooleanToVisibility}}"
-                 Text="{Binding TargetsHiddenNote}" />
+                 Text="{Binding Title}" />
+      <TextBlock Margin="0,2,0,0"
+                 Style="{StaticResource SecondaryText}"
+                 TextTrimming="CharacterEllipsis"
+                 ToolTip="{Binding SubtitleToolTip}"
+                 Text="{Binding Subtitle}" />
 
-      <ScrollViewer MaxHeight="300"
-                    Style="{DynamicResource {x:Static styles:VsResourceKeys.ScrollViewerStyleKey}}"
-                    VerticalScrollBarVisibility="Auto"
-                    HorizontalScrollBarVisibility="Disabled">
-        <ItemsControl ItemsSource="{Binding Targets}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Border Margin="0,0,0,4"
-                      Padding="8,6"
-                      BorderThickness="1"
-                      Cursor="Hand">
-                <!-- The RadioButton handles clicks on itself, this handles the rest of the card -->
-                <Border.InputBindings>
-                  <MouseBinding MouseAction="LeftClick"
-                                Command="{Binding SelectCommand}" />
-                </Border.InputBindings>
-                <Border.Style>
-                  <Style TargetType="Border">
-                    <!-- A Background (even Transparent) so the whole card can be clicked -->
-                    <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="BorderBrush" Value="{DynamicResource {x:Static colors:ThemedDialogColors.ListBoxBorderBrushKey}}" />
-                    <Style.Triggers>
-                      <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource {x:Static colors:ThemedDialogColors.ListItemMouseOverBrushKey}}" />
-                      </Trigger>
-                      <!-- After IsMouseOver, so the selected card keeps its look under the mouse -->
-                      <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource {x:Static colors:ThemedDialogColors.SelectedItemInactiveBrushKey}}" />
-                        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static colors:ThemedDialogColors.SelectedItemActiveBrushKey}}" />
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </Border.Style>
-                <RadioButton GroupName="PublishTarget"
-                             Style="{DynamicResource {x:Static styles:VsResourceKeys.ThemedDialogRadioButtonStyleKey}}"
-                             IsChecked="{Binding IsSelected}"
-                             HorizontalContentAlignment="Stretch"
-                             VerticalContentAlignment="Top">
-                  <StackPanel Margin="4,0,0,0">
-                    <TextBlock FontWeight="SemiBold"
-                               Text="{Binding Label}" />
-                    <TextBlock Margin="0,2,0,0"
-                               TextWrapping="Wrap"
-                               Text="{Binding Destinations}" />
-                    <TextBlock Margin="0,2,0,0"
-                               Opacity="0.7"
-                               TextWrapping="Wrap"
-                               Text="{Binding Notes}" />
-                    <Grid Margin="0,4,0,0"
-                          Visibility="{Binding HasWarning, Converter={StaticResource BooleanToVisibility}}">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <vs:Image Grid.Column="0"
-                                Width="16"
-                                Height="16"
-                                Margin="0,0,6,0"
-                                VerticalAlignment="Top"
-                                Source="KnownMonikers.StatusWarning" />
-                      <TextBlock Grid.Column="1"
-                                 FontWeight="SemiBold"
+      <!-- The Build File's Projects (Publish TrakHound Packages...) -->
+      <StackPanel Margin="0,12,0,0"
+                  Visibility="{Binding ShowProjects, Converter={StaticResource BooleanToVisibility}}">
+        <TextBlock Style="{StaticResource SectionHeading}"
+                   Text="Projects" />
+
+        <Border BorderThickness="1"
+                Background="{DynamicResource {x:Static colors:ThemedDialogColors.ListBoxBrushKey}}"
+                BorderBrush="{DynamicResource {x:Static colors:ThemedDialogColors.ListBoxBorderBrushKey}}">
+          <ScrollViewer MaxHeight="260"
+                        Style="{DynamicResource {x:Static styles:VsResourceKeys.ScrollViewerStyleKey}}"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl Margin="6,3"
+                          ItemsSource="{Binding Projects}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <CheckBox Margin="0,3"
+                            Style="{DynamicResource {x:Static styles:VsResourceKeys.ThemedDialogCheckBoxStyleKey}}"
+                            Foreground="{DynamicResource {x:Static colors:ThemedDialogColors.ListBoxTextBrushKey}}"
+                            IsChecked="{Binding IsSelected}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock Margin="8,0,0,0"
+                                 Style="{StaticResource SecondaryText}"
+                                 Text="{Binding Note}" />
+                    </StackPanel>
+                  </CheckBox>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+
+        <Grid Margin="0,6,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Button Grid.Column="0"
+                  MinWidth="80"
+                  Style="{DynamicResource {x:Static styles:VsResourceKeys.ThemedDialogButtonStyleKey}}"
+                  Content="Select All"
+                  Command="{Binding SelectAllCommand}" />
+          <Button Grid.Column="1"
+                  MinWidth="80"
+                  Margin="6,0,0,0"
+                  Style="{DynamicResource {x:Static styles:VsResourceKeys.ThemedDialogButtonStyleKey}}"
+                  Content="Select None"
+                  Command="{Binding SelectNoneCommand}" />
+          <TextBlock Grid.Column="2"
+                     HorizontalAlignment="Right"
+                     VerticalAlignment="Center"
+                     Style="{StaticResource SecondaryText}"
+                     Text="{Binding SelectionSummary}" />
+        </Grid>
+      </StackPanel>
+
+      <!-- The Publish Targets (two or more) : a card for each, clicking anywhere on it selects it -->
+      <StackPanel Margin="0,12,0,0"
+                  Visibility="{Binding ShowTargets, Converter={StaticResource BooleanToVisibility}}">
+        <TextBlock Style="{StaticResource SectionHeading}"
+                   Margin="0"
+                   Text="Publish Target" />
+        <TextBlock Margin="0,2,0,6"
+                   Style="{StaticResource SecondaryText}"
+                   TextTrimming="CharacterEllipsis"
+                   ToolTip="{Binding TargetsSourceToolTip}"
+                   Text="{Binding TargetsSource}" />
+        <TextBlock Margin="0,0,0,6"
+                   TextWrapping="Wrap"
+                   Visibility="{Binding HasTargetsHiddenNote, Converter={StaticResource BooleanToVisibility}}"
+                   Text="{Binding TargetsHiddenNote}" />
+
+        <ScrollViewer MaxHeight="300"
+                      Style="{DynamicResource {x:Static styles:VsResourceKeys.ScrollViewerStyleKey}}"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Targets}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Margin="0,0,0,6"
+                        Padding="8,6"
+                        BorderThickness="1"
+                        Cursor="Hand">
+                  <!-- The RadioButton handles clicks on itself, this handles the rest of the card -->
+                  <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftClick"
+                                  Command="{Binding SelectCommand}" />
+                  </Border.InputBindings>
+                  <Border.Style>
+                    <Style TargetType="Border">
+                      <!-- A Background (even Transparent) so the whole card can be clicked -->
+                      <Setter Property="Background" Value="Transparent" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource {x:Static colors:ThemedDialogColors.ListBoxBorderBrushKey}}" />
+                      <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter Property="Background" Value="{DynamicResource {x:Static colors:ThemedDialogColors.ListItemMouseOverBrushKey}}" />
+                        </Trigger>
+                        <!-- After IsMouseOver, so the selected card keeps its look under the mouse -->
+                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                          <Setter Property="Background" Value="{DynamicResource {x:Static colors:ThemedDialogColors.SelectedItemInactiveBrushKey}}" />
+                          <Setter Property="BorderBrush" Value="{DynamicResource {x:Static colors:ThemedDialogColors.SelectedItemActiveBrushKey}}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <RadioButton GroupName="PublishTarget"
+                               Style="{DynamicResource {x:Static styles:VsResourceKeys.ThemedDialogRadioButtonStyleKey}}"
+                               IsChecked="{Binding IsSelected}"
+                               HorizontalContentAlignment="Stretch"
+                               VerticalContentAlignment="Top">
+                    <StackPanel Margin="4,0,0,0">
+                      <TextBlock FontWeight="SemiBold"
+                                 Text="{Binding Label}" />
+                      <TextBlock Margin="0,2,0,0"
                                  TextWrapping="Wrap"
-                                 Text="{Binding Warning}" />
-                    </Grid>
-                  </StackPanel>
-                </RadioButton>
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
-    </StackPanel>
+                                 Text="{Binding Destinations}" />
+                      <TextBlock Margin="0,2,0,0"
+                                 Style="{StaticResource SecondaryText}"
+                                 TextWrapping="Wrap"
+                                 Text="{Binding Notes}" />
+                      <Grid Margin="0,4,0,0"
+                            Visibility="{Binding HasWarning, Converter={StaticResource BooleanToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <vs:Image Grid.Column="0"
+                                  Width="16"
+                                  Height="16"
+                                  Margin="0,0,6,0"
+                                  VerticalAlignment="Top"
+                                  Source="KnownMonikers.StatusWarning" />
+                        <TextBlock Grid.Column="1"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding Warning}" />
+                      </Grid>
+                    </StackPanel>
+                  </RadioButton>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
 
-    <!-- Why there is no Target to choose (Publish TrakHound Packages...) -->
-    <TextBlock Grid.Row="4"
-               Margin="10,4,10,10"
-               Opacity="0.7"
-               TextWrapping="Wrap"
-               Text="{Binding TargetsNote}" />
+      <!-- Why there is no Target to choose (Publish TrakHound Packages...) -->
+      <TextBlock Margin="0,12,0,0"
+                 Style="{StaticResource SecondaryText}"
+                 TextWrapping="Wrap"
+                 Visibility="{Binding HasTargetsNote, Converter={StaticResource BooleanToVisibility}}"
+                 Text="{Binding TargetsNote}" />
+    </StackPanel>
   </Grid>
 </DataTemplate>
