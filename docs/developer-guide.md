@@ -27,7 +27,7 @@ Oct 20, 2026 · Patrick Ritchie
     - 3.3 What your code receives
 4. Package types
     - 4.1 Api
-    - 4.2 App
+    - 4.2 App (with App styles and Starter templates)
     - 4.3 Function
     - 4.4 Worker
     - 4.5 Service
@@ -490,7 +490,71 @@ Apps are Blazor Server pages. Each page is a Razor component with `@page`, usual
 
 #### App styles
 
-Style an App with the `--th-*` CSS variables. They follow the user's Light or Dark Theme, on an Instance and in the debug host. The Admin interface's own variables (`--accent`, `--panelBackground` and the others) are internal and can change, so don't use them in an App.
+The App styles give an App a finished look without writing CSS: layouts and classes for dashboards, wall displays and touch panels, and themes for their colors. They're plain CSS, so they work the same in a Blazor, React or plain HTML App. An App has them in its `wwwroot/th` folder:
+
+| File | What it is |
+| --- | --- |
+| `wwwroot/th/th-app.css` | The layouts and classes (`th-dashboard`, `th-tile`, `th-value`, `th-table`, `th-button` and the others) |
+| `wwwroot/th/themes/<name>/theme.css` | The App's theme: its colors for Light and Dark |
+| `wwwroot/app.css` | The App's own CSS (from the template), for its changes to the App styles |
+
+##### Where to start
+
+| You want | Start with |
+| --- | --- |
+| An App for a common shop-floor job (a dashboard, a wall board, an operator screen) | A starter template, ex. `dotnet new trakhound.app.oee` (Starter templates, below) |
+| Your own App, with a layout and starter pages to build on | `dotnet new trakhound.app --layout dashboard --theme standard` (section 2.2) |
+| The App styles in an App you already have | `th theme add standard` in the App's project folder (Updating them, below), then put `class="th-app"` on the root element in `Layout.razor` |
+
+##### Layouts
+
+Put `class="th-app"` on the App's root element (in `Layout.razor`), and one layout inside it:
+
+| Layout | For | `--layout` |
+| --- | --- | --- |
+| `th-dashboard` | A page of sections: a header, tiles, panels and tables | `dashboard` |
+| `th-sidebar-layout` | Navigation on the left (`th-sidebar`, `th-nav-item` links) and the page on the right (`th-main`). The sidebar moves to the top on narrow screens | `sidebar` |
+| `th-kiosk` | A wall display or andon board read from across the floor: fills the screen, and text and values grow with its width | `kiosk` |
+| `th-operator` | A touch panel at a machine: larger text, and buttons and inputs at least `--th-touch-size` high | `operator` |
+
+##### Classes
+
+Build pages from the classes in `th-app.css` instead of writing CSS. A tile with a machine state:
+
+```razor
+<div class="th-dashboard">
+    <div class="th-tiles">
+        <div class="th-tile th-status-alarm">
+            <div class="th-label">Spindle Load</div>
+            <div class="th-value">97<span class="th-unit">%</span></div>
+            <span class="th-state th-status-alarm">Alarm</span>
+        </div>
+    </div>
+</div>
+```
+
+- **Page:** `th-header` (with `th-title`, `th-subtitle` and `th-header-tools`), `th-heading`, `th-panel`, `th-row`, `th-stack`, `th-message`.
+- **Values:** `th-tiles` and `th-tile`, `th-label`, `th-value`, `th-unit`, `th-detail`, `th-pairs`, `th-trend`.
+- **Tables and forms:** `th-table` (`th-table-framed`, `th-numeric`), `th-form`, `th-field`, `th-button` (`th-button-primary`).
+- **Shop floor:** `th-state` with a `th-status-running`, `-idle`, `-warning`, `-alarm` or `-offline` class, `th-state-tile`, `th-count-target` with a `<progress class="th-progress">`, `th-timer`, `th-reason-picker`, `th-steps`, `th-sparkline`.
+
+The `AGENTS.md` in an App made from the templates describes each class, so an AI coding tool uses them too. `th-app.css` has a comment on each.
+
+##### Themes
+
+An App has one theme, in `wwwroot/th/themes`:
+
+| Theme | For | Colors |
+| --- | --- | --- |
+| `standard` | Most Apps. The default | The Admin interface's colors, so the App looks like part of the Instance |
+| `hmi` | Operator screens and machine status | Mostly gray, with color kept for warnings and alarms (ideas from ISA-101), so an abnormal state stands out |
+| `kiosk` | Wall displays and andon boards | Dark and high contrast in both Light and Dark, with larger text |
+
+Without a theme (`--theme none`), an App uses the colors the Instance sets. To switch, run `th theme add <name>` and `th theme remove <old name>`: every `.css` file in `wwwroot` is linked into the App's pages, so two themes would both apply.
+
+##### Variables
+
+Style an App's own elements with the `--th-*` CSS variables. They follow the user's Light or Dark Theme, on an Instance and in the debug host. The Admin interface's own variables (`--accent`, `--panelBackground` and the others) are internal and can change, so don't use them in an App.
 
 ```css
 .order-card {
@@ -521,19 +585,30 @@ Style an App with the `--th-*` CSS variables. They follow the user's Light or Da
 | `--th-radius` | Corner radius |
 | `--th-touch-size` | The smallest height for a button or input on a touch screen |
 
-To change the colors for one App, set the variables on the App's root element, never on `:root` (the App is shown inside the Instance's page). `<html>` has `data-th-mode="light"` or `"dark"`, so you can set each mode:
+To change the colors for one App, set the variables on its root element in `wwwroot/app.css`, never on `:root` (the App is shown inside the Instance's page). `<html>` has `data-th-mode="light"` or `"dark"`, so you can set each mode:
 
 ```css
-.my-app {
+.th-app {
     --th-primary: #0a6ebd;
 }
 
-[data-th-mode="dark"] .my-app {
+[data-th-mode="dark"] .th-app {
     --th-primary: #4da3e6;
 }
 ```
 
-The layouts, classes and themes that use these variables (`th-app.css` and a theme, in `wwwroot/th`) come with Apps made from the `trakhound.app` template (section 2.2, `--layout` and `--theme`); the template's `AGENTS.md` lists the classes. Don't edit the files in `wwwroot/th`. Update them, or add them to an App that doesn't have them, with the TrakHound CLI (an App uses one theme):
+A rule like this always wins over the theme, whichever file loads first: the App styles and themes set their variables with no specificity (inside `:where()`).
+
+##### Rules
+
+- Don't edit the files in `wwwroot/th`: `th theme update` replaces them. Put the App's changes in `wwwroot/app.css`.
+- Every `.css` file in `wwwroot` (and its folders) is linked into the App's pages, in no set order, so one file must not depend on another loading first.
+- Use a class before writing CSS. When a page needs its own CSS, use the `--th-*` variables in it, so it follows Light and Dark and the theme.
+- Show a state's name next to its color (`th-state` does): some people can't tell the colors apart, and the HMI theme shows normal states in gray.
+
+##### Updating them
+
+The App styles get new versions (the version is in each file's first comment). Update an App's copies, or add them to an App that doesn't have them, with the TrakHound CLI in the App's project folder:
 
 ```
 th theme list
@@ -542,7 +617,37 @@ th theme remove standard
 th theme update
 ```
 
-`th theme` gets them from `https://www.trakhound.com/app-styles` (or the `appStylesSource` setting, or `--source`). For an App that isn't a .NET project (ex. React), download the zip listed there and unzip it into the App's `wwwroot`.
+`th theme update` updates `th-app.css` and the App's theme together. It won't replace a file that was changed in the App (put changes in `wwwroot/app.css` instead), unless you add `--force`. `th theme` gets the files from `https://www.trakhound.com/app-styles` (or the `appStylesSource` setting, or `--source` with a URL or a local folder); the CLI README describes the commands.
+
+##### Apps that aren't .NET projects
+
+For a React or plain HTML App, download the zip listed in `https://www.trakhound.com/app-styles/index.json` and unzip it into the App's `wwwroot` (it's laid out as `th/th-app.css` and `th/themes/...`). Link `th-app.css` and one theme from the App's page, and put `class="th-app"` on its root element. On an Instance, the page gets `data-th-mode` from the Instance; outside one, set it on `<html>` yourself for Dark.
+
+#### Starter templates
+
+A starter template creates a working App for one shop-floor job: its pages, layout, theme and example data, ready to connect to real data. Each one is an App like `trakhound.app` creates (the same files, options and `AGENTS.md`), plus its own pages and data classes:
+
+```
+dotnet new trakhound.app.downtime -n Contoso.Downtime
+```
+
+| Kind | Starters |
+| --- | --- |
+| Dashboards | `production` (production data), `telemetry` (machine telemetry), `oee`, `tool-life` |
+| Wall displays | `line-status` (assembly line status), `andon` (an andon board, with a call panel for stations) |
+| Operator screens | `parts-counter`, `timer` (operation timer), `work-instructions`, `downtime` (downtime reasons), `quality-checks`, `scrap` (scrap and rework log), `checklists`, `job-queue` |
+| Sidebar Apps | `tag-monitor` (a read-only PLC tag monitor), `shift-handoff`, `maintenance` (maintenance requests), `alarms` (alarm history) |
+
+Each short name starts with `trakhound.app.` (ex. `trakhound.app.oee`). The [starter templates page](../templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) describes each one, with its layout and default theme.
+
+To connect a starter to real data:
+
+1. Find its data interface in `Data/` (ex. `IDowntimeData`) and the example class that implements it (ex. `ExampleDowntimeData`). The example classes make up data, and the ones that save keep it in memory, so it's lost when the App restarts.
+2. Write a class that implements the interface and reads or saves the data through `Client` (ex. `Client.Services.TimeSeries` for machine data, `Client.Services.Tables` for records people enter, or another Api with `Client.Api.GetJson<T>`).
+3. Create it in the `...Source` class next to the interface (ex. `DowntimeDataSource.Instance`). The pages don't change.
+4. List what the App calls in its `README.md`, so an administrator can allow it when the package is in a Zone (section 5, Zones).
+
+The operator screens read the machine they're for from the App's `machine` parameter, and the andon call panel its `station` parameter: give each panel its own configuration (section 3.2), or set `parameters` in `trakhound.debug.json` for the debug host.
 
 ### 4.3 Function
 

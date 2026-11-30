@@ -184,6 +184,8 @@ Then create a new package from one of the templates:
 | Identity | `dotnet new trakhound.identity` |
 | Host (runs an Api, Worker or Function standalone) | `dotnet new trakhound.host` |
 
+There are also 18 starter Apps for shop-floor jobs (ex. `dotnet new trakhound.app.oee`, `trakhound.app.andon`, `trakhound.app.downtime`): working pages and example data to connect to your own data. New Apps are styled with the App styles in `styles/` (Developer Guide, section 4.2, App styles and Starter templates).
+
 Each template also creates an `AGENTS.md` (with a `CLAUDE.md` that imports it) telling AI coding tools how to build, run and write that kind of package. See [templates/TrakHound.DotNet.Templates](templates/TrakHound.DotNet.Templates/README.md) for details.
 
 ### Example Api
@@ -289,7 +291,8 @@ img/         The icon used by this README
 instances/   TrakHound.Instance – the host application and Admin interface
 libraries/   Core libraries shared by the Instance and packages
 modules/     First-party packages (APIs, Services, Functions, Workers, Identity)
-templates/   `dotnet new` project templates for creating new packages
+styles/      The App styles: plain CSS layouts, classes and themes for Apps (copied into Apps' wwwroot/th)
+templates/   `dotnet new` project templates for creating new packages, and starter Apps for shop-floor jobs
 tests/       xUnit test projects (the libraries, CLI, modules, the Instance, and conformance tests for every Table, Time Series and Message Queue Service), and k6 load tests in tests/load
 docs/        Installation, User and Developer guides (Markdown, with PDF copies)
 ```
