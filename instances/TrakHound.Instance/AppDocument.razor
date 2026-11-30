@@ -44,18 +44,23 @@
     <TrakHoundThemeOutlet />
 
     @* Applies the user's stored Theme before the first paint (TrakHoundTheme only reads it from storage after the Circuit connects,
-       so the App's default Theme would show until then) *@
+       so the App's default Theme would show until then), and sets data-th-mode on <html> for App themes (trakhound.js keeps it
+       in step after this) *@
     <script>
         (function () {
+            var link = document.getElementById('trakhound-theme');
+            if (!link) return;
             try {
-                var link = document.getElementById('trakhound-theme');
-                var key = link && link.getAttribute('data-theme-key');
+                var key = link.getAttribute('data-theme-key');
                 var value = key && localStorage.getItem(key);
-                if (!value) return;
-                try { value = JSON.parse(value); } catch (e) { }
-                var href = link.getAttribute('data-theme-' + String(value).toLowerCase());
-                if (href && link.getAttribute('href') !== href) link.setAttribute('href', href);
+                if (value) {
+                    try { value = JSON.parse(value); } catch (e) { }
+                    var href = link.getAttribute('data-theme-' + String(value).toLowerCase());
+                    if (href && link.getAttribute('href') !== href) link.setAttribute('href', href);
+                }
             } catch (e) { }
+            var dark = link.getAttribute('data-theme-dark');
+            document.documentElement.setAttribute('data-th-mode', dark && link.getAttribute('href') === dark ? 'dark' : 'light');
         })();
     </script>
 

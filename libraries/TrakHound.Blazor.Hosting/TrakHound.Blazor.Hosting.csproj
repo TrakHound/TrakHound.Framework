@@ -35,6 +35,7 @@
 	<ItemGroup>
 		<TrakHoundStylesheet Include="Styles\base.css" />
 		<TrakHoundStylesheet Include="Styles\colors.css" />
+		<TrakHoundStylesheet Include="Styles\contract.css" />
 		<TrakHoundStylesheet Include="Styles\buttons\command.css" />
 		<TrakHoundStylesheet Include="Styles\buttons\light.css" />
 		<TrakHoundStylesheet Include="Styles\buttons\link.css" />

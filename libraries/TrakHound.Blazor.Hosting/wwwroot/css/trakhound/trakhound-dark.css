@@ -218,4 +218,27 @@
     --statusWarning: #ffa94d;
     --statusError: #ff6b6b;
     --statusInformation: #4d9be6;
+    /* App styles contract (Styles/contract.css): the colors Apps and App themes use, mapped onto the colors above.
+       trakhound-light.css sets the same names */
+    --th-primary: var(--accent);
+    --th-primary-hover: var(--accentLight);
+    --th-on-primary: #fff;
+    --th-logo: var(--logoColor);
+    --th-background: var(--panelBackground);
+    --th-surface: var(--panelBackgroundMedium);
+    --th-surface-alt: var(--panelItemBackgroundLight);
+    --th-border: var(--borderColor);
+    --th-border-light: var(--borderColorLight);
+    --th-text: var(--textDark);
+    --th-text-muted: var(--textLight);
+    --th-link: var(--textLink);
+    --th-input-background: var(--inputBackground);
+    --th-input-border: var(--inputBorder);
+    --th-focus: var(--accentLight);
+    /* Machine states (brighter than in Light, so they stand out on the dark page) */
+    --th-status-running: var(--statusSuccess);
+    --th-status-idle: #fcc419;
+    --th-status-warning: var(--statusWarning);
+    --th-status-alarm: var(--statusError);
+    --th-status-offline: #7389a9;
 }

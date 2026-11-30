@@ -209,6 +209,29 @@ var TrakHoundIdleReload = (function () {
 })();
 
 
+// Keeps data-th-mode ("light" or "dark") on <html> in step with the Theme Stylesheet link (see TrakHoundTheme), so an App
+// theme can set its colors for each mode with plain CSS (Styles/contract.css). The link is watched rather than updated
+// from setStylesheet, because a render or the Instance's App document can also change it
+var TrakHoundThemeMode = (function () {
+
+    function sync() {
+        const link = document.getElementById('trakhound-theme');
+        if (!link) return;
+
+        const dark = link.getAttribute('data-theme-dark');
+        const mode = dark && link.getAttribute('href') === dark ? 'dark' : 'light';
+        if (document.documentElement.getAttribute('data-th-mode') !== mode) document.documentElement.setAttribute('data-th-mode', mode);
+    }
+
+    sync();
+    if (document.head && window.MutationObserver) {
+        new MutationObserver(sync).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+    }
+
+    return { sync: sync };
+})();
+
+
 // Returns null (instead of throwing) when the element isn't rendered, so a call made before (or after) the element
 // exists doesn't fail in Blazor
 function getElementById(id) {

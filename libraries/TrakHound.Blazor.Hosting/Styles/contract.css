@@ -1,0 +1,30 @@
+/*
+    App styles contract: the --th-* variables that Apps and App themes use (Developer Guide, section 4.2, App styles).
+    The Admin interface's own variables (--accent, --panelBackground, ...) are internal and can change; these can't
+    without a breaking change.
+
+    - The variables that don't change with Light and Dark are set here.
+    - The colors are set in trakhound-light.css and trakhound-dark.css (wwwroot/css/trakhound), mapped onto the
+      Admin interface's colors. Both files set the same --th-* names (a test checks this).
+    - <html> has data-th-mode="light" or "dark" (set by trakhound.js and, before the first paint, by the Instance's
+      App document), so an App theme can set its colors for each mode with plain CSS.
+    - An App theme sets these variables on .th-app (the App's root element), never on :root, so it can't restyle the
+      page around the App.
+
+    Class names reserved for the App styles (all start with th-; built in a later phase):
+    - Layouts: th-app, th-dashboard, th-sidebar-layout, th-kiosk, th-operator
+    - Content: th-tile, th-label, th-value, th-unit, th-trend, th-table, th-form, th-button
+    - Shop floor: th-state-tile, th-count-target, th-timer, th-reason-picker, th-steps
+    - States: th-status-running, th-status-idle, th-status-warning, th-status-alarm, th-status-offline
+*/
+
+:root {
+    /* Type */
+    --th-font: Roboto, 'Segoe UI', Arial, sans-serif;
+    --th-font-mono: Consolas, 'Cascadia Mono', 'Courier New', monospace;
+    --th-font-size: 0.875rem; /* 14px; rem-based so text follows the browser's font size setting */
+    /* Spacing and shape */
+    --th-space: 0.5rem; /* The spacing step: gaps and padding are multiples of it */
+    --th-radius: 6px;
+    --th-touch-size: 2.75rem; /* 44px: the smallest a button or input should be on a touch screen */
+}

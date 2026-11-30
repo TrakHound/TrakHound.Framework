@@ -486,6 +486,51 @@ Apps are Blazor Server pages. Each page is a Razor component with `@page`, usual
 - **Theme:** an App shows the Light Theme until a user picks one. To use Dark instead, add `".defaultTheme": "dark"` to `metadata` in `trakhound.package.json`. A theme button saves the choice with `TrakHoundThemeService.SetTheme`, using the Key from `TrakHoundThemeService.GetAppKey(AppId)`.
 - **Debugging:** `Program.cs`, `Debug.razor` and `DebugRoutes.razor` host the App locally; run it with `dotnet run` (`http://localhost:5092`). They are left out of the package. They use components from `TrakHound.Debug.Apps`, so they follow the Instance when it changes: `TrakHoundDebugHead` and `TrakHoundDebugScripts` load the Instance's stylesheets, Theme and scripts, and `TrakHoundDebugApp` gives pages what the Instance cascades (`Client`, `Volume`, `Variables`, `Logger` and the `parameters` in `trakhound.debug.json`). `Logger` entries are printed to the console, and an exception on a page is shown with its stack trace.
 
+#### App styles
+
+Style an App with the `--th-*` CSS variables. They follow the user's Light or Dark Theme, on an Instance and in the debug host. The Admin interface's own variables (`--accent`, `--panelBackground` and the others) are internal and can change, so don't use them in an App.
+
+```css
+.order-card {
+    background: var(--th-surface);
+    border: 1px solid var(--th-border);
+    border-radius: var(--th-radius);
+    padding: calc(var(--th-space) * 2);
+    color: var(--th-text);
+}
+```
+
+| Variable | What it's for |
+| --- | --- |
+| `--th-primary`, `--th-primary-hover` | The main color: primary buttons, selected items, highlights |
+| `--th-on-primary` | Text and icons on `--th-primary` |
+| `--th-logo` | A logo shown on the page background |
+| `--th-background` | The page behind the App's content |
+| `--th-surface` | Cards, panels and tables on the page |
+| `--th-surface-alt` | A second surface (ex. a header row or a selected item) |
+| `--th-border`, `--th-border-light` | Borders and dividers |
+| `--th-text`, `--th-text-muted` | Text, and secondary text such as labels and units |
+| `--th-link` | Links |
+| `--th-input-background`, `--th-input-border` | Text boxes and other inputs |
+| `--th-focus` | The outline of the focused element |
+| `--th-status-running`, `--th-status-idle`, `--th-status-warning`, `--th-status-alarm`, `--th-status-offline` | Machine states. Show the state's name too, not only its color |
+| `--th-font`, `--th-font-mono`, `--th-font-size` | Fonts and the base text size |
+| `--th-space` | The spacing step: use multiples of it for gaps and padding |
+| `--th-radius` | Corner radius |
+| `--th-touch-size` | The smallest height for a button or input on a touch screen |
+
+To change the colors for one App, set the variables on the App's root element, never on `:root` (the App is shown inside the Instance's page). `<html>` has `data-th-mode="light"` or `"dark"`, so you can set each mode:
+
+```css
+.my-app {
+    --th-primary: #0a6ebd;
+}
+
+[data-th-mode="dark"] .my-app {
+    --th-primary: #4da3e6;
+}
+```
+
 ### 4.3 Function
 
 Derive from `TrakHoundFunction` (namespace `TrakHound.Functions`) and override `OnRun`. The function receives string parameters and returns a response:
