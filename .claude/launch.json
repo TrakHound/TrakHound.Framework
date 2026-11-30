@@ -66,6 +66,17 @@
       },
       "port": 49790,
       "autoPort": false
+    },
+    {
+      "name": "example-react-app-debug",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [ "run", "--no-launch-profile", "--project", "TrakHound.Example.ReactApp.csproj", "--urls", "http://localhost:5093" ],
+      "cwd": "examples/TrakHound.Example.ReactApp",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "port": 5093,
+      "autoPort": false
     }
   ]
 }

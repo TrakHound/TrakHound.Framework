@@ -1,0 +1,4 @@
+# Built from react/ (npm run build)
+wwwroot/js/react-app.mjs
+wwwroot/css/react-app.css
+react/node_modules/

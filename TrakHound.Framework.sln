@@ -148,6 +148,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrakHound.Example.MqttToTim
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrakHound.Memory.Service.Tests", "tests\TrakHound.Memory.Service.Tests\TrakHound.Memory.Service.Tests.csproj", "{88113292-AE84-4C69-9130-4B4B5433A468}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrakHound.Example.ReactApp", "examples\TrakHound.Example.ReactApp\TrakHound.Example.ReactApp.csproj", "{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -950,6 +952,18 @@ Global
 		{88113292-AE84-4C69-9130-4B4B5433A468}.Release|x64.Build.0 = Release|Any CPU
 		{88113292-AE84-4C69-9130-4B4B5433A468}.Release|x86.ActiveCfg = Release|Any CPU
 		{88113292-AE84-4C69-9130-4B4B5433A468}.Release|x86.Build.0 = Release|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Debug|x64.Build.0 = Debug|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Debug|x86.Build.0 = Debug|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Release|x64.ActiveCfg = Release|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Release|x64.Build.0 = Release|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Release|x86.ActiveCfg = Release|Any CPU
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1012,6 +1026,7 @@ Global
 		{C888FE82-B8EF-45F1-AC86-49D7990109C7} = {74B62026-8DFB-4069-AAE7-88E1ACDC65F7}
 		{1AD1D88E-1090-4345-BE99-D5F5A6247721} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{88113292-AE84-4C69-9130-4B4B5433A468} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{EE0F90BD-089A-430B-8AA7-E2FD8859F8C3} = {74B62026-8DFB-4069-AAE7-88E1ACDC65F7}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {51980780-138C-4D15-B14D-54E962AA76AD}

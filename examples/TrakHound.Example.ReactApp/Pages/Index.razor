@@ -1,0 +1,145 @@
+@page "/{*path}"
+@inherits TrakHoundComponentBase
+@using TrakHound.Apps
+
+@*
+    The only Blazor page: it hosts the React App (react/, built into wwwroot/js/react-app.mjs) for every path in the App.
+    Blazor stays the router, so each navigation (a link click or host.navigate in React) is a page view in App Metrics,
+    and the page keeps the App Connection (Identify, Messages and reloads after an App update) like any other App.
+*@
+
+<PageTitle>TrakHound React Example</PageTitle>
+
+@* Blazor never renders anything inside this element, so React owns it *@
+<div class="react-host" @ref="_element"></div>
+
+@code {
+
+    private const string DefaultApiRoute = "example/api";
+
+    private ElementReference _element;
+    private IJSObjectReference _module;
+    private DotNetObjectReference<Index> _reference;
+    private string _apiRoute;
+    private bool _disposed;
+
+
+    [Inject]
+    private IJSRuntime JS { get; set; }
+
+    /// <summary>
+    /// The path in the App (ex. "summary"), which picks the React page
+    /// </summary>
+    [Parameter]
+    public string Path { get; set; }
+
+    /// <summary>
+    /// Set by the Instance (null in the debug host)
+    /// </summary>
+    [CascadingParameter(Name = "AppActivity")]
+    public ITrakHoundAppActivity AppActivity { get; set; }
+
+
+    protected override void OnInitialized()
+    {
+        // The "apiRoute" Parameter in the App's Configuration, for when the Api was added at a different Route
+        _apiRoute = GetParameter("apiRoute");
+        if (string.IsNullOrEmpty(_apiRoute)) _apiRoute = DefaultApiRoute;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // A navigation inside the App reuses this page, so React is given the new path
+        if (_module != null)
+        {
+            try
+            {
+                await _module.InvokeVoidAsync("update", _element, GetState());
+            }
+            catch (JSDisconnectedException) { }
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                // An ES module in the App's Package files. GetLocation is relative to the Instance's root (or the debug host's),
+                // and import needs an absolute URL
+                var url = Navigation.ToAbsoluteUri(GetLocation("js/react-app.mjs")).ToString();
+                var module = await JS.InvokeAsync<IJSObjectReference>("import", url);
+                _reference = DotNetObjectReference.Create(this);
+                await module.InvokeVoidAsync("mount", _element, _reference, GetState());
+                _module = module;
+
+                if (_disposed) await Unmount();
+            }
+            catch (JSDisconnectedException) { }
+        }
+    }
+
+    public override void Dispose()
+    {
+        _disposed = true;
+        _ = Unmount();
+        base.Dispose();
+    }
+
+    private async Task Unmount()
+    {
+        var module = _module;
+        _module = null;
+        if (module == null) return;
+
+        try
+        {
+            await module.InvokeVoidAsync("unmount", _element);
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        finally
+        {
+            _reference?.Dispose();
+        }
+    }
+
+    private object GetState() => new
+    {
+        basePath = GetPath(""),
+        path = Path?.Trim('/') ?? ""
+    };
+
+
+    /// <summary>
+    /// GETs a path of the Example Api through the Client, as the signed-in user. Only paths under the Api's route are allowed
+    /// </summary>
+    [JSInvokable]
+    public async Task<ApiResult> GetApi(string path, Dictionary<string, string> query)
+    {
+        if (string.IsNullOrEmpty(path) || path.Contains("..") || path.Contains("://") || path.StartsWith('/'))
+        {
+            return new ApiResult(400, "Invalid path");
+        }
+
+        try
+        {
+            var response = await Client.Api.Get(Url.Combine(_apiRoute, path), query);
+            return new ApiResult(response.StatusCode, response.GetContentUtf8String());
+        }
+        catch (Exception ex)
+        {
+            return new ApiResult(500, $"Unable to read from {_apiRoute} : {ex.Message}");
+        }
+    }
+
+    [JSInvokable]
+    public void SetUnsavedChanges(bool hasUnsavedChanges)
+    {
+        AppActivity?.SetUnsavedChanges(hasUnsavedChanges);
+    }
+
+
+    public record ApiResult(int StatusCode, string Content);
+}

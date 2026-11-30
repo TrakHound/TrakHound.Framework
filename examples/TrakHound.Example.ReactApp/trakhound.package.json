@@ -1,0 +1,19 @@
+{
+  "id": "TrakHound.Example.ReactApp",
+  "category": "app",
+  "version": "0.1",
+  "metadata": {
+    "publisher": "TrakHound Inc.",
+    "description": "Example App written in React that shows the readings served by TrakHound.Example.Api. Installs the Example Api, Function and Worker",
+    "repository": "https://github.com/TrakHound/TrakHound.Framework",
+    "repositoryDirectory": "examples/TrakHound.Example.ReactApp",
+    ".image": "https://static.trakhound.com/brand/icon/trakhound-icon-background.svg",
+    ".defaultName": "React Example",
+    ".defaultRoute": "example-react"
+  },
+  "dependencies": [
+    { "id": "TrakHound.Example.Api", "version": "0.*" },
+    { "id": "TrakHound.Example.Function", "version": "0.*" },
+    { "id": "TrakHound.Example.Worker", "version": "0.*" }
+  ]
+}

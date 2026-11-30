@@ -319,6 +319,7 @@ namespace TrakHound
                 {".mk3d", "video/x-matroska-3d"},
                 {".mka", "audio/x-matroska"},
                 {".mkv", "video/x-matroska"},
+                {".mjs", "application/javascript"},
                 {".mmf", "application/x-smaf"},
                 {".mno", "text/xml"},
                 {".mny", "application/x-msmoney"},

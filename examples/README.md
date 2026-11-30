@@ -8,6 +8,7 @@ Example packages that work together, so a new Instance has something running to 
 | [TrakHound.Example.Function](TrakHound.Example.Function) | function | A Function with a described input Parameter that summarizes the readings and returns the result as Response Parameters |
 | [TrakHound.Example.Api](TrakHound.Example.Api) | api | Described endpoints (marked as MCP Tools), a stream, running a Function through the Client, and Variables |
 | [TrakHound.Example.App](TrakHound.Example.App) | app | A Blazor page that calls the Api through the Client and refreshes on a timer |
+| [TrakHound.Example.ReactApp](TrakHound.Example.ReactApp) | app | The same readings in an App written in React, hosted by one Blazor page that keeps App Connections and Metrics working |
 
 ```
 Worker ──writes──> Volume "trakhound.example" <──reads── Api <──Client.Api── App
@@ -50,6 +51,10 @@ th packages build examples
 ```
 
 builds each project in `trakhound.build.json` and publishes it to the Publish Target in the nearest `trakhound.package.publish.json`. Each example's version is the prefix in its `trakhound.package.json` (`0.1`) plus the git height, like the modules. To only build a package file, run `th packages dotnet --output ./out` in a project directory.
+
+## React
+
+[TrakHound.Example.ReactApp](TrakHound.Example.ReactApp) shows the same readings as the App, written in React. It depends on the same three packages, so installing it sets them up too (its route is `example-react`). Building it needs Node.js: the project builds the React code with Vite before the .NET build. Its README explains how the Blazor host page, routing and App Metrics fit together.
 
 ## MQTT to Time Series
 
