@@ -10,13 +10,14 @@ namespace TrakHound.CLI
     /// CLI Configuration. Values are read (lowest to highest priority) from:
     /// 1. cli.config.yaml in the application directory
     /// 2. cli.config.yaml in the user directory (~/.trakhound/cli.config.yaml)
-    /// 3. Environment Variables (TRAKHOUND_PACKAGE_SERVER, TRAKHOUND_ORGANIZATION, TRAKHOUND_API_TOKEN, TRAKHOUND_DOTNET_SDK)
+    /// 3. Environment Variables (TRAKHOUND_PACKAGE_SERVER, TRAKHOUND_ORGANIZATION, TRAKHOUND_API_TOKEN, TRAKHOUND_DOTNET_SDK, TRAKHOUND_APP_STYLES_SOURCE)
     /// </summary>
     public class TrakHoundCliConfiguration
     {
         public const string Filename = "cli.config.yaml";
         public const string DefaultPackageServer = "https://packages.trakhound.com";
         public const string DefaultOrganization = "TrakHound";
+        public const string DefaultAppStylesSource = "https://www.trakhound.com/app-styles";
 
         public static TrakHoundCliConfiguration Instance { get; private set; } = new TrakHoundCliConfiguration();
 
@@ -28,6 +29,11 @@ namespace TrakHound.CLI
         public string Organization { get; set; }
 
         public string ApiToken { get; set; }
+
+        /// <summary>
+        /// Where th theme gets the App styles: a URL or a local folder with an index.json (as th theme pack writes it)
+        /// </summary>
+        public string AppStylesSource { get; set; }
 
 
         public static string ApplicationConfigurationPath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Filename);
@@ -45,7 +51,8 @@ namespace TrakHound.CLI
                 PackageServer = Environment.GetEnvironmentVariable("TRAKHOUND_PACKAGE_SERVER"),
                 Organization = Environment.GetEnvironmentVariable("TRAKHOUND_ORGANIZATION"),
                 ApiToken = Environment.GetEnvironmentVariable("TRAKHOUND_API_TOKEN"),
-                DotnetSdkLocation = Environment.GetEnvironmentVariable("TRAKHOUND_DOTNET_SDK")
+                DotnetSdkLocation = Environment.GetEnvironmentVariable("TRAKHOUND_DOTNET_SDK"),
+                AppStylesSource = Environment.GetEnvironmentVariable("TRAKHOUND_APP_STYLES_SOURCE")
             });
 
             Instance = configuration;
@@ -59,6 +66,7 @@ namespace TrakHound.CLI
                 if (!string.IsNullOrEmpty(configuration.PackageServer)) PackageServer = configuration.PackageServer;
                 if (!string.IsNullOrEmpty(configuration.Organization)) Organization = configuration.Organization;
                 if (!string.IsNullOrEmpty(configuration.ApiToken)) ApiToken = configuration.ApiToken;
+                if (!string.IsNullOrEmpty(configuration.AppStylesSource)) AppStylesSource = configuration.AppStylesSource;
             }
         }
 

@@ -94,7 +94,8 @@ For a tile with several readings, put the main one in `th-value` and the rest in
 
 Rules:
 
-- Don't edit the files in `wwwroot/th` (they're replaced when the App styles are updated). Put changes in `wwwroot/app.css`.
+- Don't edit the files in `wwwroot/th` (`th theme update` replaces them with newer versions). Put changes in `wwwroot/app.css`.
+- The App uses one theme, in `wwwroot/th/themes`. To switch it, run `th theme add <name>` and `th theme remove <old name>` (`th theme list` shows the themes: `standard`, `hmi`, `kiosk`).
 - Don't add CSS for something a class already does. When a page needs CSS of its own, put it in the page's `.razor.css` file or `wwwroot/app.css`, and use the `--th-*` variables (`--th-primary`, `--th-surface`, `--th-border`, `--th-text`, `--th-text-muted`, `--th-space`, `--th-radius` and the others in the Developer Guide, section 4.2, App styles) instead of fixed colors and sizes, so it follows Light and Dark.
 - To change the App's colors, set the `--th-*` variables on `.th-app` in `wwwroot/app.css` (and on `[data-th-mode="dark"] .th-app` for Dark). Never on `:root`: the App is shown inside the Instance's page.
 - Always show a state's name next to its color (some people can't tell the colors apart).

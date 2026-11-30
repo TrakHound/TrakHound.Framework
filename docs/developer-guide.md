@@ -533,6 +533,17 @@ To change the colors for one App, set the variables on the App's root element, n
 }
 ```
 
+The layouts, classes and themes that use these variables (`th-app.css` and a theme, in `wwwroot/th`) come with Apps made from the `trakhound.app` template (section 2.2, `--layout` and `--theme`); the template's `AGENTS.md` lists the classes. Don't edit the files in `wwwroot/th`. Update them, or add them to an App that doesn't have them, with the TrakHound CLI (an App uses one theme):
+
+```
+th theme list
+th theme add hmi
+th theme remove standard
+th theme update
+```
+
+`th theme` gets them from `https://www.trakhound.com/app-styles` (or the `appStylesSource` setting, or `--source`). For an App that isn't a .NET project (ex. React), download the zip listed there and unzip it into the App's `wwwroot`.
+
 ### 4.3 Function
 
 Derive from `TrakHoundFunction` (namespace `TrakHound.Functions`) and override `OnRun`. The function receives string parameters and returns a response:

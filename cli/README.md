@@ -66,6 +66,7 @@ Settings are read from the files below (later sources override earlier ones):
 | `organization` | `TRAKHOUND_ORGANIZATION` | The default Organization |
 | `apiToken` | `TRAKHOUND_API_TOKEN` | The API Token sent to the Package Server |
 | `dotnetSdkLocation` | `TRAKHOUND_DOTNET_SDK` | The directory containing the `dotnet` executable (if not on the PATH) |
+| `appStylesSource` | `TRAKHOUND_APP_STYLES_SOURCE` | Where the `theme` commands get the App styles: a URL or a local folder with an `index.json` (`https://www.trakhound.com/app-styles` if not set) |
 
 ## Packages Commands
 
@@ -257,6 +258,29 @@ The `dev` commands run a package project inside a local Instance while you work 
 ```
 th dev run ./Contoso.Hello --instance ./instance
 th dev clean ./Contoso.Hello --instance ./instance
+```
+
+## Theme Commands
+The `theme` commands add and update the App styles in an App: `th-app.css` (the layouts and classes) and its themes, in the App's `wwwroot/th` folder ([Developer Guide](../docs/developer-guide.md), section 4.2, App styles). New Apps from the `trakhound.app` template already have them.
+
+| Command | Description |
+|---|---|
+| `th theme list [--project] [--source]` | List the source's themes and versions, and the versions the App has |
+| `th theme add <name> [--project] [--source]` | Add a theme (and `th-app.css`, if the App doesn't have it) |
+| `th theme update [--project] [--source] [--force]` | Update `th-app.css` and the App's themes to the source's versions |
+| `th theme remove <name> [--project]` | Remove a theme from the App |
+| `th theme pack [path] --output <dir>` | Write `th-app.css`, the themes, `index.json` and a zip of them all from a styles folder (`styles/` in this repository), for hosting. The release build runs it |
+
+- `--project` is the App's project directory (with the `wwwroot` folder), default the current directory. `--source` is a URL or a local folder with an `index.json` (as `th theme pack` writes it); if it's not set, the `appStylesSource` setting is used.
+- Downloads are checked against the SHA-256 hashes in `index.json`.
+- `update` doesn't replace a file that was changed in the App (the same version with different content, ignoring line endings) or that is newer than the source's, and exits with an error; `--force` replaces it. Put an App's changes in `wwwroot/app.css`, not in `wwwroot/th`.
+- An App uses one theme: every `.css` file in `wwwroot` is linked into its pages, so `add` warns when the App has another one.
+
+### Example
+```
+th theme add hmi
+th theme remove standard
+th theme update
 ```
 
 ## Host Commands
