@@ -1,0 +1,150 @@
+@page "/checklists/{Id}"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>@(_checklist?.Name ?? Id) - UserPackageId</PageTitle>
+
+@* One checklist: Pass, Fail or N/A for each item, a note for each failure, then submit. Buttons are touch sized (th-operator).
+   Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">@(_checklist?.Name ?? Id)</h1>
+            <span class="th-subtitle">@_machine@(_checklist != null ? $" · {_checklist.Kind}" : "")</span>
+        </div>
+        <div class="th-header-tools">
+            <a class="th-button" href="@GetPath("")">All Checklists</a>
+        </div>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="th-message @(_messageIsError ? "th-status-alarm" : "th-status-running")">@_message</div>
+    }
+
+    @if (_checklist != null && !_submitted)
+    {
+        <ol class="th-steps">
+            @for (var i = 0; i < _checklist.Items.Count; i++)
+            {
+                var index = i;
+                var result = _results[index];
+                <li class="th-step @(result != null ? "th-step-done" : "")">
+                    <div class="th-stack">
+                        <span>@_checklist.Items[index]</span>
+                        <div class="th-row">
+                            <button class="th-button @(result == ItemResult.Pass ? "th-button-primary" : "")" @onclick="() => Set(index, ItemResult.Pass)">Pass</button>
+                            <button class="th-button @(result == ItemResult.Fail ? "th-button-primary" : "")" @onclick="() => Set(index, ItemResult.Fail)">Fail</button>
+                            <button class="th-button @(result == ItemResult.NotApplicable ? "th-button-primary" : "")" @onclick="() => Set(index, ItemResult.NotApplicable)">N/A</button>
+                        </div>
+                        @if (result == ItemResult.Fail)
+                        {
+                            <div class="th-field">
+                                <label for="note-@index">What's wrong (required)</label>
+                                <input id="note-@index" value="@_notes.GetValueOrDefault(index)" @oninput="e => _notes[index] = e.Value?.ToString()" />
+                            </div>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+
+        <div class="th-field">
+            <label for="by">Your name</label>
+            <input id="by" @bind="_by" @bind:event="oninput" />
+        </div>
+        <div class="th-row">
+            <button class="th-button th-button-primary" disabled="@(!CanSubmit)" @onclick="Submit">Submit</button>
+            <span class="th-muted">@_results.Count(o => o != null) of @_checklist.Items.Count answered</span>
+        </div>
+    }
+    else if (_submitted)
+    {
+        <div class="th-row">
+            <a class="th-button th-button-primary" href="@GetPath("")">Back to Checklists</a>
+        </div>
+    }
+    else if (_message == null)
+    {
+        <div class="th-message th-status-warning">No checklist with the ID @Id</div>
+    }
+
+</div>
+
+@code {
+
+    // The machine comes from the App's "machine" parameter (set in its Configuration, or "parameters" in trakhound.debug.json)
+    private const string DefaultMachine = "Machine 1";
+
+    [Parameter]
+    public string Id { get; set; }
+
+    private readonly IChecklistData _data = ChecklistDataSource.Instance;
+
+    private string _machine;
+    private Checklist _checklist;
+    private ItemResult?[] _results = Array.Empty<ItemResult?>();
+    private Dictionary<int, string> _notes = new Dictionary<int, string>();
+    private string _by;
+    private bool _submitted;
+    private string _message;
+    private bool _messageIsError;
+
+    // Every item answered, a note for every failure, and a name
+    private bool CanSubmit => _results.All(o => o != null)
+        && Enumerable.Range(0, _results.Length).Where(i => _results[i] == ItemResult.Fail).All(i => !string.IsNullOrWhiteSpace(_notes.GetValueOrDefault(i)))
+        && !string.IsNullOrWhiteSpace(_by);
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _machine = GetParameter("machine");
+        if (string.IsNullOrEmpty(_machine)) _machine = DefaultMachine;
+
+        try
+        {
+            _checklist = (await _data.GetChecklists()).FirstOrDefault(o => string.Equals(o.Id, Id, StringComparison.OrdinalIgnoreCase));
+            _results = new ItemResult?[_checklist?.Items.Count ?? 0];
+            _notes.Clear();
+            _submitted = false;
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the checklist : {ex.Message}", error: true);
+        }
+    }
+
+    private void Set(int index, ItemResult result)
+    {
+        _results[index] = result;
+        if (result != ItemResult.Fail) _notes.Remove(index);
+    }
+
+    private async Task Submit()
+    {
+        var notes = _notes.Where(o => _results[o.Key] == ItemResult.Fail).ToDictionary(o => o.Key, o => o.Value.Trim());
+        var run = new ChecklistRun(_checklist.Id, _checklist.Name, _machine, _by.Trim(), DateTime.Now, _results.Select(o => o.Value).ToList(), notes);
+
+        try
+        {
+            await _data.Submit(run);
+            var failed = run.Results.Count(o => o == ItemResult.Fail);
+            Show(failed > 0 ? $"Submitted with {failed} failed {(failed == 1 ? "item" : "items")}: tell your supervisor" : "Submitted: every item passed");
+            _messageIsError = failed > 0;
+            _submitted = true;
+        }
+        catch (Exception ex)
+        {
+            Show($"Not submitted : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

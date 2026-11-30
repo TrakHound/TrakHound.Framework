@@ -1,0 +1,147 @@
+@page "/top"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>Top Alarms - UserPackageId</PageTitle>
+
+@* The alarms that happen most, and the ones that cost the most time: the place to start fixing (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">Top Alarms</h1>
+        <span class="th-subtitle">@_period.Name · @(_machine ?? "all machines") · example data</span>
+    </div>
+</div>
+
+<div class="th-row">
+    <div class="th-field">
+        <label for="machine">Machine</label>
+        <select id="machine" @onchange="ChangeMachine">
+            <option value="">All machines</option>
+            @foreach (var machine in _machines)
+            {
+                <option value="@machine">@machine</option>
+            }
+        </select>
+    </div>
+    <div class="th-field">
+        <label for="period">Period</label>
+        <select id="period" @onchange="ChangePeriod">
+            @foreach (var period in _periods)
+            {
+                <option value="@period.Name" selected="@(period.Name == _period.Name)">@period.Name</option>
+            }
+        </select>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+
+<div class="th-tiles">
+    <div class="th-tile">
+        <div class="th-label">Alarms</div>
+        <div class="th-value">@_alarms.Count</div>
+        <div class="th-detail">@_alarms.Count(o => o.Severity == AlarmSeverity.Fault) faults</div>
+    </div>
+    <div class="th-tile">
+        <div class="th-label">Time in Alarm</div>
+        <div class="th-value">@_alarms.Sum(o => o.Duration.TotalHours).ToString("0.0")<span class="th-unit">h</span></div>
+    </div>
+</div>
+
+@Ranking("Most Frequent", ByCount, "times")
+@Ranking("Most Time Lost", ByTime, "min")
+
+@code {
+
+    private const int Top = 8;
+
+    private record Rank(string Code, string Message, AlarmSeverity Severity, double Value);
+
+    private readonly IAlarmData _data = AlarmDataSource.Instance;
+
+    private IReadOnlyList<string> _machines = new List<string>();
+    private List<AlarmPeriods.Period> _periods = AlarmPeriods.Get();
+    private AlarmPeriods.Period _period;
+    private string _machine;
+    private IReadOnlyList<AlarmEvent> _alarms = new List<AlarmEvent>();
+    private string _error;
+
+    private List<Rank> ByCount => Group(o => o.Count());
+    private List<Rank> ByTime => Group(o => o.Sum(a => a.Duration.TotalMinutes));
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _period = _periods.First(o => o.Name == "Last 7 Days");
+
+        try
+        {
+            _machines = await _data.GetMachines();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the machines : {ex.Message}";
+        }
+
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _alarms = await _data.GetAlarms(_machine, _period.Start, _period.End);
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the alarms : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    private async Task ChangeMachine(ChangeEventArgs e)
+    {
+        _machine = string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value.ToString();
+        await Load();
+    }
+
+    private async Task ChangePeriod(ChangeEventArgs e)
+    {
+        _period = _periods.FirstOrDefault(o => o.Name == e.Value?.ToString()) ?? _period;
+        await Load();
+    }
+
+    private List<Rank> Group(Func<IEnumerable<AlarmEvent>, double> value) => _alarms
+        .GroupBy(o => o.Code)
+        .Select(o => new Rank(o.Key, o.First().Message, o.First().Severity, value(o)))
+        .OrderByDescending(o => o.Value)
+        .Take(Top)
+        .ToList();
+
+    // A ranked list, each with a bar against the first
+    private RenderFragment Ranking(string title, List<Rank> ranks, string unit) => @<div class="th-stack">
+        <h2 class="th-heading">@title</h2>
+        <table class="th-table th-table-framed">
+            <thead>
+                <tr><th>Code</th><th>Alarm</th><th>Severity</th><th class="th-numeric">@(unit == "min" ? "Minutes" : "Times")</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var rank in ranks)
+                {
+                    <tr>
+                        <td>@rank.Code</td>
+                        <td>@rank.Message</td>
+                        <td><span class="th-state @AlarmPeriods.Severity(rank.Severity)">@rank.Severity</span></td>
+                        <td class="th-numeric">@rank.Value.ToString("0")</td>
+                        <td><progress class="th-progress" value="@rank.Value" max="@(ranks.Count > 0 ? ranks[0].Value : 1)" aria-label="@rank.Code"></progress></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>;
+}

@@ -1,0 +1,197 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* A scrap and rework log for a touch panel at a machine: the part, how many, scrap or rework, and why. Buttons are touch sized
+   (th-operator). Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">Scrap and Rework</h1>
+            <span class="th-subtitle">@_machine · entries kept in memory (example)</span>
+        </div>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="th-message @(_messageIsError ? "th-status-alarm" : "th-status-running")">@_message</div>
+    }
+
+    <div class="th-panel">
+        <h2 class="th-heading">Log Parts</h2>
+
+        <div class="th-row">
+            <div class="th-field">
+                <label for="part">Part</label>
+                <select id="part" @bind="_part">
+                    @foreach (var part in _parts)
+                    {
+                        <option value="@part">@part</option>
+                    }
+                </select>
+            </div>
+            <div class="th-field">
+                <label>Quantity</label>
+                <div class="th-row">
+                    <button class="th-button" disabled="@(_quantity <= 1)" @onclick="() => _quantity--">-</button>
+                    <span class="th-value">@_quantity</span>
+                    <button class="th-button" @onclick="() => _quantity++">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="th-label">Scrap or rework?</div>
+        <div class="th-reason-picker">
+            @foreach (var disposition in Enum.GetValues<Disposition>())
+            {
+                <button class="th-reason" aria-pressed="@(disposition == _disposition ? "true" : "false")" @onclick="() => _disposition = disposition">@disposition<br /><span class="th-muted">@(disposition == Disposition.Scrap ? "Thrown away" : "Fixed and used")</span></button>
+            }
+        </div>
+
+        <div class="th-label">Why?</div>
+        <div class="th-reason-picker">
+            @foreach (var reason in _reasons)
+            {
+                <button class="th-reason" aria-pressed="@(reason == _reason ? "true" : "false")" @onclick="() => _reason = reason">@reason</button>
+            }
+        </div>
+
+        <div class="th-form">
+            <div class="th-field">
+                <label for="note">Note (optional)</label>
+                <input id="note" @bind="_note" />
+            </div>
+            <div class="th-field">
+                <label for="by">Your name</label>
+                <input id="by" @bind="_by" @bind:event="oninput" />
+            </div>
+        </div>
+
+        <div class="th-row">
+            <button class="th-button th-button-primary" disabled="@(!CanSave)" @onclick="Save">Log @_quantity @(_disposition?.ToString().ToLower() ?? "")</button>
+        </div>
+    </div>
+
+    <div class="th-tiles">
+        <div class="th-tile">
+            <div class="th-label">Scrap This Shift</div>
+            <div class="th-value">@_entries.Where(o => o.Disposition == Disposition.Scrap).Sum(o => o.Quantity)</div>
+            <div class="th-detail">@_entries.Where(o => o.Disposition == Disposition.Rework).Sum(o => o.Quantity) reworked</div>
+        </div>
+        <div class="th-tile">
+            <div class="th-label">Top Reasons</div>
+            @foreach (var top in TopReasons)
+            {
+                <div class="th-pairs"><span>@top.Reason</span><span>@top.Quantity</span></div>
+                <progress class="th-progress" value="@top.Quantity" max="@TopReasons[0].Quantity" aria-label="@top.Reason"></progress>
+            }
+        </div>
+    </div>
+
+    <div class="th-stack">
+        <h2 class="th-heading">This Shift</h2>
+        <table class="th-table th-table-framed">
+            <thead>
+                <tr><th>Time</th><th>Part</th><th class="th-numeric">Qty</th><th>Disposition</th><th>Reason</th><th>By</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in _entries)
+                {
+                    <tr>
+                        <td>@entry.Timestamp.ToString("t")</td>
+                        <td>@entry.Part</td>
+                        <td class="th-numeric">@entry.Quantity</td>
+                        <td><span class="th-state @(entry.Disposition == Disposition.Scrap ? "th-status-alarm" : "th-status-warning")">@entry.Disposition</span></td>
+                        <td>@entry.Reason@(entry.Note != null ? $" ({entry.Note})" : "")</td>
+                        <td class="th-muted">@entry.By</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+@code {
+
+    // The machine comes from the App's "machine" parameter (set in its Configuration, or "parameters" in trakhound.debug.json)
+    private const string DefaultMachine = "Machine 1";
+
+    private readonly IScrapData _data = ScrapDataSource.Instance;
+
+    private string _machine;
+    private DateTime _shiftStart;
+    private IReadOnlyList<string> _parts = new List<string>();
+    private IReadOnlyList<string> _reasons = new List<string>();
+    private IReadOnlyList<ScrapEntry> _entries = new List<ScrapEntry>();
+    private string _part;
+    private int _quantity = 1;
+    private Disposition? _disposition;
+    private string _reason;
+    private string _note;
+    private string _by;
+    private string _message;
+    private bool _messageIsError;
+
+    private bool CanSave => !string.IsNullOrEmpty(_part) && _disposition != null && _reason != null && !string.IsNullOrWhiteSpace(_by);
+
+    private List<(string Reason, int Quantity)> TopReasons => _entries.GroupBy(o => o.Reason).Select(o => (o.Key, o.Sum(e => e.Quantity))).OrderByDescending(o => o.Item2).Take(5).ToList();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _machine = GetParameter("machine");
+        if (string.IsNullOrEmpty(_machine)) _machine = DefaultMachine;
+
+        var now = DateTime.Now;
+        _shiftStart = now.Date.AddHours(now.Hour < 6 ? -18 : now.Hour < 14 ? 6 : now.Hour < 22 ? 14 : 22);
+
+        try
+        {
+            _parts = await _data.GetParts();
+            _reasons = await _data.GetReasons();
+            _part = _parts.FirstOrDefault();
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the parts and reasons : {ex.Message}", error: true);
+        }
+    }
+
+    private async Task Load()
+    {
+        _entries = await _data.GetEntries(_machine, _shiftStart);
+    }
+
+    private async Task Save()
+    {
+        var entry = new ScrapEntry(DateTime.Now, _machine, _part, _quantity, _disposition.Value, _reason, string.IsNullOrWhiteSpace(_note) ? null : _note.Trim(), _by.Trim());
+
+        try
+        {
+            await _data.Save(entry);
+            Show($"Logged {entry.Quantity} {entry.Part} as {entry.Disposition.ToString().ToLower()} ({entry.Reason})");
+            _quantity = 1;
+            _disposition = null;
+            _reason = null;
+            _note = null;
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            Show($"Not logged : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

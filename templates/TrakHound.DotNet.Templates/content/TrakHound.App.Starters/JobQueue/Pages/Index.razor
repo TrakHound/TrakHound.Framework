@@ -1,0 +1,168 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* A job queue for a touch panel at a machine: the job running now with its count, the jobs to run next in order (late ones
+   marked), and the ones finished today. Buttons are touch sized (th-operator). Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">@_machine</h1>
+            <span class="th-subtitle">Job Queue · example work orders, kept in memory</span>
+        </div>
+        <div class="th-header-tools">
+            <span class="th-state @(Running != null ? "th-status-running" : "th-status-idle")">@(Running != null ? $"Running {Running.WorkOrder}" : "No job running")</span>
+        </div>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="th-message @(_messageIsError ? "th-status-alarm" : "th-status-running")">@_message</div>
+    }
+
+    @if (Running != null)
+    {
+        <div class="th-tiles">
+            <div class="th-tile @(Running.Late ? "th-status-warning" : "th-status-running")">
+                <div class="th-label">@Running.WorkOrder · @Running.Part</div>
+                <div class="th-count-target">
+                    <div class="th-count">@Running.Completed<span class="th-target">of @Running.Quantity</span></div>
+                    <progress class="th-progress" value="@Running.Completed" max="@Running.Quantity"></progress>
+                </div>
+                <div class="th-detail">Started @Running.Started?.ToString("t") · due @Running.Due.ToString("g")@(Running.Late ? " (late)" : "")</div>
+                <div class="th-row">
+                    <button class="th-button" @onclick="() => Add(Running, 1)">+1</button>
+                    <button class="th-button" @onclick="() => Add(Running, 10)">+10</button>
+                    <button class="th-button" disabled="@(Running.Completed == 0)" @onclick="() => Add(Running, -1)">-1</button>
+                    <button class="th-button th-button-primary" @onclick="() => Finish(Running)">Finish @Running.WorkOrder</button>
+                </div>
+                @if (Running.Completed < Running.Quantity)
+                {
+                    <span class="th-muted">@(Running.Quantity - Running.Completed) parts to go</span>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="th-stack">
+        <h2 class="th-heading">Next Up</h2>
+        @if (!Queued.Any())
+        {
+            <div class="th-muted">No more jobs in the queue</div>
+        }
+        else
+        {
+            <table class="th-table th-table-framed">
+                <thead>
+                    <tr><th>Work Order</th><th>Part</th><th class="th-numeric">Qty</th><th>Due</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var job in Queued)
+                    {
+                        <tr>
+                            <td>@job.WorkOrder</td>
+                            <td>@job.Part</td>
+                            <td class="th-numeric">@job.Quantity</td>
+                            <td>@job.Due.ToString("g") @if (job.Late) {<span class="th-state th-status-warning">Late</span>}</td>
+                            <td><button class="th-button @(job == Queued.First() ? "th-button-primary" : "")" disabled="@(Running != null)" @onclick="() => Start(job)">Start</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (Running != null)
+            {
+                <div class="th-muted">Finish @Running.WorkOrder to start the next job</div>
+            }
+        }
+    </div>
+
+    <div class="th-stack">
+        <h2 class="th-heading">Finished Today</h2>
+        <table class="th-table th-table-framed">
+            <thead>
+                <tr><th>Work Order</th><th>Part</th><th class="th-numeric">Made</th><th>Finished</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var job in _jobs.Where(o => o.Status == JobStatus.Finished).OrderByDescending(o => o.Finished))
+                {
+                    <tr>
+                        <td>@job.WorkOrder</td>
+                        <td>@job.Part</td>
+                        <td class="th-numeric">@job.Completed / @job.Quantity</td>
+                        <td>@job.Finished?.ToString("t")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+@code {
+
+    // The machine comes from the App's "machine" parameter (set in its Configuration, or "parameters" in trakhound.debug.json)
+    private const string DefaultMachine = "Machine 1";
+
+    private readonly IJobQueue _queue = JobQueueSource.Instance;
+
+    private string _machine;
+    private IReadOnlyList<Job> _jobs = new List<Job>();
+    private string _message;
+    private bool _messageIsError;
+
+    private Job Running => _jobs.FirstOrDefault(o => o.Status == JobStatus.Running);
+    private IEnumerable<Job> Queued => _jobs.Where(o => o.Status == JobStatus.Queued).OrderBy(o => o.Sequence);
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _machine = GetParameter("machine");
+        if (string.IsNullOrEmpty(_machine)) _machine = DefaultMachine;
+
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _jobs = await _queue.GetJobs(_machine, DateTime.Today);
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the jobs : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private Task Start(Job job) => Run(() => _queue.Start(job.Id), $"Started {job.WorkOrder} ({job.Part})");
+
+    private Task Add(Job job, int quantity) => Run(() => _queue.AddCompleted(job.Id, quantity), null);
+
+    private Task Finish(Job job) => Run(() => _queue.Finish(job.Id), $"Finished {job.WorkOrder}: {job.Completed} of {job.Quantity} made");
+
+    private async Task Run(Func<Task> action, string message)
+    {
+        try
+        {
+            await action();
+            if (message != null) Show(message);
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            Show(ex.Message, error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

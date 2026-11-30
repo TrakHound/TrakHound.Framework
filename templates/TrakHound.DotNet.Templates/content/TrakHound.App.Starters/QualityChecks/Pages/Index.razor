@@ -1,0 +1,196 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Globalization
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* Quality checks for a touch panel at a machine: measure each characteristic against its tolerance, and see each one's run chart
+   with its limits. Buttons and inputs are touch sized (th-operator). Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">Quality Checks</h1>
+            <span class="th-subtitle">@_machine · checks kept in memory (example)</span>
+        </div>
+        <div class="th-header-tools">
+            <div class="th-field">
+                <select aria-label="Part" @onchange="ChangePart">
+                    @foreach (var part in _parts)
+                    {
+                        <option value="@part.Part" selected="@(part == _part)">@part.Part</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="th-message @(_messageIsError ? "th-status-alarm" : OutOfTolerance(_lastSaved) ? "th-status-warning" : "th-status-running")">@_message</div>
+    }
+
+    @if (_part != null)
+    {
+        <div class="th-panel">
+            <h2 class="th-heading">New Check</h2>
+            <table class="th-table">
+                <thead>
+                    <tr><th>Characteristic</th><th class="th-numeric">Tolerance</th><th>Measured</th><th>State</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var characteristic in _part.Characteristics)
+                    {
+                        var value = Value(characteristic);
+                        <tr>
+                            <td>@characteristic.Name</td>
+                            <td class="th-numeric">@characteristic.Lower to @characteristic.Upper @characteristic.Unit</td>
+                            <td><div class="th-field"><input type="number" step="any" inputmode="decimal" aria-label="@characteristic.Name" value="@_entries.GetValueOrDefault(characteristic.Id)" @oninput="e => _entries[characteristic.Id] = e.Value?.ToString()" /></div></td>
+                            <td>
+                                @if (value != null)
+                                {
+                                    <span class="th-state @(characteristic.InTolerance(value.Value) ? "th-status-running" : "th-status-alarm")">@(characteristic.InTolerance(value.Value) ? "In tolerance" : value < characteristic.Lower ? "Under" : "Over")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="th-row">
+                <div class="th-field">
+                    <label for="by">Your name</label>
+                    <input id="by" @bind="_by" @bind:event="oninput" />
+                </div>
+            </div>
+            <div class="th-row">
+                <button class="th-button th-button-primary" disabled="@(!CanSave)" @onclick="Save">Save Check</button>
+            </div>
+            @if (_part.Characteristics.Any(o => Value(o) is double v && !o.InTolerance(v)))
+            {
+                <div class="th-message th-status-alarm">A value is out of tolerance: save the check, set the part aside and call quality</div>
+            }
+        </div>
+
+        <div class="th-tiles">
+            @foreach (var characteristic in _part.Characteristics)
+            {
+                var values = _checks.Where(o => o.Values.ContainsKey(characteristic.Id)).Select(o => o.Values[characteristic.Id]).ToList();
+                var last = values.Count > 0 ? values[^1] : (double?)null;
+                <div class="th-tile @(last != null && !characteristic.InTolerance(last.Value) ? "th-status-alarm" : "")">
+                    <div class="th-label">@characteristic.Name</div>
+                    <div class="th-value">@(last?.ToString("0.###") ?? "--")<span class="th-unit">@characteristic.Unit</span></div>
+                    <svg class="th-sparkline" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="@characteristic.Name run chart">
+                        <line class="th-sparkline-limit" x1="0" x2="100" y1="@Y(characteristic, characteristic.Upper)" y2="@Y(characteristic, characteristic.Upper)" />
+                        <line class="th-sparkline-center" x1="0" x2="100" y1="@Y(characteristic, characteristic.Nominal)" y2="@Y(characteristic, characteristic.Nominal)" />
+                        <line class="th-sparkline-limit" x1="0" x2="100" y1="@Y(characteristic, characteristic.Lower)" y2="@Y(characteristic, characteristic.Lower)" />
+                        <polyline points="@Points(characteristic, values)" />
+                    </svg>
+                    <div class="th-detail">Last @values.Count checks · limits @characteristic.Lower to @characteristic.Upper</div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+
+    // The machine comes from the App's "machine" parameter (set in its Configuration, or "parameters" in trakhound.debug.json)
+    private const string DefaultMachine = "Machine 1";
+    private const int History = 30;
+
+    private readonly IQualityData _data = QualityDataSource.Instance;
+
+    private string _machine;
+    private IReadOnlyList<PartCharacteristics> _parts = new List<PartCharacteristics>();
+    private PartCharacteristics _part;
+    private IReadOnlyList<QualityCheck> _checks = new List<QualityCheck>();
+    private Dictionary<string, string> _entries = new Dictionary<string, string>();
+    private string _by;
+    private QualityCheck _lastSaved;
+    private string _message;
+    private bool _messageIsError;
+
+    private bool CanSave => _part != null && !string.IsNullOrWhiteSpace(_by) && _part.Characteristics.All(o => Value(o) != null);
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _machine = GetParameter("machine");
+        if (string.IsNullOrEmpty(_machine)) _machine = DefaultMachine;
+
+        try
+        {
+            _parts = await _data.GetParts();
+            _part = _parts.FirstOrDefault();
+            await LoadChecks();
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the parts : {ex.Message}", error: true);
+        }
+    }
+
+    private async Task LoadChecks()
+    {
+        if (_part != null) _checks = await _data.GetChecks(_part.Part, History);
+    }
+
+    private async Task ChangePart(ChangeEventArgs e)
+    {
+        _part = _parts.FirstOrDefault(o => o.Part == e.Value?.ToString()) ?? _part;
+        _entries.Clear();
+        _message = null;
+        await LoadChecks();
+    }
+
+    private double? Value(Characteristic characteristic)
+    {
+        var text = _entries.GetValueOrDefault(characteristic.Id);
+        return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
+    }
+
+    private async Task Save()
+    {
+        var check = new QualityCheck(_part.Part, _machine, _by.Trim(), DateTime.Now, _part.Characteristics.ToDictionary(o => o.Id, o => Value(o).Value));
+
+        try
+        {
+            await _data.Save(check);
+            _lastSaved = check;
+            Show(OutOfTolerance(check) ? "Saved, with a value out of tolerance" : "Saved: every value is in tolerance");
+            _entries.Clear();
+            await LoadChecks();
+        }
+        catch (Exception ex)
+        {
+            Show($"Not saved : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private bool OutOfTolerance(QualityCheck check) => check != null && _part != null && _part.Characteristics.Any(o => check.Values.TryGetValue(o.Id, out var v) && !o.InTolerance(v));
+
+    // The run chart's scale: the tolerance band, with room on each side for values outside it
+    private static string Y(Characteristic characteristic, double value)
+    {
+        var margin = (characteristic.Upper - characteristic.Lower) * 0.5;
+        var low = characteristic.Lower - margin;
+        var high = characteristic.Upper + margin;
+        return (100 - Math.Clamp((value - low) / (high - low), 0, 1) * 100).ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    private static string Points(Characteristic characteristic, List<double> values)
+    {
+        if (values.Count < 2) return "";
+        return string.Join(" ", values.Select((value, i) => $"{(i * 100.0 / (values.Count - 1)).ToString("0.##", CultureInfo.InvariantCulture)},{Y(characteristic, value)}"));
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

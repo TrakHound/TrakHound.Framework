@@ -32,6 +32,15 @@ dotnet new install TrakHound.DotNet.Templates
 | Work Instructions | `trakhound.app.work-instructions` | app | `dotnet new trakhound.app.work-instructions` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
 | Downtime Reasons | `trakhound.app.downtime` | app | `dotnet new trakhound.app.downtime` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
 | Tag Monitor | `trakhound.app.tag-monitor` | app | `dotnet new trakhound.app.tag-monitor` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Tool Life | `trakhound.app.tool-life` | app | `dotnet new trakhound.app.tool-life` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Andon Board | `trakhound.app.andon` | app | `dotnet new trakhound.app.andon` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Quality Checks | `trakhound.app.quality-checks` | app | `dotnet new trakhound.app.quality-checks` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Scrap and Rework Log | `trakhound.app.scrap` | app | `dotnet new trakhound.app.scrap` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Checklists | `trakhound.app.checklists` | app | `dotnet new trakhound.app.checklists` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Job Queue | `trakhound.app.job-queue` | app | `dotnet new trakhound.app.job-queue` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Shift Handoff | `trakhound.app.shift-handoff` | app | `dotnet new trakhound.app.shift-handoff` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Maintenance Requests | `trakhound.app.maintenance` | app | `dotnet new trakhound.app.maintenance` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Alarm History | `trakhound.app.alarms` | app | `dotnet new trakhound.app.alarms` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
 | TrakHound.Host.Template | `trakhound.host` | | `dotnet new trakhound.host` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.Host.Template.md) |
 
 ## Parameters

@@ -1,0 +1,168 @@
+@page "/call"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>Call - UserPackageId</PageTitle>
+
+@* The call page, for a touch panel at a station: call for help, and respond to and close calls. Buttons are touch sized
+   (th-operator). Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">@_station</h1>
+            <span class="th-subtitle">Call for help · the board is at <a href="@GetPath("")">the App's home page</a></span>
+        </div>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="th-message @(_messageIsError ? "th-status-alarm" : "th-status-running")">@_message</div>
+    }
+
+    <div class="th-panel">
+        <h2 class="th-heading">Who do you need?</h2>
+        <div class="th-reason-picker">
+            @foreach (var type in Enum.GetValues<AndonType>())
+            {
+                <button class="th-reason" aria-pressed="@(type == _type ? "true" : "false")" @onclick="() => _type = type">@type</button>
+            }
+        </div>
+        <div class="th-field">
+            <label for="note">What's wrong (optional)</label>
+            <input id="note" placeholder="ex. Out of M6 screws" @bind="_note" />
+        </div>
+        <div class="th-row">
+            <button class="th-button th-button-primary" disabled="@(_type == null)" @onclick="OpenCall">Call @_type</button>
+        </div>
+    </div>
+
+    <div class="th-stack">
+        <h2 class="th-heading">Open Calls</h2>
+        <div class="th-field">
+            <label for="by">Your name (to respond or close)</label>
+            <input id="by" @bind="_by" @bind:event="oninput" />
+        </div>
+        @if (!_calls.Any(o => o.IsOpen))
+        {
+            <div class="th-muted">No open calls</div>
+        }
+        <table class="th-table th-table-framed">
+            <tbody>
+                @foreach (var call in _calls.Where(o => o.IsOpen).OrderBy(o => o.Opened))
+                {
+                    <tr>
+                        <td>@call.Station · @call.Type<br /><span class="th-muted">@call.Note</span></td>
+                        <td><span class="th-state @AndonDisplay.StatusClass(call)">@AndonDisplay.State(call)</span><br /><span class="th-muted">@AndonDisplay.Minutes(DateTime.Now - call.Opened) ago</span></td>
+                        <td>
+                            <div class="th-row">
+                                @if (call.Acknowledged == null)
+                                {
+                                    <button class="th-button" disabled="@string.IsNullOrWhiteSpace(_by)" @onclick="() => Acknowledge(call)">Respond</button>
+                                }
+                                <button class="th-button" disabled="@string.IsNullOrWhiteSpace(_by)" @onclick="() => Close(call)">Close</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+@code {
+
+    // The station comes from the App's "station" parameter (set in its Configuration, or "parameters" in trakhound.debug.json)
+    private const string DefaultStation = "Station 30";
+    private static readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(5);
+
+    private readonly IAndonData _data = AndonDataSource.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private string _station;
+    private IReadOnlyList<AndonCall> _calls = new List<AndonCall>();
+    private AndonType? _type;
+    private string _note;
+    private string _by;
+    private string _message;
+    private bool _messageIsError;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _station = GetParameter("station");
+        if (string.IsNullOrEmpty(_station)) _station = DefaultStation;
+
+        await Load();
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _calls = await _data.GetCalls(DateTime.Today);
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the calls : {ex.Message}", error: true);
+        }
+    }
+
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(_refreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private async Task OpenCall()
+    {
+        await Run(() => _data.Open(_station, _type.Value, string.IsNullOrWhiteSpace(_note) ? null : _note.Trim()), $"{_type} called for {_station}");
+        _type = null;
+        _note = null;
+    }
+
+    private Task Acknowledge(AndonCall call) => Run(() => _data.Acknowledge(call.Id, _by.Trim()), $"Responding to {call.Station} ({call.Type})");
+
+    private Task Close(AndonCall call) => Run(() => _data.Close(call.Id, _by.Trim()), $"Closed {call.Station} ({call.Type})");
+
+    private async Task Run(Func<Task> action, string message)
+    {
+        try
+        {
+            await action();
+            Show(message);
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            Show($"Not done : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

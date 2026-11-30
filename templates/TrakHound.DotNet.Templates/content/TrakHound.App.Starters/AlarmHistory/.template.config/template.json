@@ -1,0 +1,220 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "TrakHound Inc.",
+  "classifications": [
+    "Common",
+    "App",
+    "Blazor",
+    "Manufacturing"
+  ],
+  "identity": "TrakHound.App.AlarmHistory.Template",
+  "name": "TrakHound Alarm History",
+  "description": "A TrakHound App that shows the machines' alarm history and ranks the alarms by how often they happen and the time they cost (example data to replace with your own)",
+  "shortName": "trakhound.app.alarms",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "UserPackageId",
+  "preferNameDirectory": true,
+  "sources": [
+    {
+      "source": "../../TrakHound.App.Template/",
+      "target": "./",
+      "exclude": [
+        "**/[Bb]in/**",
+        "**/[Oo]bj/**",
+        ".template.config/**/*",
+        "**/*.filelist",
+        "**/*.user",
+        "**/*.lock.json",
+        "Layouts/**",
+        "README.md"
+      ],
+      "modifiers": [
+        {
+          "condition": "(!localTarget && packageServer == \"\" && organization == \"\")",
+          "exclude": [
+            "trakhound.package.publish.json"
+          ]
+        },
+        {
+          "condition": "(HostIdentifier == \"vs\")",
+          "exclude": [
+            ".vscode/**"
+          ]
+        },
+        {
+          "condition": "(theme != \"standard\")",
+          "exclude": [
+            "wwwroot/th/themes/standard/**"
+          ]
+        },
+        {
+          "condition": "(theme != \"hmi\")",
+          "exclude": [
+            "wwwroot/th/themes/hmi/**"
+          ]
+        },
+        {
+          "condition": "(theme != \"kiosk\")",
+          "exclude": [
+            "wwwroot/th/themes/kiosk/**"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "./",
+      "target": "./",
+      "exclude": [
+        ".template.config/**/*",
+        "**/[Bb]in/**",
+        "**/[Oo]bj/**"
+      ]
+    }
+  ],
+  "symbols": {
+    "HostIdentifier": {
+      "type": "bind",
+      "binding": "host:HostIdentifier"
+    },
+    "theme": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The App theme copied to wwwroot/th/themes: the --th-* colors for Light and Dark",
+      "choices": [
+        {
+          "choice": "standard",
+          "description": "The Admin interface's colors, so the App looks like part of the Instance"
+        },
+        {
+          "choice": "hmi",
+          "description": "Operator screens: mostly gray, with color only for abnormal states (ideas from ISA-101)"
+        },
+        {
+          "choice": "kiosk",
+          "description": "Wall displays: dark and high contrast in Light and Dark, with larger text"
+        },
+        {
+          "choice": "none",
+          "description": "No theme: the App uses the colors the Instance sets"
+        }
+      ],
+      "defaultValue": "standard"
+    },
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "Skips restoring the project's NuGet packages after it is created",
+      "defaultValue": "false"
+    },
+    "trakhoundVersion": {
+      "type": "parameter",
+      "description": "Version of the TrakHound NuGet packages to reference. Use the TrakHound version of the Instance you deploy to (or older)",
+      "replaces": "{trakhoundVersion}",
+      "defaultValue": "*-*"
+    },
+    "instanceUrl": {
+      "type": "parameter",
+      "description": "The URL of the Instance the debug host connects to",
+      "replaces": "{instanceUrl}",
+      "defaultValue": "http://localhost:8472"
+    },
+    "publisher": {
+      "type": "parameter",
+      "description": "The publisher metadata in trakhound.package.json",
+      "replaces": "{publisher}",
+      "defaultValue": ""
+    },
+    "description": {
+      "type": "parameter",
+      "description": "The description metadata in trakhound.package.json",
+      "replaces": "{description}",
+      "defaultValue": ""
+    },
+    "localTarget": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "Adds the 'local' Publish Target to trakhound.package.publish.json : the Dev Package Server of the development Instance at instanceUrl (ex. trakhound/instance-dev). Set it to false in a repository that has a shared trakhound.package.publish.json (without packageServer or organization, the file is then left out)",
+      "defaultValue": "true"
+    },
+    "packageServer": {
+      "type": "parameter",
+      "description": "The Package Server of the 'default' Publish Target in trakhound.package.publish.json, which is then the defaultTarget",
+      "replaces": "{packageServer}",
+      "defaultValue": ""
+    },
+    "organization": {
+      "type": "parameter",
+      "description": "The Organization of the 'default' Publish Target in trakhound.package.publish.json, which is then the defaultTarget",
+      "replaces": "{organization}",
+      "defaultValue": ""
+    },
+    "defaultRouteLower": {
+      "type": "generated",
+      "generator": "casing",
+      "parameters": {
+        "source": "name",
+        "toLower": true
+      }
+    },
+    "replaceRouteRegex": {
+      "type": "generated",
+      "generator": "regex",
+      "dataType": "string",
+      "replaces": "{defaultRoute}",
+      "parameters": {
+        "source": "defaultRouteLower",
+        "steps": [
+          {
+            "regex": "\\.",
+            "replacement": "/"
+          }
+        ]
+      }
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "UserPackageId.csproj"
+    },
+    {
+      "path": "Pages/Index.razor"
+    },
+    {
+      "path": "trakhound.package.json"
+    }
+  ],
+  "defaultName": "TrakHoundApp1",
+  "postActions": [
+    {
+      "id": "restore",
+      "condition": "(!skipRestore)",
+      "description": "Restore NuGet packages required by this project.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "args": {
+        "files": [
+          "UserPackageId.csproj"
+        ]
+      },
+      "continueOnError": true
+    },
+    {
+      "id": "open-file",
+      "condition": "(HostIdentifier != \"dotnetcli\" && HostIdentifier != \"dotnetcli-preview\")",
+      "description": "Opens Pages/Index.razor in the editor",
+      "manualInstructions": [],
+      "actionId": "84C0DA21-51C8-4541-9940-6CA19AF04EE6",
+      "args": {
+        "files": "1"
+      },
+      "continueOnError": true
+    }
+  ]
+}

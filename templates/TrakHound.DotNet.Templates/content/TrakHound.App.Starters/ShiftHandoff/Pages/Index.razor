@@ -1,0 +1,122 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* The last shift's handoff: what the incoming shift reads first, with its open issues to mark done (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">Latest Handoff</h1>
+        <span class="th-subtitle">@(_handoff != null ? $"{_handoff.Shift}, written by {_handoff.By} at {_handoff.Created:g}" : "No handoffs yet") · example handoffs, kept in memory</span>
+    </div>
+    <div class="th-header-tools">
+        <a class="th-button th-button-primary" href="@GetPath("new")">Write a Handoff</a>
+    </div>
+</div>
+
+@if (_message != null)
+{
+    <div class="th-message @(_messageIsError ? "th-status-alarm" : "th-status-running")">@_message</div>
+}
+
+@if (_handoff != null)
+{
+    var open = _handoff.Issues.Count(o => !o.Done);
+
+    <div class="th-tiles">
+        <div class="th-tile">
+            <div class="th-label">Good Parts</div>
+            <div class="th-value">@_handoff.GoodParts</div>
+            <div class="th-detail">@_handoff.ScrapParts scrap</div>
+        </div>
+        <div class="th-tile @(open > 0 ? "th-status-warning" : "")">
+            <div class="th-label">Open Issues</div>
+            <div class="th-value">@open</div>
+            <div class="th-detail">of @_handoff.Issues.Count handed over</div>
+        </div>
+    </div>
+
+    <div class="th-panel">
+        <h2 class="th-heading">Notes</h2>
+        @foreach (var line in (_handoff.Notes ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            <p>@line</p>
+        }
+    </div>
+
+    <div class="th-stack">
+        <h2 class="th-heading">Issues</h2>
+        <div class="th-row">
+            <div class="th-field">
+                <label for="by">Your name (to mark issues done)</label>
+                <input id="by" @bind="_by" @bind:event="oninput" />
+            </div>
+        </div>
+        <table class="th-table th-table-framed">
+            <tbody>
+                @for (var i = 0; i < _handoff.Issues.Count; i++)
+                {
+                    var index = i;
+                    var issue = _handoff.Issues[index];
+                    <tr>
+                        <td>@issue.Text@(issue.Machine != null ? $" ({issue.Machine})" : "")</td>
+                        <td><span class="th-state @(issue.Done ? "th-status-running" : "th-status-warning")">@(issue.Done ? $"Done by {issue.DoneBy}" : "Open")</span></td>
+                        <td><button class="th-button" disabled="@(!issue.Done && string.IsNullOrWhiteSpace(_by))" @onclick="() => SetDone(index, !issue.Done)">@(issue.Done ? "Reopen" : "Done")</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+
+    private readonly IHandoffData _data = HandoffDataSource.Instance;
+
+    private Handoff _handoff;
+    private string _by;
+    private string _message;
+    private bool _messageIsError;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _handoff = (await _data.GetHandoffs(1)).FirstOrDefault();
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the handoffs : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private async Task SetDone(int issue, bool done)
+    {
+        try
+        {
+            await _data.SetIssueDone(_handoff.Id, issue, done, _by?.Trim());
+            _message = null;
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            Show($"Not saved : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

@@ -1,0 +1,132 @@
+@page "/new"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>New Handoff - UserPackageId</PageTitle>
+
+@* Write the handoff for the next shift: counts, notes and the issues it needs to know about (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">New Handoff</h1>
+        <span class="th-subtitle">For the next shift</span>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+
+<div class="th-panel">
+    <div class="th-form">
+        <div class="th-field">
+            <label for="shift">Shift</label>
+            <select id="shift" @bind="_shift">
+                @foreach (var shift in Shifts)
+                {
+                    <option value="@shift">@shift</option>
+                }
+            </select>
+        </div>
+        <div class="th-field">
+            <label for="by">Your name</label>
+            <input id="by" @bind="_by" @bind:event="oninput" />
+        </div>
+        <div class="th-row">
+            <div class="th-field">
+                <label for="good">Good parts</label>
+                <input id="good" type="number" min="0" @bind="_good" />
+            </div>
+            <div class="th-field">
+                <label for="scrap">Scrap parts</label>
+                <input id="scrap" type="number" min="0" @bind="_scrap" />
+            </div>
+        </div>
+        <div class="th-field">
+            <label for="notes">Notes</label>
+            <textarea id="notes" rows="5" placeholder="What happened this shift, and what the next shift should know" @bind="_notes"></textarea>
+        </div>
+    </div>
+</div>
+
+<div class="th-panel">
+    <h2 class="th-heading">Issues for the Next Shift</h2>
+    @if (_issues.Count > 0)
+    {
+        <table class="th-table">
+            <tbody>
+                @foreach (var issue in _issues)
+                {
+                    <tr>
+                        <td>@issue.Text@(issue.Machine != null ? $" ({issue.Machine})" : "")</td>
+                        <td><button class="th-button" @onclick="() => _issues.Remove(issue)">Remove</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    <div class="th-row">
+        <div class="th-field">
+            <label for="issue">Issue</label>
+            <input id="issue" placeholder="ex. Door switch sticks" @bind="_issueText" @bind:event="oninput" />
+        </div>
+        <div class="th-field">
+            <label for="machine">Machine (optional)</label>
+            <input id="machine" @bind="_issueMachine" />
+        </div>
+        <button class="th-button" disabled="@string.IsNullOrWhiteSpace(_issueText)" @onclick="AddIssue">Add Issue</button>
+    </div>
+</div>
+
+<div class="th-row">
+    <button class="th-button th-button-primary" disabled="@string.IsNullOrWhiteSpace(_by)" @onclick="Save">Save Handoff</button>
+    <a class="th-button" href="@GetPath("")">Cancel</a>
+</div>
+
+@code {
+
+    // Change them to the plant's shifts
+    private static readonly string[] Shifts = { "1st Shift", "2nd Shift", "3rd Shift" };
+
+    private readonly IHandoffData _data = HandoffDataSource.Instance;
+
+    private string _shift;
+    private string _by;
+    private int _good;
+    private int _scrap;
+    private string _notes;
+    private List<HandoffIssue> _issues = new List<HandoffIssue>();
+    private string _issueText;
+    private string _issueMachine;
+    private string _error;
+
+
+    protected override void OnInitialized()
+    {
+        // The shift that's ending: 1st from 6:00, 2nd from 14:00, 3rd from 22:00
+        var hour = DateTime.Now.Hour;
+        _shift = hour >= 6 && hour < 14 ? Shifts[0] : hour >= 14 && hour < 22 ? Shifts[1] : Shifts[2];
+    }
+
+    private void AddIssue()
+    {
+        _issues.Add(new HandoffIssue(_issueText.Trim(), string.IsNullOrWhiteSpace(_issueMachine) ? null : _issueMachine.Trim(), false, null));
+        _issueText = null;
+        _issueMachine = null;
+    }
+
+    private async Task Save()
+    {
+        try
+        {
+            await _data.Save(new Handoff(null, _shift, DateTime.Now, _by.Trim(), _good, _scrap, _notes?.Trim(), _issues.ToList()));
+            Navigation.NavigateTo(GetPath(""));
+        }
+        catch (Exception ex)
+        {
+            _error = $"Not saved : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+}

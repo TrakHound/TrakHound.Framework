@@ -1,0 +1,94 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* Pick a checklist, and see the ones done today. Buttons are touch sized (th-operator) (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">Checklists</h1>
+            <span class="th-subtitle">@_machine · example checklists, results kept in memory</span>
+        </div>
+    </div>
+
+    @if (_error != null)
+    {
+        <div class="th-message th-status-alarm">@_error</div>
+    }
+
+    <div class="th-reason-picker">
+        @foreach (var checklist in _checklists)
+        {
+            var done = _runs.Any(o => o.ChecklistId == checklist.Id);
+            <a class="th-reason" href="@GetPath($"checklists/{checklist.Id}")">
+                @checklist.Name<br />
+                <span class="th-muted">@checklist.Kind · @checklist.Items.Count items@(done ? " · done today" : "")</span>
+            </a>
+        }
+    </div>
+
+    <div class="th-stack">
+        <h2 class="th-heading">Done Today</h2>
+        @if (_runs.Count == 0)
+        {
+            <div class="th-muted">No checklists done today</div>
+        }
+        else
+        {
+            <table class="th-table th-table-framed">
+                <thead>
+                    <tr><th>Time</th><th>Checklist</th><th>By</th><th>Result</th><th>Failed Items</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var run in _runs)
+                    {
+                        var failed = run.Results.Count(o => o == ItemResult.Fail);
+                        <tr>
+                            <td>@run.Timestamp.ToString("t")</td>
+                            <td>@run.ChecklistName</td>
+                            <td>@run.By</td>
+                            <td><span class="th-state @(failed > 0 ? "th-status-alarm" : "th-status-running")">@(failed > 0 ? $"{failed} failed" : "All passed")</span></td>
+                            <td class="th-muted">@string.Join("; ", run.Notes.Values)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+</div>
+
+@code {
+
+    // The machine comes from the App's "machine" parameter (set in its Configuration, or "parameters" in trakhound.debug.json)
+    private const string DefaultMachine = "Machine 1";
+
+    private readonly IChecklistData _data = ChecklistDataSource.Instance;
+
+    private string _machine;
+    private IReadOnlyList<Checklist> _checklists = new List<Checklist>();
+    private IReadOnlyList<ChecklistRun> _runs = new List<ChecklistRun>();
+    private string _error;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _machine = GetParameter("machine");
+        if (string.IsNullOrEmpty(_machine)) _machine = DefaultMachine;
+
+        try
+        {
+            _checklists = await _data.GetChecklists();
+            _runs = await _data.GetRuns(_machine, DateTime.Today);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the checklists : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+}

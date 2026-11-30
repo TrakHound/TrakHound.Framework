@@ -1,0 +1,108 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* The open requests, most urgent first, and the ones closed this week (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">Maintenance Requests</h1>
+        <span class="th-subtitle">Example requests, kept in memory</span>
+    </div>
+    <div class="th-header-tools">
+        <a class="th-button th-button-primary" href="@GetPath("report")">Report a Problem</a>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+
+<div class="th-tiles">
+    <div class="th-tile @(Down > 0 ? "th-status-alarm" : "")">
+        <div class="th-label">Machines Down</div>
+        <div class="th-value">@Down</div>
+    </div>
+    <div class="th-tile">
+        <div class="th-label">Open</div>
+        <div class="th-value">@Open.Count(o => o.Status == RequestStatus.Open)</div>
+        <div class="th-detail">@Open.Count(o => o.Status == RequestStatus.InProgress) in progress</div>
+    </div>
+    <div class="th-tile">
+        <div class="th-label">Closed This Week</div>
+        <div class="th-value">@Closed.Count</div>
+        <div class="th-detail">@(Closed.Count > 0 ? $"{Closed.Average(o => (o.Closed.Value - o.Reported).TotalHours):0.0} h average to close" : "")</div>
+    </div>
+</div>
+
+<div class="th-stack">
+    <h2 class="th-heading">Open</h2>
+    <table class="th-table th-table-framed">
+        <thead>
+            <tr><th>Priority</th><th>Machine</th><th>Problem</th><th>Reported</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var request in Open)
+            {
+                <tr>
+                    <td><span class="th-state @RequestDisplay.PriorityClass(request.Priority)">@RequestDisplay.Priority(request.Priority)</span></td>
+                    <td>@request.Machine</td>
+                    <td><a href="@GetPath($"requests/{request.Id}")">@request.Problem</a></td>
+                    <td>@RequestDisplay.Age(request.Reported) ago <span class="th-muted">by @request.ReportedBy</span></td>
+                    <td><span class="th-state @RequestDisplay.StatusClass(request.Status)">@RequestDisplay.Status(request.Status)</span>@(request.AssignedTo != null ? $" ({request.AssignedTo})" : "")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="th-stack">
+    <h2 class="th-heading">Closed This Week</h2>
+    <table class="th-table th-table-framed">
+        <thead>
+            <tr><th>Machine</th><th>Problem</th><th>Resolution</th><th>Closed</th><th class="th-numeric">Hours to Close</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var request in Closed)
+            {
+                <tr>
+                    <td>@request.Machine</td>
+                    <td><a href="@GetPath($"requests/{request.Id}")">@request.Problem</a></td>
+                    <td>@request.Resolution</td>
+                    <td>@request.Closed?.ToString("g") <span class="th-muted">by @request.AssignedTo</span></td>
+                    <td class="th-numeric">@((request.Closed.Value - request.Reported).TotalHours.ToString("0.0"))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+
+    private readonly IMaintenanceData _data = MaintenanceDataSource.Instance;
+
+    private IReadOnlyList<MaintenanceRequest> _requests = new List<MaintenanceRequest>();
+    private string _error;
+
+    // Most urgent first, then oldest first
+    private List<MaintenanceRequest> Open => _requests.Where(o => o.Status != RequestStatus.Closed).OrderByDescending(o => o.Priority).ThenBy(o => o.Reported).ToList();
+    private List<MaintenanceRequest> Closed => _requests.Where(o => o.Status == RequestStatus.Closed).OrderByDescending(o => o.Closed).ToList();
+    private int Down => Open.Where(o => o.Priority == Priority.MachineDown).Select(o => o.Machine).Distinct().Count();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _requests = await _data.GetRequests(DateTime.Today.AddDays(-7));
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the requests : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+}

@@ -1,0 +1,64 @@
+@page "/history"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>History - UserPackageId</PageTitle>
+
+@* Past handoffs, newest first (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">History</h1>
+        <span class="th-subtitle">The last @Count handoffs</span>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+
+<table class="th-table th-table-framed">
+    <thead>
+        <tr><th>Written</th><th>Shift</th><th>By</th><th class="th-numeric">Good</th><th class="th-numeric">Scrap</th><th>Notes</th><th>Issues</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var handoff in _handoffs)
+        {
+            var open = handoff.Issues.Count(o => !o.Done);
+            <tr>
+                <td>@handoff.Created.ToString("g")</td>
+                <td>@handoff.Shift</td>
+                <td>@handoff.By</td>
+                <td class="th-numeric">@handoff.GoodParts</td>
+                <td class="th-numeric">@handoff.ScrapParts</td>
+                <td class="th-muted">@handoff.Notes</td>
+                <td>@if (handoff.Issues.Count > 0) {<span class="th-state @(open > 0 ? "th-status-warning" : "th-status-running")">@(open > 0 ? $"{open} open" : "All done")</span>}</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+
+    private const int Count = 30;
+
+    private readonly IHandoffData _data = HandoffDataSource.Instance;
+
+    private IReadOnlyList<Handoff> _handoffs = new List<Handoff>();
+    private string _error;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _handoffs = await _data.GetHandoffs(Count);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the handoffs : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+}

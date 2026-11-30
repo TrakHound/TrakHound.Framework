@@ -12,10 +12,17 @@ Starter templates create a working TrakHound App for one shop-floor job: its pag
 | Work Instructions | `trakhound.app.work-instructions` | Operator | `standard` | Step-by-step instructions for each part and operation, with cautions and images, and a sign-off per step |
 | Downtime Reasons | `trakhound.app.downtime` | Operator | `hmi` | A touch panel at a machine: operators pick why each stop happened, and the top reasons show where the time went |
 | Tag Monitor | `trakhound.app.tag-monitor` | Sidebar | `hmi` | PLC tags, read-only: live values and quality (stale and bad marked), a watch list with limits, and a page per tag with its trend and recent changes |
+| Tool Life | `trakhound.app.tool-life` | Dashboard | `standard` | How much life each tool has left on every machine, the ones past their life or due soon, and recording a tool change |
+| Andon Board | `trakhound.app.andon` | Kiosk and operator | `kiosk` | Operators call for help from a panel at their station (`/call`), and a wall board shows the open calls and how long they've waited |
+| Quality Checks | `trakhound.app.quality-checks` | Operator | `standard` | Measure each characteristic against its tolerance, and see each one's run chart with its limits |
+| Scrap and Rework Log | `trakhound.app.scrap` | Operator | `standard` | Log scrapped and reworked parts with a reason, with the shift's totals and top reasons |
+| Checklists | `trakhound.app.checklists` | Operator | `standard` | Pre-shift, setup, safety or 5S checklists: Pass, Fail or N/A per item, with a note for each failure |
+| Job Queue | `trakhound.app.job-queue` | Operator | `standard` | The work order running now with its count, the queue to run next (late ones marked), and the jobs finished today |
+| Shift Handoff | `trakhound.app.shift-handoff` | Sidebar | `standard` | The outgoing shift writes its counts, notes and open issues; the next shift reads them and marks the issues done |
+| Maintenance Requests | `trakhound.app.maintenance` | Sidebar | `standard` | Report a problem with a machine; maintenance takes and closes the requests, machines down first |
+| Alarm History | `trakhound.app.alarms` | Sidebar | `standard` | The machines' alarms for a period, and the alarms ranked by how often they happen and the time they cost |
 
-More starters are planned: Tool Life, Andon Board, Quality Checks, Scrap and Rework Log, Checklists, Job Queue, Shift Handoff, Maintenance Requests and Alarm History.
-
-The operator starters (Parts Counter, Operation Timer and Downtime Reasons) read the machine from the App's `machine` parameter (`Machine 1` if it isn't set).
+The operator starters (Parts Counter, Operation Timer, Downtime Reasons, Quality Checks, Scrap and Rework Log, Checklists and Job Queue) read the machine from the App's `machine` parameter (`Machine 1` if it isn't set), and the Andon Board's call page reads its `station` parameter.
 
 ## Create one
 ```
@@ -26,7 +33,7 @@ dotnet new trakhound.app.tag-monitor -n MyCompany.TagMonitor
 They take the App template's options (`--trakhoundVersion`, `--instanceUrl`, `--publisher`, `--description`, `--packageServer`, `--organization`, `--localTarget` and `--theme`), except `--layout`: each starter has its own. `--theme` defaults to the theme in the table above.
 
 ## Connect your data
-Each starter reads (and, for the operator starters, saves) its data through one interface in `Data/`, with a class that makes up example data so the App runs right away. The example classes that save keep everything in memory, so it's lost when the App restarts:
+Each starter reads (and, where people enter something, saves) its data through one interface in `Data/`, with a class that makes up example data so the App runs right away. The example classes that save keep everything in memory, so it's lost when the App restarts:
 
 | Template | Interface | Example data |
 | --- | --- | --- |
@@ -39,6 +46,15 @@ Each starter reads (and, for the operator starters, saves) its data through one 
 | `trakhound.app.work-instructions` | `IInstructionsData` | `ExampleInstructionsData` (two instructions, sign-offs in memory) |
 | `trakhound.app.downtime` | `IDowntimeData` | `ExampleDowntimeData` (simulated stops, reasons in memory) |
 | `trakhound.app.tag-monitor` | `ITagSource` | `PlaceholderTagSource` (simulated PLCs, one with lost communication) |
+| `trakhound.app.tool-life` | `IToolLifeData` | `ExampleToolLifeData` (simulated tools that wear) |
+| `trakhound.app.andon` | `IAndonData` | `ExampleAndonData` (calls in memory) |
+| `trakhound.app.quality-checks` | `IQualityData` | `ExampleQualityData` (two parts, checks in memory) |
+| `trakhound.app.scrap` | `IScrapData` | `ExampleScrapData` (entries in memory) |
+| `trakhound.app.checklists` | `IChecklistData` | `ExampleChecklistData` (three checklists, results in memory) |
+| `trakhound.app.job-queue` | `IJobQueue` | `ExampleJobQueue` (a made-up queue in memory) |
+| `trakhound.app.shift-handoff` | `IHandoffData` | `ExampleHandoffData` (handoffs in memory) |
+| `trakhound.app.maintenance` | `IMaintenanceData` | `ExampleMaintenanceData` (requests in memory) |
+| `trakhound.app.alarms` | `IAlarmData` | `ExampleAlarmData` (made-up alarm history) |
 
 Write a class that implements the interface and reads or saves the data through the page's `Client` (ex. `Client.Services.TimeSeries`, `Client.Services.Tables`, or another Api with `Client.Api.GetJson<T>`), and create it in the `...Source` class next to the interface (ex. `PartCounterSource.Instance`). The pages don't change. Then list what the App calls in its `README.md`, so an administrator can allow it when the package is in a Zone.
 

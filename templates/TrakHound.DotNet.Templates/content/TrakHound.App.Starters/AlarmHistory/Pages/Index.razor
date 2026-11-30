@@ -1,0 +1,138 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* The machines' alarms for a period, newest first, with the active ones on top (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">Alarms</h1>
+        <span class="th-subtitle">@_alarms.Count alarms in @_period.Name.ToLower() · example data</span>
+    </div>
+    <div class="th-header-tools">
+        <button class="th-button" @onclick="Load">Refresh</button>
+    </div>
+</div>
+
+<div class="th-row">
+    <div class="th-field">
+        <label for="machine">Machine</label>
+        <select id="machine" @onchange="ChangeMachine">
+            <option value="">All machines</option>
+            @foreach (var machine in _machines)
+            {
+                <option value="@machine">@machine</option>
+            }
+        </select>
+    </div>
+    <div class="th-field">
+        <label for="period">Period</label>
+        <select id="period" @onchange="ChangePeriod">
+            @foreach (var period in _periods)
+            {
+                <option value="@period.Name" selected="@(period.Name == _period.Name)">@period.Name</option>
+            }
+        </select>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+
+@if (_alarms.Any(o => o.Active))
+{
+    <div class="th-message th-status-alarm">Active now: @string.Join(", ", _alarms.Where(o => o.Active).Select(o => $"{o.Machine} {o.Code} {o.Message}"))</div>
+}
+
+<table class="th-table th-table-framed">
+    <thead>
+        <tr>
+            <th>Started</th>
+            <th>Machine</th>
+            <th>Code</th>
+            <th>Alarm</th>
+            <th>Severity</th>
+            <th class="th-numeric">Duration</th>
+            <th>State</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var alarm in _alarms.OrderByDescending(o => o.Active).ThenByDescending(o => o.Start).Take(MaxRows))
+        {
+            <tr>
+                <td>@alarm.Start.ToString("g")</td>
+                <td>@alarm.Machine</td>
+                <td>@alarm.Code</td>
+                <td>@alarm.Message</td>
+                <td><span class="th-state @AlarmPeriods.Severity(alarm.Severity)">@alarm.Severity</span></td>
+                <td class="th-numeric">@AlarmPeriods.Minutes(alarm.Duration)</td>
+                <td>@(alarm.Active ? "Active" : "Cleared")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (_alarms.Count > MaxRows)
+{
+    <div class="th-muted">Showing the newest @MaxRows of @_alarms.Count alarms</div>
+}
+
+@code {
+
+    private const int MaxRows = 200;
+
+    private readonly IAlarmData _data = AlarmDataSource.Instance;
+
+    private IReadOnlyList<string> _machines = new List<string>();
+    private List<AlarmPeriods.Period> _periods = AlarmPeriods.Get();
+    private AlarmPeriods.Period _period;
+    private string _machine;
+    private IReadOnlyList<AlarmEvent> _alarms = new List<AlarmEvent>();
+    private string _error;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _period = _periods[0];
+
+        try
+        {
+            _machines = await _data.GetMachines();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the machines : {ex.Message}";
+        }
+
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _alarms = await _data.GetAlarms(_machine, _period.Start, _period.End);
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the alarms : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    private async Task ChangeMachine(ChangeEventArgs e)
+    {
+        _machine = string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value.ToString();
+        await Load();
+    }
+
+    private async Task ChangePeriod(ChangeEventArgs e)
+    {
+        _period = _periods.FirstOrDefault(o => o.Name == e.Value?.ToString()) ?? _period;
+        await Load();
+    }
+}

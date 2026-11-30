@@ -1,0 +1,173 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* Tool life for every machine: how much each tool has left, the ones to change soon, and recording a change.
+   Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-dashboard">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">Tool Life</h1>
+            <span class="th-subtitle">Change a tool before it reaches 0% · simulated tools</span>
+        </div>
+        <div class="th-header-tools">
+            <div class="th-field">
+                <select aria-label="Machine" @bind="_machine">
+                    <option value="">All machines</option>
+                    @foreach (var machine in _tools.Select(o => o.Machine).Distinct())
+                    {
+                        <option value="@machine">@machine</option>
+                    }
+                </select>
+            </div>
+            <button class="th-button" @onclick="Load">Refresh</button>
+        </div>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="th-message @(_messageIsError ? "th-status-alarm" : "th-status-running")">@_message</div>
+    }
+
+    <div class="th-tiles">
+        <div class="th-tile @(Expired > 0 ? "th-status-alarm" : "")">
+            <div class="th-label">Past Their Life</div>
+            <div class="th-value">@Expired</div>
+            <div class="th-detail">Change these now</div>
+        </div>
+        <div class="th-tile @(DueSoon > 0 ? "th-status-warning" : "")">
+            <div class="th-label">Due Soon</div>
+            <div class="th-value">@DueSoon</div>
+            <div class="th-detail">Under @WarningShare.ToString("P0") of their life left</div>
+        </div>
+        <div class="th-tile">
+            <div class="th-label">Tools</div>
+            <div class="th-value">@Filtered.Count()</div>
+            <div class="th-detail">@(string.IsNullOrEmpty(_machine) ? "On every machine" : $"On {_machine}")</div>
+        </div>
+    </div>
+
+    <table class="th-table th-table-framed">
+        <thead>
+            <tr>
+                <th>Machine</th>
+                <th>Tool</th>
+                <th>Life Left</th>
+                <th class="th-numeric">Remaining</th>
+                <th>State</th>
+                <th>Last Changed</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tool in Filtered.OrderBy(o => o.RemainingShare))
+            {
+                var status = Status(tool);
+                <tr>
+                    <td>@tool.Machine</td>
+                    <td>T@(tool.ToolNumber) <span class="th-muted">@tool.Description</span></td>
+                    <td><progress class="th-progress @status.Class" value="@tool.RemainingShare" max="1" aria-label="T@(tool.ToolNumber) life left"></progress></td>
+                    <td class="th-numeric">@(tool.Remaining > 0 ? $"{tool.Remaining:0} {tool.Unit}" : $"{-tool.Remaining:0} {tool.Unit} over")</td>
+                    <td><span class="th-state @status.Class">@status.Name</span></td>
+                    <td class="th-muted">@(tool.LastChanged?.ToString("g") ?? "--")</td>
+                    <td><button class="th-button" @onclick="() => Change(tool)">Changed</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+
+@code {
+
+    private const double WarningShare = 0.15;
+    private static readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(30);
+
+    private readonly IToolLifeData _data = ToolLifeDataSource.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private IReadOnlyList<ToolUse> _tools = new List<ToolUse>();
+    private string _machine = "";
+    private string _message;
+    private bool _messageIsError;
+
+    private IEnumerable<ToolUse> Filtered => _tools.Where(o => string.IsNullOrEmpty(_machine) || o.Machine == _machine);
+    private int Expired => Filtered.Count(o => o.Remaining <= 0);
+    private int DueSoon => Filtered.Count(o => o.Remaining > 0 && o.RemainingShare < WarningShare);
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _tools = await _data.GetTools();
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the tools : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(_refreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private async Task Change(ToolUse tool)
+    {
+        try
+        {
+            // The signed-in user, when the App requires one
+            await _data.ChangeTool(tool.Machine, tool.ToolNumber, AuthenticatedSession?.User?.Id);
+            Show($"{tool.Machine} T{tool.ToolNumber} changed: its count starts again");
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            Show($"Not recorded : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private static (string Name, string Class) Status(ToolUse tool)
+    {
+        if (tool.Remaining <= 0) return ("Change now", "th-status-alarm");
+        if (tool.RemainingShare < WarningShare) return ("Due soon", "th-status-warning");
+        return ("OK", "th-status-running");
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

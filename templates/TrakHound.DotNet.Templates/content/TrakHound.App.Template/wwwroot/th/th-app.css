@@ -1,5 +1,5 @@
 /*
-    TrakHound App styles 0.4.0
+    TrakHound App styles 0.5.0
     Layouts and classes for TrakHound Apps, in plain CSS: they work the same in Blazor, React or plain HTML.
 
     Copy this file into the App (ex. wwwroot/th/th-app.css) with a theme (ex. wwwroot/th/themes/standard/theme.css),
@@ -743,6 +743,22 @@
         stroke: var(--th-status, var(--th-primary));
         stroke-width: 2;
         stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+    }
+
+    /* A limit or target across the trend (ex. a tolerance): <line class="th-sparkline-limit" x1="0" x2="100" y1="20" y2="20" /> */
+    .th-sparkline .th-sparkline-limit {
+        stroke: var(--th-status-alarm);
+        stroke-width: 1;
+        stroke-dasharray: 4 3;
+        vector-effect: non-scaling-stroke;
+    }
+
+    /* The middle line (ex. a nominal value) */
+    .th-sparkline .th-sparkline-center {
+        stroke: var(--th-text-muted);
+        stroke-width: 1;
+        stroke-dasharray: 2 3;
         vector-effect: non-scaling-stroke;
     }
 

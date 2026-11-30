@@ -1,0 +1,123 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* The andon board for a wall display: the open calls, oldest first, turning warning and then alarm the longer nobody responds.
+   Operators and responders use the call page (/call). It refreshes itself, and text grows with the screen (th-kiosk).
+   Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-kiosk">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">Andon</h1>
+            <span class="th-subtitle">@DateTime.Now.ToString("t") · example calls</span>
+        </div>
+    </div>
+
+    @if (_error != null)
+    {
+        <div class="th-message th-status-alarm">@_error</div>
+    }
+
+    <div class="th-tiles">
+        <div class="th-tile @(Waiting > 0 ? "th-status-warning" : "th-status-running")">
+            <div class="th-label">Waiting</div>
+            <div class="th-value">@Waiting</div>
+            <div class="th-detail">@Open.Count open calls</div>
+        </div>
+        <div class="th-tile @(LongestWait >= AndonDisplay.AlarmAfter ? "th-status-alarm" : "")">
+            <div class="th-label">Longest Wait</div>
+            <div class="th-value">@(Waiting > 0 ? LongestWait.TotalMinutes.ToString("0") : "--")@if (Waiting > 0) {<span class="th-unit">min</span>}</div>
+        </div>
+        <div class="th-tile">
+            <div class="th-label">Response Today</div>
+            <div class="th-value">@(Responded.Count > 0 ? Responded.Average(o => o.Wait.TotalMinutes).ToString("0") : "--")@if (Responded.Count > 0) {<span class="th-unit">min average</span>}</div>
+            <div class="th-detail">@_calls.Count(o => !o.IsOpen) calls closed</div>
+        </div>
+    </div>
+
+    @if (Open.Count == 0)
+    {
+        <div class="th-state-tile th-status-running">
+            <span class="th-state th-status-running">No open calls</span>
+        </div>
+    }
+    else
+    {
+        <div class="th-tiles">
+            @foreach (var call in Open.OrderBy(o => o.Acknowledged != null).ThenBy(o => o.Opened))
+            {
+                <div class="th-state-tile @AndonDisplay.StatusClass(call)">
+                    <div class="th-label">@call.Station · @call.Type</div>
+                    <span class="th-state @AndonDisplay.StatusClass(call)">@AndonDisplay.State(call)</span>
+                    <div class="th-detail">Called @AndonDisplay.Minutes(DateTime.Now - call.Opened) ago@(call.Note != null ? $": {call.Note}" : "")</div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private static readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(5);
+
+    private readonly IAndonData _data = AndonDataSource.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private IReadOnlyList<AndonCall> _calls = new List<AndonCall>();
+    private string _error;
+
+    private List<AndonCall> Open => _calls.Where(o => o.IsOpen).ToList();
+    private int Waiting => Open.Count(o => o.Acknowledged == null);
+    private TimeSpan LongestWait => Open.Where(o => o.Acknowledged == null).Select(o => o.Wait).DefaultIfEmpty().Max();
+    private List<AndonCall> Responded => _calls.Where(o => o.Acknowledged != null).ToList();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _calls = await _data.GetCalls(DateTime.Today);
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the calls : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    // A wall display has nobody to press Refresh, so the page refreshes itself
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(_refreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+}

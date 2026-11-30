@@ -1,0 +1,130 @@
+@page "/requests/{Id}"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>Request @Id - UserPackageId</PageTitle>
+
+@* One request: its details, and taking and closing it (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">@(_request != null ? $"{_request.Machine}: request {_request.Id}" : $"Request {Id}")</h1>
+        <span class="th-subtitle">@(_request != null ? $"Reported {RequestDisplay.Age(_request.Reported)} ago by {_request.ReportedBy}" : "")</span>
+    </div>
+    <div class="th-header-tools">
+        <a class="th-button" href="@GetPath("")">All Requests</a>
+    </div>
+</div>
+
+@if (_message != null)
+{
+    <div class="th-message @(_messageIsError ? "th-status-alarm" : "th-status-running")">@_message</div>
+}
+
+@if (_request != null)
+{
+    <div class="th-panel">
+        <div class="th-row">
+            <span class="th-state @RequestDisplay.PriorityClass(_request.Priority)">@RequestDisplay.Priority(_request.Priority)</span>
+            <span class="th-state @RequestDisplay.StatusClass(_request.Status)">@RequestDisplay.Status(_request.Status)</span>
+        </div>
+        <p>@_request.Problem</p>
+        <div class="th-pairs">
+            <span>Machine</span><span>@_request.Machine</span>
+            <span>Reported</span><span>@_request.Reported.ToString("g") by @_request.ReportedBy</span>
+            <span>Technician</span><span>@(_request.AssignedTo ?? "--")</span>
+            <span>Started</span><span>@(_request.Started?.ToString("g") ?? "--")</span>
+            <span>Closed</span><span>@(_request.Closed?.ToString("g") ?? "--")</span>
+            @if (_request.Resolution != null)
+            {
+                <span>Resolution</span><span>@_request.Resolution</span>
+            }
+        </div>
+    </div>
+
+    @if (_request.Status != RequestStatus.Closed)
+    {
+        <div class="th-panel">
+            <h2 class="th-heading">@(_request.Status == RequestStatus.Open ? "Take or Close It" : "Close It")</h2>
+            <div class="th-form">
+                <div class="th-field">
+                    <label for="by">Your name</label>
+                    <input id="by" @bind="_by" @bind:event="oninput" />
+                </div>
+                <div class="th-field">
+                    <label for="resolution">What was done (to close it)</label>
+                    <textarea id="resolution" rows="3" @bind="_resolution" @bind:event="oninput"></textarea>
+                </div>
+            </div>
+            <div class="th-row">
+                @if (_request.Status == RequestStatus.Open)
+                {
+                    <button class="th-button th-button-primary" disabled="@string.IsNullOrWhiteSpace(_by)" @onclick="Take">Take It</button>
+                }
+                <button class="th-button" disabled="@(string.IsNullOrWhiteSpace(_by) || string.IsNullOrWhiteSpace(_resolution))" @onclick="Close">Close It</button>
+            </div>
+        </div>
+    }
+}
+else if (_message == null)
+{
+    <div class="th-message th-status-warning">No request with the ID @Id</div>
+}
+
+@code {
+
+    [Parameter]
+    public string Id { get; set; }
+
+    private readonly IMaintenanceData _data = MaintenanceDataSource.Instance;
+
+    private MaintenanceRequest _request;
+    private string _by;
+    private string _resolution;
+    private string _message;
+    private bool _messageIsError;
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _request = await _data.GetRequest(Id);
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the request : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private Task Take() => Run(() => _data.Take(Id, _by.Trim()), $"Taken by {_by.Trim()}");
+
+    private Task Close() => Run(() => _data.Close(Id, _resolution.Trim(), _by.Trim()), "Closed");
+
+    private async Task Run(Func<Task> action, string message)
+    {
+        try
+        {
+            await action();
+            Show(message);
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            Show($"Not saved : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

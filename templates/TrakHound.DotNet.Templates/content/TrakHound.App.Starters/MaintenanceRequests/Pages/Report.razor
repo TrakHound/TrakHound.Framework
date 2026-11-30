@@ -1,0 +1,96 @@
+@page "/report"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>Report a Problem - UserPackageId</PageTitle>
+
+@* Report a problem with a machine: which machine, how urgent, and what's wrong (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">Report a Problem</h1>
+        <span class="th-subtitle">Maintenance sees it in Requests</span>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+
+<div class="th-panel">
+    <div class="th-form">
+        <div class="th-field">
+            <label for="machine">Machine</label>
+            <select id="machine" @bind="_machine">
+                <option value="">Pick a machine</option>
+                @foreach (var machine in _machines)
+                {
+                    <option value="@machine">@machine</option>
+                }
+            </select>
+        </div>
+        <div class="th-field">
+            <label>How urgent?</label>
+            <div class="th-reason-picker">
+                @foreach (var priority in Enum.GetValues<Priority>().Reverse())
+                {
+                    <button class="th-reason" aria-pressed="@(priority == _priority ? "true" : "false")" @onclick="() => _priority = priority">@RequestDisplay.Priority(priority)</button>
+                }
+            </div>
+        </div>
+        <div class="th-field">
+            <label for="problem">What's wrong?</label>
+            <textarea id="problem" rows="4" placeholder="What you saw or heard, and when it started" @bind="_problem" @bind:event="oninput"></textarea>
+        </div>
+        <div class="th-field">
+            <label for="by">Your name</label>
+            <input id="by" @bind="_by" @bind:event="oninput" />
+        </div>
+    </div>
+    <div class="th-row">
+        <button class="th-button th-button-primary" disabled="@(!CanReport)" @onclick="Submit">Report</button>
+        <a class="th-button" href="@GetPath("")">Cancel</a>
+    </div>
+</div>
+
+@code {
+
+    private readonly IMaintenanceData _data = MaintenanceDataSource.Instance;
+
+    private IReadOnlyList<string> _machines = new List<string>();
+    private string _machine = "";
+    private Priority? _priority;
+    private string _problem;
+    private string _by;
+    private string _error;
+
+    private bool CanReport => !string.IsNullOrEmpty(_machine) && _priority != null && !string.IsNullOrWhiteSpace(_problem) && !string.IsNullOrWhiteSpace(_by);
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _machines = await _data.GetMachines();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the machines : {ex.Message}";
+        }
+    }
+
+    private async Task Submit()
+    {
+        try
+        {
+            var request = await _data.Report(_machine, _problem.Trim(), _priority.Value, _by.Trim());
+            Navigation.NavigateTo(GetPath($"requests/{request.Id}"));
+        }
+        catch (Exception ex)
+        {
+            _error = $"Not reported : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+}
