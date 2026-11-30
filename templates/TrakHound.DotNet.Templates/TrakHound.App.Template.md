@@ -35,8 +35,8 @@ The App template also has:
 
 | Name | Default Value | Description |
 | --- | --- | --- |
-| `--layout` | `dashboard` | The layout and starter pages: `dashboard` (a header, tiles and a table with example data), `sidebar` (navigation on the left, an overview page and a settings form) or `blank` (one empty page) |
-| `--theme` | `standard` | The App theme copied to **wwwroot/th/themes**: `standard` (the Admin interface's colors) or `none` (the colors the Instance sets) |
+| `--layout` | `dashboard` | The layout and starter pages: `dashboard` (a header, tiles and a table with example data), `sidebar` (navigation on the left, an overview page and a settings form), `kiosk` (a line status board for a wall display that refreshes itself), `operator` (a touch screen at a machine: a parts counter, an operation timer and a stop reason picker) or `blank` (one empty page) |
+| `--theme` | `standard` | The App theme copied to **wwwroot/th/themes**: `standard` (the Admin interface's colors), `hmi` (mostly gray, with color only for abnormal states, after ISA-101), `kiosk` (dark and high contrast in Light and Dark, with larger text) or `none` (the colors the Instance sets) |
 
 ```
 dotnet new trakhound.app -n MyCompany.LineStatus --layout dashboard --theme standard

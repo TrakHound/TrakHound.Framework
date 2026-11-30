@@ -1,0 +1,33 @@
+/*
+    TrakHound App theme: Kiosk 0.1.0
+    For wall displays and andon boards read from a distance: dark and high contrast in both Light and Dark (a wall
+    display shouldn't change with a user's setting), with larger text and touch sizes.
+
+    Sets the --th-* variables inside :where(), so a rule in the App's own CSS always wins. Don't edit this file: put the
+    App's changes in its own CSS file.
+*/
+
+:where(.th-app) {
+    --th-primary: #3d8fe0;
+    --th-primary-hover: #5aa2e8;
+    --th-on-primary: #fff;
+    --th-logo: #fff;
+    --th-background: #0b0f14;
+    --th-surface: #151b23;
+    --th-surface-alt: #1f2833;
+    --th-border: #3a4757;
+    --th-border-light: #2a3441;
+    --th-text: #f2f5f8;
+    --th-text-muted: #a7b4c2;
+    --th-link: #6db3f2;
+    --th-input-background: #0b0f14;
+    --th-input-border: #5a6b80;
+    --th-focus: #8cc4ff;
+    --th-status-running: #3ddc68;
+    --th-status-idle: #ffd43b;
+    --th-status-warning: #ff9f43;
+    --th-status-alarm: #ff5252;
+    --th-status-offline: #8a99ab;
+    --th-font-size: 1rem;
+    --th-touch-size: 3.25rem;
+}

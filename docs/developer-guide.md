@@ -102,8 +102,8 @@ The project name becomes the package ID, so use a unique dotted name. The templa
 | `--organization` | (empty) | The organization of the `default` Publish Target in `trakhound.package.publish.json`, which is then its `defaultTarget` |
 | `--localTarget` | `true` | Adds the `local` Publish Target to `trakhound.package.publish.json`: the Dev Package Server of the development Instance at `instanceUrl` (section 2.5). Set it to `false` in a repository with a shared `trakhound.package.publish.json` (section 8); without `--packageServer` or `--organization` the file is then left out |
 | `--skipRestore` | `false` | Skip the NuGet restore after the project is created |
-| `--layout` (App only) | `dashboard` | The App's layout and starter pages: `dashboard` (a header, tiles and a table with example data), `sidebar` (navigation on the left, an overview page and a settings form) or `blank` (one empty page). Section 4.2, App styles |
-| `--theme` (App only) | `standard` | The App theme copied to `wwwroot/th/themes`: `standard` (the Admin interface's colors) or `none` (the colors the Instance sets) |
+| `--layout` (App only) | `dashboard` | The App's layout and starter pages: `dashboard` (a header, tiles and a table with example data), `sidebar` (navigation on the left, an overview page and a settings form), `kiosk` (a line status board for a wall display that refreshes itself), `operator` (a touch screen at a machine: a parts counter, an operation timer and a stop reason picker) or `blank` (one empty page). Section 4.2, App styles |
+| `--theme` (App only) | `standard` | The App theme copied to `wwwroot/th/themes`: `standard` (the Admin interface's colors), `hmi` (mostly gray, with color only for abnormal states, after ISA-101), `kiosk` (dark and high contrast in Light and Dark, with larger text) or `none` (the colors the Instance sets) |
 
 By default the project references the TrakHound version the templates were released with. If your Instance runs an older TrakHound version, set `--trakhoundVersion` to the Instance's version: a package can't use a newer TrakHound than its Instance (section 3.1).
 

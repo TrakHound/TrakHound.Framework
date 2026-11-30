@@ -12,8 +12,7 @@
       page around the App.
 
     The layouts and classes that use these are in styles/th-app.css at the root of the repository, with the themes in
-    styles/themes. Class names reserved for layouts and classes still to come: th-kiosk, th-operator, th-state-tile,
-    th-count-target, th-timer, th-reason-picker, th-steps.
+    styles/themes.
 */
 
 :root {

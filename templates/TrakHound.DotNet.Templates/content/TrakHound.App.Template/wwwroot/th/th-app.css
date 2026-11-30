@@ -1,5 +1,5 @@
 /*
-    TrakHound App styles 0.1.0
+    TrakHound App styles 0.2.0
     Layouts and classes for TrakHound Apps, in plain CSS: they work the same in Blazor, React or plain HTML.
 
     Copy this file into the App (ex. wwwroot/th/th-app.css) with a theme (ex. wwwroot/th/themes/standard/theme.css),
@@ -461,6 +461,257 @@
     .th-button-primary:not(:disabled):hover {
         background-color: var(--th-primary-hover);
         border-color: var(--th-primary-hover);
+    }
+
+
+/* Kiosk layout: a wall display or andon board read from across the floor. Fills the screen, and the text and values
+   grow with the screen's width. Put th-header, th-tiles and th-state-tile inside it */
+
+.th-kiosk {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--th-space) * 3);
+    min-height: 100vh;
+    padding: calc(var(--th-space) * 3);
+    font-size: clamp(1rem, 0.5rem + 1vw, 1.75rem);
+}
+
+    .th-kiosk .th-title {
+        font-size: 1.75em;
+    }
+
+    .th-kiosk .th-subtitle,
+    .th-kiosk .th-label,
+    .th-kiosk .th-detail {
+        font-size: 0.9em;
+    }
+
+    .th-kiosk .th-value {
+        font-size: 3em;
+    }
+
+    .th-kiosk .th-unit {
+        font-size: 0.4em;
+    }
+
+    .th-kiosk .th-tiles {
+        grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
+        gap: calc(var(--th-space) * 3);
+    }
+
+    .th-kiosk .th-tile {
+        padding: 1em;
+        box-shadow: inset 0.4em 0 0 var(--th-status, transparent);
+    }
+
+
+/* Operator layout: a touch panel at a machine. Larger text, and buttons and inputs at least --th-touch-size high */
+
+.th-operator {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--th-space) * 3);
+    min-height: 100vh;
+    padding: calc(var(--th-space) * 3);
+    font-size: 1.0625rem;
+}
+
+    .th-operator .th-title {
+        font-size: 1.5rem;
+    }
+
+    .th-operator .th-button {
+        min-height: var(--th-touch-size);
+        padding: 0 calc(var(--th-space) * 3);
+        font-size: 1.0625rem;
+    }
+
+    .th-operator :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+        min-height: var(--th-touch-size);
+        font-size: 1.0625rem;
+    }
+
+    .th-operator .th-tiles {
+        grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    }
+
+
+/* Shop floor: state tiles, counts against a target, timers, reason pickers and work steps */
+
+/* A machine or station and its state, filled with the state's color (ex. on a line status board). Put th-label (its
+   name) and th-state in it, and any readings under them */
+.th-state-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--th-space);
+    padding: 1em;
+    background-color: color-mix(in srgb, var(--th-status, var(--th-status-offline)) 16%, var(--th-surface));
+    border: 2px solid var(--th-status, var(--th-status-offline));
+    border-radius: var(--th-radius);
+}
+
+    .th-state-tile .th-label {
+        color: var(--th-text);
+        font-size: 1.1em;
+        font-weight: 600;
+    }
+
+    .th-state-tile .th-state {
+        font-size: 1.5em;
+    }
+
+/* A count against its target: th-count (with th-target inside it), then a <progress class="th-progress" value max> */
+.th-count-target {
+    display: flex;
+    flex-direction: column;
+    gap: var(--th-space);
+}
+
+.th-count {
+    font-size: 3rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.th-kiosk .th-count {
+    font-size: 4em;
+}
+
+.th-target {
+    margin-left: 0.25em;
+    color: var(--th-text-muted);
+    font-size: 0.4em;
+    font-weight: 400;
+}
+
+/* A <progress> bar in the primary color, or in a state's color with a th-status-* class */
+.th-progress {
+    appearance: none;
+    width: 100%;
+    height: 0.75rem;
+    border: none;
+    border-radius: 999px;
+    overflow: hidden;
+    background-color: var(--th-surface-alt);
+    color: var(--th-status, var(--th-primary));
+}
+
+    .th-progress::-webkit-progress-bar {
+        background-color: var(--th-surface-alt);
+    }
+
+    .th-progress::-webkit-progress-value {
+        background-color: var(--th-status, var(--th-primary));
+    }
+
+    .th-progress::-moz-progress-bar {
+        background-color: var(--th-status, var(--th-primary));
+    }
+
+/* A running time (ex. 00:12:45). With a th-status-* class, it's shown in that state's color (ex. over its standard time) */
+.th-timer {
+    color: var(--th-status, var(--th-text));
+    font-family: var(--th-font-mono);
+    font-size: 3.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Large buttons to pick one reason (ex. why a machine stopped). Mark the picked one with aria-pressed="true" */
+.th-reason-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--th-space);
+}
+
+.th-reason {
+    min-height: calc(var(--th-touch-size) * 1.5);
+    padding: var(--th-space) calc(var(--th-space) * 1.5);
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--th-text);
+    text-align: center;
+    background-color: var(--th-surface);
+    border: 1px solid var(--th-border);
+    border-radius: var(--th-radius);
+    cursor: pointer;
+}
+
+    .th-reason:not(:disabled):hover {
+        background-color: var(--th-surface-alt);
+    }
+
+    .th-reason:focus-visible {
+        outline: 2px solid var(--th-focus);
+        outline-offset: 1px;
+    }
+
+    .th-reason[aria-pressed="true"] {
+        color: var(--th-primary);
+        font-weight: 600;
+        background-color: color-mix(in srgb, var(--th-primary) 14%, var(--th-surface));
+        border: 2px solid var(--th-primary);
+    }
+
+/* Numbered work steps (ex. work instructions): an <ol class="th-steps"> of <li class="th-step">. Add th-step-done to
+   finished steps and th-step-current to the one being worked on */
+.th-steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--th-space);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: th-step;
+}
+
+.th-step {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: calc(var(--th-space) * 1.5);
+    align-items: start;
+    padding: calc(var(--th-space) * 1.5);
+    background-color: var(--th-surface);
+    border: 1px solid var(--th-border-light);
+    border-radius: var(--th-radius);
+    counter-increment: th-step;
+}
+
+    .th-step::before {
+        content: counter(th-step);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2em;
+        height: 2em;
+        border-radius: 50%;
+        color: var(--th-text-muted);
+        font-weight: 600;
+        border: 2px solid var(--th-border);
+    }
+
+.th-step-current {
+    border: 2px solid var(--th-primary);
+}
+
+    .th-step-current::before {
+        color: var(--th-on-primary);
+        background-color: var(--th-primary);
+        border-color: var(--th-primary);
+    }
+
+.th-step-done {
+    color: var(--th-text-muted);
+}
+
+    .th-step-done::before {
+        content: "\2713";
+        color: var(--th-on-primary);
+        background-color: var(--th-status-running);
+        border-color: var(--th-status-running);
     }
 
 

@@ -55,6 +55,8 @@ Style pages with the App styles classes in `wwwroot/th/th-app.css`, not with new
 | `th-app` | The root element (in `Layout.razor`). Everything else goes inside it |
 | `th-dashboard` | A page of stacked sections with padding. Put `th-header`, `th-tiles`, `th-panel` and tables directly inside it |
 | `th-sidebar-layout` | Navigation on the left: `th-sidebar` (with `th-sidebar-title` and `th-nav-item` links) and `th-main` for `@Body` |
+| `th-kiosk` | A wall display or andon board: fills the screen, and text and values grow with its width. Use instead of `th-dashboard`; a kiosk page should refresh itself (nobody presses Refresh) |
+| `th-operator` | A touch panel at a machine: larger text, and buttons and inputs at least `--th-touch-size` high. Use instead of `th-dashboard` |
 | `th-header` | A page header: `th-header-text` (with `th-title` and `th-subtitle`) and `th-header-tools` (buttons, on the right) |
 | `th-heading` | A section heading (ex. above a table) |
 | `th-tiles` | A grid of `th-tile` elements that wraps to the screen width |
@@ -65,8 +67,13 @@ Style pages with the App styles classes in `wwwroot/th/th-app.css`, not with new
 | `th-form`, `th-field` | A form: each label and input in a `th-field` (inputs are styled automatically) |
 | `th-button`, `th-button-primary` | Buttons and button links. Use `th-button-primary` for the main action only |
 | `th-state` | A machine state's name with a colored dot. Add a status class |
-| `th-status-running`, `-idle`, `-warning`, `-alarm`, `-offline` | A state: colors a `th-state` dot, a `th-tile`'s left bar and a `th-message`'s bar |
+| `th-status-running`, `-idle`, `-warning`, `-alarm`, `-offline` | A state: colors a `th-state` dot, a `th-tile`'s left bar, a `th-message`'s bar, a `th-state-tile`, a `th-progress` bar and a `th-timer` |
 | `th-message` | A notice. With `th-status-alarm` for errors |
+| `th-state-tile` | A machine or station filled with its state's color (ex. on a line status board): `th-label` (its name), a `th-state`, then readings. Add a status class |
+| `th-count-target` | A count against its target: `<div class="th-count">412<span class="th-target">of 480</span></div>` then `<progress class="th-progress" value="412" max="480">` (a status class colors the bar) |
+| `th-timer` | A running time (ex. `00:12:45`). Add `th-status-alarm` when it's over its standard time |
+| `th-reason-picker` | Large buttons to pick one reason (ex. why a machine stopped): `<button class="th-reason" aria-pressed="true">` for the picked one, `"false"` for the others |
+| `th-steps` | Numbered work steps: `<ol class="th-steps">` of `<li class="th-step">`, with `th-step-done` and `th-step-current` |
 | `th-trend` with `th-trend-up` or `-down` | A change from the last value (add `th-trend-good` or `-bad` to color it) |
 | `th-row`, `th-stack` | Put children side by side (wrapping) or under each other, with a gap |
 | `th-muted` | Secondary text |

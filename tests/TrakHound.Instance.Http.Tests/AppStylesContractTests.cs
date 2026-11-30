@@ -92,6 +92,26 @@ namespace TrakHound.Instance.Http.Tests
             Assert.Equal(Declarations(Contract), Declarations(AppStyles).Where(o => o.Key != "--th-status").ToDictionary(o => o.Key, o => o.Value));
         }
 
+        [Theory]
+        [MemberData(nameof(ThemeNames))]
+        public void Theme_SetsEveryContractColor(string theme)
+        {
+            // Each mode's block sets every color (a theme without a Dark block uses the same colors in both), and only contract variables
+            var css = File.ReadAllText(Path.Combine(RepositoryRoot, "styles", "themes", theme, "theme.css"));
+            var colors = Declarations(LightTheme).Keys.ToHashSet();
+            var contract = ContractNames().ToHashSet();
+
+            foreach (var block in css.Split("[data-th-mode=\"dark\"]"))
+            {
+                var declared = Declarations(block).Keys.ToHashSet();
+
+                Assert.Empty(colors.Except(declared));
+                Assert.Empty(declared.Except(contract));
+            }
+        }
+
+        public static IEnumerable<object[]> ThemeNames => Directory.GetDirectories(Path.Combine(RepositoryRoot, "styles", "themes")).Select(o => new object[] { Path.GetFileName(o) });
+
         [Fact]
         public void StandardTheme_MatchesTheInstanceColors()
         {

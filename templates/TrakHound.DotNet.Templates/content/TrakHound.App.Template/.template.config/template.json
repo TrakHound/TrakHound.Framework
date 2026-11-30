@@ -31,6 +31,14 @@
         {
           "condition": "(theme != \"standard\")",
           "exclude": [ "wwwroot/th/themes/standard/**" ]
+        },
+        {
+          "condition": "(theme != \"hmi\")",
+          "exclude": [ "wwwroot/th/themes/hmi/**" ]
+        },
+        {
+          "condition": "(theme != \"kiosk\")",
+          "exclude": [ "wwwroot/th/themes/kiosk/**" ]
         }
       ]
     },
@@ -43,6 +51,16 @@
       "source": "./Layouts/sidebar/",
       "target": "./",
       "condition": "(layout == \"sidebar\")"
+    },
+    {
+      "source": "./Layouts/kiosk/",
+      "target": "./",
+      "condition": "(layout == \"kiosk\")"
+    },
+    {
+      "source": "./Layouts/operator/",
+      "target": "./",
+      "condition": "(layout == \"operator\")"
     },
     {
       "source": "./Layouts/blank/",
@@ -69,6 +87,14 @@
           "description": "Navigation on the left: an overview page and a settings form"
         },
         {
+          "choice": "kiosk",
+          "description": "A line status board for a wall display: fills the screen and refreshes itself (example data)"
+        },
+        {
+          "choice": "operator",
+          "description": "A touch screen at a machine: a parts counter, an operation timer and a stop reason picker (example data)"
+        },
+        {
           "choice": "blank",
           "description": "One empty page"
         }
@@ -83,6 +109,14 @@
         {
           "choice": "standard",
           "description": "The Admin interface's colors, so the App looks like part of the Instance"
+        },
+        {
+          "choice": "hmi",
+          "description": "Operator screens: mostly gray, with color only for abnormal states (ideas from ISA-101)"
+        },
+        {
+          "choice": "kiosk",
+          "description": "Wall displays: dark and high contrast in Light and Dark, with larger text"
         },
         {
           "choice": "none",

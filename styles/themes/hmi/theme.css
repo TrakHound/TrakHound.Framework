@@ -1,0 +1,55 @@
+/*
+    TrakHound App theme: HMI 0.1.0
+    For operator screens and machine status, following ideas from ISA-101 (high-performance HMI): mostly gray, with
+    color kept for abnormal states, so a warning or an alarm stands out. Running and idle are shades of gray: normal
+    isn't colored.
+
+    Sets the --th-* colors for Light and Dark (<html data-th-mode="dark">) inside :where(), so a rule in the App's own
+    CSS always wins. Don't edit this file: put the App's changes in its own CSS file.
+*/
+
+:where(.th-app) {
+    --th-primary: #3b5b7a;
+    --th-primary-hover: #4a6d8f;
+    --th-on-primary: #fff;
+    --th-logo: #3b5b7a;
+    --th-background: #d9dcdf;
+    --th-surface: #e8eaec;
+    --th-surface-alt: #cfd3d7;
+    --th-border: #a3a9b0;
+    --th-border-light: #c1c6cb;
+    --th-text: #1d2329;
+    --th-text-muted: #4f5a65;
+    --th-link: #2f5375;
+    --th-input-background: #f3f4f5;
+    --th-input-border: #8d959e;
+    --th-focus: #1f6fd1;
+    --th-status-running: #5f6a75;
+    --th-status-idle: #9aa3ad;
+    --th-status-warning: #e0a800;
+    --th-status-alarm: #d6211e;
+    --th-status-offline: #7c4fb0;
+}
+
+:where([data-th-mode="dark"] .th-app) {
+    --th-primary: #6f8fb0;
+    --th-primary-hover: #86a3c1;
+    --th-on-primary: #fff;
+    --th-logo: #c9d2db;
+    --th-background: #1e2226;
+    --th-surface: #272c31;
+    --th-surface-alt: #31373d;
+    --th-border: #4a525a;
+    --th-border-light: #3a4148;
+    --th-text: #e1e5e9;
+    --th-text-muted: #a2abb4;
+    --th-link: #8fb1d4;
+    --th-input-background: #1a1e22;
+    --th-input-border: #5c656e;
+    --th-focus: #5aa2ff;
+    --th-status-running: #8f9aa5;
+    --th-status-idle: #5f6973;
+    --th-status-warning: #ffc233;
+    --th-status-alarm: #ff4d4a;
+    --th-status-offline: #b38ae6;
+}

@@ -1,0 +1,121 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* A line status board for a wall display: it refreshes itself, and text and values grow with the screen (th-kiosk).
+   Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-kiosk">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">UserPackageId</h1>
+            <span class="th-subtitle">Example data, updated @_updated.ToString("T")</span>
+        </div>
+    </div>
+
+    <div class="th-tiles">
+        <div class="th-tile">
+            <div class="th-label">Line Output</div>
+            <div class="th-count-target">
+                <div class="th-count">@_output<span class="th-target">of @Target</span></div>
+                <progress class="th-progress @(_output < ExpectedOutput * 0.9 ? "th-status-warning" : "")" value="@_output" max="@Target"></progress>
+            </div>
+            <div class="th-detail">Plan at this time: @ExpectedOutput.ToString("0")</div>
+        </div>
+
+        <div class="th-tile @(Stopped > 0 ? "th-status-alarm" : "th-status-running")">
+            <div class="th-label">Stations</div>
+            <div class="th-value">@(_stations.Count - Stopped)<span class="th-unit">of @_stations.Count running</span></div>
+            <span class="th-state @(Stopped > 0 ? "th-status-alarm" : "th-status-running")">@(Stopped > 0 ? $"{Stopped} stopped" : "All running")</span>
+        </div>
+    </div>
+
+    <div class="th-tiles">
+        @foreach (var station in _stations)
+        {
+            <div class="th-state-tile @StatusClass(station.State)">
+                <div class="th-label">@station.Name</div>
+                <span class="th-state @StatusClass(station.State)">@station.State</span>
+                <div class="th-detail">@(station.State == StationState.Running ? $"Cycle {station.CycleSeconds} s" : $"For {station.StateMinutes} min")</div>
+            </div>
+        }
+    </div>
+
+</div>
+
+@code {
+
+    private const int Target = 480;
+    private static readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(5);
+
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+    private readonly Random _random = new Random();
+
+    private List<Station> _stations = new List<Station>();
+    private int _output;
+    private DateTime _updated;
+
+    private int Stopped => _stations.Count(o => o.State == StationState.Alarm || o.State == StationState.Blocked);
+
+    // The output the plan expects by now, for an 8 hour shift that started at 6:00
+    private double ExpectedOutput => Math.Clamp((DateTime.Now - DateTime.Today.AddHours(6)).TotalHours / 8, 0, 1) * Target;
+
+
+    protected override void OnInitialized()
+    {
+        Load();
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    // A wall display has nobody to press Refresh, so the page refreshes itself
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(_refreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    // Example data. Replace it with calls through Client (ex. Client.Services.KeyValues, Client.Services.TimeSeries or Client.Api.GetJson<T>)
+    private void Load()
+    {
+        var states = new[] { StationState.Running, StationState.Running, StationState.Running, StationState.Running, StationState.Starved, StationState.Blocked, StationState.Alarm };
+
+        _stations = Enumerable.Range(1, 8)
+            .Select(i => new Station($"Station {i * 10}", states[_random.Next(states.Length)], _random.Next(38, 55), _random.Next(1, 25)))
+            .ToList();
+
+        _output = (int)Math.Clamp(ExpectedOutput + _random.Next(-40, 15), 0, Target);
+        _updated = DateTime.Now;
+    }
+
+    private static string StatusClass(StationState state) => state switch
+    {
+        StationState.Running => "th-status-running",
+        StationState.Starved => "th-status-idle",
+        StationState.Blocked => "th-status-warning",
+        StationState.Alarm => "th-status-alarm",
+        _ => "th-status-offline"
+    };
+
+    private enum StationState { Running, Starved, Blocked, Alarm, Offline }
+
+    private record Station(string Name, StationState State, int CycleSeconds, int StateMinutes);
+}

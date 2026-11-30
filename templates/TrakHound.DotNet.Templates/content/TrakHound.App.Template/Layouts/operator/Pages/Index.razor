@@ -1,0 +1,127 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* An operator screen for a touch panel at a machine: count parts, time the operation, and say why the machine stopped.
+   Buttons and inputs are touch sized (th-operator). Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">UserPackageId</h1>
+            <span class="th-subtitle">Machine 1 · Example data: save it through Client instead</span>
+        </div>
+        <div class="th-header-tools">
+            <span class="th-state @(_running ? "th-status-running" : "th-status-idle")">@(_running ? "Running" : "Stopped")</span>
+        </div>
+    </div>
+
+    <div class="th-tiles">
+        <div class="th-tile">
+            <div class="th-label">Good Parts</div>
+            <div class="th-count-target">
+                <div class="th-count">@_good<span class="th-target">of @Target</span></div>
+                <progress class="th-progress" value="@_good" max="@Target"></progress>
+            </div>
+            <div class="th-row">
+                <button class="th-button th-button-primary" @onclick="() => _good++">+1 Good</button>
+                <button class="th-button" @onclick="() => _scrap++">+1 Scrap</button>
+            </div>
+            <div class="th-detail">Scrap: @_scrap</div>
+        </div>
+
+        <div class="th-tile">
+            <div class="th-label">Operation Time</div>
+            <div class="th-timer @(Elapsed > StandardTime ? "th-status-alarm" : "")">@Elapsed.ToString(@"hh\:mm\:ss")</div>
+            <div class="th-detail">Standard time @StandardTime.ToString(@"mm\:ss")</div>
+            <div class="th-row">
+                @if (_running)
+                {
+                    <button class="th-button" @onclick="Stop">Stop</button>
+                }
+                else
+                {
+                    <button class="th-button th-button-primary" disabled="@(_reason == null && _stoppedAt != null)" @onclick="Start">Start</button>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (!_running && _stoppedAt != null)
+    {
+        <div class="th-panel">
+            <h2 class="th-heading">Why did the machine stop?</h2>
+            <div class="th-reason-picker">
+                @foreach (var reason in _reasons)
+                {
+                    <button class="th-reason" aria-pressed="@(reason == _reason ? "true" : "false")" @onclick="() => _reason = reason">@reason</button>
+                }
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private const int Target = 120;
+    private static readonly TimeSpan StandardTime = TimeSpan.FromMinutes(4);
+    private static readonly string[] _reasons = new[] { "Waiting for material", "Tool change", "Setup", "Quality check", "Maintenance", "Break" };
+
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private int _good = 37;
+    private int _scrap = 2;
+    private bool _running;
+    private DateTime? _startedAt;
+    private DateTime? _stoppedAt;
+    private string _reason;
+
+    private TimeSpan Elapsed => _startedAt == null ? TimeSpan.Zero : (_stoppedAt ?? DateTime.Now) - _startedAt.Value;
+
+
+    protected override void OnInitialized()
+    {
+        _ = TickLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    // Redraws the timer every second while the operation runs
+    private async Task TickLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                if (_running) await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    // Example only: the counts, times and reasons are kept in the page. Save them through Client (ex. Client.Services.Tables) instead
+    private void Start()
+    {
+        _running = true;
+        _startedAt = DateTime.Now;
+        _stoppedAt = null;
+        _reason = null;
+    }
+
+    private void Stop()
+    {
+        _running = false;
+        _stoppedAt = DateTime.Now;
+    }
+}
