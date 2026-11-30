@@ -1,5 +1,5 @@
 /*
-    TrakHound App styles 0.3.0
+    TrakHound App styles 0.4.0
     Layouts and classes for TrakHound Apps, in plain CSS: they work the same in Blazor, React or plain HTML.
 
     Copy this file into the App (ex. wwwroot/th/th-app.css) with a theme (ex. wwwroot/th/themes/standard/theme.css),
@@ -49,6 +49,13 @@
     :where(.th-app) code {
         font-family: var(--th-font-mono);
         font-size: 0.9em;
+    }
+
+    /* Images fit the panel or step they're in */
+    :where(.th-app) img {
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--th-radius);
     }
 
 
@@ -352,6 +359,8 @@
         color: var(--th-text-muted);
         font-size: 0.8125rem;
         font-weight: 600;
+        /* Set here, so a header doesn't take the Instance's own table colors (they don't follow the App's theme) */
+        background-color: color-mix(in srgb, var(--th-surface-alt) 50%, var(--th-surface));
         border-bottom: 1px solid var(--th-border);
     }
 
@@ -626,8 +635,14 @@
     gap: var(--th-space);
 }
 
+/* A <button>, or an <a> to pick by going to a page (ex. an instruction) */
 .th-reason {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     min-height: calc(var(--th-touch-size) * 1.5);
+    text-decoration: none;
     padding: var(--th-space) calc(var(--th-space) * 1.5);
     font: inherit;
     font-size: 1.0625rem;

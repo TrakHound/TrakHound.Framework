@@ -1,0 +1,149 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* A line status board for a wall display: output against plan, each station's state and cycle time against takt, and the
+   bottleneck. It refreshes itself, and text grows with the screen (th-kiosk). Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-kiosk">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">@(_status?.Name ?? "Line")</h1>
+            <span class="th-subtitle">@DateTime.Now.ToString("t") · simulated data</span>
+        </div>
+    </div>
+
+    @if (_error != null)
+    {
+        <div class="th-message th-status-alarm">@_error</div>
+    }
+
+    @if (_status != null)
+    {
+        var behind = _status.Plan - _status.Output;
+
+        <div class="th-tiles">
+            <div class="th-tile @(behind > 0 ? "th-status-warning" : "th-status-running")">
+                <div class="th-label">Output</div>
+                <div class="th-count-target">
+                    <div class="th-count">@_status.Output<span class="th-target">of @_status.Target</span></div>
+                    <progress class="th-progress @(behind > 0 ? "th-status-warning" : "th-status-running")" value="@_status.Output" max="@_status.Target"></progress>
+                </div>
+                <span class="th-state @(behind > 0 ? "th-status-warning" : "th-status-running")">@(behind > 0 ? $"{behind} behind plan" : "On plan")</span>
+            </div>
+
+            <div class="th-tile @(Stopped > 0 ? "th-status-alarm" : "th-status-running")">
+                <div class="th-label">Stations</div>
+                <div class="th-value">@(_status.Stations.Count - Stopped)<span class="th-unit">of @_status.Stations.Count running</span></div>
+                <span class="th-state @(Stopped > 0 ? "th-status-alarm" : "th-status-running")">@(Stopped > 0 ? $"{Stopped} stopped" : "All running")</span>
+            </div>
+
+            <div class="th-tile @(Bottleneck.CycleSeconds > _status.TaktSeconds ? "th-status-warning" : "")">
+                <div class="th-label">Bottleneck</div>
+                <div class="th-value">@Bottleneck.Name.Replace("Station ", "")</div>
+                <div class="th-detail">@Bottleneck.Name: @Bottleneck.CycleSeconds.ToString("0.0") s cycle against @_status.TaktSeconds.ToString("0.0") s takt</div>
+            </div>
+        </div>
+
+        <div class="th-tiles">
+            @foreach (var station in _status.Stations)
+            {
+                <div class="th-state-tile @StatusClass(station.State)">
+                    <div class="th-label">@station.Name</div>
+                    <span class="th-state @StatusClass(station.State)">@station.State</span>
+                    <div class="th-detail">
+                        @if (station.State == StationState.Running)
+                        {
+                            <span>Cycle @station.CycleSeconds.ToString("0.0") s @(station.CycleSeconds > _status.TaktSeconds ? "(over takt)" : "")</span>
+                        }
+                        else
+                        {
+                            <span>For @Minutes(station.StateSince)</span>
+                        }
+                    </div>
+                    <div class="th-detail">@station.Operator</div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private static readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(5);
+
+    private readonly ILineData _data = LineDataSource.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private LineStatus _status;
+    private string _error;
+
+    private int Stopped => _status.Stations.Count(o => o.State == StationState.Alarm || o.State == StationState.Offline);
+
+    // The running station with the longest cycle sets the line's pace
+    private Station Bottleneck => _status.Stations.Where(o => o.State == StationState.Running).OrderByDescending(o => o.CycleSeconds).FirstOrDefault() ?? _status.Stations[0];
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _status = await _data.GetStatus();
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the line : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    // A wall display has nobody to press Refresh, so the page refreshes itself
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(_refreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private static string Minutes(DateTime since)
+    {
+        var minutes = (DateTime.Now - since).TotalMinutes;
+        return minutes < 1 ? "under a minute" : $"{minutes:0} min";
+    }
+
+    private static string StatusClass(StationState state) => state switch
+    {
+        StationState.Running => "th-status-running",
+        StationState.Starved => "th-status-idle",
+        StationState.Blocked => "th-status-warning",
+        StationState.Alarm => "th-status-alarm",
+        _ => "th-status-offline"
+    };
+}

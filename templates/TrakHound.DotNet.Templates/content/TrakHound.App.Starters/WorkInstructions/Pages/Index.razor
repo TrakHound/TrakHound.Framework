@@ -1,0 +1,70 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* Pick the work instruction for the part and operation. Buttons are touch sized (th-operator) (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">Work Instructions</h1>
+            <span class="th-subtitle">Pick the part and operation · example instructions</span>
+        </div>
+    </div>
+
+    @if (_error != null)
+    {
+        <div class="th-message th-status-alarm">@_error</div>
+    }
+
+    <div class="th-field">
+        <label for="search">Search</label>
+        <input id="search" type="search" placeholder="Part number, name or operation" @bind="_search" @bind:event="oninput" />
+    </div>
+
+    <div class="th-reason-picker">
+        @foreach (var instruction in Filtered)
+        {
+            <a class="th-reason" href="@GetPath($"instructions/{instruction.Id}")">
+                @instruction.Part<br />
+                <span class="th-muted">@instruction.Operation · Rev @instruction.Revision · @instruction.Steps.Count steps</span>
+            </a>
+        }
+    </div>
+
+    @if (!Filtered.Any())
+    {
+        <div class="th-muted">No instructions match "@_search"</div>
+    }
+
+</div>
+
+@code {
+
+    private readonly IInstructionsData _data = InstructionsDataSource.Instance;
+
+    private IReadOnlyList<Instruction> _instructions = new List<Instruction>();
+    private string _search;
+    private string _error;
+
+    private IEnumerable<Instruction> Filtered => _instructions.Where(o => string.IsNullOrWhiteSpace(_search)
+        || o.Part.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase)
+        || o.Operation.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase));
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _instructions = await _data.GetInstructions();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the instructions : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+}

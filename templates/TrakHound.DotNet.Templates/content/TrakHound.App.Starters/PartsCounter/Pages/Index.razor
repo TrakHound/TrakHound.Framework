@@ -1,0 +1,176 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* A parts counter for a touch panel at a machine: good parts against the shift's target, scrap with its reason, and the counts
+   by hour. Buttons are touch sized (th-operator). Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">@_machine</h1>
+            <span class="th-subtitle">Shift from @_shiftStart.ToString("t") · target @Target parts · counts kept in memory (example)</span>
+        </div>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="th-message @(_messageIsError ? "th-status-alarm" : "")">@_message</div>
+    }
+
+    @if (_summary != null)
+    {
+        <div class="th-tiles">
+            <div class="th-tile">
+                <div class="th-label">Good Parts</div>
+                <div class="th-count-target">
+                    <div class="th-count">@_summary.Good<span class="th-target">of @Target</span></div>
+                    <progress class="th-progress @(_summary.Good < Expected * 0.9 ? "th-status-warning" : "")" value="@_summary.Good" max="@Target"></progress>
+                </div>
+                <div class="th-detail">Expected by now: @Expected.ToString("0")</div>
+                <div class="th-row">
+                    <button class="th-button th-button-primary" @onclick="() => AddGood(1)">+1 Good</button>
+                    <button class="th-button" @onclick="() => AddGood(5)">+5 Good</button>
+                </div>
+            </div>
+
+            <div class="th-tile @(ScrapPercent > ScrapLimitPercent ? "th-status-warning" : "")">
+                <div class="th-label">Scrap</div>
+                <div class="th-value">@_summary.Scrap<span class="th-unit">@ScrapPercent.ToString("0.0")%</span></div>
+                <div class="th-detail">Limit @ScrapLimitPercent.ToString("0.0")%</div>
+                <div class="th-row">
+                    <button class="th-button" @onclick="() => _pickingReason = !_pickingReason">+1 Scrap</button>
+                    <button class="th-button" disabled="@(_summary.Last == null)" @onclick="Undo">Undo Last</button>
+                </div>
+            </div>
+        </div>
+
+        @if (_pickingReason)
+        {
+            <div class="th-panel">
+                <h2 class="th-heading">Why was the part scrapped?</h2>
+                <div class="th-reason-picker">
+                    @foreach (var reason in _scrapReasons)
+                    {
+                        <button class="th-reason" aria-pressed="false" @onclick="() => AddScrap(reason)">@reason</button>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="th-stack">
+            <h2 class="th-heading">By Hour</h2>
+            <table class="th-table th-table-framed">
+                <thead>
+                    <tr>
+                        <th>Hour</th>
+                        <th class="th-numeric">Good</th>
+                        <th class="th-numeric">Scrap</th>
+                        <th>Against @HourlyTarget an hour</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hour in _summary.Hours)
+                    {
+                        <tr>
+                            <td>@hour.Hour.ToString("t")</td>
+                            <td class="th-numeric">@hour.Good</td>
+                            <td class="th-numeric">@hour.Scrap</td>
+                            <td><progress class="th-progress @(hour.Good < HourlyTarget * 0.9 && hour.Hour.AddHours(1) < DateTime.Now ? "th-status-warning" : "")" value="@hour.Good" max="@HourlyTarget" aria-label="@hour.Hour.ToString("t")"></progress></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    // The machine comes from the App's "machine" parameter (set in its Configuration, or "parameters" in trakhound.debug.json)
+    private const string DefaultMachine = "Machine 1";
+    private const int Target = 480;
+    private const double ShiftHours = 8;
+    private const double ScrapLimitPercent = 2.5;
+    private static readonly string[] _scrapReasons = { "Dimension", "Surface finish", "Burr", "Material", "Setup part", "Other" };
+
+    private readonly IPartCounter _counter = PartCounterSource.Instance;
+
+    private string _machine;
+    private DateTime _shiftStart;
+    private CountSummary _summary;
+    private bool _pickingReason;
+    private string _message;
+    private bool _messageIsError;
+
+    private int HourlyTarget => (int)Math.Round(Target / ShiftHours);
+    private double Expected => Math.Clamp((DateTime.Now - _shiftStart).TotalHours / ShiftHours, 0, 1) * Target;
+    private double ScrapPercent => _summary.Good + _summary.Scrap > 0 ? _summary.Scrap * 100.0 / (_summary.Good + _summary.Scrap) : 0;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _machine = GetParameter("machine");
+        if (string.IsNullOrEmpty(_machine)) _machine = DefaultMachine;
+
+        var now = DateTime.Now;
+        _shiftStart = now.Date.AddHours(now.Hour < 6 ? -18 : now.Hour < 14 ? 6 : now.Hour < 22 ? 14 : 22);
+
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _summary = await _counter.GetSummary(_machine, _shiftStart);
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the counts : {ex.Message}", error: true);
+        }
+    }
+
+    private async Task AddGood(int count)
+    {
+        await Run(() => _counter.AddGood(_machine, count), $"+{count} good");
+    }
+
+    private async Task AddScrap(string reason)
+    {
+        _pickingReason = false;
+        await Run(() => _counter.AddScrap(_machine, reason), $"+1 scrap ({reason})");
+    }
+
+    private async Task Undo()
+    {
+        CountEntry undone = null;
+        await Run(async () => undone = await _counter.Undo(_machine), null);
+        if (undone != null) Show($"Undid {(undone.Good ? $"+{undone.Count} good" : $"+1 scrap ({undone.Reason})")} from {undone.Timestamp:T}");
+    }
+
+    private async Task Run(Func<Task> action, string message)
+    {
+        try
+        {
+            await action();
+            if (message != null) Show($"Counted {message}");
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            Show($"Not counted : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

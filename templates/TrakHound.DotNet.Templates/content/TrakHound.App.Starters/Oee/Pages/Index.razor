@@ -1,0 +1,165 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* OEE (Availability x Performance x Quality) for the plant and each machine, and where the time went.
+   Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-dashboard">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">OEE</h1>
+            <span class="th-subtitle">@_period.Name: @_period.Start.ToString("g") to @(_period.End > DateTime.Now ? "now" : _period.End.ToString("g")) · example data</span>
+        </div>
+        <div class="th-header-tools">
+            <div class="th-field">
+                <select aria-label="Period" @onchange="ChangePeriod">
+                    @foreach (var period in _periods)
+                    {
+                        <option value="@period.Name" selected="@(period.Name == _period.Name)">@period.Name</option>
+                    }
+                </select>
+            </div>
+            <button class="th-button" @onclick="Load">Refresh</button>
+        </div>
+    </div>
+
+    @if (_error != null)
+    {
+        <div class="th-message th-status-alarm">@_error</div>
+    }
+
+    @if (_machines.Count > 0)
+    {
+        <div class="th-tiles">
+            @Factor("OEE", Oee, OeeTarget, $"Target {OeeTarget:P0}")
+            @Factor("Availability", Availability, AvailabilityTarget, $"{Downtime:0} min down of {Planned:0} planned")
+            @Factor("Performance", Performance, PerformanceTarget, $"{SpeedLoss:0} min lost to slow cycles")
+            @Factor("Quality", Quality, QualityTarget, $"{_machines.Sum(o => o.TotalParts - o.GoodParts)} bad of {_machines.Sum(o => o.TotalParts)} parts")
+        </div>
+
+        <div class="th-panel">
+            <h2 class="th-heading">Where the Time Went</h2>
+            <div class="th-pairs">
+                <span>Planned time</span><span>@Planned.ToString("0") min</span>
+                <span>Downtime</span><span>@Downtime.ToString("0") min (@Share(Downtime))</span>
+                <span>Slow cycles</span><span>@SpeedLoss.ToString("0") min (@Share(SpeedLoss))</span>
+                <span>Bad parts</span><span>@QualityLoss.ToString("0") min (@Share(QualityLoss))</span>
+                <span>Good parts at the ideal rate</span><span>@((Planned - Downtime - SpeedLoss - QualityLoss).ToString("0")) min (@Share(Planned - Downtime - SpeedLoss - QualityLoss))</span>
+            </div>
+            <div class="th-detail">The biggest loss is @BiggestLoss: start there.</div>
+        </div>
+
+        <div class="th-stack">
+            <h2 class="th-heading">By Machine</h2>
+            <table class="th-table th-table-framed">
+                <thead>
+                    <tr>
+                        <th>Machine</th>
+                        <th class="th-numeric">OEE</th>
+                        <th class="th-numeric">Availability</th>
+                        <th class="th-numeric">Performance</th>
+                        <th class="th-numeric">Quality</th>
+                        <th class="th-numeric">Downtime (min)</th>
+                        <th class="th-numeric">Good / Total Parts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var machine in _machines.OrderBy(o => o.Oee))
+                    {
+                        <tr>
+                            <td>@machine.Name</td>
+                            <td class="th-numeric"><span class="th-state @(machine.Oee < OeeTarget ? "th-status-warning" : "th-status-running")">@machine.Oee.ToString("P0")</span></td>
+                            <td class="th-numeric">@machine.Availability.ToString("P0")</td>
+                            <td class="th-numeric">@machine.Performance.ToString("P0")</td>
+                            <td class="th-numeric">@machine.Quality.ToString("P1")</td>
+                            <td class="th-numeric">@machine.DowntimeMinutes.ToString("0")</td>
+                            <td class="th-numeric">@machine.GoodParts / @machine.TotalParts</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="th-detail">Lowest OEE first. Below its @OeeTarget.ToString("P0") target, a machine's OEE is marked.</div>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    // Common "world class" targets: change them to the plant's
+    private const double OeeTarget = 0.85;
+    private const double AvailabilityTarget = 0.90;
+    private const double PerformanceTarget = 0.95;
+    private const double QualityTarget = 0.99;
+
+    private record Period(string Name, DateTime Start, DateTime End);
+
+    private readonly IOeeData _data = OeeDataSource.Instance;
+
+    private List<Period> _periods = new List<Period>();
+    private Period _period;
+    private IReadOnlyList<MachineOee> _machines = new List<MachineOee>();
+    private string _error;
+
+    // Plant totals: weighted by time and parts, not averages of the machines' percentages
+    private double Planned => _machines.Sum(o => o.PlannedMinutes);
+    private double Downtime => _machines.Sum(o => o.DowntimeMinutes);
+    private double SpeedLoss => _machines.Sum(o => o.SpeedLossMinutes);
+    private double QualityLoss => _machines.Sum(o => o.QualityLossMinutes);
+    private double Availability => Planned > 0 ? _machines.Sum(o => o.RunMinutes) / Planned : 0;
+    private double Performance => _machines.Sum(o => o.RunMinutes) is var run && run > 0 ? Math.Min(1, _machines.Sum(o => o.IdealCycleSeconds * o.TotalParts) / (run * 60)) : 0;
+    private double Quality => _machines.Sum(o => o.TotalParts) is var total && total > 0 ? _machines.Sum(o => o.GoodParts) / (double)total : 0;
+    private double Oee => Availability * Performance * Quality;
+
+    private string BiggestLoss => new[] { ("downtime", Downtime), ("slow cycles", SpeedLoss), ("bad parts", QualityLoss) }.OrderByDescending(o => o.Item2).First().Item1;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var shiftStart = DateTime.Today.AddHours(DateTime.Now.Hour < 6 ? -18 : DateTime.Now.Hour < 14 ? 6 : DateTime.Now.Hour < 22 ? 14 : 22);
+        _periods = new List<Period>
+        {
+            new Period("This Shift", shiftStart, shiftStart.AddHours(8)),
+            new Period("Today", DateTime.Today, DateTime.Today.AddDays(1)),
+            new Period("Yesterday", DateTime.Today.AddDays(-1), DateTime.Today),
+            new Period("Last 7 Days", DateTime.Today.AddDays(-6), DateTime.Today.AddDays(1))
+        };
+        _period = _periods[0];
+
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _machines = await _data.GetMachines(_period.Start, _period.End);
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the OEE data : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    private async Task ChangePeriod(ChangeEventArgs e)
+    {
+        _period = _periods.FirstOrDefault(o => o.Name == e.Value?.ToString()) ?? _period;
+        await Load();
+    }
+
+    private string Share(double minutes) => Planned > 0 ? (minutes / Planned).ToString("P0") : "--";
+
+    // A factor's tile: its value against its target, marked when it's below the target
+    private RenderFragment Factor(string label, double value, double target, string detail) => @<div class="th-tile @(value < target ? "th-status-warning" : "")">
+        <div class="th-label">@label</div>
+        <div class="th-value">@((value * 100).ToString("0.0"))<span class="th-unit">%</span></div>
+        <progress class="th-progress @(value < target ? "th-status-warning" : "")" value="@value" max="1" aria-label="@label"></progress>
+        <div class="th-detail">@detail</div>
+    </div>;
+}

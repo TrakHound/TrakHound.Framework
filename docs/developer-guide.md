@@ -82,7 +82,7 @@ This walkthrough builds an API package, runs it on your machine, and deploys it 
 dotnet new install TrakHound.DotNet.Templates
 ```
 
-This adds a template for each package type (`trakhound.api`, `trakhound.app`, `trakhound.function`, `trakhound.worker`, `trakhound.service` and `trakhound.identity`), `trakhound.host` (section 2.10), and starter Apps for shop-floor jobs: `trakhound.app.production` (a production data dashboard), `trakhound.app.telemetry` (a machine telemetry dashboard) and `trakhound.app.tag-monitor` (a read-only PLC tag monitor). A starter is an App like `trakhound.app` creates, with working pages and example data behind one interface in `Data/` to replace with your own ([starter templates](../templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md)).
+This adds a template for each package type (`trakhound.api`, `trakhound.app`, `trakhound.function`, `trakhound.worker`, `trakhound.service` and `trakhound.identity`), `trakhound.host` (section 2.10), and starter Apps for shop-floor jobs: `trakhound.app.production` (production data), `trakhound.app.telemetry` (machine telemetry), `trakhound.app.oee` (OEE), `trakhound.app.line-status` (a line status board for a wall display), `trakhound.app.parts-counter`, `trakhound.app.timer` (an operation timer), `trakhound.app.work-instructions`, `trakhound.app.downtime` (downtime reasons) and `trakhound.app.tag-monitor` (a read-only PLC tag monitor). A starter is an App like `trakhound.app` creates, with working pages and example data behind one interface in `Data/` to replace with your own ([starter templates](../templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md)).
 
 ### 2.2 Create a package
 

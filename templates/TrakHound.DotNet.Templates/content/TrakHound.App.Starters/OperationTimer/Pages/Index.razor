@@ -1,0 +1,226 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* An operation timer for a touch panel at a machine: pick the operation, start, pause and stop it, and see it against its
+   standard time. Buttons are touch sized (th-operator). Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">@_machine</h1>
+            <span class="th-subtitle">Operation Timer · timings kept in memory (example)</span>
+        </div>
+        <div class="th-header-tools">
+            <span class="th-state @(_startedAt == null ? "th-status-idle" : _paused ? "th-status-warning" : "th-status-running")">@(_startedAt == null ? "Not timing" : _paused ? "Paused" : "Timing")</span>
+        </div>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="th-message @(_messageIsError ? "th-status-alarm" : "")">@_message</div>
+    }
+
+    @if (_startedAt == null)
+    {
+        <div class="th-panel">
+            <h2 class="th-heading">What are you starting?</h2>
+            <div class="th-reason-picker">
+                @foreach (var operation in _operations)
+                {
+                    <button class="th-reason" aria-pressed="@(operation == _operation ? "true" : "false")" @onclick="() => _operation = operation">
+                        @operation.Name<br /><span class="th-muted">@operation.StandardMinutes min</span>
+                    </button>
+                }
+            </div>
+            <div class="th-row">
+                <button class="th-button th-button-primary" disabled="@(_operation == null)" @onclick="Start">Start @_operation?.Name</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="th-tiles">
+            <div class="th-tile @(Over ? "th-status-alarm" : "")">
+                <div class="th-label">@_operation.Name</div>
+                <div class="th-timer @(Over ? "th-status-alarm" : "")">@Worked.ToString(@"hh\:mm\:ss")</div>
+                <progress class="th-progress @(Over ? "th-status-alarm" : "")" value="@Math.Min(Worked.TotalMinutes, _operation.StandardMinutes)" max="@_operation.StandardMinutes" aria-label="Against the standard time"></progress>
+                <div class="th-detail">Standard @_operation.StandardMinutes min · started @_startedAt.Value.ToString("t")@(_pausedTotal > TimeSpan.Zero ? $" · paused {_pausedTotal.TotalMinutes:0} min" : "")</div>
+                @if (Over)
+                {
+                    <span class="th-state th-status-alarm">@((Worked - TimeSpan.FromMinutes(_operation.StandardMinutes)).ToString(@"mm\:ss")) over</span>
+                }
+            </div>
+        </div>
+        <div class="th-row">
+            @if (_paused)
+            {
+                <button class="th-button th-button-primary" @onclick="Resume">Resume</button>
+            }
+            else
+            {
+                <button class="th-button" @onclick="Pause">Pause</button>
+            }
+            <button class="th-button th-button-primary" @onclick="Stop">Done</button>
+            <button class="th-button" @onclick="Cancel">Cancel</button>
+        </div>
+    }
+
+    <div class="th-stack">
+        <h2 class="th-heading">Today</h2>
+        <table class="th-table th-table-framed">
+            <thead>
+                <tr>
+                    <th>Operation</th>
+                    <th>Started</th>
+                    <th class="th-numeric">Took (min)</th>
+                    <th class="th-numeric">Standard (min)</th>
+                    <th>Against Standard</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var timing in _timings)
+                {
+                    <tr>
+                        <td>@timing.Operation</td>
+                        <td>@timing.Start.ToString("t")</td>
+                        <td class="th-numeric">@timing.Worked.TotalMinutes.ToString("0.0")</td>
+                        <td class="th-numeric">@timing.StandardMinutes.ToString("0.0")</td>
+                        <td><span class="th-state @(timing.Variance > TimeSpan.Zero ? "th-status-warning" : "th-status-running")">@(timing.Variance > TimeSpan.Zero ? $"{timing.Variance.TotalMinutes:0.0} min over" : $"{-timing.Variance.TotalMinutes:0.0} min under")</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+@code {
+
+    // The machine comes from the App's "machine" parameter (set in its Configuration, or "parameters" in trakhound.debug.json)
+    private const string DefaultMachine = "Machine 1";
+
+    private readonly ITimerStore _store = TimerStoreSource.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private string _machine;
+    private IReadOnlyList<OperationType> _operations = new List<OperationType>();
+    private IReadOnlyList<TimedOperation> _timings = new List<TimedOperation>();
+    private OperationType _operation;
+    private DateTime? _startedAt;
+    private DateTime? _pausedAt;
+    private TimeSpan _pausedTotal;
+    private string _message;
+    private bool _messageIsError;
+
+    private bool _paused => _pausedAt != null;
+
+    // The time worked so far, without pauses
+    private TimeSpan Worked => _startedAt == null ? TimeSpan.Zero : (_pausedAt ?? DateTime.Now) - _startedAt.Value - _pausedTotal;
+
+    private bool Over => _operation != null && Worked > TimeSpan.FromMinutes(_operation.StandardMinutes);
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _machine = GetParameter("machine");
+        if (string.IsNullOrEmpty(_machine)) _machine = DefaultMachine;
+
+        try
+        {
+            _operations = await _store.GetOperations();
+            await LoadTimings();
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the operations : {ex.Message}", error: true);
+        }
+
+        _ = TickLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    // Redraws the timer every second while it runs
+    private async Task TickLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                if (_startedAt != null && !_paused) await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private async Task LoadTimings()
+    {
+        _timings = await _store.GetTimings(_machine, DateTime.Today);
+    }
+
+    private void Start()
+    {
+        _startedAt = DateTime.Now;
+        _pausedAt = null;
+        _pausedTotal = TimeSpan.Zero;
+        _message = null;
+    }
+
+    private void Pause() => _pausedAt = DateTime.Now;
+
+    private void Resume()
+    {
+        _pausedTotal += DateTime.Now - _pausedAt.Value;
+        _pausedAt = null;
+    }
+
+    private async Task Stop()
+    {
+        var timing = new TimedOperation(_machine, _operation.Name, _startedAt.Value, DateTime.Now, Worked, _operation.StandardMinutes, null);
+
+        try
+        {
+            await _store.Save(timing);
+            Show($"{timing.Operation} took {timing.Worked.TotalMinutes:0.0} min ({(timing.Variance > TimeSpan.Zero ? $"{timing.Variance.TotalMinutes:0.0} min over" : $"{-timing.Variance.TotalMinutes:0.0} min under")} its standard)");
+            Reset();
+            await LoadTimings();
+        }
+        catch (Exception ex)
+        {
+            Show($"Not saved : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private void Cancel()
+    {
+        Reset();
+        Show("Timing cancelled: nothing was saved");
+    }
+
+    private void Reset()
+    {
+        _startedAt = null;
+        _pausedAt = null;
+        _pausedTotal = TimeSpan.Zero;
+        _operation = null;
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

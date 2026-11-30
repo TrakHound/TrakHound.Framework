@@ -1,0 +1,265 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* Downtime reasons for a touch panel at a machine: the operator picks why each stop happened, and the top reasons show where the
+   time goes. Buttons are touch sized (th-operator). Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">@_machine</h1>
+            <span class="th-subtitle">Downtime Reasons · simulated stops, reasons kept in memory (example)</span>
+        </div>
+        <div class="th-header-tools">
+            <span class="th-state @(Current != null ? "th-status-alarm" : "th-status-running")">@(Current != null ? $"Stopped for {Current.Duration.TotalMinutes:0} min" : "Running")</span>
+        </div>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="th-message @(_messageIsError ? "th-status-alarm" : "th-status-running")">@_message</div>
+    }
+
+    @if (_selected != null)
+    {
+        <div class="th-panel">
+            <h2 class="th-heading">Why did @_machine stop at @_selected.Start.ToString("t")@(_selected.End == null ? " (still stopped)" : $" for {_selected.Duration.TotalMinutes:0} min")?</h2>
+            @foreach (var category in _reasons)
+            {
+                <div class="th-label">@category.Name</div>
+                <div class="th-reason-picker">
+                    @foreach (var reason in category.Reasons)
+                    {
+                        <button class="th-reason" aria-pressed="@(reason == _reason && category.Name == _category ? "true" : "false")" @onclick="() => Pick(category.Name, reason)">@reason</button>
+                    }
+                </div>
+            }
+            <div class="th-form">
+                <div class="th-field">
+                    <label for="note">Note (optional)</label>
+                    <input id="note" placeholder="Anything maintenance or the next shift should know" @bind="_note" />
+                </div>
+                <div class="th-field">
+                    <label for="by">Your name</label>
+                    <input id="by" @bind="_by" @bind:event="oninput" />
+                </div>
+            </div>
+            <div class="th-row">
+                <button class="th-button th-button-primary" disabled="@(_reason == null || string.IsNullOrWhiteSpace(_by))" @onclick="Save">Save Reason</button>
+                <button class="th-button" @onclick="() => _selected = null">Cancel</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="th-stack">
+            <h2 class="th-heading">Waiting for a Reason (@Unexplained.Count)</h2>
+            @if (Unexplained.Count == 0)
+            {
+                <div class="th-muted">Every stop has a reason</div>
+            }
+            <div class="th-reason-picker">
+                @foreach (var stop in Unexplained)
+                {
+                    <button class="th-reason" aria-pressed="false" @onclick="() => Select(stop)">
+                        @stop.Start.ToString("t")<br />
+                        <span class="th-muted">@(stop.End == null ? $"stopped now, {stop.Duration.TotalMinutes:0} min" : $"{stop.Duration.TotalMinutes:0} min")</span>
+                    </button>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="th-tiles">
+        <div class="th-tile">
+            <div class="th-label">Downtime This Shift</div>
+            <div class="th-value">@_stops.Sum(o => o.Duration.TotalMinutes).ToString("0")<span class="th-unit">min</span></div>
+            <div class="th-detail">@_stops.Count stops · @Unexplained.Count without a reason</div>
+        </div>
+        <div class="th-tile">
+            <div class="th-label">Top Reasons</div>
+            @if (TopReasons.Count == 0)
+            {
+                <div class="th-muted">No reasons yet</div>
+            }
+            @foreach (var top in TopReasons)
+            {
+                <div class="th-pairs">
+                    <span>@top.Reason</span><span>@top.Minutes.ToString("0") min</span>
+                </div>
+                <progress class="th-progress" value="@top.Minutes" max="@TopReasons[0].Minutes" aria-label="@top.Reason"></progress>
+            }
+        </div>
+    </div>
+
+    <div class="th-stack">
+        <h2 class="th-heading">Stops This Shift</h2>
+        <table class="th-table th-table-framed">
+            <thead>
+                <tr>
+                    <th>Started</th>
+                    <th class="th-numeric">Minutes</th>
+                    <th>Reason</th>
+                    <th>Note</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var stop in _stops)
+                {
+                    <tr>
+                        <td>@stop.Start.ToString("t")</td>
+                        <td class="th-numeric">@stop.Duration.TotalMinutes.ToString("0")@(stop.End == null ? "+" : "")</td>
+                        <td>
+                            @if (stop.Reason != null)
+                            {
+                                <span>@stop.Category: @stop.Reason</span>
+                            }
+                            else
+                            {
+                                <span class="th-state th-status-warning">No reason</span>
+                            }
+                        </td>
+                        <td class="th-muted">@stop.Note</td>
+                        <td><button class="th-button" @onclick="() => Select(stop)">@(stop.Reason != null ? "Change" : "Add Reason")</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+@code {
+
+    // The machine comes from the App's "machine" parameter (set in its Configuration, or "parameters" in trakhound.debug.json)
+    private const string DefaultMachine = "Machine 1";
+    private static readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(15);
+
+    private readonly IDowntimeData _data = DowntimeDataSource.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private string _machine;
+    private DateTime _shiftStart;
+    private IReadOnlyList<ReasonCategory> _reasons = new List<ReasonCategory>();
+    private IReadOnlyList<Stop> _stops = new List<Stop>();
+    private Stop _selected;
+    private string _category;
+    private string _reason;
+    private string _note;
+    private string _by;
+    private string _message;
+    private bool _messageIsError;
+
+    private Stop Current => _stops.FirstOrDefault(o => o.End == null);
+
+    // Oldest first, so the operator works through them in order
+    private List<Stop> Unexplained => _stops.Where(o => o.Reason == null).OrderBy(o => o.Start).ToList();
+
+    private List<(string Reason, double Minutes)> TopReasons => _stops
+        .Where(o => o.Reason != null)
+        .GroupBy(o => o.Reason)
+        .Select(o => (o.Key, o.Sum(s => s.Duration.TotalMinutes)))
+        .OrderByDescending(o => o.Item2)
+        .Take(5)
+        .ToList();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _machine = GetParameter("machine");
+        if (string.IsNullOrEmpty(_machine)) _machine = DefaultMachine;
+
+        var now = DateTime.Now;
+        _shiftStart = now.Date.AddHours(now.Hour < 6 ? -18 : now.Hour < 14 ? 6 : now.Hour < 22 ? 14 : 22);
+
+        try
+        {
+            _reasons = await _data.GetReasons();
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the reasons : {ex.Message}", error: true);
+        }
+
+        await Load();
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _stops = await _data.GetStops(_machine, _shiftStart);
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the stops : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(_refreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private void Select(Stop stop)
+    {
+        _selected = stop;
+        _category = stop.Category;
+        _reason = stop.Reason;
+        _note = stop.Note;
+        _message = null;
+    }
+
+    private void Pick(string category, string reason)
+    {
+        _category = category;
+        _reason = reason;
+    }
+
+    private async Task Save()
+    {
+        try
+        {
+            await _data.SetReason(_selected.Id, _category, _reason, string.IsNullOrWhiteSpace(_note) ? null : _note.Trim(), _by.Trim());
+            Show($"Saved: the {_selected.Start:t} stop was {_reason}");
+            _selected = null;
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            Show($"Not saved : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}

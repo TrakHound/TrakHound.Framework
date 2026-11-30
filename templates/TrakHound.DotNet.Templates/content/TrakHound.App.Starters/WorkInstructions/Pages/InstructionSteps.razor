@@ -1,0 +1,151 @@
+@page "/instructions/{Id}"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using UserPackageId.Data
+
+<PageTitle>@(_instruction?.Part ?? Id) - UserPackageId</PageTitle>
+
+@* One work instruction, a step at a time: the operator signs off each step before the next. Buttons are touch sized
+   (th-operator). Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-operator">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">@(_instruction?.Part ?? Id)</h1>
+            <span class="th-subtitle">@(_instruction != null ? $"{_instruction.Operation} · Rev {_instruction.Revision}" : "")</span>
+        </div>
+        <div class="th-header-tools">
+            <a class="th-button" href="@GetPath("")">All Instructions</a>
+        </div>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="th-message @(_messageIsError ? "th-status-alarm" : "th-status-running")">@_message</div>
+    }
+
+    @if (_instruction != null)
+    {
+        <div class="th-field">
+            <label for="operator">Operator</label>
+            <input id="operator" placeholder="Your name or badge number" @bind="_operator" @bind:event="oninput" />
+        </div>
+
+        <ol class="th-steps">
+            @for (var i = 0; i < _instruction.Steps.Count; i++)
+            {
+                var step = _instruction.Steps[i];
+                var number = i + 1;
+                var signOff = _signOffs.LastOrDefault(o => o.Step == number);
+
+                <li class="th-step @(number < _current ? "th-step-done" : number == _current ? "th-step-current" : "")">
+                    <div class="th-stack">
+                        <strong>@step.Title</strong>
+                        @if (number == _current)
+                        {
+                            <span>@step.Detail</span>
+                            @if (step.Caution != null)
+                            {
+                                <div class="th-message th-status-warning">@step.Caution</div>
+                            }
+                            @if (step.ImagePath != null)
+                            {
+                                <img src="@GetLocation(step.ImagePath)" alt="@step.Title" />
+                            }
+                            <div class="th-row">
+                                <button class="th-button th-button-primary" disabled="@string.IsNullOrWhiteSpace(_operator)" @onclick="SignOff">@(number == _instruction.Steps.Count ? "Done: finish" : "Done: next step")</button>
+                                @if (_current > 1)
+                                {
+                                    <button class="th-button" @onclick="() => _current--">Back</button>
+                                }
+                            </div>
+                            @if (string.IsNullOrWhiteSpace(_operator))
+                            {
+                                <span class="th-muted">Enter your name to sign off steps</span>
+                            }
+                        }
+                        else if (signOff != null)
+                        {
+                            <span class="th-muted">Signed off by @signOff.Operator at @signOff.Timestamp.ToString("t")</span>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+
+        @if (_current > _instruction.Steps.Count)
+        {
+            <div class="th-row">
+                <button class="th-button th-button-primary" @onclick="StartAgain">Start Again (next part)</button>
+            </div>
+        }
+    }
+    else if (_message == null)
+    {
+        <div class="th-message th-status-warning">No instruction with the ID @Id</div>
+    }
+
+</div>
+
+@code {
+
+    [Parameter]
+    public string Id { get; set; }
+
+    private readonly IInstructionsData _data = InstructionsDataSource.Instance;
+
+    private Instruction _instruction;
+    private List<StepSignOff> _signOffs = new List<StepSignOff>();
+    private int _current = 1;
+    private string _operator;
+    private string _message;
+    private bool _messageIsError;
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            _instruction = await _data.GetInstruction(Id);
+            _signOffs.Clear();
+            _current = 1;
+        }
+        catch (Exception ex)
+        {
+            Show($"Unable to read the instruction : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private async Task SignOff()
+    {
+        var signOff = new StepSignOff(_instruction.Id, _instruction.Revision, _current, _operator.Trim(), DateTime.Now);
+
+        try
+        {
+            await _data.SignOff(signOff);
+            _signOffs.Add(signOff);
+            _current++;
+            _message = _current > _instruction.Steps.Count ? $"All {_instruction.Steps.Count} steps signed off" : null;
+            _messageIsError = false;
+        }
+        catch (Exception ex)
+        {
+            Show($"Not signed off : {ex.Message}", error: true);
+            Logger?.LogWarning(_message);
+        }
+    }
+
+    private void StartAgain()
+    {
+        _signOffs.Clear();
+        _current = 1;
+        _message = null;
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+}
