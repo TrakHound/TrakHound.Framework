@@ -1,0 +1,78 @@
+@page "/settings"
+@inherits TrakHoundComponentBase
+@layout Layout
+
+<PageTitle>Settings - UserPackageId</PageTitle>
+
+@* A form in the sidebar layout: each label and input in a th-field (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">Settings</h1>
+        <span class="th-subtitle">Saved to the App's Volume</span>
+    </div>
+</div>
+
+@if (_message != null)
+{
+    <div class="th-message @(_saved ? "th-status-running" : "th-status-alarm")">@_message</div>
+}
+
+<div class="th-panel">
+    <form class="th-form" @onsubmit="Save">
+        <div class="th-field">
+            <label for="shift-start">Shift start</label>
+            <input id="shift-start" type="time" @bind="_settings.ShiftStart" />
+        </div>
+        <div class="th-field">
+            <label for="target">Parts per shift</label>
+            <input id="target" type="number" min="0" @bind="_settings.Target" />
+        </div>
+        <div class="th-row">
+            <button type="submit" class="th-button th-button-primary">Save</button>
+        </div>
+    </form>
+</div>
+
+@code {
+
+    private const string SettingsFile = "settings.json";
+
+    private AppSettings _settings = new AppSettings();
+    private string _message;
+    private bool _saved;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _settings = await Volume.ReadJson<AppSettings>(SettingsFile) ?? new AppSettings();
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogWarning($"Unable to read {SettingsFile} : {ex.Message}");
+        }
+    }
+
+    private async Task Save()
+    {
+        try
+        {
+            await Volume.WriteJson(SettingsFile, _settings);
+            _saved = true;
+            _message = "Saved";
+        }
+        catch (Exception ex)
+        {
+            _saved = false;
+            _message = $"Unable to save : {ex.Message}";
+        }
+    }
+
+    private class AppSettings
+    {
+        public TimeOnly ShiftStart { get; set; } = new TimeOnly(6, 0);
+
+        public int Target { get; set; } = 400;
+    }
+}

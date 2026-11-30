@@ -31,13 +31,26 @@ The project name is used as the package `id` in **trakhound.package.json**.
 | `--organization` | | Sets the Organization of the `default` Publish Target in **trakhound.package.publish.json**, which is then its `defaultTarget` |
 | `--localTarget` | `true` | Adds the `local` Publish Target to **trakhound.package.publish.json** : the Dev Package Server of the development Instance at `instanceUrl` (ex. a `trakhound/instance-dev` container), with a prerelease version so it can be published again with uncommitted changes. Set it to `false` in a repository that has a shared **trakhound.package.publish.json** (without `--packageServer` or `--organization`, the file is then left out) |
 
+The App template also has:
+
+| Name | Default Value | Description |
+| --- | --- | --- |
+| `--layout` | `dashboard` | The layout and starter pages: `dashboard` (a header, tiles and a table with example data), `sidebar` (navigation on the left, an overview page and a settings form) or `blank` (one empty page) |
+| `--theme` | `standard` | The App theme copied to **wwwroot/th/themes**: `standard` (the Admin interface's colors) or `none` (the colors the Instance sets) |
+
+```
+dotnet new trakhound.app -n MyCompany.LineStatus --layout dashboard --theme standard
+```
+
 The package `.defaultRoute` is generated from the project name (lowercase, with `.` replaced by `/`). For example, `MyCompany.Sensors` becomes `mycompany/sensors`.
 
 ## Project Structure
 | File | Description |
 | --- | --- |
-| `Pages/Index.razor` | Default page of the App |
-| `Layout.razor` | App layout |
+| `Pages/Index.razor` | Default page of the App (with `--layout sidebar`, also `Pages/Settings.razor`) |
+| `Layout.razor` | App layout, with the `th-app` root element of the App styles |
+| `wwwroot/th/` | The App styles: `th-app.css` (layouts and classes) and the theme. Copies, so don't edit them |
+| `wwwroot/app.css` | The App's own CSS, for changes to the App styles (ex. its colors) |
 | `Debug.razor` / `DebugRoutes.razor` | Debug host page and router (used only when running locally) |
 | `Program.cs` | Debug host startup |
 | `trakhound.package.json` | Package manifest |

@@ -1,0 +1,16 @@
+@inherits TrakHoundLayoutBase
+
+@* th-app: the root of the App styles (wwwroot/th). The pages are styled with its th- classes (AGENTS.md, Styling).
+   Links use GetPath(), so they work at the App's route on an Instance and in the debug host *@
+<div class="th-app">
+    <div class="th-sidebar-layout">
+        <nav class="th-sidebar">
+            <div class="th-sidebar-title">UserPackageId</div>
+            <NavLink class="th-nav-item" href="@GetPath("")" Match="NavLinkMatch.All">Overview</NavLink>
+            <NavLink class="th-nav-item" href="@GetPath("settings")">Settings</NavLink>
+        </nav>
+        <main class="th-main">
+            @Body
+        </main>
+    </div>
+</div>

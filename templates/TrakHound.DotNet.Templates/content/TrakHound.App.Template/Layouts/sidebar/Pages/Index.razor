@@ -1,0 +1,75 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* A page in the sidebar layout: a header, a panel and a table, styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">Overview</h1>
+        <span class="th-subtitle">Example data: replace Load() with your own</span>
+    </div>
+    <div class="th-header-tools">
+        <button class="th-button" @onclick="Load">Refresh</button>
+    </div>
+</div>
+
+<div class="th-panel">
+    <h2 class="th-heading">Summary</h2>
+    <div class="th-pairs">
+        <span>Open requests</span><span>@_requests.Count(o => !o.Closed)</span>
+        <span>Closed today</span><span>@_requests.Count(o => o.Closed)</span>
+        <span>Oldest open</span><span>@(_requests.Where(o => !o.Closed).Select(o => o.Opened).DefaultIfEmpty().Min().ToString("t"))</span>
+    </div>
+</div>
+
+<div class="th-stack">
+    <h2 class="th-heading">Requests</h2>
+    <table class="th-table th-table-framed">
+        <thead>
+            <tr>
+                <th>Machine</th>
+                <th>Problem</th>
+                <th>Opened</th>
+                <th>State</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var request in _requests)
+            {
+                <tr>
+                    <td>@request.Machine</td>
+                    <td>@request.Problem</td>
+                    <td>@request.Opened.ToString("t")</td>
+                    <td><span class="th-state @(request.Closed ? "th-status-running" : "th-status-warning")">@(request.Closed ? "Closed" : "Open")</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+
+    private List<Request> _requests = new List<Request>();
+
+
+    protected override void OnInitialized()
+    {
+        Load();
+    }
+
+    // Example data. Replace it with calls through Client (ex. Client.Services.Tables or Client.Api.GetJson<T>)
+    private void Load()
+    {
+        var random = new Random();
+        var problems = new[] { "Coolant leak", "Tool breakage", "Door sensor fault", "Chip conveyor jam", "Low air pressure" };
+
+        _requests = Enumerable.Range(1, 5)
+            .Select(i => new Request($"Machine {random.Next(1, 9)}", problems[random.Next(problems.Length)], DateTime.Now.AddMinutes(-random.Next(5, 480)), random.Next(3) == 0))
+            .OrderByDescending(o => o.Opened)
+            .ToList();
+    }
+
+    private record Request(string Machine, string Problem, DateTime Opened, bool Closed);
+}

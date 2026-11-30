@@ -1,0 +1,100 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* A dashboard: a header, tiles and a table, styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-dashboard">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">UserPackageId</h1>
+            <span class="th-subtitle">Example data: replace Load() with your own</span>
+        </div>
+        <div class="th-header-tools">
+            <button class="th-button" @onclick="Load">Refresh</button>
+        </div>
+    </div>
+
+    <div class="th-tiles">
+        <div class="th-tile">
+            <div class="th-label">Parts Today</div>
+            <div class="th-value">@_machines.Sum(o => o.Parts)</div>
+            <div class="th-detail">Across @_machines.Count machines</div>
+        </div>
+
+        <div class="th-tile th-status-running">
+            <div class="th-label">Running</div>
+            <div class="th-value">@_machines.Count(o => o.State == MachineState.Running)<span class="th-unit">of @_machines.Count</span></div>
+        </div>
+
+        <div class="th-tile @(Alarms > 0 ? "th-status-alarm" : "")">
+            <div class="th-label">Alarms</div>
+            <div class="th-value">@Alarms</div>
+            <div class="th-detail">@(Alarms > 0 ? "Machines that need attention" : "No machines in alarm")</div>
+        </div>
+    </div>
+
+    <div class="th-stack">
+        <h2 class="th-heading">Machines</h2>
+        <table class="th-table th-table-framed">
+            <thead>
+                <tr>
+                    <th>Machine</th>
+                    <th>State</th>
+                    <th class="th-numeric">Parts</th>
+                    <th class="th-numeric">Spindle Load (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var machine in _machines)
+                {
+                    <tr>
+                        <td>@machine.Name</td>
+                        <td><span class="th-state @StatusClass(machine.State)">@machine.State</span></td>
+                        <td class="th-numeric">@machine.Parts</td>
+                        <td class="th-numeric">@(machine.State == MachineState.Running ? machine.SpindleLoad.ToString("0") : "--")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+@code {
+
+    private List<Machine> _machines = new List<Machine>();
+
+    private int Alarms => _machines.Count(o => o.State == MachineState.Alarm);
+
+
+    protected override void OnInitialized()
+    {
+        Load();
+    }
+
+    // Example data. Replace it with calls through Client (ex. Client.Services.KeyValues, Client.Services.TimeSeries or Client.Api.GetJson<T>)
+    private void Load()
+    {
+        var random = new Random();
+        var states = new[] { MachineState.Running, MachineState.Running, MachineState.Running, MachineState.Idle, MachineState.Alarm, MachineState.Offline };
+
+        _machines = Enumerable.Range(1, 6)
+            .Select(i => new Machine($"Machine {i}", states[random.Next(states.Length)], random.Next(50, 400), random.Next(5, 95)))
+            .ToList();
+    }
+
+    private static string StatusClass(MachineState state) => state switch
+    {
+        MachineState.Running => "th-status-running",
+        MachineState.Idle => "th-status-idle",
+        MachineState.Alarm => "th-status-alarm",
+        _ => "th-status-offline"
+    };
+
+    private enum MachineState { Running, Idle, Alarm, Offline }
+
+    private record Machine(string Name, MachineState State, int Parts, double SpindleLoad);
+}

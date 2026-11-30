@@ -1,0 +1,16 @@
+/*
+    This App's own styles. The App styles in wwwroot/th are copies that get replaced when they're updated, so don't
+    edit them: make changes here.
+
+    To change the colors or sizes, set the --th-* variables on .th-app (Developer Guide, section 4.2, App styles).
+    A rule here always wins over the theme, whichever file loads first. For example:
+
+    .th-app {
+        --th-primary: #0a6ebd;
+        --th-font-size: 1rem;
+    }
+
+    [data-th-mode="dark"] .th-app {
+        --th-primary: #4da3e6;
+    }
+*/

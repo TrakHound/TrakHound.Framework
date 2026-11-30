@@ -103,13 +103,36 @@ namespace TrakHound.Instance.Http.Tests
             AssertSameColors(Declarations(DarkTheme), Declarations(parts[1]), Declarations(DarkTheme, all: true));
         }
 
-        [Fact]
-        public void ExampleApp_HasUnchangedCopiesOfTheAppStyles()
+        [Theory]
+        [InlineData("examples/TrakHound.Example.App")]
+        [InlineData("templates/TrakHound.DotNet.Templates/content/TrakHound.App.Template")]
+        public void Project_HasUnchangedCopiesOfTheAppStyles(string project)
         {
-            var wwwroot = Path.Combine(RepositoryRoot, "examples", "TrakHound.Example.App", "wwwroot", "th");
+            var wwwroot = Path.Combine(RepositoryRoot, project, "wwwroot", "th");
 
             Assert.Equal(Normalize(AppStyles), Normalize(File.ReadAllText(Path.Combine(wwwroot, "th-app.css"))));
-            Assert.Equal(Normalize(StandardTheme), Normalize(File.ReadAllText(Path.Combine(wwwroot, "themes", "standard", "theme.css"))));
+
+            // Every theme it has is a copy of one in styles/themes
+            foreach (var theme in Directory.GetDirectories(Path.Combine(wwwroot, "themes")))
+            {
+                var source = Path.Combine(RepositoryRoot, "styles", "themes", Path.GetFileName(theme), "theme.css");
+                Assert.Equal(Normalize(File.ReadAllText(source)), Normalize(File.ReadAllText(Path.Combine(theme, "theme.css"))));
+            }
+        }
+
+        [Fact]
+        public void AppTemplate_OffersEveryTheme()
+        {
+            // The --theme choices are the themes in styles/themes (each copied into the template) and "none"
+            var templateDirectory = Path.Combine(RepositoryRoot, "templates", "TrakHound.DotNet.Templates", "content", "TrakHound.App.Template");
+            using var template = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(templateDirectory, ".template.config", "template.json")));
+
+            var choices = template.RootElement.GetProperty("symbols").GetProperty("theme").GetProperty("choices").EnumerateArray().Select(o => o.GetProperty("choice").GetString()).OrderBy(o => o);
+            var themes = Directory.GetDirectories(Path.Combine(RepositoryRoot, "styles", "themes")).Select(Path.GetFileName).Append("none").OrderBy(o => o);
+            var copies = Directory.GetDirectories(Path.Combine(templateDirectory, "wwwroot", "th", "themes")).Select(Path.GetFileName).Append("none").OrderBy(o => o);
+
+            Assert.Equal(themes, choices);
+            Assert.Equal(themes, copies);
         }
 
 

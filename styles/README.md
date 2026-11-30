@@ -7,7 +7,9 @@ Plain CSS layouts, classes and themes for TrakHound Apps. They don't depend on B
 | `th-app.css` | The layouts (`th-dashboard`, `th-sidebar-layout`) and classes (`th-tile`, `th-value`, `th-table`, `th-button` and the others). Colors come from the `--th-*` variables |
 | `themes/<name>/theme.css` | A theme: sets the `--th-*` colors for Light and Dark |
 
-An App gets copies of `th-app.css` and one theme in its `wwwroot/th` folder (ex. `examples/TrakHound.Example.App`). On an Instance, every `.css` file in an App's `wwwroot` is linked into its pages, and the debug host does the same. The copies aren't edited: the App's own changes go in its own CSS file. A test checks that the copies in this repository match these files.
+An App gets copies of `th-app.css` and one theme in its `wwwroot/th` folder (ex. `examples/TrakHound.Example.App`). The App template (`dotnet new trakhound.app --layout ... --theme ...`) has its own copies, and copies the chosen theme. On an Instance, every `.css` file in an App's `wwwroot` is linked into its pages, and the debug host does the same. The copies aren't edited: the App's own changes go in its own CSS file (`wwwroot/app.css` in the template). A test checks that the copies in this repository match these files, and that the template's `--theme` choices are the folders in `themes/`.
+
+After changing a file here, copy it to `examples/TrakHound.Example.App/wwwroot/th` and `templates/TrakHound.DotNet.Templates/content/TrakHound.App.Template/wwwroot/th`. A new theme is a new folder in `themes/`, copied into the template's `wwwroot/th/themes` and added to the `theme` choices in its `.template.config/template.json`.
 
 ## Rules
 

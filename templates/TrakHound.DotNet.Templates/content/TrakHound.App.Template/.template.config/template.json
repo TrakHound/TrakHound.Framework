@@ -18,6 +18,7 @@
   "preferNameDirectory": true,
   "sources": [
     {
+      "exclude": [ "**/[Bb]in/**", "**/[Oo]bj/**", ".template.config/**/*", "**/*.filelist", "**/*.user", "**/*.lock.json", "Layouts/**" ],
       "modifiers": [
         {
           "condition": "(!localTarget && packageServer == \"\" && organization == \"\")",
@@ -26,14 +27,69 @@
         {
           "condition": "(HostIdentifier == \"vs\")",
           "exclude": [ ".vscode/**" ]
+        },
+        {
+          "condition": "(theme != \"standard\")",
+          "exclude": [ "wwwroot/th/themes/standard/**" ]
         }
       ]
+    },
+    {
+      "source": "./Layouts/dashboard/",
+      "target": "./",
+      "condition": "(layout == \"dashboard\")"
+    },
+    {
+      "source": "./Layouts/sidebar/",
+      "target": "./",
+      "condition": "(layout == \"sidebar\")"
+    },
+    {
+      "source": "./Layouts/blank/",
+      "target": "./",
+      "condition": "(layout == \"blank\")"
     }
   ],
   "symbols": {
     "HostIdentifier": {
       "type": "bind",
       "binding": "host:HostIdentifier"
+    },
+    "layout": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The layout of the App's pages, styled with the App styles in wwwroot/th",
+      "choices": [
+        {
+          "choice": "dashboard",
+          "description": "A header, tiles and a table (example data)"
+        },
+        {
+          "choice": "sidebar",
+          "description": "Navigation on the left: an overview page and a settings form"
+        },
+        {
+          "choice": "blank",
+          "description": "One empty page"
+        }
+      ],
+      "defaultValue": "dashboard"
+    },
+    "theme": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The App theme copied to wwwroot/th/themes: the --th-* colors for Light and Dark",
+      "choices": [
+        {
+          "choice": "standard",
+          "description": "The Admin interface's colors, so the App looks like part of the Instance"
+        },
+        {
+          "choice": "none",
+          "description": "No theme: the App uses the colors the Instance sets"
+        }
+      ],
+      "defaultValue": "standard"
     },
     "skipRestore": {
       "type": "parameter",

@@ -21,7 +21,9 @@ Developer guide: https://github.com/TrakHound/TrakHound.Framework/blob/main/docs
 | --- | --- |
 | `Pages/` | The App's pages (Razor components) |
 | `_Imports.razor` | Usings for the pages |
-| `Layout.razor` | The layout the pages use |
+| `Layout.razor` | The layout the pages use. Its root element has the `th-app` class |
+| `wwwroot/th/` | The App styles: `th-app.css` (layouts and classes) and the theme in `themes/` (copies: don't edit them) |
+| `wwwroot/app.css` | The App's own CSS, for changes to the App styles |
 | `Program.cs, Debug.razor, DebugRoutes.razor` | Local debug host (left out of the package). Uses `TrakHoundDebugHead`, `TrakHoundDebugApp` and `TrakHoundDebugScripts` from `TrakHound.Debug.Apps`, which match what the Instance gives App pages |
 | `trakhound.debug.json` | The debug host's settings: `instanceUrl`, `apiKey`, the configuration `parameters` and the `theme` (`light` or `dark`) (left out of the package). Keep real credentials out of source control |
 | `Properties/launchSettings.json` | The launch profile for `dotnet run`, Visual Studio and VS Code (port 5092, Development environment) |
@@ -38,8 +40,58 @@ Developer guide: https://github.com/TrakHound/TrakHound.Framework/blob/main/docs
 - Members: `Client`, `Volume`, `Variables`, `Logger`, `Session` (the signed-in user's roles), `Parameters`, `GetParameter<T>()`, `GetService<TService>()`, `Navigation` and `Refresh()`.
 - Static files in `wwwroot` are served at `/_packages/<id>/<version>/...`; build their URLs with `GetLocation("site.css")`, never hard-coded paths.
 - Shared services: classes that implement `ITrakHoundTransientAppInjectionService`, `ITrakHoundScopedAppInjectionService` or `ITrakHoundSingletonAppInjectionService` (namespace `TrakHound.Apps`) are created for you; get one with `GetService<TService>()`.
-- UI: `TrakHound.Blazor` has layout, theme and UI components, and uses Radzen.Blazor (ex. `RadzenDataGrid`).
+- UI: style pages with the App styles classes (see Styling below). For what they don't cover, `TrakHound.Blazor` has UI components and uses Radzen.Blazor (ex. `RadzenDataGrid` for a large grid with sorting and paging).
+- Example data: until the App has a real data source, generate example data in the page, in a `Load()` method called from `OnInitialized` (and from a Refresh button), so it's easy to find and replace with calls through `Client`.
+- Set each page's browser title with `<PageTitle>`.
 - Security: wrap parts of a page in `<TrakHoundProtectedView Permissions="...">` to show them only to users with those roles.
+- Links: build them with `GetPath("details")` (ex. `<NavLink href="@GetPath("details")">`), never from `Navigation.BaseUri` or a hard-coded `/`. On an Instance the App is at its configuration's route, not at the root.
+
+## Styling
+
+Style pages with the App styles classes in `wwwroot/th/th-app.css`, not with new CSS. They follow the user's Light or Dark Theme, look the same as the rest of the App, and work on an Instance and in the debug host. Read `th-app.css` for the full list; these are the ones most pages need:
+
+| Class | Use |
+| --- | --- |
+| `th-app` | The root element (in `Layout.razor`). Everything else goes inside it |
+| `th-dashboard` | A page of stacked sections with padding. Put `th-header`, `th-tiles`, `th-panel` and tables directly inside it |
+| `th-sidebar-layout` | Navigation on the left: `th-sidebar` (with `th-sidebar-title` and `th-nav-item` links) and `th-main` for `@Body` |
+| `th-header` | A page header: `th-header-text` (with `th-title` and `th-subtitle`) and `th-header-tools` (buttons, on the right) |
+| `th-heading` | A section heading (ex. above a table) |
+| `th-tiles` | A grid of `th-tile` elements that wraps to the screen width |
+| `th-tile` | One value: `th-label`, then `th-value` (with an optional `th-unit` inside it), then `th-detail` |
+| `th-panel` | A card for anything else (a form, a summary, a list) |
+| `th-pairs` | Label and value pairs: alternate the labels and values as children |
+| `th-table` | A table. Add `th-table-framed` when it isn't inside a panel, and `th-numeric` on number cells and their header |
+| `th-form`, `th-field` | A form: each label and input in a `th-field` (inputs are styled automatically) |
+| `th-button`, `th-button-primary` | Buttons and button links. Use `th-button-primary` for the main action only |
+| `th-state` | A machine state's name with a colored dot. Add a status class |
+| `th-status-running`, `-idle`, `-warning`, `-alarm`, `-offline` | A state: colors a `th-state` dot, a `th-tile`'s left bar and a `th-message`'s bar |
+| `th-message` | A notice. With `th-status-alarm` for errors |
+| `th-trend` with `th-trend-up` or `-down` | A change from the last value (add `th-trend-good` or `-bad` to color it) |
+| `th-row`, `th-stack` | Put children side by side (wrapping) or under each other, with a gap |
+| `th-muted` | Secondary text |
+
+A dashboard tile with its state:
+
+```razor
+<div class="th-tiles">
+    <div class="th-tile th-status-alarm">
+        <div class="th-label">Spindle Load</div>
+        <div class="th-value">97<span class="th-unit">%</span></div>
+        <span class="th-state th-status-alarm">Alarm</span>
+    </div>
+</div>
+```
+
+For a tile with several readings, put the main one in `th-value` and the rest in a `th-pairs` under it. A tile without a status class is neutral (ex. a total); add `th-status-*` only when the tile is about a state, and then also show the state's name with a `th-state`. Show a reading that doesn't apply (ex. a stopped machine's feed rate) as `--`, not `0`.
+
+Rules:
+
+- Don't edit the files in `wwwroot/th` (they're replaced when the App styles are updated). Put changes in `wwwroot/app.css`.
+- Don't add CSS for something a class already does. When a page needs CSS of its own, put it in the page's `.razor.css` file or `wwwroot/app.css`, and use the `--th-*` variables (`--th-primary`, `--th-surface`, `--th-border`, `--th-text`, `--th-text-muted`, `--th-space`, `--th-radius` and the others in the Developer Guide, section 4.2, App styles) instead of fixed colors and sizes, so it follows Light and Dark.
+- To change the App's colors, set the `--th-*` variables on `.th-app` in `wwwroot/app.css` (and on `[data-th-mode="dark"] .th-app` for Dark). Never on `:root`: the App is shown inside the Instance's page.
+- Always show a state's name next to its color (some people can't tell the colors apart).
+- Every `.css` file in `wwwroot` is linked into the App's pages, in no set order, so one file must not depend on another loading first.
 
 ## Calling the Instance
 
@@ -55,7 +107,7 @@ Developer guide: https://github.com/TrakHound/TrakHound.Framework/blob/main/docs
 - Parameters named like `password`, `token`, `secret` or ending in `key` are encrypted when saved. Never log their values.
 - `Volume`: the package's file storage (`ReadJson<T>`, `WriteJson`, `ListFiles`, `DeleteFile`, ...). Each configuration has its own volume.
 - `Variables.Set` / `ReadString`: small values kept across restarts.
-- `Log(TrakHoundLogLevel.Warning, "message")`: shown in the Instance's log history under the package's logger.
+- `Logger?.LogWarning("message")` (and `LogError`, `LogInformation`, ...): shown in the Instance's log history under the package's logger.
 
 ## Unit tests
 
