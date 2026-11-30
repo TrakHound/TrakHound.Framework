@@ -1,0 +1,177 @@
+@page "/watch"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>Watch List - UserPackageId</PageTitle>
+
+@* The pinned tags, with a low and high limit each: a numeric value outside them shows as an alarm (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">Watch List</h1>
+        <span class="th-subtitle">Pin tags on All Tags · limits are saved in the App's Volume</span>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+
+@if (_watchList.Items.Count == 0)
+{
+    <div class="th-panel">
+        <div class="th-muted">No tags are pinned yet. Pin them on <a href="@GetPath("")">All Tags</a>.</div>
+    </div>
+}
+else
+{
+    <table class="th-table th-table-framed">
+        <thead>
+            <tr>
+                <th>Tag</th>
+                <th class="th-numeric">Value</th>
+                <th>State</th>
+                <th>Low Limit</th>
+                <th>High Limit</th>
+                <th>Updated</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in _watchList.Items)
+            {
+                var tag = _tags.FirstOrDefault(o => o.Path == item.Path);
+                <tr>
+                    <td><a href="@GetPath($"tags/{item.Path}")">@item.Path</a></td>
+                    <td class="th-numeric">@(tag != null ? TagDisplay.WithUnits(tag) : "--")</td>
+                    <td>@StateBadge(tag, item)</td>
+                    <td>
+                        @if (tag?.Numeric != null)
+                        {
+                            <div class="th-field">
+                                <input type="number" step="any" aria-label="@item.Path low limit" value="@item.Low" @onchange="e => SetLimit(item, e.Value, high: false)" />
+                            </div>
+                        }
+                    </td>
+                    <td>
+                        @if (tag?.Numeric != null)
+                        {
+                            <div class="th-field">
+                                <input type="number" step="any" aria-label="@item.Path high limit" value="@item.High" @onchange="e => SetLimit(item, e.Value, high: true)" />
+                            </div>
+                        }
+                    </td>
+                    <td class="th-muted">@(tag != null ? TagDisplay.Age(tag.Updated) : "")</td>
+                    <td><button class="th-button" @onclick="() => Unpin(item)">Unpin</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+
+    private static readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(1);
+
+    private readonly ITagSource _source = TagSourceInstance.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private IReadOnlyList<TagValue> _tags = new List<TagValue>();
+    private WatchList _watchList = new WatchList();
+    private string _error;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _watchList = await Volume.ReadJson<WatchList>(WatchList.Filename) ?? new WatchList();
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogWarning($"Unable to read the watch list : {ex.Message}");
+        }
+
+        await Load();
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _tags = await _source.GetTags();
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the tags : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(_refreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    // Bad or stale quality first, then the limits
+    private RenderFragment StateBadge(TagValue tag, WatchItem item)
+    {
+        if (tag == null) return @<span class="th-state th-status-offline">Not found</span>;
+
+        var quality = TagDisplay.Quality(tag);
+        if (quality != TagQuality.Good) return @<span class="th-state @TagDisplay.QualityClass(quality)">@quality</span>;
+
+        var limit = TagDisplay.LimitState(tag, item);
+        if (limit != null) return @<span class="th-state th-status-alarm">@limit</span>;
+
+        return @<span class="th-state th-status-running">Normal</span>;
+    }
+
+    private async Task SetLimit(WatchItem item, object value, bool high)
+    {
+        double? limit = double.TryParse(value?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
+        if (high) item.High = limit;
+        else item.Low = limit;
+
+        await Save();
+    }
+
+    private async Task Unpin(WatchItem item)
+    {
+        _watchList.Items.Remove(item);
+        await Save();
+    }
+
+    private async Task Save()
+    {
+        try
+        {
+            await Volume.WriteJson(WatchList.Filename, _watchList);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to save the watch list : {ex.Message}";
+        }
+    }
+}

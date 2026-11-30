@@ -4,7 +4,7 @@
     <PackageId>TrakHound.DotNet.Templates</PackageId>
     <Title>TrakHound Module Templates</Title>
     <Authors>trakhound</Authors>
-    <Description>Templates to create TrakHound Api, App, Function, Worker, Service, and Identity packages, and standalone hosts for them</Description>
+    <Description>Templates to create TrakHound Api, App, Function, Worker, Service, and Identity packages, starter Apps for shop-floor jobs, and standalone hosts for them</Description>
     <PackageTags>trakhound;iiot;iot;templates;dotnet-new</PackageTags>
     <PackageProjectUrl>https://www.trakhound.com</PackageProjectUrl>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>

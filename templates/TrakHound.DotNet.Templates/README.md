@@ -1,5 +1,5 @@
 # TrakHound.DotNet.Templates
-`dotnet new` project templates for creating TrakHound Api, App, Function, Worker, Service, and Identity packages, and standalone hosts that run a package without an Instance.
+`dotnet new` project templates for creating TrakHound Api, App, Function, Worker, Service, and Identity packages, starter Apps for shop-floor jobs, and standalone hosts that run a package without an Instance.
 
 For a walkthrough from creating a package to running it on an Instance, see the [TrakHound Developer Guide](https://github.com/TrakHound/TrakHound.Framework/blob/main/docs/developer-guide.md).
 
@@ -23,6 +23,9 @@ dotnet new install TrakHound.DotNet.Templates
 | TrakHound.Worker.Template | `trakhound.worker` | worker | `dotnet new trakhound.worker` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.Worker.Template.md) |
 | TrakHound.Service.Template | `trakhound.service` | service | `dotnet new trakhound.service` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.Service.Template.md) |
 | TrakHound.Identity.Template | `trakhound.identity` | identity | `dotnet new trakhound.identity` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.Identity.Template.md) |
+| Production Data Dashboard | `trakhound.app.production` | app | `dotnet new trakhound.app.production` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Machine Telemetry Dashboard | `trakhound.app.telemetry` | app | `dotnet new trakhound.app.telemetry` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
+| Tag Monitor | `trakhound.app.tag-monitor` | app | `dotnet new trakhound.app.tag-monitor` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md) |
 | TrakHound.Host.Template | `trakhound.host` | | `dotnet new trakhound.host` | [Learn More](https://github.com/TrakHound/TrakHound.Framework/blob/main/templates/TrakHound.DotNet.Templates/TrakHound.Host.Template.md) |
 
 ## Parameters

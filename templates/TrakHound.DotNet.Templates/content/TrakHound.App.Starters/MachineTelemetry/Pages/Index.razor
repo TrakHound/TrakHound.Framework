@@ -1,0 +1,138 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* Every machine's live values. Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-dashboard">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">Machine Telemetry</h1>
+            <span class="th-subtitle">Live values, updated every @RefreshSeconds seconds · simulated data</span>
+        </div>
+    </div>
+
+    @if (_error != null)
+    {
+        <div class="th-message th-status-alarm">@_error</div>
+    }
+
+    <div class="th-tiles">
+        <div class="th-tile">
+            <div class="th-label">Parts</div>
+            <div class="th-value">@_machines.Sum(o => o.PartCount)</div>
+            <div class="th-detail">Across @_machines.Count machines</div>
+        </div>
+        <div class="th-tile">
+            <div class="th-label">Running</div>
+            <div class="th-value">@_machines.Count(o => o.State == MachineState.Running)<span class="th-unit">of @_machines.Count</span></div>
+        </div>
+        <div class="th-tile @(Alarms > 0 ? "th-status-alarm" : "")">
+            <div class="th-label">In Alarm</div>
+            <div class="th-value">@Alarms</div>
+            @if (Alarms > 0)
+            {
+                <span class="th-state th-status-alarm">@string.Join(", ", _machines.Where(o => o.State == MachineState.Alarm).Select(o => o.Name))</span>
+            }
+        </div>
+    </div>
+
+    <div class="th-stack">
+        <h2 class="th-heading">Machines</h2>
+        <div class="th-tiles">
+            @foreach (var machine in _machines)
+            {
+                <div class="th-tile @StatusClass(machine.State)">
+                    <div class="th-label">@machine.Name</div>
+                    <span class="th-state @StatusClass(machine.State)">@machine.State</span>
+                    <div class="th-value">@Reading(machine, machine.SpindleLoad, "0")@if (machine.State == MachineState.Running) {<span class="th-unit">% load</span>}</div>
+                    <div class="th-pairs">
+                        <span>Spindle speed</span><span>@Reading(machine, machine.SpindleSpeed, "#,0", "rpm")</span>
+                        <span>Feed rate</span><span>@Reading(machine, machine.FeedRate, "#,0", "mm/min")</span>
+                        <span>Parts</span><span>@machine.PartCount</span>
+                        <span>Program</span><span>@machine.Program</span>
+                    </div>
+                    <div class="th-row">
+                        <a class="th-button" href="@GetPath($"machines/{machine.Id}")">Details</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
+
+@code {
+
+    private const int RefreshSeconds = 5;
+
+    private readonly ITelemetryData _data = TelemetryDataSource.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private IReadOnlyList<MachineTelemetry> _machines = new List<MachineTelemetry>();
+    private string _error;
+
+    private int Alarms => _machines.Count(o => o.State == MachineState.Alarm);
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _machines = await _data.GetMachines();
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the telemetry : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(RefreshSeconds));
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    // A reading that doesn't apply (the machine isn't running) is shown as --
+    private static string Reading(MachineTelemetry machine, double value, string format, string units = null)
+    {
+        if (machine.State != MachineState.Running) return "--";
+        return units != null ? $"{value.ToString(format)} {units}" : value.ToString(format);
+    }
+
+    private static string StatusClass(MachineState state) => state switch
+    {
+        MachineState.Running => "th-status-running",
+        MachineState.Idle => "th-status-idle",
+        MachineState.Alarm => "th-status-alarm",
+        _ => "th-status-offline"
+    };
+}

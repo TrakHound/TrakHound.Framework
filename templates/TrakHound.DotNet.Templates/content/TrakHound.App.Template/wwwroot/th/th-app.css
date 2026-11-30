@@ -1,5 +1,5 @@
 /*
-    TrakHound App styles 0.2.0
+    TrakHound App styles 0.3.0
     Layouts and classes for TrakHound Apps, in plain CSS: they work the same in Blazor, React or plain HTML.
 
     Copy this file into the App (ex. wwwroot/th/th-app.css) with a theme (ex. wwwroot/th/themes/standard/theme.css),
@@ -712,6 +712,23 @@
         color: var(--th-on-primary);
         background-color: var(--th-status-running);
         border-color: var(--th-status-running);
+    }
+
+/* A small trend line: <svg class="th-sparkline" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0,80 10,72 ..." /></svg>,
+   with y = 100 at the bottom. It's drawn in the primary color, or in a state's color with a th-status-* class */
+.th-sparkline {
+    display: block;
+    width: 100%;
+    height: 4rem;
+    overflow: visible;
+}
+
+    .th-sparkline polyline {
+        fill: none;
+        stroke: var(--th-status, var(--th-primary));
+        stroke-width: 2;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
     }
 
 

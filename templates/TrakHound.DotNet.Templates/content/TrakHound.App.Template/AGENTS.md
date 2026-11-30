@@ -74,6 +74,7 @@ Style pages with the App styles classes in `wwwroot/th/th-app.css`, not with new
 | `th-timer` | A running time (ex. `00:12:45`). Add `th-status-alarm` when it's over its standard time |
 | `th-reason-picker` | Large buttons to pick one reason (ex. why a machine stopped): `<button class="th-reason" aria-pressed="true">` for the picked one, `"false"` for the others |
 | `th-steps` | Numbered work steps: `<ol class="th-steps">` of `<li class="th-step">`, with `th-step-done` and `th-step-current` |
+| `th-sparkline` | A small trend line: `<svg class="th-sparkline" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0,80 10,72 ..." /></svg>`, with y = 100 at the bottom (a status class colors it) |
 | `th-trend` with `th-trend-up` or `-down` | A change from the last value (add `th-trend-good` or `-bad` to color it) |
 | `th-row`, `th-stack` | Put children side by side (wrapping) or under each other, with a gap |
 | `th-muted` | Secondary text |

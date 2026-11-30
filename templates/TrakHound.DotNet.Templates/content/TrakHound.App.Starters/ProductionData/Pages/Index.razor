@@ -1,0 +1,224 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* Production by shift, line and machine. Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-dashboard">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">Production</h1>
+            <span class="th-subtitle">@_shift.Name, @_shift.Start.ToString("t") to @_shift.End.ToString("t")@(_summary != null ? $" · updated {_summary.Updated:T}" : "") · example data</span>
+        </div>
+        <div class="th-header-tools">
+            <div class="th-field">
+                <select aria-label="Shift" @onchange="ChangeShift">
+                    @foreach (var shift in _shifts)
+                    {
+                        <option value="@shift.Name" selected="@(shift.Name == _shift.Name)">@shift.Name</option>
+                    }
+                </select>
+            </div>
+            <button class="th-button" @onclick="Load">Refresh</button>
+        </div>
+    </div>
+
+    @if (_error != null)
+    {
+        <div class="th-message th-status-alarm">@_error</div>
+    }
+
+    @if (_summary != null)
+    {
+        <div class="th-tiles">
+            <div class="th-tile">
+                <div class="th-label">Parts Produced</div>
+                <div class="th-count-target">
+                    <div class="th-count">@Parts<span class="th-target">of @Goal</span></div>
+                    <progress class="th-progress @(Parts < ExpectedParts * 0.9 ? "th-status-warning" : "")" value="@Parts" max="@Goal"></progress>
+                </div>
+                <div class="th-detail">Expected by now: @ExpectedParts.ToString("0")</div>
+            </div>
+
+            <div class="th-tile">
+                <div class="th-label">Rate</div>
+                <div class="th-value">@Rate.ToString("0")<span class="th-unit">parts/h</span></div>
+                <span class="th-trend @(Rate >= PreviousRate ? "th-trend-up th-trend-good" : "th-trend-down th-trend-bad")">@((Rate - PreviousRate).ToString("+0;-0;0")) from the last hour</span>
+            </div>
+
+            <div class="th-tile @(ScrapPercent > ScrapLimitPercent ? "th-status-warning" : "")">
+                <div class="th-label">Scrap</div>
+                <div class="th-value">@ScrapPercent.ToString("0.0")<span class="th-unit">%</span></div>
+                <div class="th-detail">@Scrap parts · limit @ScrapLimitPercent.ToString("0.0")%</div>
+            </div>
+
+            <div class="th-tile @(Alarms > 0 ? "th-status-alarm" : "")">
+                <div class="th-label">Machines Running</div>
+                <div class="th-value">@_summary.Machines.Count(o => o.State == MachineState.Running)<span class="th-unit">of @_summary.Machines.Count</span></div>
+                @if (Alarms > 0)
+                {
+                    <span class="th-state th-status-alarm">@Alarms in alarm</span>
+                }
+            </div>
+        </div>
+
+        <div class="th-stack">
+            <h2 class="th-heading">By Line</h2>
+            <table class="th-table th-table-framed">
+                <thead>
+                    <tr>
+                        <th>Line</th>
+                        <th class="th-numeric">Parts</th>
+                        <th class="th-numeric">Goal</th>
+                        <th>Progress</th>
+                        <th class="th-numeric">Rate (parts/h)</th>
+                        <th class="th-numeric">Scrap</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in _summary.Lines)
+                    {
+                        <tr>
+                            <td>@line.Name</td>
+                            <td class="th-numeric">@line.Parts</td>
+                            <td class="th-numeric">@line.Goal</td>
+                            <td><progress class="th-progress @(line.Parts < Expected(line.Goal) * 0.9 ? "th-status-warning" : "")" value="@line.Parts" max="@line.Goal" aria-label="@line.Name progress"></progress></td>
+                            <td class="th-numeric">@line.RatePerHour.ToString("0.0")</td>
+                            <td class="th-numeric">@line.Scrap</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="th-stack">
+            <h2 class="th-heading">By Machine</h2>
+            <table class="th-table th-table-framed">
+                <thead>
+                    <tr>
+                        <th>Machine</th>
+                        <th>Line</th>
+                        <th>State</th>
+                        <th class="th-numeric">Parts</th>
+                        <th class="th-numeric">Rate (parts/h)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var machine in _summary.Machines)
+                    {
+                        <tr>
+                            <td>@machine.Name</td>
+                            <td>@machine.Line</td>
+                            <td><span class="th-state @StatusClass(machine.State)">@machine.State</span></td>
+                            <td class="th-numeric">@machine.Parts</td>
+                            <td class="th-numeric">@(machine.State == MachineState.Running ? machine.RatePerHour.ToString("0.0") : "--")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private const double ScrapLimitPercent = 2.5;
+    private static readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(30);
+
+    // Replace ExampleProductionData with your own IProductionData (see Data/IProductionData.cs)
+    private readonly IProductionData _data = new ExampleProductionData();
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private List<Shift> _shifts = new List<Shift>();
+    private Shift _shift;
+    private ProductionSummary _summary;
+    private string _error;
+
+    private int Parts => _summary.Lines.Sum(o => o.Parts);
+    private int Goal => _summary.Lines.Sum(o => o.Goal);
+    private int Scrap => _summary.Lines.Sum(o => o.Scrap);
+    private double Rate => _summary.Lines.Sum(o => o.RatePerHour);
+    private double PreviousRate => _summary.Lines.Sum(o => o.PreviousRatePerHour);
+    private double ScrapPercent => Parts > 0 ? Scrap * 100.0 / Parts : 0;
+    private double ExpectedParts => Expected(Goal);
+    private int Alarms => _summary.Machines.Count(o => o.State == MachineState.Alarm);
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Three 8 hour shifts starting at 6:00 (change them to match the plant)
+        var day = DateTime.Today.AddHours(DateTime.Now.Hour < 6 ? -18 : 6);
+        _shifts = new List<Shift>
+        {
+            new Shift("1st Shift", day, day.AddHours(8)),
+            new Shift("2nd Shift", day.AddHours(8), day.AddHours(16)),
+            new Shift("3rd Shift", day.AddHours(16), day.AddHours(24))
+        };
+        _shift = _shifts.FirstOrDefault(o => DateTime.Now >= o.Start && DateTime.Now < o.End) ?? _shifts[0];
+
+        await Load();
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _summary = await _data.GetSummary(_shift);
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the production data : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(_refreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private async Task ChangeShift(ChangeEventArgs e)
+    {
+        _shift = _shifts.FirstOrDefault(o => o.Name == e.Value?.ToString()) ?? _shift;
+        await Load();
+    }
+
+    // The part of a goal the shift should have made by now
+    private double Expected(int goal)
+    {
+        var elapsed = Math.Clamp((DateTime.Now - _shift.Start).TotalHours / (_shift.End - _shift.Start).TotalHours, 0, 1);
+        return goal * elapsed;
+    }
+
+    private static string StatusClass(MachineState state) => state switch
+    {
+        MachineState.Running => "th-status-running",
+        MachineState.Idle => "th-status-idle",
+        MachineState.Alarm => "th-status-alarm",
+        _ => "th-status-offline"
+    };
+}

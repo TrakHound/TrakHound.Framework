@@ -1,0 +1,158 @@
+@page "/tags/{*Path}"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>@Path - UserPackageId</PageTitle>
+
+@* One tag: its value and quality, a trend (numeric tags) and its recent changes (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">@Path</h1>
+        <span class="th-subtitle">@(_tag != null ? $"{_tag.Device} · {_tag.DataType} · read-only" : "")</span>
+    </div>
+    <div class="th-header-tools">
+        <a class="th-button" href="@GetPath("")">All Tags</a>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+
+@if (_tag != null)
+{
+    var quality = TagDisplay.Quality(_tag);
+
+    <div class="th-tiles">
+        <div class="th-tile @(quality != TagQuality.Good ? TagDisplay.QualityClass(quality) : "")">
+            <div class="th-label">Value</div>
+            <div class="th-value">@_tag.Value<span class="th-unit">@_tag.Units</span></div>
+            <div class="th-detail">Updated @TagDisplay.Age(_tag.Updated)</div>
+        </div>
+        <div class="th-tile">
+            <div class="th-label">Quality</div>
+            <span class="th-state @TagDisplay.QualityClass(quality)">@quality</span>
+            <div class="th-detail">@(quality == TagQuality.Stale ? $"No update for over {TagDisplay.StaleAfter.TotalSeconds:0} seconds" : quality == TagQuality.Bad ? "The device reports bad quality (ex. lost communication)" : "Updating")</div>
+        </div>
+    </div>
+
+    @if (_samples.Count > 1)
+    {
+        var min = _samples.Min(o => o.Value);
+        var max = _samples.Max(o => o.Value);
+
+        <div class="th-panel">
+            <h2 class="th-heading">Trend, last @((_samples[^1].Timestamp - _samples[0].Timestamp).TotalMinutes.ToString("0")) minutes</h2>
+            <svg class="th-sparkline @(quality != TagQuality.Good ? TagDisplay.QualityClass(quality) : "")" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="@Path trend">
+                <polyline points="@SparklinePoints(min, max)" />
+            </svg>
+            <div class="th-pairs">
+                <span>Minimum</span><span>@min @_tag.Units</span>
+                <span>Maximum</span><span>@max @_tag.Units</span>
+                <span>Average</span><span>@_samples.Average(o => o.Value).ToString("0.##") @_tag.Units</span>
+            </div>
+        </div>
+    }
+
+    <div class="th-stack">
+        <h2 class="th-heading">Recent Changes</h2>
+        <table class="th-table th-table-framed">
+            <thead>
+                <tr><th>Time</th><th class="th-numeric">Value</th><th>Quality</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var change in _changes)
+                {
+                    <tr>
+                        <td>@change.Timestamp.ToString("T")</td>
+                        <td class="th-numeric">@change.Value</td>
+                        <td><span class="th-state @TagDisplay.QualityClass(change.Quality)">@change.Quality</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else if (_error == null)
+{
+    <div class="th-message th-status-warning">No tag at @Path</div>
+}
+
+@code {
+
+    private static readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(1);
+    private const int TrendSamples = 300;
+    private const int Changes = 20;
+
+    [Parameter]
+    public string Path { get; set; }
+
+    private readonly ITagSource _source = TagSourceInstance.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private TagValue _tag;
+    private IReadOnlyList<TagSample> _samples = new List<TagSample>();
+    private IReadOnlyList<TagChange> _changes = new List<TagChange>();
+    private string _error;
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await Load();
+    }
+
+    protected override void OnInitialized()
+    {
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _tag = await _source.GetTag(Path);
+            _samples = _tag?.Numeric != null ? await _source.GetSamples(Path, TrendSamples) : new List<TagSample>();
+            _changes = await _source.GetChanges(Path, Changes);
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read {Path} : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(_refreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    // The points of a th-sparkline (viewBox 0 0 100 100, y = 100 at the bottom), scaled from the minimum to the maximum
+    private string SparklinePoints(double min, double max)
+    {
+        var range = max - min;
+        if (range <= 0) range = 1;
+
+        return string.Join(" ", _samples.Select((sample, i) => FormattableString.Invariant($"{i * 100.0 / (_samples.Count - 1):0.##},{95 - (sample.Value - min) / range * 90:0.##}")));
+    }
+}

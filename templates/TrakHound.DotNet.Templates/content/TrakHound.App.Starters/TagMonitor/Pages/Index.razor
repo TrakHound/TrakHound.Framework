@@ -1,0 +1,162 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>UserPackageId</PageTitle>
+
+@* Every tag, live: search them, see stale and bad quality at a glance, and pin the ones to watch. Read-only (see ITagSource).
+   Styled only with the App styles classes (AGENTS.md, Styling) *@
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">All Tags</h1>
+        <span class="th-subtitle">@_tags.Count tags from @Devices.Count devices · placeholder tags · read-only</span>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+
+@if (Problems.Count > 0)
+{
+    <div class="th-message th-status-warning">@Problems.Count tags have stale or bad quality (@string.Join(", ", Problems.Select(o => o.Device).Distinct()))</div>
+}
+
+<div class="th-row">
+    <div class="th-field">
+        <label for="search">Search</label>
+        <input id="search" type="search" placeholder="Tag path" @bind="_search" @bind:event="oninput" />
+    </div>
+    <div class="th-field">
+        <label for="device">Device</label>
+        <select id="device" @bind="_device">
+            <option value="">All devices</option>
+            @foreach (var device in Devices)
+            {
+                <option value="@device">@device</option>
+            }
+        </select>
+    </div>
+</div>
+
+<table class="th-table th-table-framed">
+    <thead>
+        <tr>
+            <th>Tag</th>
+            <th>Type</th>
+            <th class="th-numeric">Value</th>
+            <th>Quality</th>
+            <th>Updated</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var tag in Filtered)
+        {
+            var quality = TagDisplay.Quality(tag);
+            var pinned = _watchList.Items.Any(o => o.Path == tag.Path);
+            <tr>
+                <td><a href="@GetPath($"tags/{tag.Path}")">@tag.Path</a></td>
+                <td class="th-muted">@tag.DataType</td>
+                <td class="th-numeric">@TagDisplay.WithUnits(tag)</td>
+                <td><span class="th-state @TagDisplay.QualityClass(quality)">@quality</span></td>
+                <td class="th-muted">@TagDisplay.Age(tag.Updated)</td>
+                <td><button class="th-button" @onclick="() => TogglePin(tag.Path)">@(pinned ? "Unpin" : "Pin")</button></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+
+    private static readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(1);
+
+    private readonly ITagSource _source = TagSourceInstance.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private IReadOnlyList<TagValue> _tags = new List<TagValue>();
+    private WatchList _watchList = new WatchList();
+    private string _search;
+    private string _device = "";
+    private string _error;
+
+    private List<string> Devices => _tags.Select(o => o.Device).Distinct().OrderBy(o => o).ToList();
+
+    private List<TagValue> Problems => _tags.Where(o => TagDisplay.Quality(o) != TagQuality.Good).ToList();
+
+    private IEnumerable<TagValue> Filtered => _tags
+        .Where(o => string.IsNullOrEmpty(_device) || o.Device == _device)
+        .Where(o => string.IsNullOrWhiteSpace(_search) || o.Path.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase))
+        .OrderBy(o => o.Path);
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _watchList = await Volume.ReadJson<WatchList>(WatchList.Filename) ?? new WatchList();
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogWarning($"Unable to read the watch list : {ex.Message}");
+        }
+
+        await Load();
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _tags = await _source.GetTags();
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read the tags : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(_refreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private async Task TogglePin(string path)
+    {
+        var item = _watchList.Items.FirstOrDefault(o => o.Path == path);
+        if (item != null) _watchList.Items.Remove(item);
+        else _watchList.Items.Add(new WatchItem { Path = path });
+
+        try
+        {
+            await Volume.WriteJson(WatchList.Filename, _watchList);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to save the watch list : {ex.Message}";
+        }
+    }
+}

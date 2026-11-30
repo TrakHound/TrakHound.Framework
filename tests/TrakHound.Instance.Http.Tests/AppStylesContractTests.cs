@@ -1,6 +1,7 @@
 // Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace TrakHound.Instance.Http.Tests
@@ -154,6 +155,41 @@ namespace TrakHound.Instance.Http.Tests
             Assert.Equal(themes, choices);
             Assert.Equal(themes, copies);
         }
+
+        [Theory]
+        [MemberData(nameof(StarterNames))]
+        public void StarterTemplate_MatchesTheAppTemplate(string starter)
+        {
+            // A starter template takes its shared files, layout and themes from the App template, and repeats its options (template.json
+            // can't import them), so they're checked here: the same options (the starter has no --layout and picks its own default theme)
+            var templates = Path.Combine(RepositoryRoot, "templates", "TrakHound.DotNet.Templates", "content");
+            var app = JsonNode.Parse(File.ReadAllText(Path.Combine(templates, "TrakHound.App.Template", ".template.config", "template.json")));
+            var template = JsonNode.Parse(File.ReadAllText(Path.Combine(templates, "TrakHound.App.Starters", starter, ".template.config", "template.json")));
+
+            var appSymbols = app["symbols"].DeepClone().AsObject();
+            appSymbols.Remove("layout");
+            var symbols = template["symbols"].DeepClone().AsObject();
+            symbols["theme"]["defaultValue"] = appSymbols["theme"]["defaultValue"].DeepClone();
+            Assert.True(JsonNode.DeepEquals(appSymbols, symbols), $"{starter}'s symbols differ from the App template's");
+
+            // The shared files come from the App template with its modifiers (the publish targets, VS Code and theme rules)
+            var shared = template["sources"][0];
+            Assert.Equal("../../TrakHound.App.Template/", shared["source"].GetValue<string>());
+            Assert.True(JsonNode.DeepEquals(app["sources"][0]["modifiers"], shared["modifiers"]), $"{starter}'s modifiers differ from the App template's");
+
+            var theme = template["symbols"]["theme"]["defaultValue"].GetValue<string>();
+            Assert.Contains(theme, app["symbols"]["theme"]["choices"].AsArray().Select(o => o["choice"].GetValue<string>()));
+
+            foreach (var source in template["sources"].AsArray().Select(o => o["source"].GetValue<string>()))
+            {
+                Assert.True(Directory.Exists(Path.Combine(templates, "TrakHound.App.Starters", starter, source)), $"{starter} : {source} doesn't exist");
+            }
+
+            Assert.StartsWith("trakhound.app.", template["shortName"].GetValue<string>());
+            Assert.True(File.Exists(Path.Combine(templates, "TrakHound.App.Starters", starter, "README.md")), $"{starter} has no README.md");
+        }
+
+        public static IEnumerable<object[]> StarterNames => Directory.GetDirectories(Path.Combine(RepositoryRoot, "templates", "TrakHound.DotNet.Templates", "content", "TrakHound.App.Starters")).Select(o => new object[] { Path.GetFileName(o) });
 
 
         private static void AssertSameColors(Dictionary<string, string> instance, Dictionary<string, string> theme, Dictionary<string, string> instanceAll)

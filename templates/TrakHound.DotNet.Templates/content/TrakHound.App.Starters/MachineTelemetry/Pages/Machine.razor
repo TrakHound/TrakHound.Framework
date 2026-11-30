@@ -1,0 +1,198 @@
+@page "/machines/{Id}"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using System.Threading
+@using UserPackageId.Data
+
+<PageTitle>@(_machine?.Name ?? Id) - UserPackageId</PageTitle>
+
+@* One machine: its live values, a trend of its spindle load, its recent samples and its alarms (AGENTS.md, Styling) *@
+<div class="th-dashboard">
+
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">@(_machine?.Name ?? Id)</h1>
+            <span class="th-subtitle">@(_machine != null ? $"Program {_machine.Program} · updated {_machine.Updated:T}" : "")</span>
+        </div>
+        <div class="th-header-tools">
+            <a class="th-button" href="@GetPath("")">All Machines</a>
+        </div>
+    </div>
+
+    @if (_error != null)
+    {
+        <div class="th-message th-status-alarm">@_error</div>
+    }
+
+    @if (_machine != null)
+    {
+        <div class="th-tiles">
+            <div class="th-state-tile @StatusClass(_machine.State)">
+                <div class="th-label">State</div>
+                <span class="th-state @StatusClass(_machine.State)">@_machine.State</span>
+                <div class="th-detail">@_machine.PartCount parts</div>
+            </div>
+            <div class="th-tile">
+                <div class="th-label">Spindle Speed</div>
+                <div class="th-value">@Reading(_machine.SpindleSpeed, "#,0")<span class="th-unit">rpm</span></div>
+            </div>
+            <div class="th-tile">
+                <div class="th-label">Spindle Load</div>
+                <div class="th-value">@Reading(_machine.SpindleLoad, "0")<span class="th-unit">%</span></div>
+            </div>
+            <div class="th-tile">
+                <div class="th-label">Feed Rate</div>
+                <div class="th-value">@Reading(_machine.FeedRate, "#,0")<span class="th-unit">mm/min</span></div>
+            </div>
+        </div>
+
+        <div class="th-panel">
+            <h2 class="th-heading">Spindle Load, last @(_samples.Count * 5 / 60) minutes</h2>
+            <svg class="th-sparkline" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Spindle load trend">
+                <polyline points="@SparklinePoints(_samples.Select(o => o.SpindleLoad).ToList(), 100)" />
+            </svg>
+            <div class="th-detail">0 to 100%</div>
+        </div>
+
+        <div class="th-stack">
+            <h2 class="th-heading">Alarms</h2>
+            @if (_alarms.Count == 0)
+            {
+                <div class="th-muted">No alarms since the App started</div>
+            }
+            else
+            {
+                <table class="th-table th-table-framed">
+                    <thead>
+                        <tr><th>Time</th><th>Code</th><th>Alarm</th><th>State</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var alarm in _alarms)
+                        {
+                            <tr>
+                                <td>@alarm.Timestamp.ToString("T")</td>
+                                <td>@alarm.Code</td>
+                                <td>@alarm.Message</td>
+                                <td><span class="th-state @(alarm.Active ? "th-status-alarm" : "th-status-offline")">@(alarm.Active ? "Active" : "Cleared")</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <div class="th-stack">
+            <h2 class="th-heading">Recent Samples</h2>
+            <table class="th-table th-table-framed">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th class="th-numeric">Spindle Speed (rpm)</th>
+                        <th class="th-numeric">Spindle Load (%)</th>
+                        <th class="th-numeric">Feed Rate (mm/min)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sample in _samples.TakeLast(10).Reverse())
+                    {
+                        <tr>
+                            <td>@sample.Timestamp.ToString("T")</td>
+                            <td class="th-numeric">@sample.SpindleSpeed.ToString("#,0")</td>
+                            <td class="th-numeric">@sample.SpindleLoad.ToString("0")</td>
+                            <td class="th-numeric">@sample.FeedRate.ToString("#,0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else if (_error == null)
+    {
+        <div class="th-message th-status-warning">No machine with the ID @Id</div>
+    }
+
+</div>
+
+@code {
+
+    private const int RefreshSeconds = 5;
+    private const int TrendSamples = 60;
+
+    [Parameter]
+    public string Id { get; set; }
+
+    private readonly ITelemetryData _data = TelemetryDataSource.Instance;
+    private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+
+    private MachineTelemetry _machine;
+    private IReadOnlyList<TelemetrySample> _samples = new List<TelemetrySample>();
+    private IReadOnlyList<MachineAlarm> _alarms = new List<MachineAlarm>();
+    private string _error;
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await Load();
+    }
+
+    protected override void OnInitialized()
+    {
+        _ = RefreshLoop(_stop.Token);
+    }
+
+    public override void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        base.Dispose();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _machine = await _data.GetMachine(Id);
+            _samples = await _data.GetSamples(Id, TrendSamples);
+            _alarms = await _data.GetAlarms(Id);
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to read {Id} : {ex.Message}";
+            Logger?.LogWarning(_error);
+        }
+    }
+
+    private async Task RefreshLoop(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(RefreshSeconds));
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    // The points of a th-sparkline (viewBox 0 0 100 100, y = 100 at the bottom) for values from 0 to max
+    private static string SparklinePoints(IReadOnlyList<double> values, double max)
+    {
+        if (values.Count < 2) return "";
+
+        return string.Join(" ", values.Select((value, i) => FormattableString.Invariant($"{i * 100.0 / (values.Count - 1):0.##},{100 - Math.Clamp(value / max, 0, 1) * 100:0.##}")));
+    }
+
+    private string Reading(double value, string format) => _machine.State == MachineState.Running ? value.ToString(format) : "--";
+
+    private static string StatusClass(MachineState state) => state switch
+    {
+        MachineState.Running => "th-status-running",
+        MachineState.Idle => "th-status-idle",
+        MachineState.Alarm => "th-status-alarm",
+        _ => "th-status-offline"
+    };
+}
