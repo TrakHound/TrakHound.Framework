@@ -19,7 +19,25 @@
     <link rel="stylesheet" href="@AppStylesheet" />
 }
 
+@* The .css files in the App's wwwroot (ex. the App styles in wwwroot/th), which the Instance links into the App's pages *@
+@foreach (var stylesheet in GetWwwRootStylesheets())
+{
+    <link rel="stylesheet" href="@stylesheet" />
+}
+
 @code {
+
+    private IEnumerable<string> GetWwwRootStylesheets()
+    {
+        var root = environment.WebRootPath;
+        if (string.IsNullOrEmpty(root) || !System.IO.Directory.Exists(root)) return Enumerable.Empty<string>();
+
+        // Sorted, so the order is the same on every run (the Instance doesn't promise an order, so an App's CSS shouldn't depend on one)
+        return System.IO.Directory.GetFiles(root, "*.css", System.IO.SearchOption.AllDirectories)
+            .Where(o => !o.Contains("TrakHound.Blazor"))
+            .Select(o => System.IO.Path.GetRelativePath(root, o).Replace('\\', '/'))
+            .OrderBy(o => o, StringComparer.Ordinal);
+    }
 
     /// <summary>
     /// The App's scoped CSS (defaults to "{assembly}.styles.css" for the App's assembly)

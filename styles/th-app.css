@@ -1,0 +1,484 @@
+/*
+    TrakHound App styles 0.1.0
+    Layouts and classes for TrakHound Apps, in plain CSS: they work the same in Blazor, React or plain HTML.
+
+    Copy this file into the App (ex. wwwroot/th/th-app.css) with a theme (ex. wwwroot/th/themes/standard/theme.css),
+    and don't edit either: put the App's own changes in its own CSS file.
+
+    The colors come from the --th-* variables (Developer Guide, section 4.2, App styles), set by the Instance and by
+    the theme. Variables here and in themes are set inside :where(), so a rule in the App's own CSS (ex. one that
+    sets --th-primary on .th-app) always wins, whichever file loads last.
+
+    Put class="th-app" on the App's root element.
+*/
+
+
+/* Defaults for the variables that don't change with Light and Dark (the Instance sets the same; a theme can change them) */
+
+:where(:root) {
+    --th-font: Roboto, 'Segoe UI', Arial, sans-serif;
+    --th-font-mono: Consolas, 'Cascadia Mono', 'Courier New', monospace;
+    --th-font-size: 0.875rem;
+    --th-space: 0.5rem;
+    --th-radius: 6px;
+    --th-touch-size: 2.75rem;
+}
+
+
+/* App */
+
+.th-app {
+    min-height: 100%;
+    font-family: var(--th-font);
+    font-size: var(--th-font-size);
+    line-height: 1.45;
+    color: var(--th-text);
+    background-color: var(--th-background);
+}
+
+    :where(.th-app) *,
+    :where(.th-app) *::before,
+    :where(.th-app) *::after {
+        box-sizing: border-box;
+    }
+
+    :where(.th-app) a {
+        color: var(--th-link);
+    }
+
+    :where(.th-app) code {
+        font-family: var(--th-font-mono);
+        font-size: 0.9em;
+    }
+
+
+/* Header: a title, a subtitle and tools (buttons) on the right */
+
+.th-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--th-space) calc(var(--th-space) * 2);
+}
+
+.th-header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.th-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.th-subtitle {
+    color: var(--th-text-muted);
+    font-size: 0.8125rem;
+}
+
+.th-header-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--th-space);
+    margin-left: auto;
+}
+
+.th-heading {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+
+/* Dashboard layout: a header, then tiles, panels and tables stacked down the page */
+
+.th-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--th-space) * 3);
+    padding: calc(var(--th-space) * 3);
+}
+
+.th-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: calc(var(--th-space) * 2);
+}
+
+
+/* Sidebar layout: navigation on the left, the page on the right (the sidebar moves to the top on narrow screens) */
+
+.th-sidebar-layout {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.th-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: calc(var(--th-space) * 2) var(--th-space);
+    background-color: var(--th-surface);
+    border-right: 1px solid var(--th-border-light);
+}
+
+.th-sidebar-title {
+    padding: 0 var(--th-space) calc(var(--th-space) * 1.5);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.th-nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--th-space);
+    min-height: 2.25rem;
+    padding: 0 calc(var(--th-space) * 1.5);
+    border-radius: var(--th-radius);
+    color: var(--th-text);
+    text-decoration: none;
+}
+
+    .th-nav-item:hover {
+        background-color: var(--th-surface-alt);
+    }
+
+    /* "active" is the class Blazor's NavLink adds */
+    .th-nav-item.active,
+    .th-nav-item[aria-current="page"] {
+        color: var(--th-primary);
+        font-weight: 600;
+        background-color: color-mix(in srgb, var(--th-primary) 12%, transparent);
+    }
+
+.th-main {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--th-space) * 3);
+    min-width: 0;
+    padding: calc(var(--th-space) * 3);
+}
+
+@media (max-width: 48rem) {
+    .th-sidebar-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+
+    .th-sidebar {
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+        padding: var(--th-space);
+        border-right: none;
+        border-bottom: 1px solid var(--th-border-light);
+    }
+
+    .th-sidebar-title {
+        padding: 0 var(--th-space);
+        white-space: nowrap;
+    }
+
+    .th-nav-item {
+        white-space: nowrap;
+    }
+}
+
+
+/* Panels and tiles */
+
+.th-panel {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--th-space) * 1.5);
+    padding: calc(var(--th-space) * 2);
+    background-color: var(--th-surface);
+    border: 1px solid var(--th-border-light);
+    border-radius: var(--th-radius);
+}
+
+/* A tile with a th-status-* class gets a bar in that state's color on its left */
+.th-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--th-space);
+    padding: calc(var(--th-space) * 2);
+    background-color: var(--th-surface);
+    border: 1px solid var(--th-border-light);
+    border-radius: var(--th-radius);
+    box-shadow: inset 4px 0 0 var(--th-status, transparent);
+}
+
+.th-label {
+    color: var(--th-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.th-value {
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.th-unit {
+    margin-left: 0.25em;
+    color: var(--th-text-muted);
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.th-detail {
+    color: var(--th-text-muted);
+    font-size: 0.8125rem;
+}
+
+/* Label and value pairs (ex. a summary): put the labels and values as alternating children */
+.th-pairs {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem calc(var(--th-space) * 2);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+    .th-pairs > :nth-child(odd) {
+        color: var(--th-text-muted);
+    }
+
+    .th-pairs > * {
+        margin: 0;
+    }
+
+/* A change from the last value. The arrow shows the direction; add th-trend-good or th-trend-bad to color it */
+.th-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    color: var(--th-text-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.th-trend-up::before {
+    content: "\25B2";
+    font-size: 0.75em;
+}
+
+.th-trend-down::before {
+    content: "\25BC";
+    font-size: 0.75em;
+}
+
+.th-trend-good {
+    color: var(--th-status-running);
+}
+
+.th-trend-bad {
+    color: var(--th-status-alarm);
+}
+
+
+/* Machine states: a th-status-* class sets --th-status for the element (used by th-state, th-tile and th-message) */
+
+.th-status-running {
+    --th-status: var(--th-status-running);
+}
+
+.th-status-idle {
+    --th-status: var(--th-status-idle);
+}
+
+.th-status-warning {
+    --th-status: var(--th-status-warning);
+}
+
+.th-status-alarm {
+    --th-status: var(--th-status-alarm);
+}
+
+.th-status-offline {
+    --th-status: var(--th-status-offline);
+}
+
+/* A state's name with a dot in its color (ex. <span class="th-state th-status-running">Running</span>) */
+.th-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-weight: 600;
+}
+
+    .th-state::before {
+        content: "";
+        flex: none;
+        width: 0.625em;
+        height: 0.625em;
+        border-radius: 50%;
+        background-color: var(--th-status, var(--th-status-offline));
+    }
+
+
+/* Messages (ex. an error: <div class="th-message th-status-alarm">) */
+
+.th-message {
+    padding: var(--th-space) calc(var(--th-space) * 1.5);
+    background-color: var(--th-surface);
+    border: 1px solid var(--th-border-light);
+    border-left: 4px solid var(--th-status, var(--th-primary));
+    border-radius: var(--th-radius);
+}
+
+
+/* Tables */
+
+.th-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--th-surface);
+    font-variant-numeric: tabular-nums;
+}
+
+    .th-table th {
+        padding: var(--th-space) calc(var(--th-space) * 1.5);
+        text-align: left;
+        color: var(--th-text-muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        border-bottom: 1px solid var(--th-border);
+    }
+
+    .th-table td {
+        padding: var(--th-space) calc(var(--th-space) * 1.5);
+        border-bottom: 1px solid var(--th-border-light);
+    }
+
+    .th-table tbody tr:hover {
+        background-color: var(--th-surface-alt);
+    }
+
+    .th-table .th-numeric {
+        text-align: right;
+    }
+
+/* A table with its border, for a table that isn't inside a panel */
+.th-table-framed {
+    border: 1px solid var(--th-border-light);
+    border-radius: var(--th-radius);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+}
+
+    .th-table-framed tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+
+/* Forms: put each label and input in a th-field */
+
+.th-form {
+    display: grid;
+    gap: calc(var(--th-space) * 2);
+    max-width: 32rem;
+}
+
+.th-field {
+    display: grid;
+    gap: 0.25rem;
+}
+
+    .th-field > label {
+        color: var(--th-text-muted);
+        font-size: 0.8125rem;
+        font-weight: 500;
+    }
+
+:where(.th-form, .th-field) :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    font: inherit;
+    color: var(--th-text);
+    background-color: var(--th-input-background);
+    border: 1px solid var(--th-input-border);
+    border-radius: var(--th-radius);
+}
+
+:where(.th-form, .th-field) :where(input, select, textarea):focus-visible {
+    outline: 2px solid var(--th-focus);
+    outline-offset: 1px;
+}
+
+
+/* Buttons (th-button-primary for the main action) */
+
+.th-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--th-space);
+    min-height: 2.25rem;
+    padding: 0 calc(var(--th-space) * 2);
+    font: inherit;
+    font-weight: 500;
+    color: var(--th-text);
+    background-color: var(--th-surface);
+    border: 1px solid var(--th-border);
+    border-radius: var(--th-radius);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+    .th-button:not(:disabled):hover {
+        background-color: var(--th-surface-alt);
+    }
+
+    .th-button:focus-visible {
+        outline: 2px solid var(--th-focus);
+        outline-offset: 1px;
+    }
+
+    .th-button:disabled {
+        opacity: 0.55;
+        cursor: default;
+    }
+
+.th-button-primary {
+    color: var(--th-on-primary);
+    background-color: var(--th-primary);
+    border-color: var(--th-primary);
+}
+
+    .th-button-primary:not(:disabled):hover {
+        background-color: var(--th-primary-hover);
+        border-color: var(--th-primary-hover);
+    }
+
+
+/* Arranging: th-row puts children side by side (wrapping), th-stack puts them under each other */
+
+.th-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--th-space);
+}
+
+.th-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--th-space);
+}
+
+.th-muted {
+    color: var(--th-text-muted);
+}

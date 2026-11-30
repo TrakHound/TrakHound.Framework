@@ -6,30 +6,36 @@
 
 <PageTitle>TrakHound Example</PageTitle>
 
-<div class="example-page">
+@* Styled only with the App styles classes (wwwroot/th): the page has no CSS of its own *@
+<div class="th-dashboard">
 
-    <div class="example-header">
-        <h3>Simulated Sensor</h3>
-        <span class="example-subtitle">Read by TrakHound.Example.Worker and served by TrakHound.Example.Api at <code>@_apiRoute</code></span>
+    <div class="th-header">
+        <div class="th-header-text">
+            <h1 class="th-title">Simulated Sensor</h1>
+            <span class="th-subtitle">Read by TrakHound.Example.Worker and served by TrakHound.Example.Api at <code>@_apiRoute</code></span>
+        </div>
+        <div class="th-header-tools">
+            <span class="th-state @(_error != null ? "th-status-alarm" : _latest != null ? "th-status-running" : "th-status-offline")">@(_error != null ? "Not reading" : _latest != null ? "Reading" : "Waiting")</span>
+        </div>
     </div>
 
     @if (_error != null)
     {
-        <div class="example-error">@_error</div>
+        <div class="th-message th-status-alarm">@_error</div>
     }
 
-    <div class="example-cards">
-        <div class="example-card">
-            <div class="example-card-label">Latest Reading</div>
-            <div class="example-card-value">@(_latest != null ? _latest.Value.ToString("0.00") : "--")</div>
-            <div class="example-card-detail">@(_latest != null ? _latest.Timestamp.ToLocalTime().ToString("G") : "Waiting for the Worker..")</div>
+    <div class="th-tiles">
+        <div class="th-tile @(_latest != null ? "th-status-running" : "th-status-offline")">
+            <div class="th-label">Latest Reading</div>
+            <div class="th-value">@(_latest != null ? _latest.Value.ToString("0.00") : "--")</div>
+            <div class="th-detail">@(_latest != null ? _latest.Timestamp.ToLocalTime().ToString("G") : "Waiting for the Worker..")</div>
         </div>
 
-        <div class="example-card">
-            <div class="example-card-label">Summary (last @SummaryMinutes minutes)</div>
+        <div class="th-tile">
+            <div class="th-label">Summary (last @SummaryMinutes minutes)</div>
             @if (_summary != null)
             {
-                <div class="example-summary">
+                <div class="th-pairs">
                     <span>Count</span><span>@_summary.GetValueOrDefault("count")</span>
                     <span>Minimum</span><span>@_summary.GetValueOrDefault("minimum")</span>
                     <span>Maximum</span><span>@_summary.GetValueOrDefault("maximum")</span>
@@ -38,27 +44,31 @@
             }
             else
             {
-                <div class="example-card-detail">Runs TrakHound.Example.Function through the Api</div>
+                <div class="th-detail">Runs TrakHound.Example.Function through the Api</div>
             }
-            <RadzenButton Text="Summarize" Icon="functions" Size="ButtonSize.Small" IsBusy="@_summarizing" Click="Summarize" />
+            <div class="th-row">
+                <button class="th-button th-button-primary" disabled="@_summarizing" @onclick="Summarize">@(_summarizing ? "Summarizing.." : "Summarize")</button>
+            </div>
         </div>
     </div>
 
-    <h4>Recent Readings</h4>
-    <table class="example-table">
-        <thead>
-            <tr><th>Timestamp</th><th>Value</th></tr>
-        </thead>
-        <tbody>
-            @if (_readings != null)
-            {
-                foreach (var reading in _readings)
+    <div class="th-stack">
+        <h2 class="th-heading">Recent Readings</h2>
+        <table class="th-table th-table-framed">
+            <thead>
+                <tr><th>Timestamp</th><th class="th-numeric">Value</th></tr>
+            </thead>
+            <tbody>
+                @if (_readings != null)
                 {
-                    <tr><td>@reading.Timestamp.ToLocalTime().ToString("G")</td><td>@reading.Value.ToString("0.00")</td></tr>
+                    foreach (var reading in _readings)
+                    {
+                        <tr><td>@reading.Timestamp.ToLocalTime().ToString("G")</td><td class="th-numeric">@reading.Value.ToString("0.00")</td></tr>
+                    }
                 }
-            }
-        </tbody>
-    </table>
+            </tbody>
+        </table>
+    </div>
 
 </div>
 

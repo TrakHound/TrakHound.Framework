@@ -11,11 +11,9 @@
     - An App theme sets these variables on .th-app (the App's root element), never on :root, so it can't restyle the
       page around the App.
 
-    Class names reserved for the App styles (all start with th-; built in a later phase):
-    - Layouts: th-app, th-dashboard, th-sidebar-layout, th-kiosk, th-operator
-    - Content: th-tile, th-label, th-value, th-unit, th-trend, th-table, th-form, th-button
-    - Shop floor: th-state-tile, th-count-target, th-timer, th-reason-picker, th-steps
-    - States: th-status-running, th-status-idle, th-status-warning, th-status-alarm, th-status-offline
+    The layouts and classes that use these are in styles/th-app.css at the root of the repository, with the themes in
+    styles/themes. Class names reserved for layouts and classes still to come: th-kiosk, th-operator, th-state-tile,
+    th-count-target, th-timer, th-reason-picker, th-steps.
 */
 
 :root {

@@ -46,6 +46,17 @@
       "port": 8490
     },
     {
+      "name": "example-app-debug",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [ "run", "--no-launch-profile", "--project", "TrakHound.Example.App.csproj", "--urls", "http://localhost:49791" ],
+      "cwd": "examples/TrakHound.Example.App",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "port": 49791,
+      "autoPort": false
+    },
+    {
       "name": "welcome-app-debug",
       "runtimeExecutable": "dotnet",
       "runtimeArgs": [ "run", "--no-launch-profile", "--project", "TrakHound.Welcome.App.csproj", "--urls", "http://localhost:49790" ],
