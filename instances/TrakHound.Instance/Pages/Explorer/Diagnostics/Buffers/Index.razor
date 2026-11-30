@@ -130,7 +130,7 @@
                                 <div class="stat-tile">
                                     <span class="stat-label">Pages</span>
                                     <span class="stat-value">@selected.PageCount.ToString("N0")</span>
-                                    <span class="stat-detail">@FormatBytes(selected.PageSize) page limit</span>
+                                    <span class="stat-detail">@FormatBytes(selected.RemainingSize) waiting · @FormatBytes(selected.PageSize) page limit</span>
                                 </div>
                             }
                             else
@@ -237,6 +237,7 @@
         public bool FileWriteActive { get; set; }
         public int PageCount { get; set; }
         public long PageSize { get; set; }
+        public long RemainingSize { get; set; }
         public double FileWriteRate { get; set; }
         public double FileReadRate { get; set; }
         public long FileWriteTotal { get; set; }
@@ -271,6 +272,7 @@
             FileWriteActive = fileBuffer?.IsWriteActive ?? false;
             PageCount = fileBuffer?.PageCount ?? 0;
             PageSize = fileBuffer?.PageSize ?? 0;
+            RemainingSize = fileBuffer?.RemainingSize ?? 0;
             FileWriteRate = fileBuffer?.ItemWriteRate ?? 0;
             FileReadRate = fileBuffer?.ItemReadRate ?? 0;
             FileWriteTotal = fileBuffer?.TotalWriteCount ?? 0;

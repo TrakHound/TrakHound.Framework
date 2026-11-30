@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 
 namespace TrakHound.Buffers
 {
@@ -51,7 +52,7 @@ namespace TrakHound.Buffers
         private readonly System.Timers.Timer _sizeTimer;
         private readonly object _writePageLock = new object();
 
-        private long _directorySize;
+        private long _remainingSize;
 
 
         /// <summary>
@@ -65,9 +66,10 @@ namespace TrakHound.Buffers
         public int PageLimit => _pageLimit;
 
         /// <summary>
-        /// The total size (in bytes) of the Page Files in the Buffer's directory (refreshed every 10 seconds)
+        /// The total size (in bytes) of the Page Files waiting in the Buffer's directory (not counting the "failed" and "temp" subdirectories).
+        /// Kept as a running total as Pages are written and removed, and measured from disk every 10 seconds to correct any drift
         /// </summary>
-        public long DirectorySize => _directorySize;
+        public long RemainingSize => Math.Max(0, Interlocked.Read(ref _remainingSize));
 
         /// <summary>
         /// Held by the Write Buffer while appending to the Active Write Page, and by the Read Buffer while sealing a Page
@@ -100,7 +102,7 @@ namespace TrakHound.Buffers
             _sizeTimer.Elapsed += SizeTimerElapsed;
             _sizeTimer.Start();
 
-            _directorySize = GetDirectorySize(_id);
+            _remainingSize = GetDirectorySize(_id);
         }
 
         /// <summary>
@@ -114,7 +116,30 @@ namespace TrakHound.Buffers
 
         private void SizeTimerElapsed(object sender, System.Timers.ElapsedEventArgs e)
         {
-            _directorySize = GetDirectorySize(_id);
+            // A write or delete during the scan can make this briefly off, which the next scan corrects
+            Interlocked.Exchange(ref _remainingSize, GetDirectorySize(_id));
+        }
+
+        /// <summary>
+        /// Adds the bytes written to a Page to the RemainingSize (called by the Write Buffer after a successful write)
+        /// </summary>
+        public void AddWrittenBytes(long byteCount)
+        {
+            if (byteCount != 0) Interlocked.Add(ref _remainingSize, byteCount);
+        }
+
+        /// <summary>
+        /// Deletes a Page File (once all of its Items are delivered) and removes its size from the RemainingSize.
+        /// Throws if the Page can't be deleted
+        /// </summary>
+        public void DeletePage(ulong sequence)
+        {
+            var path = GetPagePath(sequence);
+            var length = GetFileLength(path);
+
+            File.Delete(path);
+
+            if (length > 0) Interlocked.Add(ref _remainingSize, -length);
         }
 
         /// <summary>
@@ -351,8 +376,15 @@ namespace TrakHound.Buffers
             var failedDir = Path.Combine(GetDirectory(_id), DirectoryFailed);
             if (!Directory.Exists(failedDir)) Directory.CreateDirectory(failedDir);
 
+            var pagePath = GetPagePath(sequence);
+            var length = GetFileLength(pagePath);
+
             var failedPath = Path.Combine(failedDir, $"{GetPageFilename(sequence)}_{UnixDateTime.Now}");
-            File.Move(GetPagePath(sequence), failedPath);
+            File.Move(pagePath, failedPath);
+
+            // Failed Pages aren't read again, so they no longer count as remaining
+            if (length > 0) Interlocked.Add(ref _remainingSize, -length);
+
             return failedPath;
         }
 
@@ -365,15 +397,35 @@ namespace TrakHound.Buffers
             if (!Directory.Exists(tempDir)) Directory.CreateDirectory(tempDir);
 
             var tempPath = Path.Combine(tempDir, GetPageFilename(sequence));
+            var pagePath = GetPagePath(sequence);
 
+            long newLength;
             using (var fileStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 var pageSize = 0;
                 Write(fileStream, ref pageSize, int.MaxValue, ref items, itemIndex, itemCount, out _);
                 fileStream.Flush(true);
+                newLength = fileStream.Length;
             }
 
-            File.Move(tempPath, GetPagePath(sequence), true);
+            var originalLength = GetFileLength(pagePath);
+
+            File.Move(tempPath, pagePath, true);
+
+            Interlocked.Add(ref _remainingSize, newLength - originalLength);
+        }
+
+        private static long GetFileLength(string path)
+        {
+            try
+            {
+                var fileInfo = new FileInfo(path);
+                return fileInfo.Exists ? fileInfo.Length : 0;
+            }
+            catch (Exception)
+            {
+                return 0;
+            }
         }
 
         /// <summary>

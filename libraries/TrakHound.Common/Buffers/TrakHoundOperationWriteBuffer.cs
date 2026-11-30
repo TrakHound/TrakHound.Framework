@@ -312,6 +312,8 @@ namespace TrakHound.Buffers
                             _logger.Log(TrakHoundLogLevel.Error, $"Write Buffer {Id} : {errorCount} Items could not be serialized and were skipped");
                         }
 
+                        _fileBuffer.AddWrittenBytes(pageSize - originalLength);
+
                         _metrics.FileBuffer.TotalWriteCount += consumed - errorCount;
                         _metrics.FileBuffer.TotalBytesWritten += pageSize - originalLength;
                         _metrics.FileBuffer.WritePageSequence = pageSequence;

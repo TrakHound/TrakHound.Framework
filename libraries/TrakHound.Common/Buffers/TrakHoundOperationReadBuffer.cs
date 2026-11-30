@@ -358,7 +358,7 @@ namespace TrakHound.Buffers
         {
             try
             {
-                File.Delete(_fileBuffer.GetPagePath(pageSequence));
+                _fileBuffer.DeletePage(pageSequence);
                 _metrics.FileBuffer.PageCount = _pageSequences.Count;
             }
             catch (Exception ex)
@@ -377,7 +377,7 @@ namespace TrakHound.Buffers
             {
                 try
                 {
-                    File.Delete(_fileBuffer.GetPagePath(pageSequence));
+                    _fileBuffer.DeletePage(pageSequence);
                     _undeletedPages.Remove(pageSequence);
                 }
                 catch (Exception) { }

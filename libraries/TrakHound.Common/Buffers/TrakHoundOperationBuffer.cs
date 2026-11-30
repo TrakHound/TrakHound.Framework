@@ -418,6 +418,9 @@ namespace TrakHound.Buffers
             _metrics.Queue.ItemRate = UpdateRate(_queueItemStatistics, _metrics.Queue.TotalItemCount, ref _lastQueueTotalItemCount);
 
             // FileBuffer Metrics
+            var fileBuffer = _fileBuffer;
+            if (fileBuffer != null) _metrics.FileBuffer.RemainingSize = fileBuffer.RemainingSize;
+
             _metrics.FileBuffer.ItemReadRate = UpdateRate(_fileBufferItemReadStatistics, _metrics.FileBuffer.TotalReadCount, ref _lastFileBufferTotalReadItemCount);
             _metrics.FileBuffer.ByteReadRate = UpdateRate(_fileBufferByteReadStatistics, _metrics.FileBuffer.TotalBytesRead, ref _lastFileBufferTotalReadByteCount);
             _metrics.FileBuffer.ItemWriteRate = UpdateRate(_fileBufferItemWriteStatistics, _metrics.FileBuffer.TotalWriteCount, ref _lastFileBufferTotalWriteItemCount);

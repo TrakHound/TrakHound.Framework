@@ -74,7 +74,7 @@ namespace TrakHound.Buffers
         public long PageSize { get; set; }
 
         /// <summary>
-        /// The remaining size (in bytes) of the File Buffer. Not currently populated by the Buffer
+        /// The total size (in bytes) of the Pages waiting on disk to be read (not counting Pages moved to the "failed" subdirectory)
         /// </summary>
         [JsonPropertyName("remainingSize")]
         [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
