@@ -1,35 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useHost } from '../host.js';
+import { usePolling } from '../usePolling.js';
 
 const refreshInterval = 2000;
+const timeout = 10000;
 
 export function Readings() {
     const host = useHost();
     const [readings, setReadings] = useState(null);
     const [error, setError] = useState(null);
 
-    useEffect(() => {
-        let stopped = false;
-
-        async function load() {
-            try {
-                const result = await host.getJson('readings', { take: '20' });
-                if (!stopped) {
-                    setReadings(result ?? []);
-                    setError(null);
-                }
-            } catch (ex) {
-                if (!stopped) setError(ex.message);
-            }
+    const load = useCallback(async () => {
+        try {
+            setReadings(await host.getJson('readings', { take: '20' }, { timeout }) ?? []);
+            setError(null);
+        } catch (ex) {
+            setError(ex.message);
+            throw ex;
         }
-
-        load();
-        const timer = setInterval(load, refreshInterval);
-        return () => {
-            stopped = true;
-            clearInterval(timer);
-        };
     }, [host]);
+
+    usePolling(load, refreshInterval);
 
     const latest = readings?.[0];
 

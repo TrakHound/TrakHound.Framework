@@ -9,9 +9,11 @@ export function createHost(dotNet, basePath) {
         // document's base (the Instance's root, which may have a path of its own)
         basename: new URL(basePath ? `${basePath.replace(/\/+$/, '')}/` : './', document.baseURI).pathname.replace(/\/+$/, '') || '/',
 
-        // GET from the Example Api (path is relative to its route) and parse the JSON response
-        async getJson(path, query) {
-            const response = await dotNet.invokeMethodAsync('GetApi', path, query ?? {});
+        // GET from the Example Api (path is relative to its route) and parse the JSON response.
+        // A call made while the Blazor connection is down never gets an answer, so it fails after the timeout
+        async getJson(path, query, { timeout = defaultTimeout } = {}) {
+            const response = await withTimeout(dotNet.invokeMethodAsync('GetApi', path, query ?? {}), timeout,
+                `No answer from the server for ${path} (the connection may be down)`);
             if (response.statusCode >= 200 && response.statusCode < 300) {
                 return response.content ? JSON.parse(response.content) : null;
             }
@@ -23,6 +25,16 @@ export function createHost(dotNet, basePath) {
             dotNet.invokeMethodAsync('SetUnsavedChanges', hasUnsavedChanges).catch(() => { });
         }
     };
+}
+
+const defaultTimeout = 30000;
+
+function withTimeout(promise, milliseconds, message) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(message)), milliseconds);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
 export const HostContext = createContext(null);
