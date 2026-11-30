@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useHost } from '../host.js';
 
 const refreshInterval = 2000;
 
-export function Readings({ host }) {
+export function Readings() {
+    const host = useHost();
     const [readings, setReadings] = useState(null);
     const [error, setError] = useState(null);
 

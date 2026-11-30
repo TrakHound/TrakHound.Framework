@@ -1,6 +1,6 @@
 # TrakHound.Example.ReactApp
 
-An example App written in React (default route `example-react`). It shows the same readings as `TrakHound.Example.App`, on three pages: Readings (refreshed every 2 seconds), Summary (runs `TrakHound.Example.Function` through the Api) and Notes (kept in the browser, to show unsaved changes).
+An example App written in React with React Router (default route `example-react`). It shows the same readings as `TrakHound.Example.App`, on three pages: Readings (refreshed every 2 seconds), Summary (runs `TrakHound.Example.Function` through the Api, for the period in `?minutes=`) and Notes (kept in the browser, to show unsaved changes).
 
 The package depends on `TrakHound.Example.Api`, `TrakHound.Example.Function` and `TrakHound.Example.Worker`, so installing it from Packages in the Admin interface installs and configures all four.
 
@@ -8,10 +8,10 @@ The package depends on `TrakHound.Example.Api`, `TrakHound.Example.Function` and
 
 The App has one Blazor page, `Pages/Index.razor`, with a catch-all route (`/{*path}`). It imports the React bundle as an ES module and mounts it in an element that Blazor never renders anything into. The React code is in `react/`.
 
-- **Routing:** Blazor stays the router. React renders plain links (`host.link("summary")`), and Blazor handles the clicks like any link in an App. Each navigation updates the same React root with the new path, without reloading the page. Call `host.navigate(path)` to navigate from code.
-- **Data:** React calls the Api through the host page (`host.getJson("readings", { take: "20" })`), which uses the page's `Client`, so requests run as the signed-in user, the same on an Instance and in the debug host. The page only allows paths under the Api's route.
-- **App Connections and Metrics:** the Blazor connection is still there, so the App Connections page shows the tab, and Identify, Messages and reloads after an App update work. Each navigation is a page view in App Metrics, with the path (ex. `/example-react/summary`). Every view has the route template `/{*path}`, so App Metrics can't group views by page.
-- **Unsaved changes:** a page calls `host.setUnsavedChanges(true)` while it has unsaved changes (see `Notes.jsx`). The host page passes it to the Instance, which then doesn't reload the page after an App update.
+- **Routing:** the pages use React Router as usual (`<Routes>`, `<NavLink>`, `useNavigate`, `useSearchParams`), with paths relative to the App's route. `TrakHoundBlazorRouter.jsx` is the adapter: Blazor owns the URL, so React Router's navigations call `Blazor.navigateTo`, and after each navigation in the App (including a change of only the query) the host page calls `update`, which renders the browser's new location. Nothing reloads, and the browser's Back and Forward work. Data routers (`createBrowserRouter`, loaders and actions) and navigation state (`navigate(to, { state })`) aren't supported.
+- **Data:** React calls the Api through the host page (`useHost().getJson("readings", { take: "20" })`), which uses the page's `Client`, so requests run as the signed-in user, the same on an Instance and in the debug host. The page only allows paths under the Api's route.
+- **App Connections and Metrics:** the Blazor connection is still there, so the App Connections page shows the tab, and Identify, Messages and reloads after an App update work. Each change of page is a page view in App Metrics, with the path (ex. `/example-react/summary`). A change of only the query isn't. Every view has the route template `/{*path}`, so App Metrics can't group views by page.
+- **Unsaved changes:** a page calls `useHost().setUnsavedChanges(true)` while it has unsaved changes (see `Notes.jsx`). The host page passes it to the Instance, which then doesn't reload the page after an App update.
 
 ## Building
 

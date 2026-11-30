@@ -1,14 +1,13 @@
+import { createContext, useContext } from 'react';
+
 // What the React code gets from the Blazor host page. It only reaches the Instance through the page (the signed-in user's Client),
-// and navigates through Blazor, so the Instance records each page view and keeps the App Connection.
+// and navigates through Blazor (see TrakHoundBlazorRouter.jsx), so the Instance records each page view and keeps the App Connection.
 
 export function createHost(dotNet, basePath) {
-    const link = (path) => joinPath(basePath, path);
-
     return {
-        // A path in the App ("" is its first page), for links. Blazor handles the clicks on them, like any link in an App
-        link,
-
-        navigate: (path) => window.Blazor.navigateTo(link(path)),
+        // The App's absolute path (ex. "/example-react"), the basename for React Router. The App's route is relative to the
+        // document's base (the Instance's root, which may have a path of its own)
+        basename: new URL(basePath ? `${basePath.replace(/\/+$/, '')}/` : './', document.baseURI).pathname.replace(/\/+$/, '') || '/',
 
         // GET from the Example Api (path is relative to its route) and parse the JSON response
         async getJson(path, query) {
@@ -26,9 +25,8 @@ export function createHost(dotNet, basePath) {
     };
 }
 
-function joinPath(basePath, path) {
-    const base = (basePath ?? '').replace(/\/+$/, '');
-    const relative = (path ?? '').replace(/^\/+/, '');
-    if (!base) return relative || './';
-    return relative ? `${base}/${relative}` : base;
+export const HostContext = createContext(null);
+
+export function useHost() {
+    return useContext(HostContext);
 }

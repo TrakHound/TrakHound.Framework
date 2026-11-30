@@ -4,8 +4,9 @@
 
 @*
     The only Blazor page: it hosts the React App (react/, built into wwwroot/js/react-app.mjs) for every path in the App.
-    Blazor stays the router, so each navigation (a link click or host.navigate in React) is a page view in App Metrics,
-    and the page keeps the App Connection (Identify, Messages and reloads after an App update) like any other App.
+    Blazor stays the router (React Router's links and navigate call Blazor.navigateTo, see react/src/TrakHoundBlazorRouter.jsx), so each
+    navigation is a page view in App Metrics, and the page keeps the App Connection (Identify, Messages and reloads after an
+    App update) like any other App.
 *@
 
 <PageTitle>TrakHound React Example</PageTitle>
@@ -28,7 +29,7 @@
     private IJSRuntime JS { get; set; }
 
     /// <summary>
-    /// The path in the App (ex. "summary"), which picks the React page
+    /// The path in the App (ex. "summary"). React Router reads the location itself, but the route's parameter needs a property
     /// </summary>
     [Parameter]
     public string Path { get; set; }
@@ -45,19 +46,39 @@
         // The "apiRoute" Parameter in the App's Configuration, for when the Api was added at a different Route
         _apiRoute = GetParameter("apiRoute");
         if (string.IsNullOrEmpty(_apiRoute)) _apiRoute = DefaultApiRoute;
+
+        // A navigation inside the App reuses this page, so React renders the new location. This includes a change of only
+        // the query (ex. summary?minutes=30), which doesn't change Path
+        Navigation.LocationChanged += LocationChanged;
     }
 
-    protected override async Task OnParametersSetAsync()
+    private void LocationChanged(object sender, LocationChangedEventArgs args)
     {
-        // A navigation inside the App reuses this page, so React is given the new path
-        if (_module != null)
+        if (_module != null && IsInApp(args.Location)) _ = InvokeAsync(Update);
+    }
+
+    private async Task Update()
+    {
+        var module = _module;
+        if (module == null) return;
+
+        try
         {
-            try
-            {
-                await _module.InvokeVoidAsync("update", _element, GetState());
-            }
-            catch (JSDisconnectedException) { }
+            await module.InvokeVoidAsync("update", _element);
         }
+        catch (JSDisconnectedException) { }
+    }
+
+    /// <summary>
+    /// Whether the URI is in this App (leaving the App disposes the page, so React isn't rendered for another App's path)
+    /// </summary>
+    private bool IsInApp(string uri)
+    {
+        var basePath = GetPath("")?.Trim('/');
+        if (string.IsNullOrEmpty(basePath)) return true;
+
+        var path = Navigation.ToBaseRelativePath(uri);
+        return path == basePath || path.StartsWith(basePath + "/") || path.StartsWith(basePath + "?") || path.StartsWith(basePath + "#");
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -83,6 +104,7 @@
     public override void Dispose()
     {
         _disposed = true;
+        Navigation.LocationChanged -= LocationChanged;
         _ = Unmount();
         base.Dispose();
     }
@@ -107,8 +129,7 @@
 
     private object GetState() => new
     {
-        basePath = GetPath(""),
-        path = Path?.Trim('/') ?? ""
+        basePath = GetPath("")
     };
 
 

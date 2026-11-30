@@ -1,37 +1,45 @@
+import { NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { Readings } from './pages/Readings.jsx';
 import { Summary } from './pages/Summary.jsx';
 import { Notes } from './pages/Notes.jsx';
 
-const pages = [
-    { path: '', title: 'Readings', component: Readings },
-    { path: 'summary', title: 'Summary', component: Summary },
-    { path: 'notes', title: 'Notes', component: Notes }
-];
+// Paths are relative to the App's route (the router's basename)
+export function App() {
+    return (
+        <Routes>
+            <Route element={<Layout />}>
+                <Route index element={<Readings />} />
+                <Route path="summary" element={<Summary />} />
+                <Route path="notes" element={<Notes />} />
+                <Route path="*" element={<NotFound />} />
+            </Route>
+        </Routes>
+    );
+}
 
-export function App({ host, path }) {
-    const page = pages.find((o) => o.path === path);
-    const Page = page?.component;
-
+function Layout() {
     return (
         <div className="react-example">
             <nav className="react-example-nav">
                 <span className="react-example-brand">React Example</span>
-                {pages.map((o) => (
-                    <a key={o.path} href={host.link(o.path)} aria-current={o === page ? 'page' : undefined}>{o.title}</a>
-                ))}
+                <NavLink to="/" end>Readings</NavLink>
+                <NavLink to="/summary">Summary</NavLink>
+                <NavLink to="/notes">Notes</NavLink>
             </nav>
-
-            {Page ? <Page host={host} /> : <NotFound host={host} path={path} />}
+            <Outlet />
         </div>
     );
 }
 
-function NotFound({ host, path }) {
+function NotFound() {
+    const location = useLocation();
+    const navigate = useNavigate();
+
     return (
         <div className="react-example-page">
             <h3>Not Found</h3>
-            <p>There is no page at <code>{path}</code>.</p>
-            <button type="button" onClick={() => host.navigate('')}>Go to Readings</button>
+            <p>There is no page at <code>{location.pathname}</code>.</p>
+            <button type="button" onClick={() => navigate('/')}>Go to Readings</button>
         </div>
     );
 }

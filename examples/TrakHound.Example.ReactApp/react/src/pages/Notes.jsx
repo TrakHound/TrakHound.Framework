@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useHost } from '../host.js';
 
 // Notes are kept in the browser. The page shows how a React page declares unsaved changes to the Instance
 const storageKey = 'trakhound.example.react.notes';
 
-export function Notes({ host }) {
+export function Notes() {
+    const host = useHost();
     const [saved, setSaved] = useState(readNotes);
     const [draft, setDraft] = useState(saved);
     const dirty = draft !== saved;
