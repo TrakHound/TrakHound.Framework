@@ -45,7 +45,7 @@ Expired entries can't be read, but until the next expiration interval runs their
 | Method | Description |
 |---|---|
 | `ListCollections()` | Lists the names of all collections that currently contain keys |
-| `ListKeys(collection, pattern, skip, take)` | Lists the keys in a collection. Use `*` to return all keys, or a trailing wildcard (ex. `sensor*`) to filter by prefix. `skip` and `take` are currently not applied. |
+| `ListKeys(collection, pattern, skip, take)` | Lists the keys in a collection. `*` is a wildcard: use `*` to return all keys, or a trailing wildcard (ex. `sensor*`) to filter by prefix. Keys are matched case-insensitively and returned in sorted order. `skip` keys are skipped and at most `take` are returned (a `take` of 0 or less returns them all). |
 | `Read(collection, keys)` | Gets the values for the specified keys. Keys that are not found (or have expired) are returned with a `null` value. |
 | `Count(collection)` | Gets the number of keys in a collection |
 | `Publish(collection, entries, ttl)` | Adds or replaces the specified key-value entries. `ttl` (optional) overrides the configured TTL for these entries. |

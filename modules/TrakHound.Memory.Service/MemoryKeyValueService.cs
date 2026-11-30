@@ -1,4 +1,5 @@
-﻿using TrakHound.Services;
+﻿using System.Text.RegularExpressions;
+using TrakHound.Services;
 using TrakHound.Services.KeyValues;
 
 namespace TrakHound.Memory.Service
@@ -87,14 +88,18 @@ namespace TrakHound.Memory.Service
                 lock (_lock) keys = _collectionKeys.Get(collection).ToList();
                 if (!keys.IsNullOrEmpty())
                 {
+                    // The pattern uses "*" as a wildcard (ex. "sensor*"), matched case-insensitively
                     if (pattern != "*")
                     {
-                        var p = pattern.EndsWith("*") ? pattern.Substring(pattern.Length - 1) : pattern;
-
-                        keys = keys.Where(o => o.ToLower().StartsWith(p));
+                        var regex = new Regex("^" + Regex.Escape(pattern).Replace("\\*", ".*") + "$", RegexOptions.IgnoreCase);
+                        keys = keys.Where(o => regex.IsMatch(o));
                     }
 
-                    return TrakHoundServiceResponse<IEnumerable<string>>.Ok(keys);
+                    // Sorted so that skip and take page through the same order each time
+                    keys = keys.OrderBy(o => o).Skip(Math.Max(skip, 0));
+                    if (take > 0) keys = keys.Take(take);
+
+                    return TrakHoundServiceResponse<IEnumerable<string>>.Ok(keys.ToList());
                 }
                 else
                 {
