@@ -66,6 +66,6 @@
 
     private string GetWindowText() => Window.TotalMinutes >= 1 ? $"{Window.TotalMinutes:0} min" : $"{Window.TotalSeconds:0} sec";
 
-    private static string FormatPercent(double value) => value >= 10 ? $"{value:0}%" : $"{value:0.#}%";
+    private static string FormatPercent(double value) => MetricsFormat.Percent(value);
 
 }

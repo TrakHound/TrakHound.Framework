@@ -143,7 +143,7 @@
 
     private static DateTime GetSampleTimestamp(TrakHoundProcessSample sample) => sample.Timestamp;
 
-    private static string FormatPercent(double value) => value >= 10 ? $"{value:0}%" : $"{value:0.#}%";
+    private static string FormatPercent(double value) => MetricsFormat.Percent(value);
 
     private static string FormatMegabytes(double value) => value >= 1024 ? $"{value / 1024:0.##} GB" : $"{value:0} MB";
 

@@ -518,10 +518,7 @@
         return $"/_admin/explorer/{explorerService.SelectedInstanceId}/workers/{workerId}";
     }
 
-    private static string FormatPercent(double value)
-    {
-        return value >= 10 ? $"{value:0}%" : $"{value:0.#}%";
-    }
+    private static string FormatPercent(double value) => MetricsFormat.Percent(value);
 
     private static string FormatDuration(double milliseconds)
     {

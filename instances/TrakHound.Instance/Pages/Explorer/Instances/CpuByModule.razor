@@ -221,7 +221,7 @@
         }
     }
 
-    private static string FormatPercent(double value) => value >= 10 ? $"{value:0}%" : $"{value:0.#}%";
+    private static string FormatPercent(double value) => MetricsFormat.Percent(value);
 
     /// <summary>
     /// Milliseconds of CPU time
