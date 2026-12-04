@@ -64,6 +64,11 @@
 		<None Update="install.sh" CopyToPublishDirectory="PreserveNewest" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- Copied into a Configuration Profile that has none (TrakHound's key, for its own Packages) -->
+		<Content Update="defaults\trusted-publishers.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
 	<Target Name="PreBuild" BeforeTargets="PreBuildEvent">
 		<RemoveDir Directories="wwwroot/_packages" />
 	</Target>

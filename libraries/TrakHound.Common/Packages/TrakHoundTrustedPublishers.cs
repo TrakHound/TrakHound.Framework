@@ -69,6 +69,26 @@ namespace TrakHound.Packages
             var path = GetPath(profilePath);
             if (!File.Exists(path)) return new TrakHoundTrustedPublishers();
 
+            return ReadFile(path);
+        }
+
+        /// <summary>
+        /// Copy a default Trusted Publishers file (ex. the one the Instance ships, which trusts TrakHound for its own Packages) into a Configuration Profile that has no Trusted Publishers file.
+        /// Only a missing file is created, so a default publisher that's removed stays removed. Returns true if the file was created. Throws if the default file can't be read
+        /// </summary>
+        /// <param name="profilePath">The Configuration Profile directory</param>
+        /// <param name="defaultPath">The path to the default Trusted Publishers file</param>
+        public static bool CreateDefault(string profilePath, string defaultPath)
+        {
+            if (File.Exists(GetPath(profilePath)) || !File.Exists(defaultPath)) return false;
+
+            // Read and written again, so that a damaged default isn't copied into the Profile
+            ReadFile(defaultPath).Save(profilePath);
+            return true;
+        }
+
+        private static TrakHoundTrustedPublishers ReadFile(string path)
+        {
             var publishers = JsonSerializer.Deserialize<TrakHoundTrustedPublishers>(File.ReadAllBytes(path));
             if (publishers?.Publishers == null) throw new InvalidDataException($"Invalid Trusted Publishers file : {path}");
 

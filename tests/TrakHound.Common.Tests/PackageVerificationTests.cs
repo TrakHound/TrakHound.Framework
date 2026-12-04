@@ -370,6 +370,74 @@ namespace TrakHound.Common.Tests
             Assert.ThrowsAny<Exception>(() => TrakHoundTrustedPublishers.Read(_root));
         }
 
+        [Fact]
+        public void TrustedPublishers_CreateDefault_CopiesIntoProfileWithoutAFile()
+        {
+            using var signer = TrakHoundPackageSigner.Generate();
+            var defaultPath = Path.Combine(_root, "defaults.json");
+            Trust(signer, "Contoso.").Save(_root);
+            File.Move(TrakHoundTrustedPublishers.GetPath(_root), defaultPath);
+
+            var profile = Path.Combine(_root, "profile");
+            Assert.True(TrakHoundTrustedPublishers.CreateDefault(profile, defaultPath));
+
+            Assert.Equal(new[] { "Contoso." }, TrakHoundTrustedPublishers.Read(profile).Find(signer.KeyId).PackageIdPrefixes);
+        }
+
+        [Fact]
+        public void TrustedPublishers_CreateDefault_KeepsProfileFile()
+        {
+            using var signer = TrakHoundPackageSigner.Generate();
+            var defaultPath = Path.Combine(_root, "defaults.json");
+            Trust(signer).Save(_root);
+            File.Move(TrakHoundTrustedPublishers.GetPath(_root), defaultPath);
+
+            // Every publisher was removed, which must last
+            var profile = Path.Combine(_root, "profile");
+            new TrakHoundTrustedPublishers().Save(profile);
+
+            Assert.False(TrakHoundTrustedPublishers.CreateDefault(profile, defaultPath));
+            Assert.Empty(TrakHoundTrustedPublishers.Read(profile).Publishers);
+        }
+
+        [Fact]
+        public void TrustedPublishers_CreateDefault_DamagedDefaultIsntCopied()
+        {
+            var defaultPath = Path.Combine(_root, "defaults.json");
+            File.WriteAllText(defaultPath, "not json");
+
+            var profile = Path.Combine(_root, "profile");
+            Assert.ThrowsAny<Exception>(() => TrakHoundTrustedPublishers.CreateDefault(profile, defaultPath));
+            Assert.False(File.Exists(TrakHoundTrustedPublishers.GetPath(profile)));
+        }
+
+        [Fact]
+        public void TrustedPublishers_CreateDefault_NoDefaultFile()
+        {
+            var profile = Path.Combine(_root, "profile");
+
+            Assert.False(TrakHoundTrustedPublishers.CreateDefault(profile, Path.Combine(_root, "missing.json")));
+            Assert.False(File.Exists(TrakHoundTrustedPublishers.GetPath(profile)));
+        }
+
+        [Fact]
+        public void TrustedPublishers_InstanceDefault_TrustsTrakHoundForItsOwnPackagesOnly()
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "instances"))) directory = directory.Parent;
+            Assert.NotNull(directory);
+
+            var defaultPath = Path.Combine(directory.FullName, "instances", "TrakHound.Instance", "defaults", TrakHoundTrustedPublishers.Filename);
+            var profile = Path.Combine(_root, "profile");
+            Assert.True(TrakHoundTrustedPublishers.CreateDefault(profile, defaultPath));
+
+            // The key that signs the Packages on packages.trakhound.com
+            var trakhound = Assert.Single(TrakHoundTrustedPublishers.Read(profile).Publishers);
+            Assert.Equal("bcf48d79c2149b20", trakhound.KeyId);
+            Assert.True(trakhound.AllowsPackage("TrakHound.Functions.Api"));
+            Assert.False(trakhound.AllowsPackage("Contoso.Widget"));
+        }
+
         private static TrakHoundPackageManifest ReadManifest(byte[] packageBytes) => ReadEntry<TrakHoundPackageManifest>(packageBytes, TrakHoundPackage.ManifestFilename);
 
         private static TrakHoundPackageSignature ReadSignature(byte[] packageBytes) => ReadEntry<TrakHoundPackageSignature>(packageBytes, TrakHoundPackage.SignatureFilename);

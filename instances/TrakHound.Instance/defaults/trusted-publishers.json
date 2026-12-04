@@ -1,0 +1,11 @@
+{
+  "publishers": [
+    {
+      "name": "TrakHound",
+      "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDDXlMzGgR6+q29+aPT3YB3E/LvLoW1AonJmN7BB1ExY9Jrio7VSgUqLq/CFBbxLn9y7+/QLLiKJ/vvK0kt63jQ==",
+      "packageIdPrefixes": [
+        "TrakHound."
+      ]
+    }
+  ]
+}

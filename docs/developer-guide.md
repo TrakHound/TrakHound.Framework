@@ -1190,7 +1190,7 @@ Whoever installs the package trusts your public key, per configuration profile:
 th trust add ./contoso.public.pem --name Contoso --prefix Contoso.
 ```
 
-`--prefix` limits you to package IDs that start with that text, so that you can't sign a package that claims another publisher's ID. After that, `th packages verify` shows the publisher, and `--require-signature` fails any package without a trusted signature. A package signed by a key that isn't trusted is reported as untrusted: without the key, its signature can't be checked. An Instance with `packageVerification` set to `Require` only uses signed packages from its trusted publishers, so sign your packages for those Instances, including when you test them there with `th dev`.
+`--prefix` limits you to package IDs that start with that text, so that you can't sign a package that claims another publisher's ID. After that, `th packages verify` shows the publisher, and `--require-signature` fails any package without a trusted signature. A package signed by a key that isn't trusted is reported as untrusted: without the key, its signature can't be checked. An Instance with `packageVerification` set to `Require` only uses signed packages from its trusted publishers, so sign your packages for those Instances, including when you test them there with `th dev`. A new configuration profile trusts TrakHound's key by default, for package IDs that start with `TrakHound.` only. Give your own packages IDs with your own prefix, not `TrakHound.`.
 
 **Checking a package against its source:** `th packages dotnet` builds so that the same commit gives the same files, whatever folder it's built in. Anyone can then rebuild a package and compare:
 

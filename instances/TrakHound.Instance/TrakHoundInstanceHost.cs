@@ -538,6 +538,7 @@ namespace TrakHound.Instance
             // Remotes (Package Sources), and the Package Update check (Notifications)
             var remotesConfiguration = ReadRemotesConfiguration();
             services.AddSingleton(remotesConfiguration);
+            CreateDefaultTrustedPublishers();
             services.AddHostedService(o => new TrakHoundPackageUpdateNotifier(_instance, remotesConfiguration, notificationService, LogManager.GetLogger("TrakHound.Instance.Notifications")));
             AddPackageManagerServices(services, remotesConfiguration, notificationService);
 
@@ -703,6 +704,27 @@ namespace TrakHound.Instance
                     logger.Warn($"Packages couldn't be checked against the changed Package Manager {changed} : {ex.Message}");
                 }
             });
+        }
+
+        /// <summary>
+        /// Trust the publishers in the Instance's "defaults/trusted-publishers.json" (TrakHound, for the Packages on packages.trakhound.com) in a Profile that has no Trusted Publishers file.
+        /// Done before Packages are loaded, so they're checked with it. A Profile that has the file keeps it, so a removed default publisher stays removed
+        /// </summary>
+        private void CreateDefaultTrustedPublishers()
+        {
+            var defaultPath = Path.Combine(AppContext.BaseDirectory, "defaults", TrakHound.Packages.TrakHoundTrustedPublishers.Filename);
+
+            try
+            {
+                if (TrakHound.Packages.TrakHoundTrustedPublishers.CreateDefault(_configurationPath, defaultPath))
+                {
+                    _logger.Info($"Default Trusted Publishers Added : {TrakHound.Packages.TrakHoundTrustedPublishers.GetPath(_configurationPath)}");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn($"Default Trusted Publishers couldn't be added : {ex.Message}");
+            }
         }
 
         private RemotesConfiguration ReadRemotesConfiguration()
