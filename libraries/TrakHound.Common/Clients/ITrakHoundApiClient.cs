@@ -28,6 +28,12 @@ namespace TrakHound.Clients
         Task<TrakHoundApiInformation> GetInformation(string apiId, CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Gets the OpenAPI Document (JSON) describing the Api's Endpoints (null if not found). The Endpoints that the Instance's MCP Server
+        /// serves as Tools have the "x-trakhound-mcp" extension (their Tool name, and whether they are read only or destructive)
+        /// </summary>
+        Task<string> GetOpenApiDocument(string apiId, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Gets the Request Metrics for all Apis
         /// </summary>
         Task<IEnumerable<TrakHoundApiMetrics>> GetMetrics(CancellationToken cancellationToken = default);

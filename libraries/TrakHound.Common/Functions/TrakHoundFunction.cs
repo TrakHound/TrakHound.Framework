@@ -35,6 +35,11 @@ namespace TrakHound.Functions
         public string InstanceId { get; set; }
 
         /// <summary>
+        /// The ID of the current Run (the ID in the Function's Run history). Set by the Instance before Run, and created by Run when it isn't set (ex. in a debug or test host)
+        /// </summary>
+        public string RunId { get; set; }
+
+        /// <summary>
         /// The Package the Function was loaded from
         /// </summary>
         public TrakHoundPackage Package { get; set; }
@@ -148,6 +153,8 @@ namespace TrakHound.Functions
         /// </summary>
         public async Task<TrakHoundFunctionResponse> Run(IReadOnlyDictionary<string, string> parameters, CancellationToken cancellationToken = default)
         {
+            if (string.IsNullOrEmpty(RunId)) RunId = Guid.NewGuid().ToString();
+
             return await OnRun(parameters, cancellationToken);
         }
 

@@ -592,7 +592,8 @@ namespace TrakHound.Api
                     if (_openApiDocuments.TryGetValue(apiId, out var cached) && cached.Key == route.Key) return cached.Document;
 
                     // Kept per Api (replaced when the Route Key changes) so old Documents don't accumulate
-                    var document = TrakHoundApiOpenApi.CreateJson(route.Configuration, route.Package, route.Controllers.Select(o => o.GetType()));
+                    // With the MCP Tools extension, so packages (ex. agents) see the Tools the MCP Server serves
+                    var document = TrakHoundApiOpenApi.CreateJson(route.Configuration, route.Package, route.Controllers.Select(o => o.GetType()), CreateMcpOptions(route.Configuration));
                     _openApiDocuments[apiId] = (route.Key, document);
                     return document;
                 }
@@ -623,16 +624,24 @@ namespace TrakHound.Api
                 var key = route.Key;
 
                 // Built when asked (reflection and Schema generation), outside the lock
-                Func<System.Text.Json.Nodes.JsonObject> createDocument = () => TrakHoundApiOpenApi.Create(configuration, package, controllerTypes, new TrakHoundApiOpenApiOptions
-                {
-                    McpTools = configuration.McpTools,
-                    McpInclude = configuration.McpInclude?.ToList(),
-                    McpExclude = configuration.McpExclude?.ToList(),
-                    McpReadOnly = configuration.McpReadOnly
-                });
+                Func<System.Text.Json.Nodes.JsonObject> createDocument = () => TrakHoundApiOpenApi.Create(configuration, package, controllerTypes, CreateMcpOptions(configuration));
 
                 return new TrakHoundApiMcpSource(configuration.Id, GetCatalogRoute(configuration.Route), key, createDocument);
             }).ToList();
+        }
+
+        /// <summary>
+        /// OpenAPI options that describe the Api's MCP Tools the way its Configuration serves them (mcpTools, mcpInclude, mcpExclude and mcpReadOnly)
+        /// </summary>
+        private static TrakHoundApiOpenApiOptions CreateMcpOptions(ITrakHoundApiConfiguration configuration)
+        {
+            return new TrakHoundApiOpenApiOptions
+            {
+                McpTools = configuration.McpTools,
+                McpInclude = configuration.McpInclude?.ToList(),
+                McpExclude = configuration.McpExclude?.ToList(),
+                McpReadOnly = configuration.McpReadOnly
+            };
         }
 
         /// <summary>

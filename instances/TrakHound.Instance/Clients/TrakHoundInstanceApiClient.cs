@@ -43,6 +43,11 @@ namespace TrakHound.Clients
             return _apiProvider.GetInformation(apiId);
         }
 
+        public Task<string> GetOpenApiDocument(string apiId, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult((_apiProvider as TrakHoundApiProvider)?.GetOpenApiDocument(apiId));
+        }
+
         public Task<IEnumerable<TrakHoundApiMetrics>> GetMetrics(CancellationToken cancellationToken = default)
         {
             return Task.FromResult(_apiProvider.GetMetrics());

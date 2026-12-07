@@ -418,6 +418,7 @@ The Instance gives each package object these members (Services get only the conf
 | `Variables` | `ITrakHoundVariableCollection` | Small persistent values: `Set`, `Read`, `ReadString` |
 | `Logger` / `Log(...)` | `ITrakHoundLogger` | Writes to the Instance log history |
 | `InstanceId` | `string` | The Instance's ID |
+| `RunId` | `string` | Functions only: the ID of the current Run, the same ID as in the Function's Run history (ex. to refer to the Run in records you write). Debug and test hosts create one for each Run |
 
 ## 4. Package types
 
@@ -829,7 +830,7 @@ public class Module : TrakHoundIdentityProviderBase
 | Tables | `await Client.Services.Tables.Execute(builder.Build())`, `ReadMultiple<T>(TrakHoundTableRequest.Ansi(query))` |
 | Time Series | `await Client.Services.TimeSeries.Write(points)`, `Aggregate(query)` (see [Time Series](#time-series)) |
 | Functions | `await Client.Functions.Run("send-report", parameters)` |
-| Other APIs | `await Client.Api.Post("orders", order)`, `GetJson<T>(route)` |
+| Other APIs | `await Client.Api.Post("orders", order)`, `GetJson<T>(route)`, `GetOpenApiDocument(apiId)` |
 | Volumes | `await Client.Volumes.UploadFile(volumeId, path, bytes)` |
 
 - **Publishing many Messages:** open a Publish Stream instead of calling `Publish` for each one. `PublishStreamString("line1/status", retain: false, qos: 0)` (also `PublishStreamBytes`, `PublishStreamJson<T>`, and `PublishStream()`, which takes Messages that carry their own Topic, Retain and QoS) returns a Stream that publishes each pushed Item in order. `Push` returns false when a Message isn't published, and `PublishFailed` reports why (`Topic`, `StatusCode`, `Message`). Each Message is authorized and checked against your Zone the same as `Publish`. Over HTTP the Stream is one WebSocket (see section 4.1), so `Push` returns once the Message is sent and failures arrive afterwards through `PublishFailed`. Dispose the Stream when you're done.
@@ -837,6 +838,7 @@ public class Module : TrakHoundIdentityProviderBase
 - **Tables on any database:** your package doesn't need to know which database it is using. See [Tables](#tables-on-any-database) below. `ReadMultiple<T>` and `ReadMultipleString` return an empty list when there are no rows, while `ReadSingle<T>` and `ReadSingleString` return 404. A failed query keeps the Service's status code: 400 for errors in the query, 409 for constraint violations, 503 when the server can't be reached and 504 for a timeout (see the ReadMe of the Service).
 - Calls made while handling an API request or App page run as the signed-in caller, so the caller's permissions apply. Calls from Workers and Functions, which have no caller, are trusted.
 - **Zones:** an administrator can put your package in a Zone, which limits what it can reach through `Client` to what the Zone's Rules allow (Instance User Guide, section 2.7.1). A denied call returns a 403 response with "Zone Access Denied" (for streams, no stream), so check `Success` and log the failure rather than assuming the call worked. List what your package calls in its ReadMe so administrators can write the Rules. Zones only cover `Client`: code that uses the file system, network or processes directly is flagged on the Zone page but can't be restricted.
+- **Describing other APIs:** `Client.Api.GetOpenApiDocument(apiId)` returns an API's OpenAPI document (JSON, or `null` if the API isn't loaded), the same one the System API serves at `_api/openapi/{apiId}`. The endpoints the Instance's MCP Server serves as Tools carry the `x-trakhound-mcp` extension (`name`, `title`, `description`, `readOnly` and `destructive`), following the API configuration's **MCP Tools** settings, so a package such as an AI agent can offer a model the same Tools with their input schemas.
 - **Code in another process:** a package that starts its own process (ex. a Python or Node.js worker) can let that process call the System API as the package, so its Zone still applies. Call `await Client.CreateModuleToken()` (Apis, Apps, Functions and Workers) and start the process with `token.GetEnvironmentVariables()`: `TRAKHOUND_URL` (the System API, ex. `http://127.0.0.1:8472/`), `TRAKHOUND_MODULE_TOKEN` and `TRAKHOUND_ROUTER_ID`. The process sends the token in an `X-TrakHound-Module-Token` header (or `Authorization: Bearer thm_…`); a .NET process can connect with `TrakHoundHttpClient.FromModuleEnvironment()` (from the `TrakHound.Client` package if the process isn't a package itself, section 10). Calls made with the token are made as your package: its Zone applies (as it does to `Client`) instead of a security profile. Tokens are kept in memory, are only accepted from the same machine, and stop working when the Instance restarts, when your Api is unloaded, after the `lifetime` you pass, or when you call `Client.RevokeModuleToken(token)`. They work for the System API and Apis, not App pages or the MCP Server.
 
 ### Tables on any database

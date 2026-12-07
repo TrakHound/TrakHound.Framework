@@ -74,6 +74,16 @@ namespace TrakHound.Testing.Tests
         }
 
         [Fact]
+        public async Task Function_EachRunHasItsOwnRunId()
+        {
+            var first = (await _context.RunFunction<RunIdFunction>()).GetParameter("message");
+            var second = (await _context.RunFunction<RunIdFunction>()).GetParameter("message");
+
+            Assert.False(string.IsNullOrEmpty(first));
+            Assert.NotEqual(first, second);
+        }
+
+        [Fact]
         public async Task Function_UsesYourService()
         {
             _context.Client.Services.Use(_context.CreateService<FixedKeyValueService>());

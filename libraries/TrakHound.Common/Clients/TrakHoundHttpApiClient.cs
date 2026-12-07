@@ -119,6 +119,14 @@ namespace TrakHound.Clients
             return await _baseClient.Requests.Get<TrakHoundApiInformation>(url, cancellationToken: cancellationToken);
         }
 
+        public async Task<string> GetOpenApiDocument(string apiId, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrEmpty(apiId)) return null;
+
+            var url = Url.Combine(HttpBaseUrl, "_api/openapi", apiId);
+            return await _baseClient.Requests.Get(url, cancellationToken: cancellationToken);
+        }
+
         #endregion
 
         #region "Configuration"

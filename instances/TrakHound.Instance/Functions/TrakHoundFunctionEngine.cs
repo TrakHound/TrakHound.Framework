@@ -78,6 +78,9 @@ namespace TrakHound.Functions
                 _engineId = function.Id;
                 _client = function.Client;
 
+                // So the Function can refer to its Run (ex. in records it writes)
+                function.RunId = _runId;
+
                 function.LogReceived += FunctionLogReceived;
             }
         }

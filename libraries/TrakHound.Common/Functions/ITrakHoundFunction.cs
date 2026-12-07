@@ -27,6 +27,11 @@ namespace TrakHound.Functions
         string InstanceId { get; }
 
         /// <summary>
+        /// The ID of the current Run (the ID in the Function's Run history). Set by the Instance before Run
+        /// </summary>
+        string RunId { get; set; }
+
+        /// <summary>
         /// The Configuration the Function was created from
         /// </summary>
         ITrakHoundFunctionConfiguration Configuration { get; }

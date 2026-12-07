@@ -41,6 +41,19 @@ namespace TrakHound.Testing.Tests
     /// <summary>
     /// Runs CounterFunction through Client.Functions twice
     /// </summary>
+    /// <summary>
+    /// Returns the ID of its Run
+    /// </summary>
+    public class RunIdFunction : TrakHoundFunction
+    {
+        public RunIdFunction(ITrakHoundFunctionConfiguration configuration) : base(configuration) { }
+
+        protected override Task<TrakHoundFunctionResponse> OnRun(IReadOnlyDictionary<string, string> parameters, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(Ok(RunId));
+        }
+    }
+
     public class TwiceFunction : TrakHoundFunction
     {
         public TwiceFunction(ITrakHoundFunctionConfiguration configuration) : base(configuration) { }
