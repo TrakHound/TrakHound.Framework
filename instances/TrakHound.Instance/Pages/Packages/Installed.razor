@@ -140,7 +140,7 @@
                                     }
                                     @if (rowVerification != null)
                                     {
-                                        <span class="verification @GetVerificationClass(rowVerification)" title="@rowVerification.Description">@GetVerificationText(rowVerification)</span>
+                                        <span class="verification @GetVerificationClass(rowVerification)" title="@rowVerification.Description"><span class="icon fa-solid fa-sharp @GetVerificationIcon(rowVerification)"></span>@GetVerificationText(rowVerification)</span>
                                     }
                                     @if (!string.IsNullOrEmpty(row.Description))
                                     {
@@ -278,7 +278,7 @@
                                                                 var verification = version.Verification;
                                                                 var commitLink = GetCommitLink(verification);
                                                             }
-                                                            <span class="verification @GetVerificationClass(verification)">@GetVerificationText(verification)</span>
+                                                            <span class="verification @GetVerificationClass(verification)"><span class="icon fa-solid fa-sharp @GetVerificationIcon(verification)"></span>@GetVerificationText(verification)</span>
                                                             <button class="btn btn-sm btn-command" disabled="@verifying" @onclick="() => Verify(row.Id, version.Version)" title="Check this version now"><span class="icon fa-solid fa-sharp fa-shield-check"></span>Verify</button>
                                                             @* The signature only covers the Manifest, so a Modified Package isn't what the Publisher signed *@
                                                             @if (verification?.Publisher != null && verification.State != TrakHoundPackageVerificationState.Modified)
@@ -820,6 +820,19 @@
             case TrakHoundPackageVerificationState.Verified: return "verified";
             case TrakHoundPackageVerificationState.NotChecked: return "not-checked";
             default: return "unverified";
+        }
+    }
+
+    /// <summary>
+    /// The same icons as the signature pills on the Browse page, so the states can be told apart without their color
+    /// </summary>
+    private static string GetVerificationIcon(TrakHoundPackageVerificationInformation verification)
+    {
+        switch (GetVerificationClass(verification))
+        {
+            case "verified": return "fa-shield-check";
+            case "problem": return "fa-triangle-exclamation";
+            default: return "fa-shield";
         }
     }
 

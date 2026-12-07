@@ -119,14 +119,24 @@
         color: var(--bs-warning, #ffc107);
     }
 
+/* The same pill as the signature on the Browse page (PackageInstallItem), at this table's text size */
 .verification {
     display: inline-block;
     margin-top: 2px;
     padding: 0 6px;
     font-size: var(--fontSizeSm);
-    border: 1px solid currentColor;
-    border-radius: 3px;
+    border: 1px solid var(--borderColor);
+    border-radius: 2px;
 }
+
+    .verification .icon {
+        margin-right: 6px;
+        font-size: 10px;
+    }
+
+    .package-row.expanded .verification {
+        border-color: var(--accentLight);
+    }
 
     .verification.verified {
         color: var(--statusSuccess);
