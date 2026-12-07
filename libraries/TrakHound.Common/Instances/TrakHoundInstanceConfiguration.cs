@@ -171,6 +171,14 @@ namespace TrakHound.Instances
         [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
         public TrakHoundPackageVerificationMode PackageVerification { get; set; }
 
+        /// <summary>
+        /// Whether Configurations added in the Admin Interface that use the latest version start with Include Prereleases on (their Package Version
+        /// is "*-*" instead of "*"). Only a default : each Configuration keeps its own setting, so the files select the same version on any Instance
+        /// </summary>
+        [JsonPropertyName("includePrereleasesInNewConfigurations")]
+        [YamlMember(DefaultValuesHandling = DefaultValuesHandling.OmitDefaults)]
+        public bool IncludePrereleasesInNewConfigurations { get; set; }
+
 
         [JsonPropertyName("basePath")]
         [YamlMember(DefaultValuesHandling = DefaultValuesHandling.OmitDefaults)]

@@ -75,6 +75,26 @@ namespace TrakHound.Instance.Pages.Configuration
         /// </summary>
         public string VersionText => UseLatest ? (IncludePrereleases ? "(latest, including prereleases)" : "(latest)") : $"v{PackageVersion}";
 
+        /// <summary>
+        /// The latest version, with or without Prereleases ("*" or "*-*")
+        /// </summary>
+        public static string GetLatestVersion(bool includePrereleases) => includePrereleases ? TrakHoundPackage.WilcardVersion + TrakHoundPackage.PrereleaseWildcardSuffix : TrakHoundPackage.WilcardVersion;
+
+        /// <summary>
+        /// Adds or removes "-*" (ex. "*" and "*-*", or "1.*" and "1.*-*"), so a pattern that limits the version is kept. Returns false if the
+        /// Configuration uses a specific version or already has the setting
+        /// </summary>
+        public bool SetIncludePrereleases(bool includePrereleases)
+        {
+            if (!UseLatest || IncludePrereleases == includePrereleases) return false;
+
+            var pattern = string.IsNullOrEmpty(PackageVersion) ? TrakHoundPackage.WilcardVersion : PackageVersion;
+            if (pattern.EndsWith(TrakHoundPackage.PrereleaseWildcardSuffix)) pattern = pattern.Substring(0, pattern.Length - TrakHoundPackage.PrereleaseWildcardSuffix.Length);
+
+            PackageVersion = includePrereleases ? pattern + TrakHoundPackage.PrereleaseWildcardSuffix : pattern;
+            return true;
+        }
+
         public ConfigurationModel Clone()
         {
             var clone = (ConfigurationModel)MemberwiseClone();

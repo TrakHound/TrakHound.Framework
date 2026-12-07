@@ -347,6 +347,34 @@ namespace TrakHound.Instance.Pages.Configuration
             ConfigurationProfile.Add(configuration, true);
         }
 
+        /// <summary>
+        /// Turns Include Prereleases on or off for the Configurations that use the latest version (the others are skipped). Each is saved on its
+        /// own, so one the signed in Admin can't change is listed in Failed and the rest are still saved
+        /// </summary>
+        public (int Changed, List<string> Failed) SetIncludePrereleases(IEnumerable<(ConfigurationCategoryDefinition Category, ConfigurationModel Configuration)> configurations, bool includePrereleases)
+        {
+            var changed = 0;
+            var failed = new List<string>();
+
+            foreach (var (category, configuration) in configurations)
+            {
+                var updated = configuration.Clone();
+                if (!updated.SetIncludePrereleases(includePrereleases)) continue;
+
+                try
+                {
+                    Save(category, updated);
+                    changed++;
+                }
+                catch (Exception ex)
+                {
+                    failed.Add($"{category.GetDisplayName(configuration)} : {ex.Message}");
+                }
+            }
+
+            return (changed, failed);
+        }
+
         private static string GetGroupId(ITrakHoundConfiguration configuration)
         {
             switch (configuration)

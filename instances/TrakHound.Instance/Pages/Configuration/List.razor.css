@@ -313,6 +313,26 @@
         margin-top: 3px;
     }
 
+/* Prereleases dialog */
+
+.prerelease-scope {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+    .prerelease-scope label {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        color: var(--textDark);
+    }
+
+    .prerelease-scope input {
+        margin-top: 3px;
+    }
+
 @media (max-width: 1100px) {
     .col-router {
         display: none;

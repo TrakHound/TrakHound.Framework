@@ -100,6 +100,8 @@ namespace TrakHound.Instance.Pages.Settings
 
         public TrakHound.Packages.TrakHoundPackageVerificationMode PackageVerification { get; set; }
 
+        public bool IncludePrereleasesInNewConfigurations { get; set; }
+
         public bool MetricsEnabled { get; set; }
 
         public bool MetricsApi { get; set; }
@@ -186,6 +188,7 @@ namespace TrakHound.Instance.Pages.Settings
                 PackageInventoryReportEnabled = configuration.PackageInventoryReportInterval > 0,
                 PackageInventoryReportInterval = configuration.PackageInventoryReportInterval > 0 ? configuration.PackageInventoryReportInterval : TrakHoundInstanceConfiguration.DefaultPackageInventoryReportInterval,
                 PackageVerification = configuration.PackageVerification,
+                IncludePrereleasesInNewConfigurations = configuration.IncludePrereleasesInNewConfigurations,
                 MetricsEnabled = metrics.Enabled,
                 MetricsApi = metrics.Api,
                 MetricsServices = metrics.Services,
@@ -241,6 +244,7 @@ namespace TrakHound.Instance.Pages.Settings
             configuration.PackageUpdateCheckInterval = PackageUpdateCheckEnabled ? Math.Max(1, PackageUpdateCheckInterval) : 0;
             configuration.PackageInventoryReportInterval = PackageInventoryReportEnabled ? Math.Max(1, PackageInventoryReportInterval) : 0;
             configuration.PackageVerification = PackageVerification; // Applied when the Instance is restarted
+            configuration.IncludePrereleasesInNewConfigurations = IncludePrereleasesInNewConfigurations;
 
             // Applied when the Instance is restarted
             configuration.Metrics ??= new TrakHoundInstanceMetricsConfiguration();
@@ -289,7 +293,7 @@ namespace TrakHound.Instance.Pages.Settings
         /// </summary>
         public string GetSnapshot()
         {
-            return string.Join('\u001f', Normalize(Name), Normalize(Description), Normalize(BasePath), Normalize(HttpAddress), HttpPort, MaxRequestBodySizeMb, AdminPortEnabled ? AdminHttpPort : 0, AdminPortEnabled ? Normalize(AdminHttpAddress) : null, JoinLines(SplitLines(TrustedProxies)), JoinLines(SplitLines(AdminAllowedAddresses)), SystemApiEnabled, SystemApiUnprotectedRemoteAccess, McpEnabled, ApiHttpEnabled, AppsHttpEnabled, InitializationPageEnabled, Normalize(InitializationPagePath), ErrorPageEnabled, PackageUpdateCheckEnabled ? PackageUpdateCheckInterval : 0, PackageInventoryReportEnabled ? PackageInventoryReportInterval : 0,
+            return string.Join('\u001f', Normalize(Name), Normalize(Description), Normalize(BasePath), Normalize(HttpAddress), HttpPort, MaxRequestBodySizeMb, AdminPortEnabled ? AdminHttpPort : 0, AdminPortEnabled ? Normalize(AdminHttpAddress) : null, JoinLines(SplitLines(TrustedProxies)), JoinLines(SplitLines(AdminAllowedAddresses)), SystemApiEnabled, SystemApiUnprotectedRemoteAccess, McpEnabled, ApiHttpEnabled, AppsHttpEnabled, InitializationPageEnabled, Normalize(InitializationPagePath), ErrorPageEnabled, PackageUpdateCheckEnabled ? PackageUpdateCheckInterval : 0, PackageInventoryReportEnabled ? PackageInventoryReportInterval : 0, IncludePrereleasesInNewConfigurations,
                 MetricsEnabled, MetricsApi, MetricsServices, MetricsFunctions, MetricsWorkers, MetricsApps, MetricsHttp, MetricsStreams, MetricsMcp, MetricsCpu, HttpRequestHistory, ApiRequestHistory, ApiStreamHistory,
                 JoinLines(SplitLines(HealthCritical)), JoinLines(SplitLines(HealthIgnore)),
                 RateLimits?.Enabled, GetSnapshot(RateLimits?.Api), GetSnapshot(RateLimits?.SystemApi), GetSnapshot(RateLimits?.McpTools),

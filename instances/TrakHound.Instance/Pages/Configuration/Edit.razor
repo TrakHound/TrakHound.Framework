@@ -447,6 +447,9 @@ else
         }
     }
 
+    // The Instance Setting (of the Workspace, when editing one) that a Configuration set to use the latest version starts from
+    private bool IncludePrereleasesByDefault => configurationsService.Target.InstanceConfiguration?.IncludePrereleasesInNewConfigurations == true;
+
     // Apis, Apps, Functions, Workers and Services can be Zone Members (or the target of a Zone's Rules)
     private bool IsZoneCategory => category?.PackageCategory is "api" or "app" or "function" or "worker" or "service";
 
@@ -486,7 +489,7 @@ else
             packageMode = configurationsService.PackageClient != null ? PackageMode.Source : PackageMode.Installed;
             model = new ConfigurationModel
             {
-                PackageVersion = TrakHoundPackage.WilcardVersion
+                PackageVersion = ConfigurationModel.GetLatestVersion(IncludePrereleasesByDefault)
             };
             savedSnapshot = model.GetSnapshot();
         }
@@ -575,7 +578,7 @@ else
     {
         if (useLatest)
         {
-            model.PackageVersion = TrakHoundPackage.WilcardVersion;
+            model.PackageVersion = ConfigurationModel.GetLatestVersion(IncludePrereleasesByDefault);
         }
         else
         {
@@ -586,13 +589,9 @@ else
         resolvedPackage = configurationsService.ResolvePackage(model) ?? resolvedPackage;
     }
 
-    // Adds or removes "-*" (ex. "*" and "*-*", or "1.*" and "1.*-*"), so a pattern that limits the version is kept
     private void SetIncludePrereleases(bool includePrereleases)
     {
-        var pattern = string.IsNullOrEmpty(model.PackageVersion) ? TrakHoundPackage.WilcardVersion : model.PackageVersion;
-        if (pattern.EndsWith(TrakHoundPackage.PrereleaseWildcardSuffix)) pattern = pattern.Substring(0, pattern.Length - TrakHoundPackage.PrereleaseWildcardSuffix.Length);
-
-        model.PackageVersion = includePrereleases ? pattern + TrakHoundPackage.PrereleaseWildcardSuffix : pattern;
+        model.SetIncludePrereleases(includePrereleases);
 
         // The installed version the Configuration will use with the new setting
         resolvedPackage = configurationsService.ResolvePackage(model) ?? resolvedPackage;

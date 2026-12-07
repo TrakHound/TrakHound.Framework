@@ -40,6 +40,7 @@ else
             </div>
             <div class="toolbar-buttons">
                 <button class="btn btn-light" @onclick="Refresh" title="Reload the configurations and their status"><span class="icon fa-solid fa-sharp fa-rotate-right @(statusLoading ? "spin" : "")"></span>Refresh</button>
+                <button class="admin-write btn btn-light" @onclick="OpenPrereleases" title="Include prereleases (or use stable versions only) for several configurations at once"><span class="icon fa-solid fa-sharp fa-flask"></span>Prereleases</button>
                 <a class="admin-write btn btn-primary" href="@configurationsService.GetLink($"_admin/configuration/{category.Key}/new")"><span class="icon fa-solid fa-sharp fa-plus"></span>Add @category.SingularTitle</a>
             </div>
         </div>
@@ -255,6 +256,46 @@ else
             }
         </FooterContent>
     </Modal>
+
+    @* Prereleases Dialog *@
+    <Modal Class="packages-modal" Visible="@prereleasesVisible">
+        <HeaderContent>
+            <span class="modal-header-icon fa-solid fa-sharp fa-flask"></span>
+            <span class="modal-header-title">Prereleases</span>
+        </HeaderContent>
+        <BodyContent>
+            @{
+                var targets = GetPrereleaseTargets();
+                var latest = targets.Where(o => o.Configuration.UseLatest).ToList();
+                var including = latest.Count(o => o.Configuration.IncludePrereleases);
+                var specific = targets.Count - latest.Count;
+            }
+            <p class="modal-description">Choose whether configurations that use the latest version also use prerelease versions (ex. 0.4.5-dev.20261114153000) when they are newer. Each configuration's version is saved as <code>*-*</code> (prereleases) or <code>*</code> (stable only).</p>
+            <div class="prerelease-scope">
+                <label>
+                    <input type="radio" name="prerelease-scope" checked="@(!prereleasesAll)" @onchange="() => prereleasesAll = false" disabled="@prereleasesSaving" />
+                    <span>@(string.IsNullOrWhiteSpace(search) ? $"The {category.Title}" : $"The {category.Title} that match \"{search}\"")</span>
+                </label>
+                <label>
+                    <input type="radio" name="prerelease-scope" checked="@prereleasesAll" @onchange="() => prereleasesAll = true" disabled="@prereleasesSaving" />
+                    <span>Every configuration (Apps, Apis, Functions, Workers, Services and Identity Providers)</span>
+                </label>
+            </div>
+            <div class="remove-summary">
+                <span class="label">Use the latest version</span><span>@latest.Count</span>
+                <span class="label">Include prereleases now</span><span>@including</span>
+                @if (specific > 0)
+                {
+                    <span class="label">Use a specific version</span><span>@specific <span class="muted">(not changed)</span></span>
+                }
+            </div>
+        </BodyContent>
+        <FooterContent>
+            <button class="btn btn-secondary" @onclick="ClosePrereleases" disabled="@prereleasesSaving"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+            <button class="admin-write btn btn-light" @onclick="() => SetPrereleases(false)" disabled="@prereleasesSaving"><span class="icon fa-solid fa-sharp fa-shield-check"></span>Stable Only</button>
+            <button class="admin-write btn btn-primary" @onclick="() => SetPrereleases(true)" disabled="@prereleasesSaving"><span class="icon fa-solid fa-sharp @(prereleasesSaving ? "fa-loader spin" : "fa-flask")"></span>Include Prereleases</button>
+        </FooterContent>
+    </Modal>
 }
 
 @code {
@@ -280,6 +321,10 @@ else
     private bool removePackageUsed;
     private bool removePackageSelected;
     private bool removing;
+
+    private bool prereleasesVisible;
+    private bool prereleasesAll;
+    private bool prereleasesSaving;
 
 
     [Parameter]
@@ -399,6 +444,64 @@ else
         {
             updatingIds.Remove(packageId);
             await LoadStatus();
+        }
+    }
+
+
+    private void OpenPrereleases()
+    {
+        prereleasesAll = false;
+        prereleasesVisible = true;
+    }
+
+    private void ClosePrereleases()
+    {
+        prereleasesVisible = false;
+    }
+
+    // The Configurations shown (matching the search), or every Configuration the signed in Admin can view
+    private List<(ConfigurationCategoryDefinition Category, ConfigurationModel Configuration)> GetPrereleaseTargets()
+    {
+        if (!prereleasesAll) return (GetFilteredRows() ?? new List<ConfigurationModel>()).Select(o => (category, o)).ToList();
+
+        return ConfigurationCategories.All
+            .SelectMany(c => (c.Load(configurationsService.ConfigurationProfile) ?? Enumerable.Empty<ConfigurationModel>())
+                .Where(o => configurationsService.CanView(c.ConfigurationCategory, o.Id))
+                .Select(o => (c, o)))
+            .ToList();
+    }
+
+    private async Task SetPrereleases(bool includePrereleases)
+    {
+        prereleasesSaving = true;
+        await InvokeAsync(StateHasChanged);
+
+        var targets = GetPrereleaseTargets();
+        var setting = includePrereleases ? "Include Prereleases" : "Stable Only";
+
+        try
+        {
+            var (changed, failed) = await Task.Run(() => configurationsService.SetIncludePrereleases(targets, includePrereleases));
+
+            if (failed.Count > 0)
+            {
+                configurationsService.Packages.Notify(PackageNotificationType.Warning, $"{setting} : {failed.Count} not Changed", string.Join("\n", failed));
+            }
+            configurationsService.Packages.Notify(PackageNotificationType.Success, setting, changed == 1 ? "Changed 1 configuration" : $"Changed {changed} configurations");
+        }
+        catch (Exception ex)
+        {
+            configurationsService.Packages.Notify(PackageNotificationType.Error, $"{setting} Failed", ex.Message);
+        }
+        finally
+        {
+            prereleasesSaving = false;
+            prereleasesVisible = false;
+            LoadConfigurations();
+            await InvokeAsync(StateHasChanged);
+
+            // Which Versions are Updates changed with the setting
+            await RefreshSourceIfPrereleasesChanged();
         }
     }
 
