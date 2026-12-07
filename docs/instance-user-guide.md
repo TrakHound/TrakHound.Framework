@@ -615,6 +615,19 @@ The System API must be turned on (Settings > Interfaces). With a separate Admin 
 
 The page is meant for development. Remove the package, or its App configuration, before using the Instance in production.
 
+### 2.13 Agent Proposals
+
+AI agents that run in packages (built with `TrakHound.Agents`, usually in a Function) don't make changes on their own under their default Write Policy. They save a **Proposal** instead: the action, why, and the request it would send. A person approves or rejects it.
+
+Install the **TrakHound.Agents.App** package and add an App configuration (default route `agents/proposals`). It depends on **TrakHound.Agents.Api** (default route `agents`), which keeps the Proposals in the `trakhound.agent_proposal` Table, so installing the App also installs it. The agents' Functions and the Api must use the same Table Service.
+
+- **Pending** lists the Proposals waiting for a decision. Each one expires (24 hours by default) and then can't be approved.
+- **Approving** sends the Proposal's request as you, with your permissions. If you aren't allowed to make the request, it fails and the Proposal is Failed. Only one approval ever sends the request.
+- **Rejecting** means it's never sent. Add a note to say why.
+- **History** lists the decided Proposals with their responses.
+
+Only signed-in users (or API Keys) can decide, so an agent can't approve its own Proposals (the Api's `requireSignIn` parameter, on by default). Approve and Reject aren't MCP Tools: keep the Agents Api's MCP Tools setting at Marked, or add `POST *` to its Excluded MCP Tools if you serve All with Read-only Tools only off (section 2.10). The Agents Api's Zone must allow the Apis the approved requests are sent to.
+
 ## 3. Configuring the Instance
 
 Instance settings live in `instance.config.yaml`, in the configuration folder. Edit it with a text editor, save it in place, then restart the Instance. Each save writes a backup to the `backup` folder in the Instance's data folder (the folder that holds its configuration folder).

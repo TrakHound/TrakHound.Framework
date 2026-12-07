@@ -1,0 +1,43 @@
+@inherits TrakHoundComponentBase
+
+@* The Proposals of a list page, each linking to its own page *@
+<table class="th-table th-table-framed">
+    <thead>
+        <tr>
+            <th>Proposed</th>
+            <th>Agent</th>
+            <th>Action</th>
+            <th>Request</th>
+            <th>Status</th>
+            <th>@(ShowDecided ? "Decided by" : "Expires")</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var proposal in Items)
+        {
+            <tr>
+                <td><a href="@GetPath($"proposals/{Uri.EscapeDataString(proposal.Id)}")">@ProposalDisplay.FormatTime(proposal.Created)</a></td>
+                <td>@proposal.AgentId</td>
+                <td>
+                    <span>@proposal.Tool</span>
+                    <span class="th-state @ProposalDisplay.GetAccessClass(proposal.Access)">@proposal.Access</span>
+                </td>
+                <td><code>@proposal.Endpoint?.Method.ToString().ToUpperInvariant() @proposal.Endpoint?.Route</code></td>
+                <td><span class="th-state @ProposalDisplay.GetStatusClass(proposal.Status)">@proposal.Status</span></td>
+                <td>@(ShowDecided ? proposal.DecidedBy : ProposalDisplay.FormatRemaining(proposal.Expires))</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+
+    [Parameter]
+    public IReadOnlyList<TrakHound.Agents.AgentProposal> Items { get; set; } = Array.Empty<TrakHound.Agents.AgentProposal>();
+
+    /// <summary>
+    /// Show who decided instead of when it expires
+    /// </summary>
+    [Parameter]
+    public bool ShowDecided { get; set; }
+}

@@ -1,0 +1,68 @@
+@page "/history"
+@inherits TrakHoundComponentBase
+@layout Layout
+
+<PageTitle>History - Agent Proposals</PageTitle>
+
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">History</h1>
+        <span class="th-subtitle">Proposals that were approved, rejected, failed or expired</span>
+    </div>
+    <div class="th-header-tools">
+        <div class="th-field">
+            <select aria-label="Status" @bind="Status" @bind:after="Load">
+                <option value="">Every Status</option>
+                @foreach (var status in _statuses)
+                {
+                    <option value="@status">@status</option>
+                }
+            </select>
+        </div>
+        <button class="th-button" @onclick="Load">Refresh</button>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+else if (_proposals == null)
+{
+    <p class="th-muted">Loading...</p>
+}
+else if (_proposals.Count == 0)
+{
+    <div class="th-panel">
+        <p class="th-muted">No Proposals.</p>
+    </div>
+}
+else
+{
+    <ProposalTable Items="_proposals" ShowDecided="true" />
+}
+
+@code {
+
+    private static readonly string[] _statuses = Enum.GetNames<TrakHound.Agents.AgentProposalStatus>().Where(o => o != nameof(TrakHound.Agents.AgentProposalStatus.Pending)).ToArray();
+
+    private List<TrakHound.Agents.AgentProposal> _proposals;
+    private string _error;
+
+    private string Status { get; set; } = "";
+
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        var api = new AgentsApi(Client, GetParameter(AgentsApi.RouteParameter));
+        TrakHound.Agents.AgentProposalStatus? status = Enum.TryParse<TrakHound.Agents.AgentProposalStatus>(Status, out var value) ? value : null;
+
+        var result = await api.List(status);
+        _error = result.Error;
+
+        // Every Status but Pending (those are on the Pending page)
+        _proposals = (result.Value ?? new List<TrakHound.Agents.AgentProposal>()).Where(o => o.Status != TrakHound.Agents.AgentProposalStatus.Pending).ToList();
+    }
+}

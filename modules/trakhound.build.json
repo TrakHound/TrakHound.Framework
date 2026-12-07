@@ -6,6 +6,8 @@
     "publish": true
   },
   "projects": [
+    { "path": "TrakHound.Agents.Api" },
+    { "path": "TrakHound.Agents.App" },
     { "path": "TrakHound.ApiExplorer.App" },
     { "path": "TrakHound.FileSystem.Service" },
     { "path": "TrakHound.Functions.Api" },

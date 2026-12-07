@@ -126,6 +126,7 @@ namespace TrakHound.Instance.Http.Tests
 
         [Theory]
         [InlineData("examples/TrakHound.Example.App")]
+        [InlineData("modules/TrakHound.Agents.App")]
         [InlineData("templates/TrakHound.DotNet.Templates/content/TrakHound.App.Template")]
         public void Project_HasUnchangedCopiesOfTheAppStyles(string project)
         {

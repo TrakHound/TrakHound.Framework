@@ -323,6 +323,8 @@ Official builds use Font Awesome Pro icons, which are licensed and aren't in thi
 | `TrakHound.Packages.Dev.Api` | api | A Package Server for development that keeps Packages as files in its Volume, with no other Services to set up |
 | `TrakHound.Packages.App` | app | UI for managing packages |
 | `TrakHound.ApiExplorer.App` | app | Browse the Apis you can use, try them out, and download their OpenAPI documents |
+| `TrakHound.Agents.Api` | api | List the actions AI agents propose (Proposals), and approve or reject them. Approving sends the request as the person who approves ([README](modules/TrakHound.Agents.Api/README.md)) |
+| `TrakHound.Agents.App` | app | Review, approve and reject the Proposals of AI agents ([README](modules/TrakHound.Agents.App/README.md)) |
 | `TrakHound.Welcome.App` | app | A home page (at `/`) for development Instances: what's installed, where it's served, and how to get started. Don't install it in production ([README](modules/TrakHound.Welcome.App/README.md)) |
 | `TrakHound.Packages.Retention.Function` | function | Delete older packages |
 | `TrakHound.Functions.Api` | api | View, run and manage Functions, Jobs and Scheduled Tasks |

@@ -1,0 +1,159 @@
+@page "/proposals/{Id}"
+@inherits TrakHoundComponentBase
+@layout Layout
+@using TrakHound.Agents
+
+<PageTitle>Proposal - Agent Proposals</PageTitle>
+
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">@(_proposal?.Tool ?? "Proposal")</h1>
+        <span class="th-subtitle">@Id</span>
+    </div>
+    <div class="th-header-tools">
+        <a class="th-button" href="@GetPath(_proposal?.Status == AgentProposalStatus.Pending || _proposal == null ? "" : "history")">Back</a>
+    </div>
+</div>
+
+@if (_message != null)
+{
+    <div class="th-message @(_success ? "th-status-running" : "th-status-alarm")">@_message</div>
+}
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+else if (_proposal == null)
+{
+    <p class="th-muted">Loading...</p>
+}
+else
+{
+    <div class="th-panel">
+        <h2 class="th-heading">What the agent wants to do</h2>
+        <div class="th-pairs">
+            <span>Status</span><span><span class="th-state @ProposalDisplay.GetStatusClass(_proposal.Status)">@_proposal.Status</span></span>
+            <span>Agent</span><span>@_proposal.AgentId</span>
+            <span>Run</span><span>@_proposal.RunId</span>
+            <span>Tool</span><span>@_proposal.Tool <span class="th-state @ProposalDisplay.GetAccessClass(_proposal.Access)">@_proposal.Access</span></span>
+            <span>Proposed</span><span>@ProposalDisplay.FormatTime(_proposal.Created)</span>
+            @if (_proposal.Status == AgentProposalStatus.Pending)
+            {
+                <span>Expires</span><span>@ProposalDisplay.FormatTime(_proposal.Expires) (@ProposalDisplay.FormatRemaining(_proposal.Expires))</span>
+            }
+            else if (_proposal.Decided.HasValue)
+            {
+                <span>Decided</span><span>@ProposalDisplay.FormatTime(_proposal.Decided) by @(_proposal.DecidedBy ?? "(not signed in)")</span>
+            }
+        </div>
+    </div>
+
+    <div class="th-panel">
+        <h2 class="th-heading">Why</h2>
+        <p class="proposal-reason">@(string.IsNullOrWhiteSpace(_proposal.Reason) ? "The agent didn't say." : _proposal.Reason)</p>
+    </div>
+
+    <div class="th-panel">
+        <h2 class="th-heading">The request</h2>
+        <p class="th-muted">Approving sends this request as you, with your permissions.</p>
+        <pre class="proposal-request">@ProposalDisplay.GetRequest(_proposal.Endpoint)</pre>
+    </div>
+
+    @if (_proposal.Status == AgentProposalStatus.Pending)
+    {
+        <div class="th-panel">
+            <h2 class="th-heading">Decide</h2>
+            <div class="proposal-actions">
+                @if (_confirmApprove)
+                {
+                    <span>Send @_proposal.Endpoint?.Method.ToString().ToUpperInvariant() @_proposal.Endpoint?.Route as you?</span>
+                    <button class="th-button th-button-primary" disabled="@_busy" @onclick="Approve">Yes, approve</button>
+                    <button class="th-button" disabled="@_busy" @onclick="() => _confirmApprove = false">Cancel</button>
+                }
+                else
+                {
+                    <button class="th-button th-button-primary" disabled="@_busy" @onclick="() => _confirmApprove = true">Approve</button>
+                    <div class="th-field proposal-note">
+                        <input aria-label="Why it's rejected" placeholder="Why it's rejected (optional)" @bind="_note" />
+                    </div>
+                    <button class="th-button" disabled="@_busy" @onclick="Reject">Reject</button>
+                }
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(_proposal.Result))
+    {
+        <div class="th-panel">
+            <h2 class="th-heading">@(_proposal.Status == AgentProposalStatus.Rejected ? "Note" : "Response")</h2>
+            <pre class="proposal-request">@ProposalDisplay.FormatJson(_proposal.Result)</pre>
+        </div>
+    }
+
+    <div class="th-panel">
+        <h2 class="th-heading">Tool input</h2>
+        <pre class="proposal-request">@ProposalDisplay.FormatJson(_proposal.Input)</pre>
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public string Id { get; set; }
+
+    private AgentProposal _proposal;
+    private string _error;
+    private string _message;
+    private bool _success;
+    private bool _busy;
+    private bool _confirmApprove;
+    private string _note;
+
+
+    private AgentsApi Api => new AgentsApi(Client, GetParameter(AgentsApi.RouteParameter));
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var result = await Api.Get(Id);
+        _error = result.Error;
+        _proposal = result.Value;
+    }
+
+    private async Task Approve()
+    {
+        _busy = true;
+        try
+        {
+            var result = await Api.Approve(Id);
+            Show(result, result.Value?.Status == AgentProposalStatus.Approved ? "Approved. The request was sent." : "Approved, but the request failed. See the response below.");
+        }
+        finally
+        {
+            _busy = false;
+            _confirmApprove = false;
+        }
+    }
+
+    private async Task Reject()
+    {
+        _busy = true;
+        try
+        {
+            Show(await Api.Reject(Id, _note), "Rejected. The request won't be sent.");
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void Show(AgentsApiResult<AgentProposal> result, string success)
+    {
+        if (result.Value != null) _proposal = result.Value;
+
+        _success = result.Success && result.Value?.Status != AgentProposalStatus.Failed;
+        _message = result.Success ? success : result.Error;
+    }
+}

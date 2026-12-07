@@ -1,0 +1,17 @@
+{
+  "id": "TrakHound.Agents.App",
+  "category": "app",
+  "version": "0.1",
+  "metadata": {
+    "publisher": "TrakHound Inc.",
+    "description": "Review the actions AI agents propose, and approve or reject them",
+    "repository": "https://github.com/TrakHound/TrakHound.Framework",
+    "repositoryDirectory": "modules/TrakHound.Agents.App",
+    ".image": "https://static.trakhound.com/brand/icon/trakhound-icon-background.svg",
+    ".defaultName": "Agent Proposals",
+    ".defaultRoute": "agents/proposals"
+  },
+  "dependencies": [
+    { "id": "TrakHound.Agents.Api", "version": "0.*" }
+  ]
+}

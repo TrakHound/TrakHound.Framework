@@ -1,0 +1,50 @@
+@page "/"
+@inherits TrakHoundComponentBase
+@layout Layout
+
+<PageTitle>Pending - Agent Proposals</PageTitle>
+
+<div class="th-header">
+    <div class="th-header-text">
+        <h1 class="th-title">Pending</h1>
+        <span class="th-subtitle">Actions AI agents want to take. Nothing is done until someone approves it</span>
+    </div>
+    <div class="th-header-tools">
+        <button class="th-button" @onclick="Load">Refresh</button>
+    </div>
+</div>
+
+@if (_error != null)
+{
+    <div class="th-message th-status-alarm">@_error</div>
+}
+else if (_proposals == null)
+{
+    <p class="th-muted">Loading...</p>
+}
+else if (_proposals.Count == 0)
+{
+    <div class="th-panel">
+        <p class="th-muted">No Proposals are waiting for a decision.</p>
+    </div>
+}
+else
+{
+    <ProposalTable Items="_proposals" />
+}
+
+@code {
+
+    private List<TrakHound.Agents.AgentProposal> _proposals;
+    private string _error;
+
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        var result = await new AgentsApi(Client, GetParameter(AgentsApi.RouteParameter)).List(TrakHound.Agents.AgentProposalStatus.Pending);
+        _error = result.Error;
+        _proposals = result.Value ?? new List<TrakHound.Agents.AgentProposal>();
+    }
+}

@@ -1,0 +1,26 @@
+/*
+    The Agent Proposals App's own styles. The App styles in wwwroot/th are copies of styles/ in the TrakHound.Framework repository: don't
+    edit them, make changes here
+*/
+
+.proposal-request {
+    font-family: var(--th-font-mono, monospace);
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+}
+
+.proposal-reason {
+    white-space: pre-wrap;
+}
+
+.proposal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.proposal-note {
+    min-width: 16rem;
+}

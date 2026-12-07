@@ -1,0 +1,13 @@
+{
+  "id": "TrakHound.Agents.Api",
+  "category": "api",
+  "version": "0.1",
+  "metadata": {
+    "publisher": "TrakHound Inc.",
+    "description": "Review the actions AI agents propose: list Proposals, and approve or reject them",
+    "repository": "https://github.com/TrakHound/TrakHound.Framework",
+    "repositoryDirectory": "modules/TrakHound.Agents.Api",
+    ".image": "https://static.trakhound.com/brand/icon/trakhound-icon-background.svg",
+    ".defaultRoute": "agents"
+  }
+}

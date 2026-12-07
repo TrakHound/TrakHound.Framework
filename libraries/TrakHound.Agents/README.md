@@ -57,6 +57,24 @@ Each tool has an `Access`:
 - **Without a Proposal Store,** tools that would be proposed aren't offered.
 - **A tool's errors go back to the model.** That covers a tool that throws or returns `AgentToolResult.Error`, an unknown tool, and an input that isn't a JSON object. The model can then try something else.
 
+## Proposals
+
+A Proposal Store keeps the Proposals until a person decides them:
+
+| Store | Keeps them |
+| --- | --- |
+| `TableAgentProposalStore(client, instanceId, routerId)` | In the `trakhound.agent_proposal` Table (created on first use), with `ansi` Table Requests, so on every Table Service. Use it in packages, with the same Table Service as `TrakHound.Agents.Api` |
+| `MemoryAgentProposalStore` | In memory, for tests |
+
+```csharp
+Proposals = new TableAgentProposalStore(Client, InstanceId)
+```
+
+- **The `TrakHound.Agents.Api` package lists, approves and rejects them,** and `TrakHound.Agents.App` is a page for it. Approving sends the stored request as the person who approves, with their permissions.
+- **A Proposal expires** (`AgentRunnerOptions.ProposalLifetime`, 24 hours by default). A Pending Proposal past its `Expires` time is returned as Expired and can't be approved.
+- **A decision is made once.** `Decide` moves a Proposal from Pending to Approved or Rejected only if it's still Pending, so only one approval ever sends the request.
+- **`AgentProposals.Approve` and `AgentProposals.Reject`** make a decision with any store and `ITrakHoundClient`: `Approve` sends the request with that Client and keeps the response as the Proposal's `Result`. A response of 400 or more, or a request that throws, makes it Failed. Call them where the Client runs as the person deciding (ex. an Api request or an App page), never from the agent's Function.
+
 ## Tools from an Api
 
 `AgentToolSet.FromApi` creates a tool for each endpoint an Api serves as an MCP Tool, from its OpenAPI document. They're the same tools the Instance's MCP Server offers, with the same names (ex. `api_orders_get_order`), descriptions and input schemas:
@@ -105,7 +123,7 @@ A Function's calls through `Client` are trusted: only the Function's Zone limits
 
 ## Testing
 
-`ScriptedAgentModel` returns scripted responses and records each request, so an agent's tools, limits and Proposals can be tested without a provider. `MemoryAgentProposalStore` keeps Proposals in memory. `TrakHoundTestClient` (`TrakHound.Testing`) has Time Series in memory for the `AgentTools` tools.
+`ScriptedAgentModel` returns scripted responses and records each request, so an agent's tools, limits and Proposals can be tested without a provider. `MemoryAgentProposalStore` keeps Proposals in memory, and `AgentProposals.Approve` with a stubbed `Client.Api` tests what an approval sends. `TrakHoundTestClient` (`TrakHound.Testing`) has Time Series in memory for the `AgentTools` tools.
 
 ```csharp
 var model = new ScriptedAgentModel(
