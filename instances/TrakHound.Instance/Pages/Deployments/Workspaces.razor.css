@@ -53,7 +53,7 @@
     gap: 6px;
     margin-bottom: 8px;
     font-size: var(--fontSizeSm);
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }
 
 /* List */
@@ -223,7 +223,7 @@
         }
 
         .workspaces-panel ::deep .export-package-list li.missing {
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
     .workspaces-panel ::deep .export-package-list .package-id {
@@ -246,7 +246,7 @@
     padding: 0;
     list-style: none;
     font-size: var(--fontSizeSm);
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }
 
     .workspaces-panel ::deep .export-errors .icon {
@@ -262,7 +262,7 @@
 
     .workspaces-panel ::deep .export-done .icon {
         margin-top: 3px;
-        color: var(--bs-success, #198754);
+        color: var(--statusSuccess);
     }
 
 .workspaces-panel ::deep .export-progress {
@@ -301,7 +301,7 @@
     }
 
 .workspaces-panel ::deep .field-error {
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }
 
 /* Devices */

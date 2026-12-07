@@ -17,7 +17,7 @@
 }
 
     .zone-map-label.denied {
-        border-left-color: var(--bs-danger, #dc3545);
+        border-left-color: var(--statusError);
     }
 
     .zone-map-label.would-deny {
@@ -25,7 +25,7 @@
     }
 
     .zone-map-label.caller {
-        border-left-color: var(--bs-success, #198754);
+        border-left-color: var(--statusSuccess);
     }
 
     .zone-map-label.router {

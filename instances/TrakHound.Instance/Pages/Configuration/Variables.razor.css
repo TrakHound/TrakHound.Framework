@@ -86,14 +86,14 @@
     font-size: var(--fontSizeBase);
     color: var(--textDark);
     background: var(--panelBackgroundMedium);
-    border: 1px solid var(--bs-danger, #dc3545);
+    border: 1px solid var(--statusError);
     border-left-width: 4px;
     border-radius: 4px;
 }
 
     .form-errors .icon {
         margin-top: 3px;
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
     .form-errors .errors-title {
@@ -226,7 +226,7 @@
 .add-error {
     margin: 0 0 8px;
     font-size: var(--fontSizeSm);
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }
 
 .usage-list {

@@ -136,11 +136,11 @@
     }
 
     .test-status.online .status-dot {
-        background: var(--bs-success, #198754);
+        background: var(--statusSuccess);
     }
 
     .test-status.offline .status-dot {
-        background: var(--bs-danger, #dc3545);
+        background: var(--statusError);
     }
 
 /* Dialog */

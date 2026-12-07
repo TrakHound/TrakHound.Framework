@@ -117,12 +117,12 @@
 }
 
 .upload-item.status-installed .upload-status-icon {
-    color: var(--bs-success, #198754);
+    color: var(--statusSuccess);
 }
 
 .upload-item.status-invalid .upload-status-icon,
 .upload-item.status-failed .upload-status-icon {
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }
 
 .upload-item.status-installing .upload-status-icon {
@@ -160,7 +160,7 @@
 
 .upload-item.status-invalid .upload-message,
 .upload-item.status-failed .upload-message {
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }
 
 .upload-state {
@@ -170,7 +170,7 @@
 }
 
 .upload-item.status-installed .upload-state {
-    color: var(--bs-success, #198754);
+    color: var(--statusSuccess);
 }
 
 .btn-remove-item {

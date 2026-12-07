@@ -87,7 +87,7 @@
     }
 
     .save-status.saved .icon {
-        color: var(--bs-success, #198754);
+        color: var(--statusSuccess);
     }
 
     .save-status.error {
@@ -95,7 +95,7 @@
     }
 
         .save-status.error .icon {
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
 /* Body : Navigation and Content */

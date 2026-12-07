@@ -63,7 +63,7 @@
     }
 
     .save-status.saved {
-        color: var(--bs-success, #198754);
+        color: var(--statusSuccess);
     }
 
 /* Save Errors */
@@ -76,7 +76,7 @@
     font-size: var(--fontSizeBase);
     color: var(--textDark);
     background: var(--panelBackgroundMedium);
-    border: 1px solid var(--bs-danger, #dc3545);
+    border: 1px solid var(--statusError);
     border-left-width: 4px;
     border-radius: 4px;
 }
@@ -87,7 +87,7 @@
 
     .routing-errors .icon {
         margin-top: 3px;
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
     .routing-errors .errors-title {
@@ -140,7 +140,7 @@
 }
 
     .summary-item.error {
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
     .summary-item.warning {
@@ -434,7 +434,7 @@
     align-items: center;
     gap: 8px;
     font-size: var(--fontSizeSm);
-    color: var(--bs-success, #198754);
+    color: var(--statusSuccess);
 }
 
 .inspector-issue {
@@ -450,11 +450,11 @@
 }
 
     .inspector-issue.error {
-        border-color: var(--bs-danger, #dc3545);
+        border-color: var(--statusError);
     }
 
         .inspector-issue.error .fa-solid {
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
     .inspector-issue.warning {
@@ -484,7 +484,7 @@
     }
 
     .issue-item.error .issue-icon {
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
     .issue-item.warning .issue-icon {
@@ -634,8 +634,8 @@
 }
 
     .inspector-actions .btn-remove:hover {
-        color: var(--bs-danger, #dc3545);
-        border-color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
+        border-color: var(--statusError);
     }
 
 /* Hidden Inspector */
@@ -674,7 +674,7 @@
 }
 
     .toggle-count.error {
-        background: var(--bs-danger, #dc3545);
+        background: var(--logErrorBackground);
     }
 
     .toggle-count.warning {

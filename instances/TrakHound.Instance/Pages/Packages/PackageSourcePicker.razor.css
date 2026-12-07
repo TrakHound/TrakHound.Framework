@@ -63,11 +63,11 @@
     }
 
     .source-option.online .status-dot {
-        background: var(--bs-success, #198754);
+        background: var(--statusSuccess);
     }
 
     .source-option.offline .status-dot {
-        background: var(--bs-danger, #dc3545);
+        background: var(--statusError);
     }
 
     .source-option .source-count {

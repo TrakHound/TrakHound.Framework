@@ -32,11 +32,11 @@
 }
 
     .result-card.success {
-        border-left-color: var(--bs-success, #198754);
+        border-left-color: var(--statusSuccess);
     }
 
     .result-card.error {
-        border-left-color: var(--bs-danger, #dc3545);
+        border-left-color: var(--statusError);
     }
 
 .result-icon {
@@ -44,11 +44,11 @@
 }
 
 .result-card.success .result-icon {
-    color: var(--bs-success, #198754);
+    color: var(--statusSuccess);
 }
 
 .result-card.error .result-icon {
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }
 
 .result-text {

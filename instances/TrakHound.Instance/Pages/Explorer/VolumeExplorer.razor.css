@@ -1,8 +1,8 @@
 .volume-panel {
     --volume-toolbar-height: 42px;
-    --volume-success: var(--bs-success, #198754);
+    --volume-success: var(--statusSuccess);
     --volume-warning: var(--bs-warning, #ffc107);
-    --volume-danger: var(--bs-danger, #dc3545);
+    --volume-danger: var(--statusError);
     display: grid;
     grid-template-rows: var(--volume-toolbar-height) 1fr;
     grid-template-columns: 260px 1fr;
@@ -216,5 +216,5 @@
     display: block;
     margin-top: 8px;
     font-size: var(--fontSizeSm);
-    color: var(--bs-danger, #dc3545); /* The Modal is outside .volume-panel, so its variables don't apply */
+    color: var(--statusError); /* The Modal is outside .volume-panel, so its variables don't apply */
 }

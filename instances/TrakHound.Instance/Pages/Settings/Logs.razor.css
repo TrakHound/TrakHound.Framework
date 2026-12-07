@@ -20,11 +20,11 @@
 
     .settings-notice.error {
         margin: 12px 0;
-        border-color: var(--bs-danger, #dc3545);
+        border-color: var(--statusError);
     }
 
         .settings-notice.error .icon {
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
 .path {
@@ -106,6 +106,6 @@
     }
 
     .status-value.error {
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 

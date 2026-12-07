@@ -25,7 +25,7 @@
     }
 
     .map-node.target {
-        border-left-color: var(--bs-success, #198754);
+        border-left-color: var(--statusSuccess);
     }
 
     .map-node.lane {

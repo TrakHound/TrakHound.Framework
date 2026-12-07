@@ -22,7 +22,7 @@
     align-items: center;
     gap: 6px;
     font-size: var(--fontSizeSm);
-    color: var(--bs-success, #198754);
+    color: var(--statusSuccess);
 }
 
 .zone-map-toggle {
@@ -62,7 +62,7 @@
 }
 
     .legend-line.caller {
-        border-top-color: var(--bs-success, #198754);
+        border-top-color: var(--statusSuccess);
     }
 
     .legend-line.router {
@@ -72,7 +72,7 @@
 
     .legend-line.denied {
         border-top-style: dashed;
-        border-top-color: var(--bs-danger, #dc3545);
+        border-top-color: var(--statusError);
     }
 
     .legend-line.would-deny {
@@ -153,7 +153,7 @@
 
     .zone-map-sidebar.drop-target {
         border-style: dashed;
-        border-color: var(--bs-danger, #dc3545);
+        border-color: var(--statusError);
     }
 
 .sidebar-header {

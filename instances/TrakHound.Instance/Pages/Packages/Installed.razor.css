@@ -129,7 +129,7 @@
 }
 
     .verification.verified {
-        color: var(--bs-success, #198754);
+        color: var(--statusSuccess);
     }
 
     .verification.unverified,
@@ -138,7 +138,7 @@
     }
 
     .verification.problem {
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
 .col-verification .btn {
@@ -170,7 +170,7 @@
     }
 
 .verification-problem {
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }
 
 .package-description {
@@ -250,7 +250,7 @@
 
     .up-to-date .icon {
         margin-right: 5px;
-        color: var(--bs-success, #198754);
+        color: var(--statusSuccess);
     }
 
 .col-built {

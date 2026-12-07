@@ -44,9 +44,9 @@ namespace TrakHound.Instance.Pages.Security.ZoneMap
         {
             switch (kind)
             {
-                case ZoneMapEdgeKind.Denied: return "var(--bs-danger, #dc3545)";
+                case ZoneMapEdgeKind.Denied: return "var(--statusError)";
                 case ZoneMapEdgeKind.WouldDeny: return "var(--bs-warning, #ffc107)";
-                case ZoneMapEdgeKind.AllowedCaller: return "var(--bs-success, #198754)";
+                case ZoneMapEdgeKind.AllowedCaller: return "var(--statusSuccess)";
                 case ZoneMapEdgeKind.Router: return "var(--textMild)";
                 default: return "var(--accentLight)";
             }

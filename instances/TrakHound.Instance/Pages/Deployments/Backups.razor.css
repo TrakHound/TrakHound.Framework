@@ -87,11 +87,11 @@
     }
 
     .operation-card.success {
-        border-left-color: var(--bs-success, #198754);
+        border-left-color: var(--statusSuccess);
     }
 
     .operation-card.error {
-        border-left-color: var(--bs-danger, #dc3545);
+        border-left-color: var(--statusError);
     }
 
 .operation-header {
@@ -110,11 +110,11 @@
 }
 
 .operation-card.success .operation-icon {
-    color: var(--bs-success, #198754);
+    color: var(--statusSuccess);
 }
 
 .operation-card.error .operation-icon {
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }
 
 .operation-title {
@@ -138,7 +138,7 @@
 
     .operation-error .icon {
         margin-right: 6px;
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
 .btn-done {

@@ -258,11 +258,11 @@
     }
 
     .security-page-styles ::deep .chip.success {
-        border-color: var(--bs-success, #198754);
+        border-color: var(--statusSuccess);
     }
 
         .security-page-styles ::deep .chip.success .icon {
-            color: var(--bs-success, #198754);
+            color: var(--statusSuccess);
         }
 
     .security-page-styles ::deep .chip.warning {
@@ -274,11 +274,11 @@
         }
 
     .security-page-styles ::deep .chip.danger {
-        border-color: var(--bs-danger, #dc3545);
+        border-color: var(--statusError);
     }
 
         .security-page-styles ::deep .chip.danger .icon {
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
 .security-page-styles ::deep .status {
@@ -298,7 +298,7 @@
     }
 
     .security-page-styles ::deep .status.ok .status-dot {
-        background: var(--bs-success, #198754);
+        background: var(--statusSuccess);
     }
 
     .security-page-styles ::deep .status.warning .status-dot {
@@ -306,7 +306,7 @@
     }
 
     .security-page-styles ::deep .status.error .status-dot {
-        background: var(--bs-danger, #dc3545);
+        background: var(--statusError);
     }
 
 /* Sections and Cards */
@@ -409,19 +409,19 @@
         }
 
     .security-page-styles ::deep .callout.danger {
-        border-left-color: var(--bs-danger, #dc3545);
+        border-left-color: var(--statusError);
     }
 
         .security-page-styles ::deep .callout.danger .icon {
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
     .security-page-styles ::deep .callout.success {
-        border-left-color: var(--bs-success, #198754);
+        border-left-color: var(--statusSuccess);
     }
 
         .security-page-styles ::deep .callout.success .icon {
-            color: var(--bs-success, #198754);
+            color: var(--statusSuccess);
         }
 
     .security-page-styles ::deep .callout code {
@@ -519,13 +519,13 @@
     padding: 8px 12px;
     font-size: var(--fontSizeSm);
     color: var(--textDark);
-    border: 1px solid var(--bs-danger, #dc3545);
+    border: 1px solid var(--statusError);
     border-radius: 4px;
 }
 
     .security-page-styles ::deep .modal-error .icon {
         margin-top: 2px;
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
 .security-page-styles ::deep .security-modal {

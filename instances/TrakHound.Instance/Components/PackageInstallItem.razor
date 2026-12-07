@@ -36,18 +36,23 @@
                 {
                     <span class="installed-version">v@(InstalledVersion) installed</span>
                 }
-                @if (licenseRequired)
-                {
-                    <span class="license-label"><span class="icon fa-solid fa-sharp fa-key"></span>License Required</span>
-                }
             </div>
-            @if (ManifestCheck != null)
+            @* What installing it involves, on its own line so the long Version doesn't make it wrap. The signature loads after the list, beside a License label that's already shown *@
+            @if (licenseRequired || ManifestCheck != null)
             {
-                <div class="signature">
-                    <span class="signature-state @GetSignatureClass()" title="@GetSignatureTitle()">@GetSignatureText()</span>
-                    @if (WouldRefuse)
+                <div class="labels">
+                    @if (licenseRequired)
                     {
-                        <span class="signature-refused">This Instance would refuse it</span>
+                        <span class="license-label"><span class="icon fa-solid fa-sharp fa-key"></span>License Required</span>
+                    }
+                    @if (ManifestCheck != null)
+                    {
+                        @* The icon tells the states apart without relying on their color *@
+                        <span class="signature-state @GetSignatureClass()" title="@GetSignatureTitle()"><span class="icon fa-solid fa-sharp @GetSignatureIcon()"></span>@GetSignatureText()</span>
+                        @if (WouldRefuse)
+                        {
+                            <span class="signature-refused">This Instance would refuse it</span>
+                        }
                     }
                 </div>
             }
@@ -142,6 +147,16 @@
             case TrakHoundPackageManifestState.Trusted: return "trusted";
             case TrakHoundPackageManifestState.Invalid: return "invalid";
             default: return "";
+        }
+    }
+
+    private string GetSignatureIcon()
+    {
+        switch (ManifestCheck.State)
+        {
+            case TrakHoundPackageManifestState.Trusted: return "fa-shield-check";
+            case TrakHoundPackageManifestState.Invalid: return "fa-triangle-exclamation";
+            default: return "fa-shield";
         }
     }
 

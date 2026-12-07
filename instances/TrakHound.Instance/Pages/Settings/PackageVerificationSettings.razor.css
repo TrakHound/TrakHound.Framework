@@ -26,5 +26,5 @@
     }
 
     .verification-impact .icon.ok {
-        color: var(--bs-success, #198754);
+        color: var(--statusSuccess);
     }

@@ -170,7 +170,7 @@
     }
 
         .log-status-panel .log-status.error .icon {
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
 .log-empty-state {
@@ -236,7 +236,7 @@
 
     .log-status-panel .log-level-count.critical,
     .log-status-panel .log-level-count.error {
-        border-color: var(--bs-danger, #dc3545);
+        border-color: var(--statusError);
         color: var(--textDark);
     }
 

@@ -457,7 +457,7 @@ input[type=checkbox]:not(.form-check-input):not(.rz-hidden-accessible) {
 
     .modal .packages-modal .modal-description .success-icon {
         margin-right: 6px;
-        color: var(--bs-success, #198754);
+        color: var(--statusSuccess);
     }
 
 .modal .packages-modal .revert-blocked {
@@ -555,7 +555,7 @@ input[type=checkbox]:not(.form-check-input):not(.rz-hidden-accessible) {
         display: block;
         margin-top: 3px;
         font-size: 11px;
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
     .modal .packages-modal .form-field .rz-textbox,

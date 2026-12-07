@@ -270,7 +270,7 @@
 }
 
     .verification.verified {
-        color: var(--bs-success, #198754);
+        color: var(--statusSuccess);
     }
 
     .verification.unverified {
@@ -278,7 +278,7 @@
     }
 
     .verification.problem {
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
 .verification-version {
@@ -289,7 +289,7 @@
 .verification-problem {
     display: block;
     font-size: var(--fontSizeSm, 12px);
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
     overflow-wrap: anywhere;
 }
 

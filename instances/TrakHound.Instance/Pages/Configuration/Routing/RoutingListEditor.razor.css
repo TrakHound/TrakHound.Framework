@@ -53,7 +53,7 @@
 }
 
     .list-remove:hover {
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
     .list-add:not(:disabled):hover {

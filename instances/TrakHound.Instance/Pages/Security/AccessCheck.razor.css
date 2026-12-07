@@ -46,11 +46,11 @@
 }
 
     .result-card.allowed {
-        border-left-color: var(--bs-success, #198754);
+        border-left-color: var(--statusSuccess);
     }
 
         .result-card.allowed .result-icon {
-            color: var(--bs-success, #198754);
+            color: var(--statusSuccess);
         }
 
     .result-card.sign-in {
@@ -62,11 +62,11 @@
         }
 
     .result-card.denied {
-        border-left-color: var(--bs-danger, #dc3545);
+        border-left-color: var(--statusError);
     }
 
         .result-card.denied .result-icon {
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
 .result-icon {

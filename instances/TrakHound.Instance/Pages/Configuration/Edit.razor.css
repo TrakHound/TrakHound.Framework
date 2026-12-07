@@ -79,14 +79,14 @@
     font-size: var(--fontSizeBase);
     color: var(--textDark);
     background: var(--panelBackgroundMedium);
-    border: 1px solid var(--bs-danger, #dc3545);
+    border: 1px solid var(--statusError);
     border-left-width: 4px;
     border-radius: 4px;
 }
 
     .form-errors .icon {
         margin-top: 3px;
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
     .form-errors .errors-title {
@@ -274,7 +274,7 @@
         }
 
         .parameter-value .btn-remove-parameter:hover {
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
     .parameter-value .btn-add {
@@ -343,5 +343,5 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }.field-warning {
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }

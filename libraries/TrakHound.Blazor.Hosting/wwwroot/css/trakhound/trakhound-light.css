@@ -211,10 +211,10 @@
     --logErrorBackground: #c92a2a;
     --logErrorBackgroundHover: #d94040;
     --logErrorBorder: #9b1c1c;
-    /* Status Colors (Notification icons and borders) */
-    --statusSuccess: #2f9e44;
+    /* Status Colors (Notification icons, borders and small status text: Success and Error stay readable (4.5:1) on white and on a selected row) */
+    --statusSuccess: #237a35;
     --statusWarning: #e67e00;
-    --statusError: #d92b2b;
+    --statusError: #c92a2a;
     --statusInformation: var(--accent);
     /* App styles contract (Styles/contract.css): the colors Apps and App themes use, mapped onto the colors above.
        trakhound-dark.css sets the same names */
@@ -234,9 +234,10 @@
     --th-input-border: var(--inputBorder);
     --th-focus: var(--accentLight);
     /* Machine states (fills and markers; color alone shouldn't carry the state, so show its name too) */
-    --th-status-running: var(--statusSuccess);
+    /* Running and Alarm match the standard App theme (styles/themes/standard), not the darker status text colors */
+    --th-status-running: #2f9e44;
     --th-status-idle: #e8a800;
     --th-status-warning: var(--statusWarning);
-    --th-status-alarm: var(--statusError);
+    --th-status-alarm: #d92b2b;
     --th-status-offline: #94a3b8;
 }

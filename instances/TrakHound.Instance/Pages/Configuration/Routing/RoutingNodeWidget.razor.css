@@ -24,7 +24,7 @@
     }
 
     .routing-node.target {
-        border-left-color: var(--bs-success, #198754);
+        border-left-color: var(--statusSuccess);
     }
 
 .diagram-node:hover .routing-node,
@@ -39,7 +39,7 @@
 }
 
 .routing-node.has-errors {
-    border-color: var(--bs-danger, #dc3545);
+    border-color: var(--statusError);
 }
 
 /* Header */
@@ -69,7 +69,7 @@
 }
 
 .routing-node.has-errors .node-issue {
-    color: var(--bs-danger, #dc3545);
+    color: var(--statusError);
 }
 
 .routing-node.has-warnings .node-issue {
@@ -95,7 +95,7 @@
 
     .node-title.missing {
         font-style: italic;
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
 .node-subtitle {

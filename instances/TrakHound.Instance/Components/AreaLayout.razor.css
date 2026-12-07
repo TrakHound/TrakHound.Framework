@@ -93,7 +93,7 @@
 
             .area-nav ::deep .area-nav-item .count.issues {
                 color: #fff;
-                background: var(--bs-danger, #dc3545);
+                background: var(--logErrorBackground);
             }
 
 .area-content {

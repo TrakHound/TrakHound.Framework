@@ -36,11 +36,11 @@
     }
 
     .summary-stat.danger {
-        border-left-color: var(--bs-danger, #dc3545);
+        border-left-color: var(--statusError);
     }
 
     .summary-stat.success {
-        border-left-color: var(--bs-success, #198754);
+        border-left-color: var(--statusSuccess);
     }
 
     .summary-stat.warning {

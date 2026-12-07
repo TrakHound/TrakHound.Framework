@@ -1,6 +1,6 @@
 .package-install-item {
     display: grid;
-    /* Icon, identity (with the version and license under the description) and buttons */
+    /* Icon, identity (with the version and the labels under the description) and buttons */
     grid-template-columns: max-content minmax(0, 1fr) max-content;
     align-items: start;
     grid-column-gap: 20px;
@@ -87,7 +87,7 @@
             color: var(--textMild);
         }
 
-        .package-install-item .identity-container .signature {
+        .package-install-item .identity-container .labels {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -95,25 +95,39 @@
             margin-top: 4px;
         }
 
+        /* The same pill as the License label, so the card's labels look alike */
         .package-install-item .identity-container .signature-state {
-            padding: 0 5px;
+            padding: 0 6px;
             font-size: 11px;
             color: var(--textMild);
-            border: 1px solid currentColor;
-            border-radius: 3px;
+            border: 1px solid var(--borderColor);
+            border-radius: 2px;
         }
 
+            .package-install-item .identity-container .signature-state .icon {
+                margin-right: 6px;
+                font-size: 10px;
+            }
+
             .package-install-item .identity-container .signature-state.trusted {
-                color: var(--bs-success, #198754);
+                color: var(--statusSuccess);
             }
 
             .package-install-item .identity-container .signature-state.invalid {
-                color: var(--bs-danger, #dc3545);
+                color: var(--statusError);
+            }
+
+        .package-install-item.active .identity-container .signature-state {
+            border-color: var(--accentLight);
+        }
+
+            .package-install-item.active .identity-container .signature-state:not(.trusted):not(.invalid) {
+                color: var(--textDark);
             }
 
         .package-install-item .identity-container .signature-refused {
             font-size: 11px;
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
     .package-install-item.active .identity-container .publisher,
@@ -131,7 +145,8 @@
     }
 
     .package-install-item .license-label {
-        color: var(--accent);
+        /* The readable accent (brighter in the Dark theme, --accent in the Light one), so it matches the signature pill beside it */
+        color: var(--textLink);
         font-size: 11px;
         padding: 0 6px;
         border: 1px solid var(--borderColor);
@@ -143,7 +158,7 @@
     }
 
         .package-install-item .license-label .icon {
-            color: var(--accent);
+            color: var(--textLink);
             margin-right: 6px;
             font-size: 10px;
         }
@@ -250,7 +265,7 @@
 
 .package-install-item .installed .icon {
     margin-right: 5px;
-    color: var(--bs-success, #198754);
+    color: var(--statusSuccess);
 }
 
 .package-install-item .installed-version {

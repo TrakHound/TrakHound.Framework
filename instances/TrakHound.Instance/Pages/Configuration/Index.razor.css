@@ -113,11 +113,11 @@
 }
 
     .alert-chip.error {
-        border-color: var(--bs-danger, #dc3545);
+        border-color: var(--statusError);
     }
 
         .alert-chip.error .icon {
-            color: var(--bs-danger, #dc3545);
+            color: var(--statusError);
         }
 
     .alert-chip.update {

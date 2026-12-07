@@ -82,7 +82,7 @@ a.node-title:hover {
     }
 
     .node-mode.enforce {
-        color: var(--bs-success, #198754);
+        color: var(--statusSuccess);
     }
 
 .node-members {
@@ -161,7 +161,7 @@ a.node-title:hover {
     }
 
     .member-remove:hover {
-        color: var(--bs-danger, #dc3545);
+        color: var(--statusError);
     }
 
 .zone-map-node.zone.drop-target {
@@ -170,7 +170,7 @@ a.node-title:hover {
 
 .zone-map-node.zone.drop-over {
     border-style: solid;
-    border-color: var(--bs-success, #198754);
+    border-color: var(--statusSuccess);
     box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.3);
 }
 
@@ -194,5 +194,5 @@ a.node-title:hover {
 }
 
 .zone-map-node.caller .node-icon {
-    color: var(--bs-success, #198754);
+    color: var(--statusSuccess);
 }
