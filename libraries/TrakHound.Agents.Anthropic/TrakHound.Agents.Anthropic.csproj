@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup Condition="'$(Configuration)'=='Debug'">
+		<TargetFrameworks>$(TrakHoundTargetFramework)</TargetFrameworks>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)'=='Release'">
+		<TargetFrameworks>$(TrakHoundTargetFramework)</TargetFrameworks>
+		<Optimize>true</Optimize>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<AssemblyName>TrakHound.Agents.Anthropic</AssemblyName>
+		<RootNamespace>TrakHound.Agents.Anthropic</RootNamespace>
+		<Configurations>Debug;Release;Package</Configurations>
+		<Description>Claude for TrakHound agents: an IAgentModel that sends an agent's conversation to Claude with the official Anthropic SDK</Description>
+		<RunAnalyzersDuringLiveAnalysis>False</RunAnalyzersDuringLiveAnalysis>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)'=='Release'">
+		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\TrakHound.Agents\TrakHound.Agents.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Anthropic" Version="13.18.0" />
+	</ItemGroup>
+
+</Project>
