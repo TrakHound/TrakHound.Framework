@@ -81,12 +81,8 @@
                             <Logs Configuration="logConfiguration" />
                             break;
 
-                        case "notifications":
-                            <NotificationSettings Model="instanceModel" />
-                            break;
-
-                        case "package-verification":
-                            <PackageVerificationSettings Model="instanceModel" />
+                        case "packages":
+                            <PackageSettings Model="instanceModel" />
                             break;
 
                         case "rate-limits":
@@ -125,10 +121,9 @@
     {
         new NavItem("general", "General", "Instance name and description", "fa-solid fa-sharp fa-sliders"),
         new NavItem("interfaces", "Interfaces", "HTTP, Apps, APIs and System API", "fa-solid fa-sharp fa-network-wired"),
-        new NavItem("package-verification", "Package Verification", "What happens to unverified Packages", "fa-solid fa-sharp fa-shield-check"),
+        new NavItem("packages", "Packages", "Verification, Updates and Package Manager reporting", "fa-solid fa-sharp fa-box"),
         new NavItem("rate-limits", "Rate Limits", "API, System API and MCP Tool limits", "fa-solid fa-sharp fa-gauge-high"),
         new NavItem("logs", "Logs", "Log History storage and retention", "fa-solid fa-sharp fa-file-lines"),
-        new NavItem("notifications", "Notifications", "Package Updates, prereleases and Inventory reports", "fa-solid fa-sharp fa-bell"),
         new NavItem("metrics", "Metrics", "Collected Metrics and CPU monitoring", "fa-solid fa-sharp fa-chart-simple"),
         new NavItem("health", "Health", "Critical and Ignored Health items", "fa-solid fa-sharp fa-heart-pulse")
     };
