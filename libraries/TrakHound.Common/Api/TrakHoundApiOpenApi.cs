@@ -47,6 +47,12 @@ namespace TrakHound.Api
         public const string McpToolExtension = "x-trakhound-mcp";
 
         /// <summary>
+        /// The extension (on a Path Parameter) that marks a catch-all Route Parameter ({**path}), whose value can contain '/'. OpenAPI paths
+        /// can't express one, so the path has {path}
+        /// </summary>
+        public const string CatchAllExtension = "x-trakhound-catchAll";
+
+        /// <summary>
         /// The Method that Stream Endpoints are matched by in MCP Include / Exclude patterns (ex. "STREAM *")
         /// </summary>
         public const string McpStreamMethod = "STREAM";
@@ -220,9 +226,11 @@ namespace TrakHound.Api
             private void AddOperation(Type controllerType, MethodInfo method, TrakHoundApiEndpointRouteAttribute routeAttribute, string route, string tag)
             {
                 var routeParameterNames = new List<string>();
+                var catchAllIndexes = new HashSet<int>();
                 var path = _routeParameterRegex.Replace(route, match =>
                 {
                     var name = match.Groups[1].Value.Trim();
+                    if (match.Value.StartsWith("{*")) catchAllIndexes.Add(routeParameterNames.Count);
                     routeParameterNames.Add(name);
                     return $"{{{name}}}";
                 });
@@ -277,6 +285,7 @@ namespace TrakHound.Api
                     parameter["name"] = documentParameterName;
                     parameter["in"] = "path";
                     parameter["required"] = true; // OpenAPI requires Path Parameters
+                    if (catchAllIndexes.Contains(i)) parameter[CatchAllExtension] = true;
                     var description = methodParameter != null ? parameterDescriptions.GetValueOrDefault(methodParameter.Name) : null;
                     if (!string.IsNullOrEmpty(description)) parameter["description"] = description;
                     parameter["schema"] = methodParameter != null ? _schemaBuilder.GetSchema(methodParameter.ParameterType) : new JsonObject { ["type"] = "string" };
@@ -411,6 +420,7 @@ namespace TrakHound.Api
                     parameter["name"] = name;
                     parameter["in"] = "path";
                     parameter["required"] = true;
+                    if (match.Value.StartsWith("{*")) parameter[CatchAllExtension] = true;
                     var description = methodParameter != null ? parameterDescriptions.GetValueOrDefault(methodParameter.Name) : null;
                     if (!string.IsNullOrEmpty(description)) parameter["description"] = description;
                     parameter["schema"] = methodParameter != null ? _schemaBuilder.GetSchema(methodParameter.ParameterType) : new JsonObject { ["type"] = "string" };

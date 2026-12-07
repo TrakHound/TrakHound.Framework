@@ -19,6 +19,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\debug\TrakHound.Testing\TrakHound.Testing.csproj" />
+		<ProjectReference Include="..\..\libraries\TrakHound.Agents\TrakHound.Agents.csproj" />
 		<ProjectReference Include="..\..\modules\TrakHound.Functions.Api\TrakHound.Functions.Api.csproj" />
 		<ProjectReference Include="..\..\modules\TrakHound.Functions.Retention.Function\TrakHound.Functions.Retention.Function.csproj" />
 		<ProjectReference Include="..\..\modules\TrakHound.Packages.Api\TrakHound.Packages.Api.csproj" />

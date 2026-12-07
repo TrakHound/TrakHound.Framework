@@ -10,7 +10,7 @@ namespace TrakHound.Agents
     /// <summary>
     /// The tools an agent can use (names are unique)
     /// </summary>
-    public class AgentToolSet : IEnumerable<AgentTool>
+    public partial class AgentToolSet : IEnumerable<AgentTool>
     {
         // The names providers accept (Claude allows up to 64 characters)
         private static readonly Regex _namePattern = new Regex("^[a-zA-Z0-9_-]{1,64}$", RegexOptions.Compiled);

@@ -57,6 +57,36 @@ Each tool has an `Access`:
 - **Without a Proposal Store,** tools that would be proposed aren't offered.
 - **A tool's errors go back to the model.** That covers a tool that throws or returns `AgentToolResult.Error`, an unknown tool, and an input that isn't a JSON object. The model can then try something else.
 
+## Tools from an Api
+
+`AgentToolSet.FromApi` creates a tool for each endpoint an Api serves as an MCP Tool, from its OpenAPI document. They're the same tools the Instance's MCP Server offers, with the same names (ex. `api_orders_get_order`), descriptions and input schemas:
+
+```csharp
+var tools = await AgentToolSet.FromApi(Client, "orders", o => o.Name != "api_orders_delete_order", cancellationToken);
+```
+
+- **The Api's configuration decides what's offered.** Its MCP settings (`mcpTools`, `mcpReadOnly`, `mcpInclude` and `mcpExclude`) pick the endpoints. With **Read-only Tools only** on (the default), an agent only gets the endpoints that read.
+- **Access comes from the endpoint.** Read-only endpoints are `Read` tools, `Destructive` ones are `Destructive`, and the rest are `Write`. Every one can be proposed, so the Write Policy applies.
+- **Each tool calls its endpoint through `Client`.** The result is the status code and the response (ex. `Status Code = 404`), and a status of 400 or more is an error.
+- **Stream endpoints are left out.**
+- **The Api must be loaded.** `FromApi` throws if it isn't.
+
+## Shared read tools
+
+`AgentTools` has read-only tools that most agents need. Each limits what it returns and says when it left something out, so one call can't fill the model's context:
+
+| Set | Tools |
+| --- | --- |
+| `AgentTools.TimeSeries(client, routerId)` | `timeseries_measurements`, `timeseries_series`, `timeseries_fields`, `timeseries_read`, `timeseries_latest` and `timeseries_aggregate` (up to 1,000 rows and 100 series) |
+| `AgentTools.Tables(client, routerId)` | `tables_list`, `tables_columns` and `tables_read` |
+| `AgentTools.Logs(client)` | `logs_query` |
+| `AgentTools.Functions(client)` | `functions_list` and `functions_get`. A Function's Runs are read with the `TrakHound.Functions.Api` tools (`FromApi`) |
+| `AgentTools.All(client, routerId)` | Every tool above |
+
+- **The model never writes SQL.** `tables_read` takes a table, columns, filters (`=`, `<>`, `<`, `<=`, `>`, `>=`, `like`, `isNull` and `isNotNull`) and an order. It checks each name against the table's own columns, passes each value as a parameter and builds an `ansi` query, so it runs on every Table Service. A time given for an Int64 column is converted to Unix nanoseconds, the way TrakHound stores times.
+- **Times** can be ISO 8601 (UTC when there's no offset) or relative (ex. `15m`, `2h`, `1d`).
+- **Bad input goes back to the model as an error**, so it can correct the call. Your own tools can throw `AgentToolException` for the same result.
+
 ## Limits
 
 | Limit | Default | When it's reached |
@@ -75,7 +105,7 @@ A Function's calls through `Client` are trusted: only the Function's Zone limits
 
 ## Testing
 
-`ScriptedAgentModel` returns scripted responses and records each request, so an agent's tools, limits and Proposals can be tested without a provider. `MemoryAgentProposalStore` keeps Proposals in memory.
+`ScriptedAgentModel` returns scripted responses and records each request, so an agent's tools, limits and Proposals can be tested without a provider. `MemoryAgentProposalStore` keeps Proposals in memory. `TrakHoundTestClient` (`TrakHound.Testing`) has Time Series in memory for the `AgentTools` tools.
 
 ```csharp
 var model = new ScriptedAgentModel(
