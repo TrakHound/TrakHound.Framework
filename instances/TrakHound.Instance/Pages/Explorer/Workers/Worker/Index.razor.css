@@ -58,6 +58,13 @@
         overflow: hidden;
     }
 
+    /* As on the Api page */
+    .tab-panel .readme-panel {
+        height: 100%;
+        overflow: auto;
+        padding: 20px 20px 50px;
+    }
+
 
 /* Not Found (as on the Function page) */
 .not-found-panel {

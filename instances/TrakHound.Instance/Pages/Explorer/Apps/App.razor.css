@@ -223,8 +223,22 @@
 
 
 /* A wide Pages table scrolls by itself instead of the whole page */
+.tabs-panel {
+    margin-top: 10px;
+}
+
 .pages-panel {
     overflow-x: auto;
+}
+
+.pages-empty {
+    padding: 20px;
+    color: var(--textMild);
+}
+
+/* As on the Api page (the App page scrolls as a whole, so no height here) */
+.readme-panel {
+    padding: 20px 20px 50px;
 }
 
 .pages-panel .table {

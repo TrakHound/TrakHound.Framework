@@ -109,7 +109,7 @@ The Boots are kept in `boots.json` in the configuration profile folder, not in L
 | Page | What you can do |
 | --- | --- |
 | App list | See each App's Route, Version, Status, Views and Last Viewed. Open an App, or use Actions: Identify, Notify Users, Send Message, Reload Configuration, Reload Pages, Access Log, Modules, Edit Configuration |
-| App | Package and repository details and the App's pages (Route, Description, ID). The toolbar has the App list's Actions: Refresh, Open, Access Log, Connections, Configuration, Identify, Notify Users, Send Message, Reload Pages and Reload Configuration |
+| App | Package and repository details. Tabs: **Pages** (Route, Description, ID) and **ReadMe** (when the package has one). The toolbar has the App list's Actions: Refresh, Open, Access Log, Connections, Configuration, Identify, Notify Users, Send Message, Reload Pages and Reload Configuration |
 | App page | **Information**, and **Preview** to view the page inside the Admin interface |
 
 Send Message shows a message to everyone using the App: choose Information or Warning, and whether it closes automatically or when the user closes it.
@@ -119,7 +119,7 @@ Send Message shows a message to everyone using the App: choose Information or Wa
 | Page | What you can do |
 | --- | --- |
 | API list | See each API's Route, Package, Endpoints, Requests, Req/s, Avg Time, Errors and Last Request |
-| API | **Reload** the API. Tabs: **Endpoints**, **ReadMe**, **Logs** (Live and History, for all of the API's Endpoints), **Volume** |
+| API | **Reload** the API. Tabs: **Endpoints**, **Volume**, **Logs** (Live and History, for all of the API's Endpoints) and **ReadMe** (when the package has one) |
 | Endpoint | Tabs: **Run** (below), **Information**, **Logs** (Live and History, for this Endpoint) |
 
 The endpoint's **Run** tab sends a request to the endpoint:
@@ -142,7 +142,7 @@ If the System API is turned off, these pages say so. Turn it on in Settings > In
 | Function list | Tabs **Functions** and **History**. See Runs, Avg Time, Errors and Last Run for each Function |
 | Summary | Run metrics for every Function (Runs, Success Rate, Avg Duration, Errors, Missed Runs, Next Run) and for each of its Scheduled Tasks, with a run timeline. **Manage** opens the Function's Schedule |
 | Schedule Board | Schedule Functions by drag and drop (below) |
-| Function | Tabs **Information**, **Run**, **History**, **Jobs**, **Schedule** and **Volume** (below) |
+| Function | Tabs **Information**, **Run**, **History**, **Jobs**, **Schedule**, **Volume** and **ReadMe** (when the package has one) (below) |
 | Run | One run. The top shows its Status, Status Code and message, then when it started, its Duration, CPU time, what started it (Manual, API or a Scheduled Task), its Job, the package version that ran (marked when a different version is installed now) and its Run ID. Tabs **Logs** (filter by Level; Warnings and Errors are highlighted, and times are since the run started, with the full time on hover), **Input** and **Output**: JSON values are indented, long values are collapsed (**Show all**), and each value can be copied. **Run Again** opens the Function's Run tab with the run's Job and Input Parameters. Input Parameters are saved in the database with each run (like a Job's), so don't pass secrets as Parameters. Older runs may not show an Input, Job, CPU time or version |
 
 A Function's tabs:
@@ -165,7 +165,7 @@ The Summary, Jobs, Schedule and Schedule Board need the `TrakHound.Functions.Api
 | Page | What you can do |
 | --- | --- |
 | Worker list | See each Worker's Version, Status, CPU and Last Updated, and Start or Stop it |
-| Worker | **Information**, **Log** (Live and History) and **Volume** |
+| Worker | **Information**, **Log** (Live and History), **Volume** and **ReadMe** (when the package has one) |
 
 #### 2.3.6 Services
 

@@ -34,6 +34,14 @@
                         <RadzenTabsItem Text="Volume">
                             <TrakHound.Instance.Pages.Explorer.VolumeExplorer VolumeId="@_worker.VolumeId" Client="@client" />
                         </RadzenTabsItem>
+                        @if (!string.IsNullOrEmpty(_worker.PackageReadMe))
+                        {
+                            <RadzenTabsItem Text="ReadMe">
+                                <div class="readme-panel">
+                                    <MarkdownContent Markdown="@_worker.PackageReadMe" />
+                                </div>
+                            </RadzenTabsItem>
+                        }
                     </Tabs>
                 </RadzenTabs>
             </div>

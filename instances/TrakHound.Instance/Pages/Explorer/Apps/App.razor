@@ -153,46 +153,63 @@
 
         </div>
 
-        @if (!appInformation.Pages.IsNullOrEmpty())
-        {
-            <div class="pages-panel">
-                <table class="table table-sm">
-                    <thead>
-                        <tr>
-                            <th></th>
-                            <th></th>
-                            <th>Route</th>
-                            <th>Description</th>
-                            <th>ID</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+        <div class="tabs-panel">
+            <RadzenTabs RenderMode="TabRenderMode.Client">
+                <Tabs>
+                    <RadzenTabsItem Text="@($"Pages ({appInformation.Pages?.Count() ?? 0:N0})")">
 
-                        @foreach (var pageInformation in appInformation.Pages.OrderBy(o => o.Route))
+                        @if (!appInformation.Pages.IsNullOrEmpty())
                         {
-                            var viewLink = GetViewLink(pageInformation);
-                            var navigateLink = GetNavigateLink(appInformation, pageInformation);
+                            <div class="pages-panel">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th></th>
+                                            <th>Route</th>
+                                            <th>Description</th>
+                                            <th>ID</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
 
-                            <tr>
-                                <td class="buttons view"><a href="@viewLink" class="btn btn-sm btn-link"><span class="icon fa-regular fa-sharp fa-circle-info"></span>View</a></td>
-                                <td class="buttons navigate"><a href="@navigateLink" target="_blank" class="admin-write btn btn-sm btn-link"><span class="icon fa-regular fa-sharp fa-link"></span>Navigate</a></td>
-                                <td class="route">@pageInformation.Route</td>
-                                <td class="description">@pageInformation.Description</td>
-                                <td class="id">@pageInformation.Id</td>
-                            </tr>
+                                        @foreach (var pageInformation in appInformation.Pages.OrderBy(o => o.Route))
+                                        {
+                                            var viewLink = GetViewLink(pageInformation);
+                                            var navigateLink = GetNavigateLink(appInformation, pageInformation);
+
+                                            <tr>
+                                                <td class="buttons view"><a href="@viewLink" class="btn btn-sm btn-link"><span class="icon fa-regular fa-sharp fa-circle-info"></span>View</a></td>
+                                                <td class="buttons navigate"><a href="@navigateLink" target="_blank" class="admin-write btn btn-sm btn-link"><span class="icon fa-regular fa-sharp fa-link"></span>Navigate</a></td>
+                                                <td class="route">@pageInformation.Route</td>
+                                                <td class="description">@pageInformation.Description</td>
+                                                <td class="id">@pageInformation.Id</td>
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="pages-empty">This App has no Pages</div>
                         }
 
-                    </tbody>
-                </table>
-            </div>
-        }
+                    </RadzenTabsItem>
 
-        @if (!string.IsNullOrEmpty(appInformation.PackageReadMe))
-        {
-            <div class="readme-panel">
-                <MarkdownContent Markdown="@appInformation.PackageReadMe" />
-            </div>
-        }
+                    @if (!string.IsNullOrEmpty(appInformation.PackageReadMe))
+                    {
+                        <RadzenTabsItem Text="ReadMe">
+                            <div class="readme-panel">
+                                <MarkdownContent Markdown="@appInformation.PackageReadMe" />
+                            </div>
+                        </RadzenTabsItem>
+                    }
+
+                </Tabs>
+            </RadzenTabs>
+        </div>
 
         <AppMessageDialog Visible="@messageVisible" Description="@GetMessageDescription()" Send="SendMessage" Cancel="() => messageVisible = false" />
 

@@ -65,6 +65,16 @@
                             }
                         </RadzenTabsItem>
 
+                        @* Last, so the other tabs keep their indexes when there is no ReadMe *@
+                        @if (HasReadMe)
+                        {
+                            <RadzenTabsItem Text="ReadMe">
+                                <div class="readme-panel">
+                                    <MarkdownContent Markdown="@functionInformation.PackageReadMe" />
+                                </div>
+                            </RadzenTabsItem>
+                        }
+
                     </Tabs>
                 </RadzenTabs>
 
@@ -100,8 +110,9 @@ else
     private const int JobsTab = 3;
     private const int ScheduleTab = 4;
     private const int VolumeTab = 5;
+    private const int ReadMeTab = 6;
 
-    private static readonly string[] tabPages = { "information", "run", "history", "jobs", "scheduled-tasks", "volume" };
+    private static readonly string[] tabPages = { "information", "run", "history", "jobs", "scheduled-tasks", "volume", "readme" };
 
     private string previousInstanceId;
     private string previousFunctionId;
@@ -130,6 +141,9 @@ else
     /// </summary>
     [SupplyParameterFromQuery(Name = "rerun")]
     public string Rerun { get; set; }
+
+
+    private bool HasReadMe => !string.IsNullOrEmpty(functionInformation?.PackageReadMe);
 
 
     protected async override Task OnParametersSetAsync()
@@ -195,6 +209,7 @@ else
 
             var index = Page != null ? Array.IndexOf(tabPages, Page.ToLower()) : InformationTab;
             if (index < 0 && Page?.ToLower() == "schedule") index = ScheduleTab;
+            if (index == ReadMeTab && !HasReadMe) index = InformationTab;
             selectedTabIndex = index >= 0 ? index : InformationTab;
             visitedTabs.Add(selectedTabIndex);
 

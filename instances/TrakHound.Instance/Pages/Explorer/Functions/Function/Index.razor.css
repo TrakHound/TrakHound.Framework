@@ -27,6 +27,13 @@
 /*        padding-top: 15px;*/
     }
 
+/* As on the Api page */
+.readme-panel {
+    height: 100%;
+    overflow: auto;
+    padding: 20px 20px 50px;
+}
+
 
 .parameters-panel {
     margin-bottom: 30px;
