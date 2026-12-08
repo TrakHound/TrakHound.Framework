@@ -40,7 +40,9 @@ var result = await runner.Run(new AgentRunRequest
 }, cancellationToken);
 ```
 
-`result` has the `StopReason`, the model's `Summary`, each tool call, the Proposals and the token `Usage`. It serializes to JSON, so a Function can return it as its output.
+`result` has the `StopReason`, the model's `Summary`, each tool call, the Proposals and the token `Usage`. A Function returns it with `return result.ToFunctionResponse();`: 200 when it Completed, else 500, with the summary, stop reason, Proposal IDs and token counts as Response Parameters (`summary`, `stopReason`, `error`, `turns`, `toolCalls`, `proposals`, `failedTools`, `inputTokens`, `cacheReadTokens`, `cacheWriteTokens` and `outputTokens`).
+
+`dotnet new trakhound.agent` creates a Function package that runs an agent on Claude, and [examples/TrakHound.Example.AlarmTriage](../../examples/TrakHound.Example.AlarmTriage) is a complete one, with tests.
 
 ## Tools and the Write Policy
 

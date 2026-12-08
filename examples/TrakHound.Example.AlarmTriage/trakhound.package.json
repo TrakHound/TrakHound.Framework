@@ -1,0 +1,13 @@
+{
+  "id": "TrakHound.Example.AlarmTriage",
+  "category": "function",
+  "version": "0.1",
+  "metadata": {
+    "publisher": "TrakHound Inc.",
+    "description": "Example AI agent (Claude) that triages a machine alarm from the machine's recent readings and the Instance's logs, and proposes a work order for a person to approve",
+    "repository": "https://github.com/TrakHound/TrakHound.Framework",
+    "repositoryDirectory": "examples/TrakHound.Example.AlarmTriage",
+    ".image": "https://static.trakhound.com/brand/icon/trakhound-icon-background.svg",
+    ".configurationParameters": "anthropicApiKey,model,effort,measurement,limits,workOrderApi,routerId"
+  }
+}

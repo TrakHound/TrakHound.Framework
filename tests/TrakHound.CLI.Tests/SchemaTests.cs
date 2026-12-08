@@ -21,7 +21,7 @@ namespace TrakHound.CLI.Tests
         // Written by the CLI when it packs, not set in trakhound.package.json
         private static readonly string[] _packageBuildProperties = { "uuid", "buildDate", "hash", "contentHash" };
 
-        private static readonly string[] _packageTemplates = { "Api", "App", "Function", "Identity", "Service", "Worker" };
+        private static readonly string[] _packageTemplates = { "Agent", "Api", "App", "Function", "Identity", "Service", "Worker" };
 
         private static readonly (string File, string Schema)[] _templateFiles =
         {

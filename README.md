@@ -179,6 +179,7 @@ Then create a new package from one of the templates:
 | Api | `dotnet new trakhound.api` |
 | App | `dotnet new trakhound.app` |
 | Function | `dotnet new trakhound.function` |
+| Function that runs an AI agent (Claude) | `dotnet new trakhound.agent` |
 | Worker | `dotnet new trakhound.worker` |
 | Service | `dotnet new trakhound.service` |
 | Identity | `dotnet new trakhound.identity` |

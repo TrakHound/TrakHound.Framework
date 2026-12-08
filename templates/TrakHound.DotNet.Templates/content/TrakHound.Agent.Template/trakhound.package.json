@@ -1,0 +1,11 @@
+﻿{
+  "$schema": "https://www.trakhound.com/schemas/trakhound.package.schema.json",
+  "id": "UserPackageId",
+  "category": "function",
+  "version": "0.1",
+  "metadata": {
+    "publisher": "{publisher}",
+    "description": "{description}",
+    ".configurationParameters": "anthropicApiKey,model,effort,refusalFallback,apis,writePolicy,maxTurns,routerId"
+  }
+}

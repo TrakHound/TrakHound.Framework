@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "UserPackageId": {
+      "commandName": "Project"
+    },
+    "UserPackageId (recent errors)": {
+      "commandName": "Project",
+      "commandLineArgs": "\"{\\\"input\\\":\\\"Summarize the errors logged in the last hour.\\\"}\""
+    }
+  }
+}

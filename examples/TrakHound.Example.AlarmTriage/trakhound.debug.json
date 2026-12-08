@@ -1,0 +1,19 @@
+{
+  // Settings for the local debug host (Program.cs). Left out of the package
+  "instanceUrl": "http://localhost:8472",
+  "apiKey": "",
+
+  // Configuration Parameters (as set in the Function's Configuration on an Instance). Set the Claude API key here only on your
+  // own machine, and keep it out of source control. Each Run is billed to the key's account
+  "parameters": {
+    "anthropicApiKey": "",
+    "effort": "medium",
+    "measurement": "machine"
+  },
+
+  // The input Parameters the Function is run with when none are passed to dotnet run (a machine in the plant stack, docker/compose/plant)
+  "input": {
+    "machine": "press-1",
+    "alarm": "High temperature"
+  }
+}

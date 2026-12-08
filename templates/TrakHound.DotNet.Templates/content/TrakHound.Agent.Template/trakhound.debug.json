@@ -1,0 +1,22 @@
+{
+  "$schema": "https://www.trakhound.com/schemas/trakhound.debug.schema.json",
+  // Settings for the local debug host (Program.cs). Left out of the package
+  "instanceUrl": "{instanceUrl}",
+  "apiKey": "",
+
+  // Configuration Parameters (as set in the Function's Configuration on an Instance). Keep the Claude API key out of source control:
+  // set it here only on your own machine. Each Run is billed to the key's account
+  "parameters": {
+    "anthropicApiKey": "",
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "apis": "",
+    "writePolicy": "Propose",
+    "maxTurns": "10"
+  },
+
+  // The input Parameters the Function is run with when none are passed to dotnet run
+  "input": {
+    "input": "List the Time Series Measurements and describe what each one holds."
+  }
+}

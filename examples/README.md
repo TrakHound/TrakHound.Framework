@@ -8,6 +8,7 @@ Example packages that work together, so a new Instance has something running to 
 | [TrakHound.Example.Function](TrakHound.Example.Function) | function | A Function with a described input Parameter that summarizes the readings and returns the result as Response Parameters |
 | [TrakHound.Example.Api](TrakHound.Example.Api) | api | Described endpoints (marked as MCP Tools), a stream, running a Function through the Client, and Variables |
 | [TrakHound.Example.App](TrakHound.Example.App) | app | A Blazor page that calls the Api through the Client and refreshes on a timer |
+| [TrakHound.Example.AlarmTriage](TrakHound.Example.AlarmTriage) | function | An AI agent (Claude) that triages a machine alarm from the plant stack's readings and the logs, and proposes a work order for a person to approve. Not part of the App's set: install it on its own |
 | [TrakHound.Example.ReactApp](TrakHound.Example.ReactApp) | app | The same readings in an App written in React, hosted by one Blazor page that keeps App Connections and Metrics working |
 
 ```

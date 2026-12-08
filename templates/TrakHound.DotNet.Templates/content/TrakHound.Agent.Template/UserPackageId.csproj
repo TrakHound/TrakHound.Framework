@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="TrakHound.Common" Version="{trakhoundVersion}" />
+		<!-- The agent loop and its tools, and Claude. They're copied into the package (the Instance doesn't provide them) -->
+		<PackageReference Include="TrakHound.Agents" Version="{trakhoundVersion}" />
+		<PackageReference Include="TrakHound.Agents.Anthropic" Version="{trakhoundVersion}" />
+	</ItemGroup>
+
+	<!-- The system prompt, built into the assembly -->
+	<ItemGroup>
+		<EmbeddedResource Include="prompt.md" LogicalName="prompt.md" />
+	</ItemGroup>
+
+	<!-- The debug host (Program.cs). th packages dotnet removes these when it builds the package -->
+	<ItemGroup Label="references-trakhound-debug">
+		<PackageReference Include="TrakHound.Debug" Version="{trakhoundVersion}" />
+	</ItemGroup>
+
+	<ItemGroup Label="files-trakhound-debug">
+		<None Update="trakhound.debug.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Content Remove="trakhound.package.json" />
+	  <Content Remove="trakhound.package.publish.json" />
+	  <None Include="trakhound.package.json" />
+	  <None Include="trakhound.package.publish.json" />
+	</ItemGroup>
+
+	<!-- Shown with the package on the Instance and the package server. The Instance reads it as Readme.md -->
+	<ItemGroup>
+		<None Update="README.md" TargetPath="Readme.md" CopyToOutputDirectory="Always" />
+	</ItemGroup>
+
+</Project>
