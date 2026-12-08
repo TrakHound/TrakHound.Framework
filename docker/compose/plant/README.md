@@ -57,6 +57,16 @@ The Worker logs when it subscribes and when it can't write (Explorer > the Worke
 
 `docker compose down` removes the containers and keeps the data. `docker compose down -v` also removes the volumes, to start over.
 
+## Triage an alarm with an AI agent
+
+[TrakHound.Example.AlarmTriage](../../../examples/TrakHound.Example.AlarmTriage/README.md) is an AI agent (Claude) that reads these readings. Given a machine and an alarm, it compares the machine's recent readings with its limits, checks the logs and reports the likely cause, how severe it is and what to do next. Each Run is billed to your Claude API key.
+
+1. Install `TrakHound.Example.AlarmTriage` from Packages > **Browse**, and `TrakHound.Agents.App` to review the work orders it proposes.
+2. In Config > **Functions**, edit its configuration and add the `anthropicApiKey` parameter with your Claude API key.
+3. Open Explorer > Functions > **TrakHound.Example.AlarmTriage** > Run, and run it with a machine (ex. `press-1`) and an alarm (ex. `High temperature`). Its `summary` is the report.
+
+The agent only reads: it can't stop a machine or change a setting. With a work order Api (its `workOrderApi` parameter), it proposes a work order, and a person approves or rejects it.
+
 ## Use real machines
 
 Remove the `simulator` service, and have the machines (or a gateway, ex. Node-RED or an OPC UA to MQTT bridge) publish to the Broker with the same Topics: `plant/<line>/<machine>/<field>`, with a number, `true`/`false` or `{"value": ...}`. For other Topics or payloads, change the Worker's `topicPattern` and `valuePath` in Config > **Workers** (see the [Worker's README](../../../examples/TrakHound.Example.MqttToTimeSeries/README.md)).

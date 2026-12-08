@@ -138,6 +138,10 @@ claude mcp add --transport http trakhound http://localhost:8472/_mcp --header "X
 
 Access is restricted by Identity Profiles like the rest of the System API, and clients only see the Tools the caller can use. See the [User Guide](docs/instance-user-guide.md#210-mcp-server) (section 2.10).
 
+### AI agents
+
+Packages can run AI agents: a Function gives a model (ex. Claude) a task and tools, and the model reads the Instance's data with them and reports what it found. `dotnet new trakhound.agent` creates one. Agents read with shared tools for Time Series, Tables, Logs and Functions, and with the same Api Tools the MCP Server serves. They don't change anything on their own: a change is saved as a Proposal, which a person approves or rejects in the `TrakHound.Agents.App` package, and an approved change runs with that person's permissions. Limits on turns, tokens and time stop a Run that loops, and the agent's Zone decides what it can reach. See the [Developer Guide](docs/developer-guide.md#10-ai-agents) (section 10) and the [User Guide](docs/instance-user-guide.md#213-ai-agents-and-proposals) (section 2.13).
+
 ### Api Catalog and API Explorer
 
 Developers without access to the Admin interface can discover Apis on the HTTP Port:
@@ -308,11 +312,13 @@ docs/        Installation, User and Developer guides (Markdown, with PDF copies)
 | `TrakHound.AspNetCore` | ASP.NET Core code shared by the Instance and the Api debug host (WebSocket and Server-Sent Events streams). |
 | `TrakHound.Hosting` | Runs Workers, Functions and Services outside of an Instance (`AddTrakHound`, `AddTrakHoundWorker<T>`, `RunTrakHoundFunction<T>`), and `TrakHoundModuleFactory`, which creates modules the same way the Instance does. |
 | `TrakHound.Hosting.AspNetCore` | Runs an Api in an ASP.NET Core app (`MapTrakHoundApi`, `MapTrakHoundOpenApi`, API key authentication), and a Function over HTTP. |
+| `TrakHound.Agents` | Runs AI agents in packages: the loop over a model and its tools (`AgentRunner`), its limits, the shared read tools, tools from an Api's endpoints, and Proposals for the changes a person approves. No model provider's SDK. |
+| `TrakHound.Agents.Anthropic` | Claude for `TrakHound.Agents` (`ClaudeAgentModel`), with the official Anthropic SDK. |
 | `TrakHound.Blazor` | Shared Blazor components, layouts, and routing. |
 | `TrakHound.Blazor.Hosting` | Static assets (CSS, JS) for hosting TrakHound Blazor apps. |
 | `TrakHound.Blazor.Diagrams` | Blazor diagramming components (used for the Routing editor and the Zone Map). A copy of [Z.Blazor.Diagrams](https://github.com/Blazor-Diagrams/Blazor.Diagrams), see its [README](libraries/TrakHound.Blazor.Diagrams/README.md). |
 
-The `debug/` projects are NuGet packages too: `TrakHound.Debug`, `TrakHound.Debug.AspNetCore` and `TrakHound.Debug.Apps` run a package locally without an Instance, and `TrakHound.Testing` runs its modules in unit tests. See the [Developer Guide](docs/developer-guide.md#10-libraries) (section 10).
+The `debug/` projects are NuGet packages too: `TrakHound.Debug`, `TrakHound.Debug.AspNetCore` and `TrakHound.Debug.Apps` run a package locally without an Instance, and `TrakHound.Testing` runs its modules in unit tests. See the [Developer Guide](docs/developer-guide.md#11-libraries) (section 10).
 
 Official builds use Font Awesome Pro icons, which are licensed and aren't in this repository, so a build from source shows a generic outline wherever an icon would be. To use your own license, put its files in `libraries/TrakHound.Blazor.Hosting/wwwroot/css/font-awesome` (ignored by git). They're used when you run or publish from source but never packed, and a pack that would include them fails.
 
@@ -358,8 +364,9 @@ The first four packages work together around a simulated sensor: install `TrakHo
 | `TrakHound.Example.Api` | api | Serves the readings (with a stream), runs the Function, and reads and writes Variables (route `example/api`) |
 | `TrakHound.Example.App` | app | A page that shows the readings from the Api and the Function's summary (route `example`) |
 | `TrakHound.Example.MqttToTimeSeries` | worker | Subscribes to Messages (ex. from an MQTT Broker) and writes each value to a Time Series Service |
+| `TrakHound.Example.AlarmTriage` | function | An AI agent (Claude) that triages a machine alarm from the readings and the logs, and proposes a work order for a person to approve |
 
-[docker/compose](docker/compose/README.md) has Docker Compose files that run an Instance with the servers the Service packages use. Its `plant` example runs `TrakHound.Example.MqttToTimeSeries` with simulated machines, Mosquitto and TimescaleDB.
+[docker/compose](docker/compose/README.md) has Docker Compose files that run an Instance with the servers the Service packages use. Its `plant` example runs `TrakHound.Example.MqttToTimeSeries` with simulated machines, Mosquitto and TimescaleDB, and `TrakHound.Example.AlarmTriage` can triage their alarms.
 
 ## Contributing
 

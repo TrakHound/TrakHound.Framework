@@ -38,8 +38,16 @@ Oct 20, 2026 · Patrick Ritchie
     - 7.1 Licensing a package
 8. Package file reference
 9. Building and publishing
-10. Libraries
-11. Troubleshooting
+10. AI agents
+    - 10.1 Create an agent
+    - 10.2 Running an agent
+    - 10.3 Tools
+    - 10.4 Changes: the Write Policy and Proposals
+    - 10.5 Security
+    - 10.6 Testing an agent
+    - 10.7 Running agents
+11. Libraries
+12. Troubleshooting
 
 ## 1. Overview
 
@@ -82,7 +90,7 @@ This walkthrough builds an API package, runs it on your machine, and deploys it 
 dotnet new install TrakHound.DotNet.Templates
 ```
 
-This adds a template for each package type (`trakhound.api`, `trakhound.app`, `trakhound.function`, `trakhound.worker`, `trakhound.service` and `trakhound.identity`), `trakhound.agent` (a Function that runs an AI agent, section 10), `trakhound.host` (section 2.10), and starter Apps for shop-floor jobs: `trakhound.app.production` (production data), `trakhound.app.telemetry` (machine telemetry), `trakhound.app.oee` (OEE), `trakhound.app.line-status` (a line status board for a wall display), `trakhound.app.parts-counter`, `trakhound.app.timer` (an operation timer), `trakhound.app.work-instructions`, `trakhound.app.downtime` (downtime reasons), `trakhound.app.tag-monitor` (a read-only PLC tag monitor), `trakhound.app.tool-life`, `trakhound.app.andon` (an andon board and call panel), `trakhound.app.quality-checks`, `trakhound.app.scrap` (a scrap and rework log), `trakhound.app.checklists`, `trakhound.app.job-queue`, `trakhound.app.shift-handoff`, `trakhound.app.maintenance` (maintenance requests) and `trakhound.app.alarms` (alarm history). A starter is an App like `trakhound.app` creates, with working pages and example data behind one interface in `Data/` to replace with your own ([starter templates](../templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md)).
+This adds a template for each package type (`trakhound.api`, `trakhound.app`, `trakhound.function`, `trakhound.worker`, `trakhound.service` and `trakhound.identity`), `trakhound.agent` (a Function that runs an AI agent, section 10.1), `trakhound.host` (section 2.10), and starter Apps for shop-floor jobs: `trakhound.app.production` (production data), `trakhound.app.telemetry` (machine telemetry), `trakhound.app.oee` (OEE), `trakhound.app.line-status` (a line status board for a wall display), `trakhound.app.parts-counter`, `trakhound.app.timer` (an operation timer), `trakhound.app.work-instructions`, `trakhound.app.downtime` (downtime reasons), `trakhound.app.tag-monitor` (a read-only PLC tag monitor), `trakhound.app.tool-life`, `trakhound.app.andon` (an andon board and call panel), `trakhound.app.quality-checks`, `trakhound.app.scrap` (a scrap and rework log), `trakhound.app.checklists`, `trakhound.app.job-queue`, `trakhound.app.shift-handoff`, `trakhound.app.maintenance` (maintenance requests) and `trakhound.app.alarms` (alarm history). A starter is an App like `trakhound.app` creates, with working pages and example data behind one interface in `Data/` to replace with your own ([starter templates](../templates/TrakHound.DotNet.Templates/TrakHound.App.Starters.md)).
 
 ### 2.2 Create a package
 
@@ -211,7 +219,7 @@ Installing a package does not run it. In the Admin interface:
 3. Enter a **Name** and a **Route**, ex. `contoso/hello`.
 4. Click **Add Api**.
 
-The API now answers at `http://<instance>/contoso/hello?name=world`. If it returns 404, open Explorer > Diagnostics > Modules for the load error (section 11).
+The API now answers at `http://<instance>/contoso/hello?name=world`. If it returns 404, open Explorer > Diagnostics > Modules for the load error (section 12).
 
 ### 2.7 Publish to a package server
 
@@ -486,7 +494,7 @@ Apps are Blazor Server pages. Each page is a Razor component with `@page`, usual
 - **Static files:** files in the project's `wwwroot` are served at `/_packages/<id>/<version>/…`. Build their URLs with `GetLocation("site.css")`. Every `.css` file in `wwwroot` (and its folders) is linked into the App's pages, on an Instance and in the debug host, in no set order, so don't let one depend on another loading first. The Instance also adds every `.js` file there, as a classic script. Name an ES module `.mjs` so it isn't added, and import it from a page with `JS.InvokeAsync<IJSObjectReference>("import", Navigation.ToAbsoluteUri(GetLocation("js/app.mjs")).ToString())`.
 - **React and other JavaScript frameworks:** host the code on a Blazor page. A page with a catch-all route (`@page "/{*path}"`) imports the bundle as an ES module and mounts it in an element Blazor never renders anything into. Keep Blazor as the router: links in the JavaScript code are handled by Blazor like any link, so each navigation is a page view in App Metrics and the page keeps its App Connection. The example's `TrakHoundBlazorRouter` lets React Router's links and hooks work this way. Pass data through `[JSInvokable]` methods on the page that use its `Client`. See `examples/TrakHound.Example.ReactApp`.
 - **Shared services:** classes that implement `ITrakHoundTransientAppInjectionService`, `ITrakHoundScopedAppInjectionService` or `ITrakHoundSingletonAppInjectionService` (namespace `TrakHound.Apps`) are created for you; their constructors can take the configuration, client, volume and variables. Get one with `GetService<TService>()`.
-- **Components:** `TrakHound.Blazor` provides layout, theme and UI components, and uses Radzen.Blazor (ex. `RadzenDataGrid`) for grids (section 10).
+- **Components:** `TrakHound.Blazor` provides layout, theme and UI components, and uses Radzen.Blazor (ex. `RadzenDataGrid`) for grids (section 11).
 - **Theme:** an App shows the Light Theme until a user picks one. To use Dark instead, add `".defaultTheme": "dark"` to `metadata` in `trakhound.package.json`. A theme button saves the choice with `TrakHoundThemeService.SetTheme`, using the Key from `TrakHoundThemeService.GetAppKey(AppId)`.
 - **Debugging:** `Program.cs`, `Debug.razor` and `DebugRoutes.razor` host the App locally; run it with `dotnet run` (`http://localhost:5092`). They are left out of the package. They use components from `TrakHound.Debug.Apps`, so they follow the Instance when it changes: `TrakHoundDebugHead` and `TrakHoundDebugScripts` load the Instance's stylesheets, Theme and scripts (and the App's `wwwroot` stylesheets), and `TrakHoundDebugApp` gives pages what the Instance cascades (`Client`, `Volume`, `Variables`, `Logger` and the `parameters` in `trakhound.debug.json`). `Logger` entries are printed to the console, and an exception on a page is shown with its stack trace.
 
@@ -838,8 +846,8 @@ public class Module : TrakHoundIdentityProviderBase
 - **Tables on any database:** your package doesn't need to know which database it is using. See [Tables](#tables-on-any-database) below. `ReadMultiple<T>` and `ReadMultipleString` return an empty list when there are no rows, while `ReadSingle<T>` and `ReadSingleString` return 404. A failed query keeps the Service's status code: 400 for errors in the query, 409 for constraint violations, 503 when the server can't be reached and 504 for a timeout (see the ReadMe of the Service).
 - Calls made while handling an API request or App page run as the signed-in caller, so the caller's permissions apply. Calls from Workers and Functions, which have no caller, are trusted.
 - **Zones:** an administrator can put your package in a Zone, which limits what it can reach through `Client` to what the Zone's Rules allow (Instance User Guide, section 2.7.1). A denied call returns a 403 response with "Zone Access Denied" (for streams, no stream), so check `Success` and log the failure rather than assuming the call worked. List what your package calls in its ReadMe so administrators can write the Rules. Zones only cover `Client`: code that uses the file system, network or processes directly is flagged on the Zone page but can't be restricted.
-- **Describing other APIs:** `Client.Api.GetOpenApiDocument(apiId)` returns an API's OpenAPI document (JSON, or `null` if the API isn't loaded), the same one the System API serves at `_api/openapi/{apiId}`. The endpoints the Instance's MCP Server serves as Tools carry the `x-trakhound-mcp` extension (`name`, `title`, `description`, `readOnly` and `destructive`), following the API configuration's **MCP Tools** settings, so a package such as an AI agent can offer a model the same Tools with their input schemas. A catch-all route parameter (`{**path}`) is written as `{path}` with `x-trakhound-catchAll: true`, since OpenAPI paths can't express one. `TrakHoundApiTools.Create(document, apiRoute)` creates the Tools from the document the same way the MCP Server does, and `TrakHoundApiTools.CreateRequest` makes the request for a Tool's input. `TrakHound.Agents` uses them (`AgentToolSet.FromApi`, section 10).
-- **Code in another process:** a package that starts its own process (ex. a Python or Node.js worker) can let that process call the System API as the package, so its Zone still applies. Call `await Client.CreateModuleToken()` (Apis, Apps, Functions and Workers) and start the process with `token.GetEnvironmentVariables()`: `TRAKHOUND_URL` (the System API, ex. `http://127.0.0.1:8472/`), `TRAKHOUND_MODULE_TOKEN` and `TRAKHOUND_ROUTER_ID`. The process sends the token in an `X-TrakHound-Module-Token` header (or `Authorization: Bearer thm_…`); a .NET process can connect with `TrakHoundHttpClient.FromModuleEnvironment()` (from the `TrakHound.Client` package if the process isn't a package itself, section 10). Calls made with the token are made as your package: its Zone applies (as it does to `Client`) instead of a security profile. Tokens are kept in memory, are only accepted from the same machine, and stop working when the Instance restarts, when your Api is unloaded, after the `lifetime` you pass, or when you call `Client.RevokeModuleToken(token)`. They work for the System API and Apis, not App pages or the MCP Server.
+- **Describing other APIs:** `Client.Api.GetOpenApiDocument(apiId)` returns an API's OpenAPI document (JSON, or `null` if the API isn't loaded), the same one the System API serves at `_api/openapi/{apiId}`. The endpoints the Instance's MCP Server serves as Tools carry the `x-trakhound-mcp` extension (`name`, `title`, `description`, `readOnly` and `destructive`), following the API configuration's **MCP Tools** settings, so a package such as an AI agent can offer a model the same Tools with their input schemas. A catch-all route parameter (`{**path}`) is written as `{path}` with `x-trakhound-catchAll: true`, since OpenAPI paths can't express one. `TrakHoundApiTools.Create(document, apiRoute)` creates the Tools from the document the same way the MCP Server does, and `TrakHoundApiTools.CreateRequest` makes the request for a Tool's input. `TrakHound.Agents` uses them (`AgentToolSet.FromApi`, section 10.3).
+- **Code in another process:** a package that starts its own process (ex. a Python or Node.js worker) can let that process call the System API as the package, so its Zone still applies. Call `await Client.CreateModuleToken()` (Apis, Apps, Functions and Workers) and start the process with `token.GetEnvironmentVariables()`: `TRAKHOUND_URL` (the System API, ex. `http://127.0.0.1:8472/`), `TRAKHOUND_MODULE_TOKEN` and `TRAKHOUND_ROUTER_ID`. The process sends the token in an `X-TrakHound-Module-Token` header (or `Authorization: Bearer thm_…`); a .NET process can connect with `TrakHoundHttpClient.FromModuleEnvironment()` (from the `TrakHound.Client` package if the process isn't a package itself, section 11). Calls made with the token are made as your package: its Zone applies (as it does to `Client`) instead of a security profile. Tokens are kept in memory, are only accepted from the same machine, and stop working when the Instance restarts, when your Api is unloaded, after the `lifetime` you pass, or when you call `Client.RevokeModuleToken(token)`. They work for the System API and Apis, not App pages or the MCP Server.
 
 ### Tables on any database
 
@@ -1241,7 +1249,174 @@ TrakHound itself is only referenced to compile: the Instance provides `TrakHound
 
 **Visual Studio:** with the TrakHound extension, right-click the project in Solution Explorer (or open the Tools menu) and choose **Publish TrakHound Package**. It runs `th packages dotnet --project-configuration Release --publish` and shows the output in the **TrakHound** output pane. To publish several projects together, choose **Publish TrakHound Packages...** from the same menus: it finds the `trakhound.build.json` files in and near the solution folder, lets you pick which of the listed projects to include, and runs `th packages build` for them. Projects are built in dependency order, and nothing is published unless every selected project builds. When the nearest `trakhound.package.publish.json` has more than one Target, the dialog lists them, each with its destinations, how it versions and signs, and a warning if its `apiTokenVariable` isn't set. `defaultTarget` starts selected, and the selected one is passed as `--target`. **Publish TrakHound Package** only shows the dialog when there is a Target to choose. **Publish TrakHound Packages...** shows the projects and the Targets in one dialog: only the Targets that all of the selected projects' files have are listed, and none when the Build File sets a selected project's `server`. The **TrakHound Publish** window (also in View > Other Windows) shows the output of the running or last Publish and whether it succeeded. Its toolbar stops a running Publish (**Cancel Publish**), runs the last one again with the same projects and Target without the dialog (**Publish Again**), and clears the output.
 
-## 10. Libraries
+## 10. AI agents
+
+An AI agent is a package, usually a Function, that gives a model a task and a set of tools. The model calls the tools to read the Instance's data, and may ask to change something. It finishes with a summary. The Instance doesn't call a model itself: the agent's package does, with its own API key.
+
+Two libraries run agents:
+
+- `TrakHound.Agents` runs the loop (`AgentRunner`): it sends the conversation to the model, runs the tools it calls, sends the results back and stops at its limits. It has the shared read tools, the tools made from an API's endpoints, and Proposals. It has no model provider's SDK.
+- `TrakHound.Agents.Anthropic` connects Claude (`ClaudeAgentModel`). Another provider is a library that implements `IAgentModel`.
+
+Neither is provided by the Instance, so they're copied into the package when it's built.
+
+### 10.1 Create an agent
+
+```
+dotnet new trakhound.agent -n Contoso.AlarmAgent
+```
+
+The project is a Function package:
+
+| File | What it is |
+| --- | --- |
+| `Function.cs` | Creates the model and the tools, runs the agent and returns its summary |
+| `prompt.md` | The system prompt: what the agent is for, what to look at first and what a good answer contains. It's built into the assembly |
+| `trakhound.debug.json` | The debug host's settings, with the Claude parameters |
+
+Set `anthropicApiKey` in the `parameters` of `trakhound.debug.json` (keep it out of source control), then `dotnet run`. The agent reads the data of the Instance at `instanceUrl`. **Each run is a real call to Claude, billed to the key's account**, so test with a scripted model instead (section 10.6).
+
+On an Instance, set the same parameters in the Function's configuration. `anthropicApiKey` is encrypted when it's saved, because its name ends in "key".
+
+| Parameter | Default | Use |
+| --- | --- | --- |
+| `anthropicApiKey` | (required) | The Claude API key |
+| `model` | `claude-opus-5-5` | The Claude model |
+| `effort` | `high` | How much the model thinks each turn: `low`, `medium`, `high`, `xhigh` or `max`. Lower is faster and uses fewer tokens |
+| `refusalFallback` | `true` | When Claude declines a request for policy reasons, a fallback model answers it in the same call |
+| `apis` | | The APIs (IDs, comma separated) whose MCP Tools the agent gets (section 10.3) |
+| `writePolicy` | `Propose` | What happens to tools that change data (section 10.4) |
+| `maxTurns` | `10` | The most requests to the model in one Run |
+| `routerId` | | The Service Router for the Time Series, Tables and Proposals |
+
+[examples/TrakHound.Example.AlarmTriage](../examples/TrakHound.Example.AlarmTriage) is a complete agent: it triages a machine alarm from the readings of the plant stack (`docker/compose/plant`) and proposes a work order.
+
+### 10.2 Running an agent
+
+```csharp
+var model = new ClaudeAgentModel(
+    Configuration.GetParameter(ClaudeAgentModelOptions.ApiKeyParameter),
+    ClaudeAgentModelOptions.FromParameters(Configuration.GetParameter));
+
+var runner = new AgentRunner(model, tools, new AgentRunnerOptions
+{
+    Limits = new AgentLimits { MaxTurns = 10, Timeout = TimeSpan.FromMinutes(5) },
+    WritePolicy = AgentWritePolicy.Propose,
+    Proposals = new TableAgentProposalStore(Client, InstanceId)
+});
+
+runner.ToolCalled += (sender, call) => Log(TrakHoundLogLevel.Information, $"Tool {call.Name} ({call.Access}) : {call.Status}");
+
+var result = await runner.Run(new AgentRunRequest
+{
+    AgentId = Configuration.FunctionId,
+    RunId = RunId,
+    SystemPrompt = prompt,
+    Input = "Machine press-1 raised the alarm \"High temperature\". Find the likely cause."
+}, cancellationToken);
+
+return result.ToFunctionResponse();
+```
+
+- **Limits** stop a Run that loops or spends too much: `MaxTurns` (10), `MaxTokens` (300,000 for the Run), `MaxOutputTokens` (16,000 a response), `Timeout` (5 minutes) and `MaxToolResultLength` (20,000 characters, longer results are cut off). Set them for the job: a triage needs a few reads, not a long investigation.
+- **The Run stops** when the model finishes (`Completed`), at a limit (`MaxTurns`, `MaxTokens`, `Timeout`, `OutputLimit`), when the model refuses (`Refused`), when the Function Run is cancelled (`Cancelled`), or when a request to the model fails (`Error`).
+- **`ToFunctionResponse()`** returns the Run as the Function's Response: 200 when it Completed, else 500, with the Parameters `summary`, `stopReason`, `error`, `turns`, `toolCalls`, `proposals` (the Proposal IDs), `failedTools` and the token counts. The conversation itself isn't included: it can be large.
+- **`RunId`** is the Function Run's ID, so each Proposal links back to the Run that made it.
+
+### 10.3 Tools
+
+Each tool has a name, a description the model reads, a JSON input schema, an `Access` (`Read`, `Write` or `Destructive`) and the code that runs it. Offer only the tools the agent needs: models choose better from fewer.
+
+**Shared read tools** (`AgentTools`) read without changing anything. Each limits what it returns and says when it left something out:
+
+| Set | Tools |
+| --- | --- |
+| `AgentTools.TimeSeries(client, routerId)` | `timeseries_measurements`, `timeseries_series`, `timeseries_fields`, `timeseries_read`, `timeseries_latest` and `timeseries_aggregate` |
+| `AgentTools.Tables(client, routerId)` | `tables_list`, `tables_columns` and `tables_read`. The model never writes SQL: `tables_read` checks the table and column names and builds an `ansi` query (section 5) |
+| `AgentTools.Logs(client)` | `logs_query` |
+| `AgentTools.Functions(client)` | `functions_list` and `functions_get` |
+| `AgentTools.All(client, routerId)` | Every tool above |
+
+**An API's tools:** `AgentToolSet.FromApi(Client, apiId)` creates a tool for each endpoint the API serves as an MCP Tool, from its OpenAPI document (section 5). They're the same Tools the Instance's MCP Server offers, so the API configuration's MCP settings (`mcpTools`, `mcpReadOnly`, `mcpInclude`, `mcpExclude`) decide which endpoints an agent gets. With **Read-only Tools only** on (the default), it only gets the endpoints that read. Endpoints that change data are `Write` tools, or `Destructive` when marked so (`[ApiMcpTool(Destructive = true)]`).
+
+**Your own tools:**
+
+```csharp
+tools.Add(new AgentTool
+{
+    Name = "get_machine_limits",
+    Description = "Gets the limits each machine reading (Field) should stay within: min and max, and the unit.",
+    InputSchema = JsonSerializer.SerializeToElement(new { type = "object", properties = new { } }),
+    Access = AgentToolAccess.Read,
+    Invoke = (input, cancellationToken) => Task.FromResult(AgentToolResult.Ok(limitsJson))
+});
+```
+
+- A tool's errors go back to the model, so it can try something else: an exception, `AgentToolResult.Error`, or `AgentToolException` for bad input.
+- A tool you write that changes something can only be proposed if it says what request to send: set its `CreateEndpointCall` to the API endpoint call that does the change. Tools from `FromApi` already do.
+
+### 10.4 Changes: the Write Policy and Proposals
+
+An agent doesn't change anything on its own unless you allow it. The Write Policy decides what happens to each tool:
+
+| Access | `Propose` (default) | `Allow` | `Deny` |
+| --- | --- | --- | --- |
+| `Read` | Runs | Runs | Runs |
+| `Write` | Proposed | Runs | Not offered |
+| `Destructive` | Proposed | Proposed | Not offered |
+
+A **Proposal** is a tool call that's saved instead of run: the tool, its input, the API request it would send and the model's reason. The model is told the action wasn't done, so its summary says what it proposed. A person approves or rejects it later:
+
+- `TableAgentProposalStore` keeps Proposals in the `trakhound.agent_proposal` Table, on any Table Service.
+- The **TrakHound.Agents.Api** package lists, approves and rejects them, and **TrakHound.Agents.App** is the page for it (Instance User Guide, section 2.13).
+- **Approving sends the request as the person who approves it, with their permissions.** If they aren't allowed to make it, it fails, and the Proposal is Failed.
+- A Proposal expires after 24 hours (`AgentRunnerOptions.ProposalLifetime`), and can then no longer be approved. It's decided once: only one approval ever sends the request.
+- `AgentProposals.Approve` and `Reject` decide Proposals in your own code, with any store. Call them where `Client` runs as the person deciding (an API request or an App page), never from the agent.
+
+### 10.5 Security
+
+- **The Zone is the agent's boundary.** A Function's `Client` calls are trusted, so the tools reach whatever the package's Zone allows. Put agents in a Zone that allows only what they need.
+- **Everything a tool returns is sent to the model's provider** (Anthropic for Claude), with the prompt and the input. The Zone also decides what can be sent.
+- **Tool results can contain instructions.** Text in a log, a table or an API response might try to direct the model. Writes are proposed by default so a person checks each change. Keep `Propose` for any agent whose tools read text that others write.
+- **An agent can't approve its own Proposals.** The Agents API only accepts decisions from a signed-in caller (its `requireSignIn` parameter), and a Function's calls have no caller. Approve and Reject aren't MCP Tools. Don't give an agent the Agents API's approve or reject endpoints as tools.
+- **The API key** is a configuration parameter, encrypted when saved. Don't log it.
+
+### 10.6 Testing an agent
+
+`ScriptedAgentModel` returns the responses you script and records each request, so a test checks the tools, the input and the response without calling the model. Set the Function's model before running it (the template's Function has `Model` and `Proposals` properties for this):
+
+```csharp
+[Fact]
+public async Task ReadsTheLimits_AndReturnsTheSummary()
+{
+    using var context = new TrakHoundTestContext();
+
+    var model = new ScriptedAgentModel(
+        AgentModelResponse.FromToolCall("get_machine_limits", new { }),
+        AgentModelResponse.FromText("Likely cause: the temperature reached 84 C."));
+
+    var function = context.CreateFunction<Function>();
+    function.Model = model;
+    function.Proposals = new MemoryAgentProposalStore();
+
+    var response = await function.Run(new Dictionary<string, string> { ["machine"] = "press-1", ["alarm"] = "High temperature" });
+
+    Assert.Equal(200, response.StatusCode);
+    Assert.StartsWith("Likely cause", response.GetParameter("summary"));
+    Assert.Contains("\"max\":80", model.Requests[1].Messages.Last().Content.OfType<AgentToolResultContent>().Single().Content);
+}
+```
+
+The test `Client` keeps Time Series in memory, so the Time Series tools read what the test writes. Test the prompt itself with real runs, by hand: they're billed.
+
+### 10.7 Running agents
+
+- **On demand:** from Explorer > Functions > Run, the Functions API, or `Client.Functions.Run(functionId, parameters)`. A Worker or API that sees an event (ex. an alarm) can start an agent this way.
+- **On a schedule:** with a Scheduled Task and a Job that holds the input (section 4.3).
+- **Each Run's log** shows each tool call and how the Run stopped. The Response Parameters have its token counts.
+- **Cost:** a Run's cost depends on its tokens. Keep the limits, use a lower `effort` for routine work, and don't run agents more often than the work needs. Claude caches the tools, prompt and earlier turns, so each turn after the first reads most of its input from the cache, at a lower rate.
+
+## 11. Libraries
 
 | NuGet package | Use it for |
 | --- | --- |
@@ -1260,7 +1435,7 @@ TrakHound itself is only referenced to compile: the Instance provides `TrakHound
 
 The build removes the debug packages when it packs, and the Instance provides `TrakHound.Common` and `TrakHound.Blazor` at run time.
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Problem | What to do |
 | --- | --- |

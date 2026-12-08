@@ -20,6 +20,7 @@ Oct 20, 2026 · Patrick Ritchie
     - 2.10 MCP Server
     - 2.11 Api Catalog and API Explorer
     - 2.12 Welcome page (development Instances)
+    - 2.13 AI agents and Proposals
 3. Configuring the Instance
     - 3.1 Common settings
     - 3.2 Admin accounts
@@ -615,9 +616,28 @@ The System API must be turned on (Settings > Interfaces). With a separate Admin 
 
 The page is meant for development. Remove the package, or its App configuration, before using the Instance in production.
 
-### 2.13 Agent Proposals
+### 2.13 AI agents and Proposals
 
-AI agents that run in packages (built with `TrakHound.Agents`, usually in a Function) don't make changes on their own under their default Write Policy. They save a **Proposal** instead: the action, why, and the request it would send. A person approves or rejects it.
+An AI agent is a package, usually a Function, that gives a model (ex. Claude) a task and tools. The model reads the Instance's data with the tools and finishes with a summary: ex. the likely cause of a machine alarm. Developers build them with the `trakhound.agent` template (Developer Guide, section 10). The Instance doesn't call a model itself: each agent calls its provider with its own API key.
+
+#### Setting up an agent
+
+Install the agent's package and add a Function configuration for it, like any Function. Then set its parameters:
+
+- **`anthropicApiKey`**: the Claude API key. It's encrypted when the configuration is saved. Each Run is billed to the key's account.
+- **`model`** and **`effort`**: which Claude model, and how much it thinks each turn (`low` to `max`). A lower effort is faster and uses fewer tokens.
+- **`apis`**: the Apis whose MCP Tools the agent can use (if the package has this parameter). Each Api's MCP settings decide which endpoints (section 2.10), so with **Read-only Tools only** on, the agent can only read through that Api.
+- **`writePolicy`**: keep `Propose` (below).
+
+The Instance needs to reach `api.anthropic.com`. Everything the agent reads with its tools is sent there, with the prompt and the input.
+
+Put each agent in a **Zone** (section 2.7.1) that allows only what it needs: its tools call through the Instance like any package, so the Zone decides what the model can read and change. Start in Audit mode, run the agent, and grant what shows in Activity.
+
+Run an agent from Explorer > Functions > Run, on a schedule with a Scheduled Task and a Job, or from another package. Each Run's log lists the tools it called and how it stopped, and its Response has the `summary` and the token counts. A Run stops at its limits (turns, tokens and time), so an agent can't loop or spend without bound.
+
+#### Reviewing Proposals
+
+Under the default Write Policy (`Propose`), an agent doesn't make changes on its own. When it calls a tool that changes data, it saves a **Proposal** instead: the action, why, and the request it would send. A person approves or rejects it.
 
 Install the **TrakHound.Agents.App** package and add an App configuration (default route `agents/proposals`). It depends on **TrakHound.Agents.Api** (default route `agents`), which keeps the Proposals in the `trakhound.agent_proposal` Table, so installing the App also installs it. The agents' Functions and the Api must use the same Table Service.
 
@@ -625,6 +645,8 @@ Install the **TrakHound.Agents.App** package and add an App configuration (defau
 - **Approving** sends the Proposal's request as you, with your permissions. If you aren't allowed to make the request, it fails and the Proposal is Failed. Only one approval ever sends the request.
 - **Rejecting** means it's never sent. Add a note to say why.
 - **History** lists the decided Proposals with their responses.
+
+Keep `Propose` for agents whose tools read text that other people or machines write (logs, tables, Api responses): such text could try to direct the model, and a Proposal lets a person check each change first.
 
 Only signed-in users (or API Keys) can decide, so an agent can't approve its own Proposals (the Api's `requireSignIn` parameter, on by default). Approve and Reject aren't MCP Tools: keep the Agents Api's MCP Tools setting at Marked, or add `POST *` to its Excluded MCP Tools if you serve All with Read-only Tools only off (section 2.10). The Agents Api's Zone must allow the Apis the approved requests are sent to.
 
