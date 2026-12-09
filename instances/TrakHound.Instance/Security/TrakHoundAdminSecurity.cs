@@ -148,6 +148,7 @@ namespace TrakHound.Instance.Security
         public const string ServiceConfigurations = ConfigurationPrefix + "service";
         public const string RouterConfigurations = ConfigurationPrefix + "router";
         public const string GroupConfigurations = ConfigurationPrefix + "group";
+        public const string McpServerConfigurations = ConfigurationPrefix + "mcp";
 
         public const string OwnerRoleId = "owner";
         public const string PackagesRoleId = "packages";
@@ -164,7 +165,7 @@ namespace TrakHound.Instance.Security
         /// The Resources of each area of the Admin Interface. An area is shown in the navigation when the Admin can view any of them
         /// </summary>
         public static readonly string[] ExplorerResources = new[] { Instance, Modules, Services, Logs };
-        public static readonly string[] ConfigurationResources = new[] { AppConfigurations, ApiConfigurations, FunctionConfigurations, WorkerConfigurations, ServiceConfigurations, RouterConfigurations, GroupConfigurations, IdentityProviders, SecurityProfiles, Zones, Settings, Variables };
+        public static readonly string[] ConfigurationResources = new[] { AppConfigurations, ApiConfigurations, FunctionConfigurations, WorkerConfigurations, ServiceConfigurations, RouterConfigurations, GroupConfigurations, McpServerConfigurations, IdentityProviders, SecurityProfiles, Zones, Settings, Variables };
         public static readonly string[] SecurityResources = new[] { SecurityProfiles, Users, ApiKeys, IdentityProviders, TrustedPublishers, Audit, Admins };
 
         public static readonly IReadOnlyList<TrakHoundAdminResource> Resources = new[]
@@ -183,6 +184,7 @@ namespace TrakHound.Instance.Security
             new TrakHoundAdminResource(ServiceConfigurations, "Service Configurations", "Service Configurations, and changing them (write)"),
             new TrakHoundAdminResource(RouterConfigurations, "Routing", "Service Routers, and changing them (write)"),
             new TrakHoundAdminResource(GroupConfigurations, "Groups", "Module Groups, and changing them (write)"),
+            new TrakHoundAdminResource(McpServerConfigurations, "MCP Servers", "The MCP Servers that serve the Tools of chosen Apis (/_mcp/{id}), and changing them (write)"),
             new TrakHoundAdminResource(Variables, "Variables", "Configuration Variables, and changing them (write)"),
             new TrakHoundAdminResource(Settings, "Settings", "The Instance Settings, and changing them (write)"),
             new TrakHoundAdminResource(Deployments, "Deployments", "Deployments, Backups and Workspaces, and creating, installing and restoring them (write)"),
@@ -226,7 +228,8 @@ namespace TrakHound.Instance.Security
                     new TrakHoundAdminGrant(Instance, ReadPermission),
                     new TrakHoundAdminGrant(Logs, ReadPermission),
                     new TrakHoundAdminGrant(PackageSources, ReadPermission),
-                    new TrakHoundAdminGrant(GroupConfigurations, ReadPermission)
+                    new TrakHoundAdminGrant(GroupConfigurations, ReadPermission),
+                    new TrakHoundAdminGrant(McpServerConfigurations, ReadPermission)
                 }
             },
             new TrakHoundAdminRole

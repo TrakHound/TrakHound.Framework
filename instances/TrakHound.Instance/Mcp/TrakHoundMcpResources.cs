@@ -14,7 +14,8 @@ namespace TrakHound.Instance.Mcp
 {
     /// <summary>
     /// The MCP Server's Resources : the Instance's llms.txt, and the OpenAPI Document of each Api the caller can use (with only the
-    /// Endpoints they can use). Both are the Api Catalog's content, so they require "read" on system:api-catalog like /_developer
+    /// Endpoints they can use). Both are the Api Catalog's content, so they require "read" on system:api-catalog like /_developer.
+    /// A configured MCP Server (/_mcp/{id}) only has the OpenAPI Documents of its Apis, which its own Resource (mcp:{id}) gives access to
     /// </summary>
     public static class TrakHoundMcpResources
     {
@@ -26,8 +27,13 @@ namespace TrakHound.Instance.Mcp
         public static ValueTask<ListResourcesResult> List(ITrakHoundInstance instance, RequestContext<ListResourcesRequestParams> context)
         {
             var resources = new List<Resource>();
+            var scope = TrakHoundMcpRequestScope.Get(instance, context.Services);
 
-            if (CanReadCatalog())
+            if (scope.IsServer)
+            {
+                foreach (var api in GetServerApis(instance, scope)) resources.Add(CreateOpenApiResource(api));
+            }
+            else if (CanReadCatalog())
             {
                 resources.Add(new Resource
                 {
@@ -38,18 +44,7 @@ namespace TrakHound.Instance.Mcp
                     MimeType = "text/markdown"
                 });
 
-                foreach (var api in GetApis(instance))
-                {
-                    var name = !string.IsNullOrWhiteSpace(api.Name) ? api.Name.Trim() : api.Route;
-                    resources.Add(new Resource
-                    {
-                        Uri = GetOpenApiUri(api.Id),
-                        Name = $"{name} OpenAPI",
-                        Title = $"{name} OpenAPI Document",
-                        Description = $"The OpenAPI Document of the Api at {api.Route} (only the Endpoints you can call){(string.IsNullOrWhiteSpace(api.Description) ? "" : $": {api.Description.Trim()}")}",
-                        MimeType = "application/json"
-                    });
-                }
+                foreach (var api in GetApis(instance)) resources.Add(CreateOpenApiResource(api));
             }
 
             return ValueTask.FromResult(new ListResourcesResult { Resources = resources });
@@ -58,12 +53,13 @@ namespace TrakHound.Instance.Mcp
         public static ValueTask<ReadResourceResult> Read(ITrakHoundInstance instance, RequestContext<ReadResourceRequestParams> context)
         {
             var uri = context.Params?.Uri;
-            if (string.IsNullOrEmpty(uri) || !CanReadCatalog()) throw new McpException($"Resource not found : {uri}");
+            var scope = TrakHoundMcpRequestScope.Get(instance, context.Services);
+            if (string.IsNullOrEmpty(uri) || (!scope.IsServer && !CanReadCatalog())) throw new McpException($"Resource not found : {uri}");
 
             var httpContext = context.Services?.GetService<IHttpContextAccessor>()?.HttpContext;
             var baseUrl = httpContext != null ? TrakHoundIdentityHttp.GetBaseUrl(httpContext, instance.Configuration?.BasePath) : "";
 
-            if (uri == LlmsTextUri)
+            if (uri == LlmsTextUri && !scope.IsServer)
             {
                 var text = TrakHoundLlmsText.Create(instance, GetApis(instance), baseUrl, TrakHoundApiKeyIdentityProvider.ApiKeyHeader);
                 return Result(uri, "text/markdown", text);
@@ -72,6 +68,8 @@ namespace TrakHound.Instance.Mcp
             if (uri.StartsWith(ApiUriPrefix, StringComparison.Ordinal) && uri.EndsWith(OpenApiUriSuffix, StringComparison.Ordinal))
             {
                 var apiId = Uri.UnescapeDataString(uri[ApiUriPrefix.Length..^OpenApiUriSuffix.Length]);
+                if (scope.IsServer && !scope.ServesApi(apiId, GetPackageId(instance, apiId))) throw new McpException($"Resource not found : {uri}");
+
                 var apiProvider = instance.ApiProvider as TrakHoundApiProvider;
                 var api = apiProvider?.GetCatalogApi(apiId, instance.SecurityManager, TrakHoundSecurityContext.Current?.Identity); // Only this Api (not the whole Catalog)
                 if (api != null)
@@ -87,6 +85,30 @@ namespace TrakHound.Instance.Mcp
 
 
         private static string GetOpenApiUri(string apiId) => $"{ApiUriPrefix}{Uri.EscapeDataString(apiId)}{OpenApiUriSuffix}";
+
+        private static Resource CreateOpenApiResource(TrakHoundApiCatalogApi api)
+        {
+            var name = !string.IsNullOrWhiteSpace(api.Name) ? api.Name.Trim() : api.Route;
+            return new Resource
+            {
+                Uri = GetOpenApiUri(api.Id),
+                Name = $"{name} OpenAPI",
+                Title = $"{name} OpenAPI Document",
+                Description = $"The OpenAPI Document of the Api at {api.Route} (only the Endpoints you can call){(string.IsNullOrWhiteSpace(api.Description) ? "" : $": {api.Description.Trim()}")}",
+                MimeType = "application/json"
+            };
+        }
+
+        // The Apis of a configured MCP Server (as the Api Catalog describes them to the caller)
+        private static IEnumerable<TrakHoundApiCatalogApi> GetServerApis(ITrakHoundInstance instance, TrakHoundMcpRequestScope scope)
+        {
+            return GetApis(instance).Where(o => scope.ServesApi(o.Id, GetPackageId(instance, o.Id)));
+        }
+
+        private static string GetPackageId(ITrakHoundInstance instance, string apiId)
+        {
+            return instance.ConfigurationProfile?.Get<TrakHoundApiConfiguration>(TrakHoundApiConfiguration.ConfigurationCategory, apiId)?.PackageId;
+        }
 
         // The Api Catalog's resource (the same as /_developer and /llms.txt)
         private static bool CanReadCatalog()

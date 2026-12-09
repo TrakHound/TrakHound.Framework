@@ -144,6 +144,7 @@ namespace TrakHound.Instance.Pages.Security
             report.AddApis();
             report.AddApps();
             report.AddSystemApi(endpointDataSource);
+            report.AddMcpServers();
             report.AddServices();
             report.AddAdmin();
             report.AddInstancePages();
@@ -267,6 +268,31 @@ namespace TrakHound.Instance.Pages.Security
                 {
                     Evaluate(item, TrakHoundSystemSecurity.GetPermission(write), true);
                 }
+
+                _endpoints.Add(item);
+            }
+        }
+
+        /// <summary>
+        /// The configured MCP Servers (/_mcp/{id}). Each is its own Resource (mcp:{id}), protected like the System API (they aren't Controllers,
+        /// so AddSystemApi doesn't list them)
+        /// </summary>
+        private void AddMcpServers()
+        {
+            foreach (var server in _instance.McpServers?.GetServers() ?? Enumerable.Empty<TrakHound.Mcp.TrakHoundMcpServerConfiguration>())
+            {
+                var item = new PublicEndpoint
+                {
+                    Area = PublicEndpointAreas.SystemApi,
+                    Route = $"{TrakHoundInstanceRoutes.McpPrefix}/{server.Id}",
+                    Methods = "POST",
+                    Title = $"MCP Server · {(!string.IsNullOrEmpty(server.Name) ? server.Name : server.Id)}",
+                    Description = "Its Tools are also authorized like Requests to their Api Endpoints",
+                    ResourceId = TrakHound.Mcp.TrakHoundMcpServerConfiguration.GetResourceId(server.Id)
+                };
+
+                if (!server.Enabled) SetNotServed(item, "The MCP Server is disabled (Config > MCP Servers)");
+                else Evaluate(item, TrakHoundSystemSecurity.ReadPermission, true);
 
                 _endpoints.Add(item);
             }

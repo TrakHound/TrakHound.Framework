@@ -5,6 +5,7 @@ using TrakHound.Api;
 using TrakHound.Apps;
 using TrakHound.Instance.Security;
 using TrakHound.Instances;
+using TrakHound.Mcp;
 using TrakHound.Services;
 
 namespace TrakHound.Instance.Pages.Security
@@ -30,6 +31,7 @@ namespace TrakHound.Instance.Pages.Security
         App,
         Service,
         System,
+        Mcp,
         Custom
     }
 
@@ -65,6 +67,7 @@ namespace TrakHound.Instance.Pages.Security
         private readonly List<TrakHoundApiInformation> _apis;
         private readonly List<TrakHoundAppInformation> _apps;
         private readonly List<TrakHoundServiceConfiguration> _services;
+        private readonly List<TrakHoundMcpServerConfiguration> _mcpServers;
 
 
         public IReadOnlyList<TrakHoundApiInformation> Apis => _apis;
@@ -79,6 +82,7 @@ namespace TrakHound.Instance.Pages.Security
             _apis = instance.ApiProvider?.GetRouteInformation()?.OrderBy(o => o.Route).ToList() ?? new List<TrakHoundApiInformation>();
             _apps = instance.AppProvider?.GetInformation()?.OrderBy(o => o.Route).ToList() ?? new List<TrakHoundAppInformation>();
             _services = instance.ConfigurationProfile.Get<TrakHoundServiceConfiguration>(TrakHoundServiceConfiguration.ConfigurationCategory)?.OrderBy(o => GetServiceName(o)).ToList() ?? new List<TrakHoundServiceConfiguration>();
+            _mcpServers = instance.McpServers?.GetServers()?.ToList() ?? new List<TrakHoundMcpServerConfiguration>();
         }
 
 
@@ -120,6 +124,12 @@ namespace TrakHound.Instance.Pages.Security
                     if (systemResource != null) return Create(SecurityResourceScope.System, $"System API · {systemResource.Title}", systemResource.Routes);
                     break;
 
+                case TrakHoundMcpServerConfiguration.ResourcePrefix:
+                    if (parts.Length < 2 || parts[1] == "*") return Create(SecurityResourceScope.Mcp, "All MCP Servers", "Every configured MCP Server (/_mcp/{id})");
+                    if (parts.Length > 2) break;
+                    var mcpServer = _mcpServers.FirstOrDefault(o => o.Id == parts[1]);
+                    return Create(SecurityResourceScope.Mcp, $"MCP Server · {(!string.IsNullOrEmpty(mcpServer?.Name) ? mcpServer.Name : parts[1])}", mcpServer != null ? $"/_mcp/{mcpServer.Id}" : "MCP Server (not configured)");
+
                 case TrakHoundSystemSecurity.LegacyApiInformation:
                     return Describe(TrakHoundSystemSecurity.ApiInformation);
             }
@@ -136,6 +146,7 @@ namespace TrakHound.Instance.Pages.Security
                 case SecurityResourceScope.App: return _apps.Select(o => new SecurityResourceOption { Value = o.Id, Text = $"{o.Name ?? o.PackageId}  ({o.Route})" });
                 case SecurityResourceScope.Service: return _services.Select(o => new SecurityResourceOption { Value = o.Id, Text = GetServiceName(o) });
                 case SecurityResourceScope.System: return TrakHoundSystemSecurity.Resources.Select(o => new SecurityResourceOption { Value = o.Id.Substring(TrakHoundSystemSecurity.ResourcePrefix.Length + 1), Text = $"{o.Title}  ({o.Routes})" });
+                case SecurityResourceScope.Mcp: return _mcpServers.Select(o => new SecurityResourceOption { Value = o.Id, Text = $"{(!string.IsNullOrEmpty(o.Name) ? o.Name : o.Id)}  (/_mcp/{o.Id})" });
             }
 
             return Enumerable.Empty<SecurityResourceOption>();
@@ -214,6 +225,7 @@ namespace TrakHound.Instance.Pages.Security
                 case SecurityResourceScope.App: return "fa-solid fa-sharp fa-browsers";
                 case SecurityResourceScope.Service: return "fa-solid fa-sharp fa-right-left-large";
                 case SecurityResourceScope.System: return "fa-solid fa-sharp fa-gear";
+                case SecurityResourceScope.Mcp: return "fa-solid fa-sharp fa-plug-circle-bolt";
                 default: return "fa-solid fa-sharp fa-asterisk";
             }
         }

@@ -209,6 +209,15 @@ namespace TrakHound.Instance.Security
         /// </summary>
         private (string ResourceId, string Permission) GetResourceId(ITrakHoundInstance instance, HttpContext httpContext)
         {
+            // A configured MCP Server (/_mcp/{id}) is its own Resource (mcp:{id}). Connecting requires "read" (Tools that change something are
+            // authorized when they are called). One that doesn't exist has no registered Resource, so it gets a 404
+            var mcpServerId = TrakHoundInstanceRoutes.GetMcpServerId(httpContext.Request.Path);
+            if (mcpServerId != null)
+            {
+                var serverId = instance.McpServers?.GetServer(mcpServerId)?.Id ?? mcpServerId;
+                return (TrakHound.Mcp.TrakHoundMcpServerConfiguration.GetResourceId(serverId), TrakHoundSystemSecurity.ReadPermission);
+            }
+
             var systemResource = GetSystemResource(httpContext);
             if (systemResource.ResourceId != null) return systemResource;
 

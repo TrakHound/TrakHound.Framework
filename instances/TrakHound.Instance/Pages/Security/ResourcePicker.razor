@@ -15,6 +15,7 @@
             <option value="@SecurityResourceScope.App">App</option>
             <option value="@SecurityResourceScope.Service">Service</option>
             <option value="@SecurityResourceScope.System">System API</option>
+            <option value="@SecurityResourceScope.Mcp">MCP Server</option>
             <option value="@SecurityResourceScope.Custom">@(RequireSpecific ? "Resource ID" : "Custom Pattern")</option>
         </select>
     </div>
@@ -25,6 +26,7 @@
         case SecurityResourceScope.App:
         case SecurityResourceScope.Service:
         case SecurityResourceScope.System:
+        case SecurityResourceScope.Mcp:
             var targets = Resources.GetTargets(scope).ToList();
             <div class="form-field">
                 <label for="@($"{Id}-target")">@GetScopeTitle(scope)</label>
@@ -51,6 +53,10 @@
             @if (scope == SecurityResourceScope.System && !string.IsNullOrEmpty(target))
             {
                 <span class="hint">Reading requires the <strong>read</strong> Permission, and changes (ex. starting a Worker) require <strong>write</strong></span>
+            }
+            else if (scope == SecurityResourceScope.Mcp && !string.IsNullOrEmpty(target))
+            {
+                <span class="hint">Connecting and the read-only Tools require the <strong>read</strong> Permission, and the Tools that change data require <strong>write</strong>. Each Tool is also authorized like a Request to its Api Endpoint</span>
             }
             else if (!string.IsNullOrEmpty(target) && target != SecurityResources.AllOption)
             {
@@ -187,6 +193,12 @@
                 if (parts.Length > 2) SetCustom(value);
                 break;
 
+            case TrakHound.Mcp.TrakHoundMcpServerConfiguration.ResourcePrefix:
+                scope = SecurityResourceScope.Mcp;
+                target = parts.Length > 1 ? parts[1] : SecurityResources.AllOption;
+                if (parts.Length > 2) SetCustom(value);
+                break;
+
             case TrakHoundServiceSecurity.ResourcePrefix:
                 scope = SecurityResourceScope.Service;
                 target = parts.Length > 1 ? parts[1] : SecurityResources.AllOption;
@@ -268,12 +280,13 @@
             case SecurityResourceScope.Api: prefix = "api"; break;
             case SecurityResourceScope.App: prefix = "app"; break;
             case SecurityResourceScope.System: prefix = TrakHoundSystemSecurity.ResourcePrefix; break;
+            case SecurityResourceScope.Mcp: prefix = TrakHound.Mcp.TrakHoundMcpServerConfiguration.ResourcePrefix; break;
             default: prefix = TrakHoundServiceSecurity.ResourcePrefix; break;
         }
 
         if (string.IsNullOrEmpty(target)) return null;
         if (target == all) return $"{prefix}:*";
-        if (scope == SecurityResourceScope.System) return $"{prefix}:{target}";
+        if (scope == SecurityResourceScope.System || scope == SecurityResourceScope.Mcp) return $"{prefix}:{target}";
         if (string.IsNullOrEmpty(item)) return RequireSpecific ? null : $"{prefix}:{target}:*";
         if (item == all) return $"{prefix}:{target}:*";
 
@@ -294,6 +307,7 @@
             case SecurityResourceScope.App: return "App";
             case SecurityResourceScope.Service: return "Service";
             case SecurityResourceScope.System: return "System API Area";
+            case SecurityResourceScope.Mcp: return "MCP Server";
             default: return scope.ToString();
         }
     }

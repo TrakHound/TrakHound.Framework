@@ -626,7 +626,7 @@ namespace TrakHound.Api
                 // Built when asked (reflection and Schema generation), outside the lock
                 Func<System.Text.Json.Nodes.JsonObject> createDocument = () => TrakHoundApiOpenApi.Create(configuration, package, controllerTypes, CreateMcpOptions(configuration));
 
-                return new TrakHoundApiMcpSource(configuration.Id, GetCatalogRoute(configuration.Route), key, createDocument);
+                return new TrakHoundApiMcpSource(configuration.Id, configuration.PackageId, GetCatalogRoute(configuration.Route), key, createDocument);
             }).ToList();
         }
 

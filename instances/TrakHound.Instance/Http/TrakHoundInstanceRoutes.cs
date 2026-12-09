@@ -81,6 +81,11 @@ namespace TrakHound.Instance.Http
         public const string McpPrefix = "/_mcp";
 
         /// <summary>
+        /// The Route Parameter of a configured MCP Server (/_mcp/{mcpServerId}, see TrakHoundMcpServerConfiguration)
+        /// </summary>
+        public const string McpServerRouteParameter = "mcpServerId";
+
+        /// <summary>
         /// Describes the Apis to developers building their own applications (the Api Catalog and OpenAPI Documents). Unlike the System API,
         /// it is served on the HTTP Port (with the Apis) and only includes the Endpoints the caller can use
         /// </summary>
@@ -117,6 +122,20 @@ namespace TrakHound.Instance.Http
         public static bool IsSystemApiRoute(PathString path) => StartsWithAny(path, SystemApiPrefixes);
 
         public static bool IsMcpRoute(PathString path) => path.StartsWithSegments(McpPrefix, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// The ID of the configured MCP Server a path is for (/_mcp/{id}), or null when it isn't one (ex. /_mcp, or /_mcp/metrics, whose IDs are reserved)
+        /// </summary>
+        public static string GetMcpServerId(PathString path)
+        {
+            if (!path.StartsWithSegments(McpPrefix, StringComparison.OrdinalIgnoreCase, out var remaining) || !remaining.HasValue) return null;
+
+            var id = remaining.Value.Trim('/');
+            if (string.IsNullOrEmpty(id) || id.Contains('/')) return null;
+            if (TrakHound.Mcp.TrakHoundMcpServerConfiguration.IsReservedId(id)) return null;
+
+            return Uri.UnescapeDataString(id);
+        }
 
         public static bool IsBlazorRoute(PathString path) => StartsWith(path, BlazorPrefix);
 

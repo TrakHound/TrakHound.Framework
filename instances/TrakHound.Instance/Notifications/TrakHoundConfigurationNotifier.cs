@@ -79,6 +79,7 @@ namespace TrakHound.Instance.Notifications
             if (configurationCategory == TrakHoundServiceRouterConfiguration.ConfigurationCategory) return "Service Router";
             if (configurationCategory == TrakHound.Zones.TrakHoundZoneConfiguration.ConfigurationCategory) return "Zone";
             if (configurationCategory == TrakHound.Groups.TrakHoundGroupConfiguration.ConfigurationCategory) return "Group";
+            if (configurationCategory == TrakHound.Mcp.TrakHoundMcpServerConfiguration.ConfigurationCategory) return "MCP Server";
             return ConfigurationCategories.Get(configurationCategory)?.SingularTitle ?? configurationCategory;
         }
 
@@ -92,6 +93,9 @@ namespace TrakHound.Instance.Notifications
 
             // Groups have their own pages in Configuration
             if (configurationCategory == TrakHound.Groups.TrakHoundGroupConfiguration.ConfigurationCategory) return !string.IsNullOrEmpty(configurationId) ? GroupModules.GetLink(configurationId) : "_admin/configuration/groups";
+
+            // MCP Servers have their own pages in Configuration
+            if (configurationCategory == TrakHound.Mcp.TrakHoundMcpServerConfiguration.ConfigurationCategory) return !string.IsNullOrEmpty(configurationId) ? McpServerPages.GetLink(configurationId) : McpServerPages.ListLink;
             return ConfigurationCategories.GetLink(configurationCategory, configurationId);
         }
 

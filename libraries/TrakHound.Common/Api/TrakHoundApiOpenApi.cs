@@ -55,7 +55,7 @@ namespace TrakHound.Api
         /// <summary>
         /// The Method that Stream Endpoints are matched by in MCP Include / Exclude patterns (ex. "STREAM *")
         /// </summary>
-        public const string McpStreamMethod = "STREAM";
+        public const string McpStreamMethod = TrakHoundApiMcpPatterns.StreamMethod;
 
 
         /// <summary>
@@ -469,58 +469,11 @@ namespace TrakHound.Api
             }
 
             /// <summary>
-            /// Whether an Endpoint matches a pattern : an optional Method list followed by a space (ex. "GET ", "GET,HEAD ", or "STREAM " for
-            /// Stream Endpoints), then a Route pattern ('*' matches anything, compared without leading or trailing '/'). Without a Method list,
-            /// any Method matches
+            /// Whether an Endpoint matches an MCP Include / Exclude pattern (see TrakHoundApiMcpPatterns)
             /// </summary>
             private static bool IsEndpointMatch(TrakHoundApiEndpointRouteAttribute routeAttribute, string route, string pattern)
             {
-                if (string.IsNullOrWhiteSpace(pattern)) return false;
-
-                var routePattern = pattern.Trim();
-
-                var separatorIndex = routePattern.IndexOfAny(new[] { ' ', '\t' });
-                if (separatorIndex > 0)
-                {
-                    var methods = routePattern[..separatorIndex].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                    if (methods.Length > 0 && methods.All(IsMethodName))
-                    {
-                        var endpointMethod = GetMcpMethodName(routeAttribute);
-                        if (!methods.Any(o => string.Equals(o, endpointMethod, StringComparison.OrdinalIgnoreCase))) return false;
-
-                        routePattern = routePattern[(separatorIndex + 1)..].Trim();
-                    }
-                }
-
-                return IsRouteMatch(route, routePattern);
-            }
-
-            /// <summary>
-            /// The Method an Endpoint is matched by in MCP patterns (ex. "GET", or "STREAM" for a Stream Endpoint)
-            /// </summary>
-            private static string GetMcpMethodName(TrakHoundApiEndpointRouteAttribute routeAttribute)
-            {
-                if (routeAttribute.Type == TrakHoundApiEndpointType.Stream || routeAttribute.Method == null) return McpStreamMethod;
-                return routeAttribute.Method.Value.ToString();
-            }
-
-            private static bool IsMethodName(string value)
-            {
-                return string.Equals(value, McpStreamMethod, StringComparison.OrdinalIgnoreCase) ||
-                    Enum.TryParse<TrakHoundApiMethod>(value, true, out var method) && Enum.IsDefined(method) && !int.TryParse(value, out _);
-            }
-
-            /// <summary>
-            /// Whether an Endpoint Route (ex. /orders/{id}) matches a Route pattern ('*' matches anything, compared without leading or trailing '/')
-            /// </summary>
-            private static bool IsRouteMatch(string route, string pattern)
-            {
-                if (string.IsNullOrWhiteSpace(pattern)) return false;
-
-                var normalizedRoute = (route ?? "").Trim().Trim('/');
-                var normalizedPattern = pattern.Trim().Trim('/');
-                var regex = "^" + Regex.Escape(normalizedPattern).Replace("\\*", ".*") + "$";
-                return Regex.IsMatch(normalizedRoute, regex, RegexOptions.IgnoreCase);
+                return TrakHoundApiMcpPatterns.IsMatch(TrakHoundApiMcpPatterns.GetMethodName(routeAttribute.Type, routeAttribute.Method), route, pattern);
             }
 
             private JsonObject GetResponses(MethodInfo method)

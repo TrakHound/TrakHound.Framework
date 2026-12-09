@@ -170,6 +170,22 @@ namespace TrakHound.Instance.Http
             var path = context.Request.Path;
             if (TrakHoundInstanceRoutes.IsSystemApiRoute(path))
             {
+                // A configured MCP Server (/_mcp/{id}) only calls Apis, so it is served while it's enabled, whatever the System API and MCP Server settings
+                var mcpServerId = TrakHoundInstanceRoutes.GetMcpServerId(path);
+                if (mcpServerId != null)
+                {
+                    var server = _instance.McpServers?.GetServer(mcpServerId);
+                    if (server == null || !server.Enabled)
+                    {
+                        context.Response.StatusCode = StatusCodes.Status404NotFound;
+                        await context.Response.CompleteAsync();
+                        return;
+                    }
+
+                    await _next(context);
+                    return;
+                }
+
                 var configuration = _instance.Configuration;
                 if (!configuration.SystemApiEnabled || (TrakHoundInstanceRoutes.IsMcpRoute(path) && !configuration.McpEnabled))
                 {

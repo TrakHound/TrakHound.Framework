@@ -19,6 +19,7 @@ namespace TrakHound.Instance.Http.Tests
         [InlineData("/_services/keyvalues", true)]
         [InlineData("/_services/time-series/read", true)]
         [InlineData("/_mcp", true)]
+        [InlineData("/_mcp/mtconnect", true)]
         [InlineData("/_logsx", false)]
         [InlineData("/_apiexplorer", false)]
         [InlineData("/orders/_logs", false)]
@@ -26,6 +27,21 @@ namespace TrakHound.Instance.Http.Tests
         public void IsSystemApiRoute(string path, bool expected)
         {
             Assert.Equal(expected, TrakHoundInstanceRoutes.IsSystemApiRoute(new PathString(path)));
+        }
+
+        [Theory]
+        [InlineData("/_mcp/mtconnect", "mtconnect")]
+        [InlineData("/_MCP/mtconnect/", "mtconnect")]
+        [InlineData("/_mcp/line%201", "line 1")]
+        [InlineData("/_mcp", null)] // The Instance's own MCP Server
+        [InlineData("/_mcp/", null)]
+        [InlineData("/_mcp/metrics", null)] // The MCP Metrics (a reserved ID)
+        [InlineData("/_mcp/mtconnect/extra", null)]
+        [InlineData("/_mcpx/mtconnect", null)]
+        [InlineData("/orders/_mcp/mtconnect", null)]
+        public void GetMcpServerId(string path, string expected)
+        {
+            Assert.Equal(expected, TrakHoundInstanceRoutes.GetMcpServerId(new PathString(path)));
         }
 
         [Theory]

@@ -277,6 +277,8 @@ To change **Include Prereleases** for several configurations at once, click **Pr
 
 **Groups** (`/_admin/configuration/groups`) organize Apis, Apps, Functions and Workers, ex. the Api, App, Functions and Workers of one line. Click **Add Group** and give it an ID (Modules and Zones refer to it by ID), then on its page set a Name, Description and **Router**. The Group's Router is used by its Modules that don't name their own; a Zone with a Router still overrides both. Add Modules from the Group's page (**Add Module**) or pick the Group on a Module's configuration page. The Group's page also lists the Zones that refer to it. Removing a Group takes its Modules out of it. Groups are stored in the `group` configuration category.
 
+**MCP Servers** (`/_admin/configuration/mcp`) serve the MCP Tools of chosen Apis to AI clients, each at its own address (`/_mcp/<id>`). See section 2.10.
+
 **Routers** (`/_admin/configuration/routing`) is a diagram editor for Routers. A Router sends each Request to the Targets (Services, or other Routers) of the Routes whose Pattern matches the kind of Service (`Blobs`, `KeyValues`, `Messages`, `MessageQueues`, `Tables` or `TimeSeries`, or `*` for all of them). Requests that don't name a Router use the one named `default`.
 
 A Route's Targets are tried in order. The Request goes on to the next Target only when a Target's result is one it **Falls Back On**: by default `NotFound`, `NotAvailable`, `Timeout` and `InternalError`. Requests that were wrong or not allowed (ex. Bad Request or Forbidden) aren't sent on. A Target can also fall back on `Empty` (no results), in which case the empty result is returned if no later Target has any. A Target that doesn't handle the Request is always skipped. For example, a `KeyValues` Route with a cache Service followed by a database Service reads from the database when the cache doesn't have the key.
@@ -458,7 +460,7 @@ These roles are built in. An Owner can add more (see **Admin Roles** below).
 | Role | What it can do |
 | --- | --- |
 | Owner | Everything, including the Admin Accounts and Admin Roles |
-| Packages | Install, update and uninstall packages. Configure Apps, APIs, Functions and Workers, and use them in the Explorer (run Functions, start and stop Workers, Volume files). View the Instance, logs, package sources and Groups. Nothing else: no Services or their data, Routers, Settings, Variables, Deploy, Security or Licenses |
+| Packages | Install, update and uninstall packages. Configure Apps, APIs, Functions and Workers, and use them in the Explorer (run Functions, start and stop Workers, Volume files). View the Instance, logs, package sources, Groups and MCP Servers. Nothing else: no Services or their data, Routers, Settings, Variables, Deploy, Security or Licenses |
 | Security Operator | Add and change Users and API Keys. View Security Profiles, Identity Providers and the Audit Log, but not change them |
 | Viewer | View everything except the Admin Accounts. Can't change anything |
 
@@ -577,6 +579,25 @@ Each Tool also needs the Permission for what it uses, for example `system:functi
 - Prompts: starting points that tell the client which Tools to use: `instance_overview`, `diagnose_function`, `explore_api` and `query_tables`.
 
 **llms.txt:** the Instance serves `/llms.txt` (https://llmstxt.org), a Markdown index for AI agents: what the Instance is, how to connect (the MCP Server and API keys), and each Api with its endpoints, descriptions and OpenAPI document link. It's generated for each caller from the Api Catalog, so it's served and protected like `/_developer/catalog` (`system:api-catalog`, on the HTTP port, when Apis are served over HTTP).
+
+**MCP Servers for chosen Apis:** `/_mcp` gives a client every Tool the caller can use. To give a client only the Tools of one application (ex. the Apis of MTConnectServer), add an MCP Server in Config > **MCP Servers**. Each one has an ID and is served at `/_mcp/<id>`:
+
+```
+claude mcp add --transport http mtconnect http://localhost:8472/_mcp/mtconnect --header "X-API-Key: thk_..."
+```
+
+On its page, choose its **Apis**: a Package (every Api that runs it, including ones added later) or one Api. Each Api's own MCP Tools settings (above) decide which of its endpoints are Tools; an MCP Server can only leave some out, with Included and Excluded patterns for each Api (the same patterns, relative to the Api's route). **Read-only Tools only** is on by default, so it only serves the Tools that don't change anything even when an Api allows more. **Instructions** are sent to clients when they connect (the Description is sent when they're empty). The page lists the Tools it serves, and the address and command to connect.
+
+An MCP Server only serves Api Tools: none of the Instance's own Tools (Functions, Logs, Tables and so on) and no prompts. Its resources are the OpenAPI documents of its Apis. It's served while it's **Enabled**, even when the System API or the Instance's MCP Server (`/_mcp`) is off. MCP Servers are stored in the `mcp` configuration category, and deployments carry them.
+
+Each MCP Server is a Security Resource, `mcp:<id>` (choose **MCP Server** as the Resource Type in a Security Profile, or `mcp:*` for all of them). It's protected like the System API: without a Profile that covers it, it can only be used from the same machine.
+
+| Resource | Permission | Allows |
+| --- | --- | --- |
+| `mcp:<id>` | read | Connecting, and the Tools that only read |
+| `mcp:<id>` | write | Also the Tools that change data (when **Read-only Tools only** is off) |
+
+Each Tool is also authorized like an HTTP request to its endpoint (its `api:...` resource), so an endpoint that no Profile covers is public there, as it is over HTTP. A package can add MCP Servers when it's installed (Developer Guide, section 8). An MCP Server that already has the ID is kept as it is.
 
 Diagnostics > Metrics > **MCP** shows Tool calls, errors, denied calls, durations and the clients that connected.
 

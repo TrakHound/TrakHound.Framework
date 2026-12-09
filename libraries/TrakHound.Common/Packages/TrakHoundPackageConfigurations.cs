@@ -2,10 +2,14 @@
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
 using TrakHound.Api;
 using TrakHound.Apps;
 using TrakHound.Configurations;
 using TrakHound.Functions;
+using TrakHound.Mcp;
 using TrakHound.Workers;
 
 namespace TrakHound.Packages
@@ -19,6 +23,14 @@ namespace TrakHound.Packages
         public const string DefaultNameMetadataKey = ".defaultName";
         public const string DefaultRouteMetadataKey = ".defaultRoute";
         public const string DefaultVolumeIdMetadataKey = ".defaultVolumeId";
+
+        /// <summary>
+        /// The MCP Servers a Package adds when it is installed : a JSON array of MCP Server Configurations (id, name, description, instructions,
+        /// readOnly and apis, where each Api is chosen by its packageId)
+        /// </summary>
+        public const string McpServersMetadataKey = ".mcpServers";
+
+        private static readonly JsonSerializerOptions _mcpServersJsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
 
         /// <summary>
@@ -75,6 +87,46 @@ namespace TrakHound.Packages
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// The MCP Servers the Package adds when it is installed (its ".mcpServers" Metadata). Servers without a valid ID are skipped, and an
+        /// error describes Metadata that can't be read
+        /// </summary>
+        public static List<TrakHoundMcpServerConfiguration> CreateMcpServers(TrakHoundPackage package, out string error)
+        {
+            error = null;
+            var servers = new List<TrakHoundMcpServerConfiguration>();
+
+            var json = package?.GetMetadata(McpServersMetadataKey);
+            if (string.IsNullOrWhiteSpace(json)) return servers;
+
+            List<TrakHoundMcpServerConfiguration> items;
+            try
+            {
+                items = JsonSerializer.Deserialize<List<TrakHoundMcpServerConfiguration>>(json, _mcpServersJsonOptions);
+            }
+            catch (Exception ex)
+            {
+                error = $"{McpServersMetadataKey} of {package.Id} can't be read : {ex.Message}";
+                return servers;
+            }
+
+            foreach (var item in items ?? new List<TrakHoundMcpServerConfiguration>())
+            {
+                var id = item?.Id?.Trim();
+                if (string.IsNullOrEmpty(id) || TrakHoundMcpServerConfiguration.IsReservedId(id))
+                {
+                    error = $"{McpServersMetadataKey} of {package.Id} has an MCP Server without a valid ID ({id ?? "none"})";
+                    continue;
+                }
+
+                item.Id = id;
+                item.Apis = item.Apis?.Where(o => o != null && (!string.IsNullOrWhiteSpace(o.PackageId) || !string.IsNullOrWhiteSpace(o.ConfigurationId))).ToList();
+                servers.Add(item);
+            }
+
+            return servers;
         }
 
         /// <summary>

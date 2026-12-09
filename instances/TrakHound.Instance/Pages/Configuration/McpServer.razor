@@ -1,0 +1,411 @@
+@page "/_admin/configuration/mcp/{McpServerId}"
+@page "/_admin/workspaces/{WorkspaceId}/configuration/mcp/{McpServerId}"
+@attribute [TrakHound.Instance.Security.AdminResource(TrakHound.Instance.Security.TrakHoundAdminSecurity.McpServerConfigurations)]
+@layout ConfigurationLayout
+@implements IDisposable
+@inject ConfigurationsService configurationsService
+@inject NavigationManager navigationManager
+@inject IServiceProvider serviceProvider
+@using TrakHound.Api
+@using TrakHound.Configurations
+@using TrakHound.Instance.Mcp
+@using TrakHound.Instance.Pages.Settings
+@using TrakHound.Mcp
+
+<NavigationLock OnBeforeInternalNavigation="BeforeNavigation" ConfirmExternalNavigation="@IsDirty" />
+
+@if (server == null)
+{
+    <div class="edit-page">
+        <div class="empty-state">
+            <span class="empty-icon fa-regular fa-sharp fa-circle-question"></span>
+            <span class="empty-title">MCP Server '@McpServerId' was not found</span>
+            <span class="empty-description">It may have been removed.</span>
+            <a class="btn btn-light" href="@configurationsService.GetLink(McpServerPages.ListLink)">Back to MCP Servers</a>
+        </div>
+    </div>
+}
+else
+{
+    <TrakHoundPageTitle Text="@($"MCP Server {McpServerPages.GetName(server)}")" />
+    <AreaBreadcrumbs Items="@([new("MCP Servers", configurationsService.GetLink(McpServerPages.ListLink)), new(McpServerPages.GetName(server))])" />
+
+    <div class="edit-page">
+
+        <div class="edit-header">
+            <div class="edit-title">
+                <span class="title">Edit MCP Server</span>
+            </div>
+            <div class="edit-actions">
+                @if (IsDirty)
+                {
+                    <span class="save-status"><span class="status-dot"></span>Unsaved changes</span>
+                }
+                <button class="btn btn-light" disabled="@(!IsDirty)" @onclick="Discard"><span class="icon fa-solid fa-sharp fa-xmark"></span>Discard</button>
+                <button class="admin-write btn btn-primary" disabled="@(!IsDirty)" @onclick="Save"><span class="icon fa-solid fa-sharp fa-floppy-disk"></span>Save</button>
+            </div>
+        </div>
+
+        <div class="edit-content">
+            <div class="form-content">
+
+                <SettingsSection Title="General" Icon="fa-solid fa-sharp fa-sliders">
+                    <SettingsField Label="ID" Description="AI clients connect to the MCP Server at /_mcp/{id}, and Security Profiles cover it as mcp:{id}">
+                        <code>@server.Id</code>
+                    </SettingsField>
+                    <SettingsField Label="Name" Description="The title AI clients show for the MCP Server">
+                        <RadzenTextBox Immediate="true" @bind-Value="@name" Placeholder="@server.Id" />
+                    </SettingsField>
+                    <SettingsField Label="Description">
+                        <RadzenTextArea Immediate="true" @bind-Value="@description" Rows="2" />
+                    </SettingsField>
+                    <SettingsField Label="Instructions" Description="Sent to AI clients when they connect: what the Tools are for and how to use them together (ex. which Tool to call first). The Description is sent when empty">
+                        <RadzenTextArea Immediate="true" @bind-Value="@instructions" Rows="4" />
+                    </SettingsField>
+                    <SettingsField Label="Enabled" Description="Turn off to stop serving it (AI clients get 404 Not Found). It doesn't need the Instance's MCP Server or the System API to be on">
+                        <div class="switch-control">
+                            <RadzenSwitch @bind-Value="@enabled" />
+                            <span class="muted">@(enabled ? "Enabled" : "Disabled")</span>
+                        </div>
+                    </SettingsField>
+                    <SettingsField Label="Read-only Tools only" Description="Only serve the Tools that don't change anything, whatever the Apis allow. Turn it off to also serve the Tools that change data that the Apis serve (their own Read-only Tools only setting must be off too). Calling one also needs write on mcp:{id}">
+                        <div class="switch-control">
+                            <RadzenSwitch @bind-Value="@readOnly" />
+                            <span class="muted">@(readOnly ? "Enabled" : "Disabled")</span>
+                        </div>
+                    </SettingsField>
+                </SettingsSection>
+
+                <SettingsSection Title="Apis" Description="The Apis whose MCP Tools it serves. Each Api's own MCP Tools settings (Config > Api) decide which of its Endpoints are Tools; the patterns here can only leave some out. Choose a Package to include every Api that runs it, including ones added later" Icon="fa-solid fa-sharp fa-cloud">
+                    <div class="mcp-add-row">
+                        <select class="form-select dropdown-sm" @bind="addApiKey">
+                            <option value="">Select an Api..</option>
+                            @if (packageIds.Count > 0)
+                            {
+                                <optgroup label="Every Api of a Package">
+                                    @foreach (var packageId in packageIds.Where(o => !entries.Any(e => e.PackageId == o && e.ConfigurationId == null)))
+                                    {
+                                        <option value="@($"package:{packageId}")">@packageId</option>
+                                    }
+                                </optgroup>
+                            }
+                            @if (apis.Count > 0)
+                            {
+                                <optgroup label="One Api">
+                                    @foreach (var api in apis.Where(o => !entries.Any(e => e.ConfigurationId == o.Id)))
+                                    {
+                                        <option value="@($"api:{api.Id}")">@McpServerPages.DescribeApi(api)</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                        <button class="admin-write btn btn-primary" disabled="@string.IsNullOrEmpty(addApiKey)" @onclick="AddApi"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Api</button>
+                    </div>
+
+                    @if (entries.Count == 0)
+                    {
+                        <span class="muted">No Apis are chosen, so it serves no Tools.</span>
+                    }
+                    else
+                    {
+                        <table class="mcp-table">
+                            <thead>
+                                <tr>
+                                    <th>Api</th>
+                                    <th>Included Tools</th>
+                                    <th>Excluded Tools</th>
+                                    <th class="col-actions"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var entry in entries)
+                                {
+                                    var entryApis = McpServerPages.GetEntryApis(entry.ToApi(), apis);
+
+                                    <tr>
+                                        <td class="col-api">
+                                            @if (entry.ConfigurationId != null)
+                                            {
+                                                <span class="icon fa-solid fa-sharp fa-cloud"></span>
+                                                <a href="@configurationsService.GetLink(ConfigurationCategories.GetLink(TrakHoundApiConfiguration.ConfigurationCategory, entry.ConfigurationId))">@McpServerPages.Describe(entry.ToApi(), apis)</a>
+                                            }
+                                            else
+                                            {
+                                                <span class="icon fa-solid fa-sharp fa-box"></span>
+                                                <span>@entry.PackageId</span>
+                                                <span class="entry-detail">@(entryApis.Count == 1 ? "1 Api" : $"{entryApis.Count} Apis") run this Package</span>
+                                            }
+                                        </td>
+                                        <td class="col-patterns">
+                                            <RadzenTextArea Immediate="true" @bind-Value="@entry.Include" Rows="2" Placeholder="All Tools" />
+                                        </td>
+                                        <td class="col-patterns">
+                                            <RadzenTextArea Immediate="true" @bind-Value="@entry.Exclude" Rows="2" Placeholder="None" />
+                                        </td>
+                                        <td class="col-actions">
+                                            <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => entries.Remove(entry)"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <span class="field-hint">Patterns, one per line: a route relative to the Api Route ('*' matches anything, ex. /devices/*), optionally after methods and a space (ex. GET * for every GET, or STREAM * for Streams).</span>
+                    }
+                </SettingsSection>
+
+                <SettingsSection Title="Tools" Description="The Tools AI clients get, before each one's access is checked (a caller only sees the Tools whose Api Endpoints it can call). Shows unsaved changes" Icon="fa-solid fa-sharp fa-screwdriver-wrench">
+                    @if (!configurationsService.Target.IsLive)
+                    {
+                        <span class="muted">The Tools are listed on the Instance the Workspace is deployed to, since its Apis aren't loaded here.</span>
+                    }
+                    else
+                    {
+                        var preview = Build();
+                        var tools = McpServerPages.GetTools(preview, apiTools);
+                        var writeHidden = McpServerPages.GetWriteToolsHidden(preview, apiTools);
+
+                        @if (tools.Count == 0)
+                        {
+                            <span class="muted">No Tools. Check that the Apis are loaded and that their MCP Tools setting (Config > Api) isn't Off. With Marked, only the Endpoints the package marks for AI clients are Tools.</span>
+                        }
+                        else
+                        {
+                            <table class="mcp-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tool</th>
+                                        <th>Endpoint</th>
+                                        <th class="col-kind"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var tool in tools)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <code>@tool.Name</code>
+                                                @if (!string.IsNullOrEmpty(tool.Title))
+                                                {
+                                                    <span class="entry-detail">@tool.Title</span>
+                                                }
+                                            </td>
+                                            <td><span class="tool-method">@tool.Method</span> <code>@tool.Route</code></td>
+                                            <td class="col-kind">
+                                                @if (tool.ReadOnly)
+                                                {
+                                                    <span class="tool-kind" title="Doesn't change anything">Read</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="tool-kind tool-write" title="@(tool.Destructive ? "Changes or deletes data (AI clients ask first)" : "Changes data")">@(tool.Destructive ? "Destructive" : "Write")</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        @if (writeHidden > 0)
+                        {
+                            <span class="field-hint">@writeHidden Tool(s) that change data are left out by Read-only Tools only.</span>
+                        }
+                    }
+                </SettingsSection>
+
+                <SettingsSection Title="Connect" Description="How AI clients connect. It's served on the HTTP Port, and on the Admin Port when there is one" Icon="fa-solid fa-sharp fa-plug">
+                    <SettingsField Label="Address">
+                        <code class="connect-code">@GetUrl()</code>
+                    </SettingsField>
+                    <SettingsField Label="Claude Code" Description="Adds it to Claude Code. Remove the header from the same machine, where no API key is needed">
+                        <code class="connect-code">claude mcp add --transport http @server.Id @GetUrl() --header "X-API-Key: thk_..."</code>
+                    </SettingsField>
+                    <SettingsField Label="Access" Description="Clients on other machines need a Security Profile that covers it (Config > Security Profiles): read to connect and use the read-only Tools, write for the Tools that change data. Each Tool is also authorized like an HTTP Request to its Api Endpoint">
+                        <code>@TrakHoundMcpServerConfiguration.GetResourceId(server.Id)</code>
+                    </SettingsField>
+                </SettingsSection>
+
+            </div>
+        </div>
+    </div>
+}
+
+@* Unsaved changes *@
+<Modal Class="packages-modal" Visible="@(leaveTarget != null)">
+    <HeaderContent>
+        <span class="modal-header-icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+        <span class="modal-header-title">Discard unsaved changes?</span>
+    </HeaderContent>
+    <BodyContent>
+        <p class="modal-description">This MCP Server has changes that haven't been saved. Leave and discard them?</p>
+    </BodyContent>
+    <FooterContent>
+        <button class="btn btn-secondary" @onclick="() => leaveTarget = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Keep Editing</button>
+        <button class="btn btn-danger" @onclick="ConfirmLeave"><span class="icon fa-solid fa-sharp fa-right-from-bracket"></span>Discard Changes</button>
+    </FooterContent>
+</Modal>
+
+@code {
+
+    // An entry of the Apis being edited (the patterns are edited as text, one per line)
+    private class ApiEntry
+    {
+        public string PackageId { get; set; }
+        public string ConfigurationId { get; set; }
+        public string Include { get; set; }
+        public string Exclude { get; set; }
+
+        public static ApiEntry From(TrakHoundMcpServerApi api) => new ApiEntry
+        {
+            PackageId = string.IsNullOrEmpty(api.ConfigurationId) ? api.PackageId : null,
+            ConfigurationId = string.IsNullOrEmpty(api.ConfigurationId) ? null : api.ConfigurationId,
+            Include = McpServerPages.FormatPatterns(api.Include),
+            Exclude = McpServerPages.FormatPatterns(api.Exclude)
+        };
+
+        public TrakHoundMcpServerApi ToApi() => new TrakHoundMcpServerApi
+        {
+            PackageId = ConfigurationId == null ? PackageId : null,
+            ConfigurationId = ConfigurationId,
+            Include = McpServerPages.ParsePatterns(Include),
+            Exclude = McpServerPages.ParsePatterns(Exclude)
+        };
+    }
+
+    // The Profile subscribed to (kept, since the URL has already changed when the page is disposed)
+    private ITrakHoundConfigurationProfile _subscribedProfile;
+    private ITrakHoundConfigurationProfile subscribedProfile => _subscribedProfile ??= configurationsService.ConfigurationProfile;
+
+    // Set by the Workspace route ("_admin/workspaces/{WorkspaceId}/..."). ConfigurationsService reads the Workspace from the URL
+    [Parameter]
+    public string WorkspaceId { get; set; }
+
+    [Parameter]
+    public string McpServerId { get; set; }
+
+    private TrakHoundMcpServerConfiguration server;
+    private TrakHoundMcpApiEndpointTools apiTools;
+    private List<TrakHoundApiConfiguration> apis = new List<TrakHoundApiConfiguration>();
+    private List<string> packageIds = new List<string>();
+
+    private string name;
+    private string description;
+    private string instructions;
+    private bool enabled;
+    private bool readOnly;
+    private List<ApiEntry> entries = new List<ApiEntry>();
+    private string addApiKey;
+
+    private string leaveTarget;
+    private bool leaveConfirmed;
+
+    private bool IsDirty => server != null && !leaveConfirmed && Build().Hash != server.Hash;
+
+
+    protected override void OnInitialized()
+    {
+        apiTools = serviceProvider.GetService<TrakHoundMcpApiEndpointTools>();
+        subscribedProfile.ConfigurationAdded += ConfigurationChanged;
+        subscribedProfile.ConfigurationRemoved += ConfigurationChanged;
+    }
+
+    protected override void OnParametersSet()
+    {
+        Load(true);
+    }
+
+    public void Dispose()
+    {
+        if (_subscribedProfile != null)
+        {
+            _subscribedProfile.ConfigurationAdded -= ConfigurationChanged;
+            _subscribedProfile.ConfigurationRemoved -= ConfigurationChanged;
+        }
+    }
+
+    // Keep the fields being edited (only the Apis are read again)
+    private void ConfigurationChanged(object sender, ITrakHoundConfiguration configuration) => _ = InvokeAsync(() => { Load(false); StateHasChanged(); });
+
+    private void Load(bool resetFields)
+    {
+        var profile = configurationsService.ConfigurationProfile;
+        server = McpServerPages.GetServer(profile, McpServerId);
+        apis = McpServerPages.GetApis(profile);
+        packageIds = apis.Select(o => o.PackageId).Where(o => !string.IsNullOrEmpty(o)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(o => o, StringComparer.OrdinalIgnoreCase).ToList();
+
+        if (resetFields)
+        {
+            leaveConfirmed = false;
+            leaveTarget = null;
+        }
+
+        if (resetFields && server != null) Reset();
+    }
+
+    private void Reset()
+    {
+        name = server.Name;
+        description = server.Description;
+        instructions = server.Instructions;
+        enabled = server.Enabled;
+        readOnly = server.ReadOnly;
+        entries = server.Apis?.Where(o => o != null).Select(ApiEntry.From).ToList() ?? new List<ApiEntry>();
+    }
+
+    private TrakHoundMcpServerConfiguration Build()
+    {
+        var apiEntries = entries.Select(o => o.ToApi()).Where(o => !string.IsNullOrEmpty(o.PackageId) || !string.IsNullOrEmpty(o.ConfigurationId)).ToList();
+
+        return new TrakHoundMcpServerConfiguration
+        {
+            Id = server.Id,
+            Name = Clean(name),
+            Description = Clean(description),
+            Instructions = Clean(instructions),
+            Enabled = enabled,
+            ReadOnly = readOnly,
+            Apis = apiEntries.Count > 0 ? apiEntries : null
+        };
+    }
+
+    private void Save()
+    {
+        if (server == null) return;
+
+        var updated = Build();
+        configurationsService.Save(updated);
+        server = updated;
+    }
+
+    private void Discard()
+    {
+        if (server != null) Reset();
+    }
+
+    private void AddApi()
+    {
+        if (addApiKey?.StartsWith("package:") == true) entries.Add(new ApiEntry { PackageId = addApiKey["package:".Length..] });
+        else if (addApiKey?.StartsWith("api:") == true) entries.Add(new ApiEntry { ConfigurationId = addApiKey["api:".Length..] });
+        addApiKey = null;
+    }
+
+    private string GetUrl() => navigationManager.BaseUri + McpServerPages.GetPath(server?.Id);
+
+    private void BeforeNavigation(LocationChangingContext context)
+    {
+        if (!IsDirty) return;
+
+        leaveTarget = context.TargetLocation;
+        context.PreventNavigation();
+    }
+
+    private void ConfirmLeave()
+    {
+        var target = leaveTarget;
+        leaveTarget = null;
+        leaveConfirmed = true;
+        navigationManager.NavigateTo(target);
+    }
+
+    private static string Clean(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+}

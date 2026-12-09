@@ -84,7 +84,7 @@ namespace TrakHound.Instance.Pages.Deployments
 
         // The Categories a Workspace edits. They replace the target's (also when the Workspace has none), so the target matches the Workspace
         private static readonly string[] _workspaceCategories = ConfigurationCategories.All.Select(o => o.ConfigurationCategory)
-            .Concat(new[] { "router", "group", "zone", "diagram" })
+            .Concat(new[] { "router", "group", "zone", "mcp", "diagram" })
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
 

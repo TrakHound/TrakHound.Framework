@@ -15,7 +15,8 @@ using TrakHound.Security;
 namespace TrakHound.Instance.Mcp
 {
     /// <summary>
-    /// The MCP Server (Model Context Protocol) served at /_mcp. It runs Stateless (each request is handled on its own), so every Tool call
+    /// The MCP Server (Model Context Protocol) served at /_mcp, and the configured MCP Servers served at /_mcp/{id} (see TrakHoundMcpServerConfiguration),
+    /// which only serve the Tools of the Apis they list. It runs Stateless (each request is handled on its own), so every Tool call
     /// runs within its HTTP Request and the caller's Security Context (set by the TrakHoundAuthenticationMiddleware)
     /// </summary>
     public static class TrakHoundMcpServer
@@ -56,6 +57,7 @@ namespace TrakHound.Instance.Mcp
 
             // Tools created from the Endpoints of the Apis that serve MCP Tools (mcpTools)
             var apiTools = new TrakHoundMcpApiEndpointTools(instance);
+            services.AddSingleton(apiTools); // The MCP Servers' pages list the Tools each one serves
 
             // The SDK logs every request at Information (Tool calls are recorded in the MCP Metrics instead)
             services.AddLogging(logging => logging.AddFilter("ModelContextProtocol", Microsoft.Extensions.Logging.LogLevel.Warning));
@@ -65,38 +67,83 @@ namespace TrakHound.Instance.Mcp
                 options.ServerInfo = new Implementation { Name = "trakhound", Title = "TrakHound Instance", Version = instance.Version ?? "0.0.0" };
                 options.ServerInstructions = Instructions;
             })
-            .WithHttpTransport(options => options.Stateless = true)
+            .WithHttpTransport(options =>
+            {
+                options.Stateless = true;
+
+                // A configured MCP Server introduces itself with its own name and Instructions (called for every Request when Stateless)
+                options.ConfigureSessionOptions = (httpContext, serverOptions, cancellationToken) =>
+                {
+                    var scope = TrakHoundMcpRequestScope.Get(instance, httpContext);
+                    if (scope.IsServer)
+                    {
+                        serverOptions.ServerInfo = scope.CreateServerInfo(instance.Version);
+                        serverOptions.ServerInstructions = scope.CreateInstructions();
+                    }
+                    return Task.CompletedTask;
+                };
+            })
             .WithTools((IEnumerable<Type>)_toolTypes) // Not the Type[] itself, which would match WithTools<T>(T target)
             .WithPrompts((IEnumerable<Type>)new[] { typeof(TrakHoundMcpPrompts) })
             .WithListResourcesHandler((context, cancellationToken) => TrakHoundMcpResources.List(instance, context))
             .WithReadResourceHandler((context, cancellationToken) => TrakHoundMcpResources.Read(instance, context))
             .WithRequestFilters(filters =>
             {
-                // Only list the Tools the caller can use
+                // Only list the Tools the caller can use (and for a configured MCP Server, only the Tools of its Apis)
                 filters.AddListToolsFilter(next => async (context, cancellationToken) =>
                 {
                     var result = await next(context, cancellationToken);
                     if (result != null)
                     {
-                        var tools = result.Tools?.Where(o => Authorize(o.Name) == null).ToList() ?? new List<Tool>();
-                        tools.AddRange(apiTools.GetTools().Where(o => !_tools.ContainsKey(o.Name) && AuthorizeApiTool(o) == null).Select(o => o.Tool));
-                        result.Tools = tools;
+                        var scope = TrakHoundMcpRequestScope.Get(instance, context.Services);
+                        if (scope.IsServer)
+                        {
+                            result.Tools = apiTools.GetTools().Where(o => scope.Serves(o) && AuthorizeApiTool(o, scope) == null).Select(o => o.Tool).ToList();
+                        }
+                        else
+                        {
+                            var tools = result.Tools?.Where(o => Authorize(o.Name) == null).ToList() ?? new List<Tool>();
+                            tools.AddRange(apiTools.GetTools().Where(o => !_tools.ContainsKey(o.Name) && AuthorizeApiTool(o, scope) == null).Select(o => o.Tool));
+                            result.Tools = tools;
+                        }
                     }
                     return result;
+                });
+
+                // The Prompts use the Instance's Tools, so a configured MCP Server has none
+                filters.AddListPromptsFilter(next => async (context, cancellationToken) =>
+                {
+                    var result = await next(context, cancellationToken);
+                    if (result != null && TrakHoundMcpRequestScope.Get(instance, context.Services).IsServer) result.Prompts = new List<Prompt>();
+                    return result;
+                });
+
+                filters.AddGetPromptFilter(next => async (context, cancellationToken) =>
+                {
+                    if (TrakHoundMcpRequestScope.Get(instance, context.Services).IsServer) throw new ModelContextProtocol.McpException($"Unknown prompt : '{context.Params?.Name}'");
+                    return await next(context, cancellationToken);
                 });
 
                 filters.AddCallToolFilter(next => async (context, cancellationToken) =>
                 {
                     var name = context.Params?.Name;
                     var stopwatch = Stopwatch.StartNew();
+                    var scope = TrakHoundMcpRequestScope.Get(instance, context.Services);
+
+                    // A configured MCP Server only calls the Tools of its Apis (never the Instance's own Tools)
+                    if (scope.IsServer)
+                    {
+                        var serverTool = !string.IsNullOrEmpty(name) ? apiTools.GetTool(name) : null;
+                        if (serverTool == null || !scope.Serves(serverTool)) return Error($"Unknown tool : '{name}'");
+                    }
 
                     // Tools created from Api Endpoints aren't registered with the SDK, so they are called here
-                    var apiTool = !string.IsNullOrEmpty(name) && !_tools.ContainsKey(name) ? apiTools.GetTool(name) : null;
+                    var apiTool = !string.IsNullOrEmpty(name) && (scope.IsServer || !_tools.ContainsKey(name)) ? apiTools.GetTool(name) : null;
 
                     // Only known Tools are recorded (a Client can send any name)
                     var metrics = apiTool != null || (name != null && _tools.ContainsKey(name)) ? instance.McpMetrics : null;
 
-                    var denied = apiTool != null ? AuthorizeApiTool(apiTool) : Authorize(name);
+                    var denied = apiTool != null ? AuthorizeApiTool(apiTool, scope) : Authorize(name);
                     if (denied != null)
                     {
                         _logger.LogDebug($"Tool Call Denied : {name} : {denied}");
@@ -163,6 +210,10 @@ namespace TrakHound.Instance.Mcp
             // Connecting (and every MCP request) requires "read" on system:mcp. Each Tool is authorized when it's called (see Authorize)
             endpoints.MapMcp(TrakHoundInstanceRoutes.McpPrefix)
                 .WithMetadata(new TrakHoundSystemResourceAttribute(TrakHoundSystemSecurity.Mcp));
+
+            // The configured MCP Servers. Each requires "read" on its own Resource (mcp:{id}), which the TrakHoundAuthenticationMiddleware
+            // reads from the path. Literal routes under /_mcp (ex. /_mcp/metrics) take precedence over this one
+            endpoints.MapMcp($"{TrakHoundInstanceRoutes.McpPrefix}/{{{TrakHoundInstanceRoutes.McpServerRouteParameter}}}");
         }
 
 
@@ -202,23 +253,29 @@ namespace TrakHound.Instance.Mcp
 
         /// <summary>
         /// Checks that the caller can use a Tool created from an Api Endpoint (returns why not, or null when allowed). Tools that aren't ReadOnly
-        /// require "write" on system:mcp, and every one requires access to its Endpoint (authorized the same as an HTTP Request to it)
+        /// require "write" on system:mcp (or on the configured MCP Server's Resource, mcp:{id}), and every one requires access to its Endpoint
+        /// (authorized the same as an HTTP Request to it)
         /// </summary>
-        private static string AuthorizeApiTool(TrakHoundMcpApiEndpointTool tool)
+        private static string AuthorizeApiTool(TrakHoundMcpApiEndpointTool tool, TrakHoundMcpRequestScope scope)
         {
             var securityContext = TrakHoundSecurityContext.Current;
             if (securityContext == null) return "Access Denied : the caller could not be identified";
 
             if (!tool.ReadOnly)
             {
-                var mcpAuthorization = securityContext.Authorize(TrakHoundSystemSecurity.Mcp, TrakHoundSystemSecurity.WritePermission);
+                var mcpResourceId = scope.IsServer ? scope.ResourceId : TrakHoundSystemSecurity.Mcp;
+                var mcpAuthorization = securityContext.Authorize(mcpResourceId, TrakHoundSystemSecurity.WritePermission);
                 if (mcpAuthorization.Status != TrakHoundAuthorizationStatus.Allowed)
                 {
-                    return $"Access Denied : '{tool.Name}' changes the Instance, which requires the '{TrakHoundSystemSecurity.WritePermission}' Permission on '{TrakHoundSystemSecurity.Mcp}'";
+                    return $"Access Denied : '{tool.Name}' changes the Instance, which requires the '{TrakHoundSystemSecurity.WritePermission}' Permission on '{mcpResourceId}'";
                 }
             }
 
-            var endpointAuthorization = securityContext.Authorize(tool.ResourceId);
+            // Callers only reach a configured MCP Server through its own Resource (protected like the System API), so its Tools are authorized
+            // exactly like HTTP Requests to the Endpoints : an Endpoint that no Profile covers is public, as it is over HTTP
+            var endpointAuthorization = scope.IsServer && scope.SecurityManager != null
+                ? scope.SecurityManager.Authorize(securityContext.Identity, tool.ResourceId)
+                : securityContext.Authorize(tool.ResourceId);
             if (endpointAuthorization.Status != TrakHoundAuthorizationStatus.Allowed)
             {
                 return $"Access Denied : '{tool.Name}' requires access to its Api Endpoint ('{tool.ResourceId}')";

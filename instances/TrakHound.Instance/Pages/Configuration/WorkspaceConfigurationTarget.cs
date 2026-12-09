@@ -81,6 +81,7 @@ namespace TrakHound.Instance.Pages.Configuration
             _profile.Load<TrakHoundIdentityProviderConfiguration>(TrakHoundIdentityProviderConfiguration.ConfigurationCategory);
             _profile.Load<TrakHoundZoneConfiguration>(TrakHoundZoneConfiguration.ConfigurationCategory);
             _profile.Load<TrakHoundGroupConfiguration>(TrakHoundGroupConfiguration.ConfigurationCategory);
+            _profile.Load<TrakHound.Mcp.TrakHoundMcpServerConfiguration>(TrakHound.Mcp.TrakHoundMcpServerConfiguration.ConfigurationCategory);
 
             // No calls go through a Workspace, so its Zones never record activity
             // A Workspace's Zones are part of Deployments

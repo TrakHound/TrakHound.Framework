@@ -26,10 +26,11 @@
                     @* Only what the signed in Admin's Roles let them view *@
                     var categories = group.Where(o => CanView(TrakHoundAdminSecurity.GetConfigurationResource(o.ConfigurationCategory))).ToList();
                     var canViewGroups = group.Key == "Applications" && CanView(TrakHoundAdminSecurity.GroupConfigurations);
+                    var canViewMcpServers = group.Key == "Applications" && CanView(TrakHoundAdminSecurity.McpServerConfigurations);
                     var canViewRouters = group.Key == "Services" && CanView(TrakHoundAdminSecurity.RouterConfigurations);
                     var canViewProfiles = group.Key == "Access" && configurationsService.WorkspaceId == null && adminAccess.CanRead(TrakHoundAdminSecurity.SecurityProfiles);
                     var canViewZones = group.Key == "Access" && CanView(TrakHoundAdminSecurity.Zones);
-                    if (categories.Count == 0 && !canViewGroups && !canViewRouters && !canViewProfiles && !canViewZones) continue;
+                    if (categories.Count == 0 && !canViewGroups && !canViewMcpServers && !canViewRouters && !canViewProfiles && !canViewZones) continue;
 
                     <AreaNavGroup Title="@group.Key" />
 
@@ -44,6 +45,12 @@
                     @if (canViewGroups)
                     {
                         <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/groups")" Icon="fa-solid fa-sharp fa-layer-group" Label="Groups" Count="@GetGroupCount()" />
+                    }
+
+                    @* MCP Servers serve the Tools of chosen Apis to AI clients *@
+                    @if (canViewMcpServers)
+                    {
+                        <AreaNavItem Href="@configurationsService.GetLink(McpServerPages.ListLink)" Icon="@McpServerPages.Icon" Label="MCP Servers" Count="@GetMcpServerCount()" />
                     }
 
                     @* Routers belong with Services *@
@@ -183,6 +190,8 @@
     {
         return configurationsService.ConfigurationProfile.Get<TrakHoundServiceRouterConfiguration>(TrakHoundServiceRouterConfiguration.ConfigurationCategory)?.Count() ?? 0;
     }
+
+    private int GetMcpServerCount() => McpServerPages.GetServers(configurationsService.ConfigurationProfile).Count;
 
     private int GetGroupCount()
     {

@@ -72,6 +72,11 @@ namespace TrakHound.Instances
         TrakHound.Zones.TrakHoundZoneManager ZoneManager { get; }
 
         /// <summary>
+        /// The MCP Servers configured in the Profile (each served at /_mcp/{id})
+        /// </summary>
+        TrakHound.Instance.Mcp.TrakHoundMcpServerManager McpServers { get; }
+
+        /// <summary>
         /// Records changes to Packages and Configuration files in the Audit Log
         /// </summary>
         TrakHound.Instance.Audit.TrakHoundAuditMonitor AuditMonitor { get; }

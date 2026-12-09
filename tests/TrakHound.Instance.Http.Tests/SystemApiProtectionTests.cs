@@ -43,6 +43,7 @@ namespace TrakHound.Instance.Http.Tests
         [InlineData("/_LOGS/loggers")]
         [InlineData("/_services/keyvalues/default")]
         [InlineData("/_mcp")]
+        [InlineData("/_mcp/mtconnect")] // A configured MCP Server is protected like the Instance's own
         public void RemoteSystemApiRequest_RequiresProtection(string path)
         {
             Assert.True(TrakHoundSystemApiProtection.IsRequired(CreateContext(path, Remote), new TrakHoundInstanceConfiguration()));

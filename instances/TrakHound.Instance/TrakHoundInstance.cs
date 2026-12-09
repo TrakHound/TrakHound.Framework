@@ -76,6 +76,7 @@ namespace TrakHound.Instances
         private TrakHoundInstanceClientProvider _clientProvider;
         private TrakHoundApiConnectionManager _apiConnectionManager;
         private TrakHound.Zones.TrakHoundZoneManager _zoneManager;
+        private TrakHound.Instance.Mcp.TrakHoundMcpServerManager _mcpServers;
         private TrakHound.Instance.Audit.TrakHoundAuditMonitor _auditMonitor;
         private TrakHoundModuleTokenManager _moduleTokens;
         private TrakHoundInstanceMetricsConfiguration _metrics = new TrakHoundInstanceMetricsConfiguration();
@@ -134,6 +135,7 @@ namespace TrakHound.Instances
         public ITrakHoundAppProvider AppProvider => _appProvider;
         public TrakHoundApiProvider ApiProvider => _apiProvider;
         public TrakHound.Zones.TrakHoundZoneManager ZoneManager => _zoneManager;
+        public TrakHound.Instance.Mcp.TrakHoundMcpServerManager McpServers => _mcpServers;
         public TrakHound.Instance.Audit.TrakHoundAuditMonitor AuditMonitor => _auditMonitor;
         public TrakHoundModuleTokenManager ModuleTokens => _moduleTokens;
         public TrakHoundFunctionManager FunctionManager => _functionManager;
@@ -455,6 +457,7 @@ namespace TrakHound.Instances
                 _configurationProfile.Load<TrakHoundIdentityProviderConfiguration>(TrakHoundIdentityProviderConfiguration.ConfigurationCategory);
                 _configurationProfile.Load<TrakHound.Zones.TrakHoundZoneConfiguration>(TrakHound.Zones.TrakHoundZoneConfiguration.ConfigurationCategory);
                 _configurationProfile.Load<TrakHound.Groups.TrakHoundGroupConfiguration>(TrakHound.Groups.TrakHoundGroupConfiguration.ConfigurationCategory);
+                _configurationProfile.Load<TrakHound.Mcp.TrakHoundMcpServerConfiguration>(TrakHound.Mcp.TrakHoundMcpServerConfiguration.ConfigurationCategory);
             }
 
             // Audit Log (compares with the last known state before anything else can change it)
@@ -474,6 +477,9 @@ namespace TrakHound.Instances
 
             _securityManager = new TrakHoundSecurityManager(_configurationProfile, _moduleProvider, _clientProvider, _volumeProvider, _variableProvider, _packageManager, _logProvider?.GetLoggerByName(TrakHoundSecurityManager.LoggerName));
             _securityManager.IdentityProviderAdded += (s, args) => { logger?.LogInformation($"Identity Provider Loaded : {args.Id}"); };
+
+            // MCP Servers (/_mcp/{id}) register their Security Resources, so they need the Security Manager
+            _mcpServers = new TrakHound.Instance.Mcp.TrakHoundMcpServerManager(_configurationProfile, _securityManager);
 
             // Runtime components are created here too so they are available before the Instance is Started (ex. for Dependency Injection setup)
             CreateRuntimeComponents(logger);
@@ -667,6 +673,26 @@ namespace TrakHound.Instances
                         GetLogger()?.LogInformation($"Configuration ({updated.Category} : {updated.Id}) now uses the default Volume of {package.Id} v{package.Version}");
                     }
                 }
+            }
+
+            AddMcpServers(package);
+        }
+
+        /// <summary>
+        /// Adds the MCP Servers the Package declares (its ".mcpServers" Metadata) that the Profile doesn't have yet. An existing MCP Server
+        /// with the same ID is kept as it is, since an admin may have changed it
+        /// </summary>
+        private void AddMcpServers(TrakHoundPackage package)
+        {
+            var servers = TrakHoundPackageConfigurations.CreateMcpServers(package, out var error);
+            if (error != null) GetLogger()?.LogWarning(error);
+
+            foreach (var server in servers)
+            {
+                if (_configurationProfile.Get<TrakHound.Mcp.TrakHoundMcpServerConfiguration>(TrakHound.Mcp.TrakHoundMcpServerConfiguration.ConfigurationCategory, server.Id) != null) continue;
+
+                _configurationProfile.Add(server, true);
+                GetLogger()?.LogInformation($"MCP Server Added : {server.Id} (from {package.Id} v{package.Version})");
             }
         }
 

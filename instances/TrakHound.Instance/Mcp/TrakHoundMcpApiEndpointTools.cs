@@ -31,6 +31,26 @@ namespace TrakHound.Instance.Mcp
         public string ApiId { get; init; }
 
         /// <summary>
+        /// The ID of the Api's Package
+        /// </summary>
+        public string PackageId { get; init; }
+
+        /// <summary>
+        /// The Api Route (ex. /api/orders)
+        /// </summary>
+        public string ApiRoute { get; init; }
+
+        /// <summary>
+        /// The Method the Endpoint is matched by in MCP patterns (ex. "GET", or "STREAM" for a Stream Endpoint)
+        /// </summary>
+        public string PatternMethod => IsStream ? TrakHoundApiMcpPatterns.StreamMethod : Definition.Method.ToString();
+
+        /// <summary>
+        /// The Endpoint's Route relative to the Api Route (ex. /orders/{id}), as MCP patterns match it
+        /// </summary>
+        public string RelativeRoute => TrakHoundApiMcpPatterns.GetRelativeRoute(Definition.Route, ApiRoute);
+
+        /// <summary>
         /// The Endpoint's Security Resource (api:{apiId}:{controllerId}:{endpointId}), authorized like an HTTP Request to the Endpoint
         /// </summary>
         public string ResourceId { get; init; }
@@ -222,6 +242,8 @@ namespace TrakHound.Instance.Mcp
             {
                 Definition = definition,
                 ApiId = source.ApiId,
+                PackageId = source.PackageId,
+                ApiRoute = source.Route,
                 ResourceId = TrakHoundApiInformation.GetEndpointResourceId(source.ApiId, definition.ControllerId, definition.EndpointId),
                 Tool = new Tool
                 {

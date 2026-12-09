@@ -18,10 +18,11 @@
     {
         var categories = group.Where(o => CanView(TrakHoundAdminSecurity.GetConfigurationResource(o.ConfigurationCategory))).ToList();
         var canViewGroups = group.Key == "Applications" && CanView(TrakHoundAdminSecurity.GroupConfigurations);
+        var canViewMcpServers = group.Key == "Applications" && CanView(TrakHoundAdminSecurity.McpServerConfigurations);
         var canViewRouters = group.Key == "Services" && CanView(TrakHoundAdminSecurity.RouterConfigurations);
         var canViewProfiles = group.Key == "Access" && configurationsService.WorkspaceId == null && adminAccess.CanRead(TrakHoundAdminSecurity.SecurityProfiles);
         var canViewZones = group.Key == "Access" && CanView(TrakHoundAdminSecurity.Zones);
-        if (categories.Count == 0 && !canViewGroups && !canViewRouters && !canViewProfiles && !canViewZones) continue;
+        if (categories.Count == 0 && !canViewGroups && !canViewMcpServers && !canViewRouters && !canViewProfiles && !canViewZones) continue;
 
         <div class="overview-group">
             <span class="group-title">@group.Key</span>
@@ -36,6 +37,13 @@
                     var groupCount = configurationsService.ConfigurationProfile.Get<TrakHound.Groups.TrakHoundGroupConfiguration>(TrakHound.Groups.TrakHoundGroupConfiguration.ConfigurationCategory)?.Count() ?? 0;
 
                     @PageCard("_admin/configuration/groups", "fa-solid fa-sharp fa-layer-group", "Groups", "Organize Apis, Apps, Functions and Workers, and set the Router their Service calls use", groupCount, "Group", "Groups")
+                }
+
+                @if (canViewMcpServers)
+                {
+                    var mcpServerCount = McpServerPages.GetServers(configurationsService.ConfigurationProfile).Count;
+
+                    @PageCard(McpServerPages.ListLink, McpServerPages.Icon, "MCP Servers", "Serve the Tools of chosen Apis to AI clients, each at its own address", mcpServerCount, "MCP Server", "MCP Servers")
                 }
 
                 @if (canViewRouters)

@@ -65,6 +65,69 @@
           "type": "string",
           "description": "The Configuration Parameters the Package reads, comma separated (ex. \"host,port,useSsl\"), listed in the Admin interface's Configuration form."
         },
+        ".mcpServers": {
+          "type": "array",
+          "description": "MCP Servers added when the Package is installed, each served at /_mcp/{id} with only the MCP Tools of the Apis it lists. An MCP Server that already has the ID isn't changed.",
+          "items": {
+            "type": "object",
+            "required": [ "id" ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+$",
+                "description": "The ID (its route is /_mcp/{id}, and its Security Resource mcp:{id}). 'metrics' is reserved."
+              },
+              "name": {
+                "type": "string",
+                "description": "The title AI clients show."
+              },
+              "description": {
+                "type": "string",
+                "description": "A description of the MCP Server."
+              },
+              "instructions": {
+                "type": "string",
+                "description": "Sent to AI clients when they connect: what the Tools are for and how to use them. The description is sent when empty."
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": true,
+                "description": "Whether it is served."
+              },
+              "readOnly": {
+                "type": "boolean",
+                "default": true,
+                "description": "Only serve the Tools that don't change anything, whatever the Apis allow."
+              },
+              "apis": {
+                "type": "array",
+                "description": "The Apis whose MCP Tools it serves.",
+                "items": {
+                  "type": "object",
+                  "required": [ "packageId" ],
+                  "properties": {
+                    "packageId": {
+                      "type": "string",
+                      "description": "Every Api Configuration that runs this Package."
+                    },
+                    "include": {
+                      "type": "array",
+                      "items": { "type": "string" },
+                      "description": "Patterns of the Endpoints to serve (ex. \"GET /devices/*\" or \"STREAM *\"), relative to the Api Route. Every Tool when empty."
+                    },
+                    "exclude": {
+                      "type": "array",
+                      "items": { "type": "string" },
+                      "description": "Patterns of the Endpoints not to serve."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
         ".image": {
           "type": "string",
           "description": "The Package image (icon)."

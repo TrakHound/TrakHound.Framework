@@ -109,6 +109,7 @@ namespace TrakHound.Instance.Pages.Deployments
                 case "router": return "Routers";
                 case "security": return "Security";
                 case "zone": return "Zones";
+                case "mcp": return "MCP Servers";
                 case null: return null;
                 default: return category.Length > 1 ? char.ToUpperInvariant(category[0]) + category.Substring(1) : category.ToUpperInvariant();
             }

@@ -9,6 +9,7 @@ using TrakHound.Configurations;
 using TrakHound.Functions;
 using TrakHound.Groups;
 using TrakHound.Instances;
+using TrakHound.Mcp;
 using TrakHound.Packages;
 using TrakHound.Security;
 using TrakHound.Services;
@@ -57,7 +58,8 @@ namespace TrakHound.CLI.Config
             ConfigurationCategory.Create<TrakHoundServiceConfiguration>(TrakHoundServiceConfiguration.ConfigurationCategory),
             ConfigurationCategory.Create<TrakHoundWorkerConfiguration>(TrakHoundWorkerConfiguration.ConfigurationCategory),
             ConfigurationCategory.Create<TrakHoundGroupConfiguration>(TrakHoundGroupConfiguration.ConfigurationCategory),
-            ConfigurationCategory.Create<TrakHoundZoneConfiguration>(TrakHoundZoneConfiguration.ConfigurationCategory)
+            ConfigurationCategory.Create<TrakHoundZoneConfiguration>(TrakHoundZoneConfiguration.ConfigurationCategory),
+            ConfigurationCategory.Create<TrakHoundMcpServerConfiguration>(TrakHoundMcpServerConfiguration.ConfigurationCategory)
         }.ToDictionary(o => o.Name, StringComparer.OrdinalIgnoreCase);
 
 
@@ -618,6 +620,24 @@ namespace TrakHound.CLI.Config
 
                 if (groupId != null) TrakHoundPackageConfigurations.SetGroupId(configuration, groupId);
                 if (!Save(configurationProfile, configuration, false, errors)) success = false;
+            }
+
+            // The MCP Servers the Packages declare (".mcpServers"), unless the Profile already has one with the ID
+            foreach (var package in packages.DistinctBy(o => o.Id))
+            {
+                var servers = TrakHoundPackageConfigurations.CreateMcpServers(package, out var mcpError);
+                if (mcpError != null) Console.Error.WriteLine($"Warning : {mcpError}");
+
+                foreach (var server in servers)
+                {
+                    if (_categories[TrakHoundMcpServerConfiguration.ConfigurationCategory].Read(configurationProfile).Any(o => o.Id == server.Id))
+                    {
+                        Console.WriteLine($"MCP Server Already Exists : ({server.Id})");
+                        continue;
+                    }
+
+                    if (!Save(configurationProfile, server, false, errors)) success = false;
+                }
             }
 
             return success;

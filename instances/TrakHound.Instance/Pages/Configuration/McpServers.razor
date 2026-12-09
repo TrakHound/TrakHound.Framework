@@ -1,0 +1,263 @@
+@page "/_admin/configuration/mcp"
+@page "/_admin/workspaces/{WorkspaceId}/configuration/mcp"
+@attribute [TrakHound.Instance.Security.AdminResource(TrakHound.Instance.Security.TrakHoundAdminSecurity.McpServerConfigurations)]
+@layout ConfigurationLayout
+@implements IDisposable
+@inject ConfigurationsService configurationsService
+@inject NavigationManager navigationManager
+@using TrakHound.Api
+@using TrakHound.Configurations
+@using TrakHound.Mcp
+
+<TrakHoundPageTitle Text="MCP Servers" />
+<AreaBreadcrumbs Items="@([new("MCP Servers")])" />
+
+<div class="list-page">
+
+    <div class="list-header">
+        <span class="list-icon @McpServerPages.Icon"></span>
+        <div class="list-title">
+            <span class="title">MCP Servers</span>
+            <span class="description">Serve the MCP Tools of chosen Apis to AI clients at their own address (/_mcp/{id}), so a client only sees the Tools of one application</span>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-search">
+            <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <input class="form-control" type="search" placeholder="Search MCP servers.." value="@search" @oninput="e => search = e.Value?.ToString()" spellcheck="false" />
+        </div>
+        <div class="toolbar-buttons">
+            <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add MCP Server</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        @if (servers.Count == 0)
+        {
+            <div class="empty-state">
+                <span class="empty-icon @McpServerPages.Icon"></span>
+                <span class="empty-title">No MCP Servers</span>
+                <span class="empty-description">Add an MCP Server to give AI clients the Tools of a few Apis (ex. the Apis of one application) at their own address, instead of every Tool of the Instance at /_mcp. Packages can also add one when they are installed.</span>
+                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add MCP Server</button>
+            </div>
+        }
+        else
+        {
+            var rows = GetRows();
+            @if (rows.Count == 0)
+            {
+                <div class="empty-state">
+                    <span class="empty-icon fa-regular fa-sharp fa-file-magnifying-glass"></span>
+                    <span class="empty-title">No MCP Servers match "@search"</span>
+                    <button class="btn btn-light" @onclick="() => search = null">Clear Search</button>
+                </div>
+            }
+            else
+            {
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th class="col-route">Address</th>
+                            <th class="col-count">Apis</th>
+                            <th class="col-status">Status</th>
+                            <th class="col-actions"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var server in rows)
+                        {
+                            var link = configurationsService.GetLink(McpServerPages.GetLink(server.Id));
+
+                            <tr>
+                                <td class="col-name">
+                                    <a class="config-name" href="@link">@McpServerPages.GetName(server)</a>
+                                    @if (!string.IsNullOrEmpty(server.Name))
+                                    {
+                                        <code class="config-id">@server.Id</code>
+                                    }
+                                    @if (!string.IsNullOrEmpty(server.Description))
+                                    {
+                                        <span class="config-description">@server.Description</span>
+                                    }
+                                </td>
+                                <td class="col-route"><code>/@McpServerPages.GetPath(server.Id)</code></td>
+                                <td class="col-count">@GetApiCount(server)</td>
+                                <td class="col-status">
+                                    @if (!server.Enabled)
+                                    {
+                                        <span class="muted">Disabled</span>
+                                    }
+                                    else if (server.ReadOnly)
+                                    {
+                                        <span title="Only serves the Tools that don't change anything">Read-only</span>
+                                    }
+                                    else
+                                    {
+                                        <span title="Also serves the Tools that change data">Read and write</span>
+                                    }
+                                </td>
+                                <td class="col-actions">
+                                    <a class="btn btn-sm btn-command" href="@link"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</a>
+                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeServer = server"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
+    </div>
+
+</div>
+
+@* Add Dialog *@
+<Modal Class="packages-modal" Visible="@addVisible">
+    <HeaderContent>
+        <span class="modal-header-icon @McpServerPages.Icon"></span>
+        <span class="modal-header-title">Add MCP Server</span>
+    </HeaderContent>
+    <BodyContent>
+        <div class="form-field">
+            <label for="mcp-id">ID</label>
+            <input id="mcp-id" class="form-control" @bind="addId" @bind:event="oninput" placeholder="ex. mtconnect" spellcheck="false" />
+            <span class="field-hint">Letters, numbers, '-', '_', and '.'. AI clients connect to /_mcp/@(string.IsNullOrWhiteSpace(addId) ? "{id}" : addId.Trim()), and Security Profiles cover it as mcp:@(string.IsNullOrWhiteSpace(addId) ? "{id}" : addId.Trim())</span>
+        </div>
+        <div class="form-field">
+            <label for="mcp-name">Name</label>
+            <input id="mcp-name" class="form-control" @bind="addName" @bind:event="oninput" placeholder="Optional" />
+        </div>
+        <div class="form-field">
+            <label for="mcp-description">Description</label>
+            <input id="mcp-description" class="form-control" @bind="addDescription" placeholder="Optional" />
+        </div>
+        @if (addError != null)
+        {
+            <span class="field-error">@addError</span>
+        }
+    </BodyContent>
+    <FooterContent>
+        <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+        <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addId)" @onclick="AddConfirmClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add MCP Server</button>
+    </FooterContent>
+</Modal>
+
+@* Remove Dialog *@
+<Modal Class="packages-modal" Visible="@(removeServer != null)">
+    <HeaderContent>
+        <span class="modal-header-icon fa-regular fa-sharp fa-trash-can"></span>
+        <span class="modal-header-title">Remove MCP Server</span>
+    </HeaderContent>
+    <BodyContent>
+        @if (removeServer != null)
+        {
+            <p class="modal-description">Remove the MCP Server <strong>@McpServerPages.GetName(removeServer)</strong>?</p>
+            <p class="modal-description">AI clients connected to /@McpServerPages.GetPath(removeServer.Id) get 404 Not Found. Its Apis aren't changed, and they still serve their Tools at /_mcp when the Instance's MCP Server is on.</p>
+        }
+    </BodyContent>
+    <FooterContent>
+        <button class="btn btn-secondary" @onclick="() => removeServer = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+        <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+    </FooterContent>
+</Modal>
+
+@code {
+
+    // The Profile subscribed to (kept, since the URL has already changed when the page is disposed)
+    private ITrakHoundConfigurationProfile _subscribedProfile;
+    private ITrakHoundConfigurationProfile subscribedProfile => _subscribedProfile ??= configurationsService.ConfigurationProfile;
+
+    // Set by the Workspace route ("_admin/workspaces/{WorkspaceId}/..."). ConfigurationsService reads the Workspace from the URL
+    [Parameter]
+    public string WorkspaceId { get; set; }
+
+    private List<TrakHoundMcpServerConfiguration> servers = new List<TrakHoundMcpServerConfiguration>();
+    private List<TrakHoundApiConfiguration> apis = new List<TrakHoundApiConfiguration>();
+    private string search;
+
+    private bool addVisible;
+    private string addId;
+    private string addName;
+    private string addDescription;
+    private string addError;
+
+    private TrakHoundMcpServerConfiguration removeServer;
+
+
+    protected override void OnInitialized()
+    {
+        Load();
+        subscribedProfile.ConfigurationAdded += ConfigurationChanged;
+        subscribedProfile.ConfigurationRemoved += ConfigurationChanged;
+    }
+
+    public void Dispose()
+    {
+        if (_subscribedProfile != null)
+        {
+            _subscribedProfile.ConfigurationAdded -= ConfigurationChanged;
+            _subscribedProfile.ConfigurationRemoved -= ConfigurationChanged;
+        }
+    }
+
+    private void ConfigurationChanged(object sender, ITrakHoundConfiguration configuration) => _ = InvokeAsync(() => { Load(); StateHasChanged(); });
+
+    private void Load()
+    {
+        servers = McpServerPages.GetServers(configurationsService.ConfigurationProfile);
+        apis = McpServerPages.GetApis(configurationsService.ConfigurationProfile);
+    }
+
+    // The Api Configurations the MCP Server's entries select
+    private int GetApiCount(TrakHoundMcpServerConfiguration server)
+    {
+        return server.Apis?.SelectMany(o => McpServerPages.GetEntryApis(o, apis)).Select(o => o.Id).Distinct().Count() ?? 0;
+    }
+
+    private List<TrakHoundMcpServerConfiguration> GetRows()
+    {
+        if (string.IsNullOrWhiteSpace(search)) return servers;
+
+        var query = search.Trim();
+        return servers.Where(o => Contains(o.Id, query) || Contains(o.Name, query) || Contains(o.Description, query)).ToList();
+    }
+
+    private static bool Contains(string value, string query) => value != null && value.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+    private void AddClicked()
+    {
+        addId = null;
+        addName = null;
+        addDescription = null;
+        addError = null;
+        addVisible = true;
+    }
+
+    private void AddConfirmClicked()
+    {
+        var id = addId?.Trim();
+
+        addError = TrakHound.Instance.Pages.Security.SecurityProfileValidation.ValidateId(id);
+        if (addError == null && TrakHoundMcpServerConfiguration.IsReservedId(id)) addError = $"\"{id}\" is used by the Instance. Choose another ID.";
+        if (addError == null && servers.Any(o => string.Equals(o.Id, id, StringComparison.OrdinalIgnoreCase))) addError = $"An MCP Server with the ID \"{id}\" already exists.";
+        if (addError != null) return;
+
+        var server = new TrakHoundMcpServerConfiguration();
+        server.Id = id;
+        server.Name = string.IsNullOrWhiteSpace(addName) ? null : addName.Trim();
+        server.Description = string.IsNullOrWhiteSpace(addDescription) ? null : addDescription.Trim();
+
+        configurationsService.Save(server);
+        addVisible = false;
+
+        navigationManager.NavigateTo(configurationsService.GetLink(McpServerPages.GetLink(id)));
+    }
+
+    private void RemoveConfirmClicked()
+    {
+        if (removeServer != null) configurationsService.Remove(TrakHoundMcpServerConfiguration.ConfigurationCategory, removeServer.Id);
+        removeServer = null;
+    }
+
+}
