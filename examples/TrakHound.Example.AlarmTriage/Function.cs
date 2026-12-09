@@ -95,7 +95,7 @@ namespace TrakHound.Example.AlarmTriage
                 AgentId = Configuration.FunctionId,
                 RunId = RunId,
                 SystemPrompt = ReadPrompt(),
-                Input = BuildInput(machine, parameters["alarm"].Trim(), time, GetMeasurement())
+                Input = BuildInput(machine, parameters["alarm"].Trim(), time, GetMeasurement(), string.IsNullOrWhiteSpace(timeValue))
             }, cancellationToken);
 
             Log(result.Success ? TrakHoundLogLevel.Information : TrakHoundLogLevel.Warning, $"Triage of {machine} stopped : {result.StopReason} ({result.Turns} turns, {result.Proposals.Count} Proposals)");
@@ -146,11 +146,16 @@ namespace TrakHound.Example.AlarmTriage
         }
 
         /// <summary>
-        /// The task: which machine, which alarm and when, and where its readings are
+        /// The task: which machine, which alarm and when, and where its readings are. Without a time the alarm is now, so say there are no
+        /// readings after it yet: otherwise the model reads the newest reading (seconds after the alarm) as collection having stopped
         /// </summary>
-        public static string BuildInput(string machine, string alarm, DateTime time, string measurement)
+        public static string BuildInput(string machine, string alarm, DateTime time, string measurement, bool isNow = false)
         {
-            return $"Machine {machine} raised the alarm \"{alarm}\" at {time:yyyy-MM-ddTHH:mm:ssZ}. " +
+            var when = isNow
+                ? $"just now ({time:yyyy-MM-ddTHH:mm:ssZ}, when this triage started), so there are no readings after it yet"
+                : $"at {time:yyyy-MM-ddTHH:mm:ssZ}";
+
+            return $"Machine {machine} raised the alarm \"{alarm}\" {when}. " +
                 $"Its readings are in the '{measurement}' Time Series Measurement, in the Series with the Tag machine = {machine}.";
         }
 

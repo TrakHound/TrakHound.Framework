@@ -145,6 +145,25 @@ namespace TrakHound.Example.AlarmTriage.Tests
         }
 
         [Fact]
+        public async Task Run_WithoutATime_SaysTheAlarmIsNow()
+        {
+            // Without it, a live run read the newest reading (seconds after the alarm) as collection having stopped
+            var model = new ScriptedAgentModel(AgentModelResponse.FromText("Done."));
+
+            Assert.Equal(200, (await Run(model, time: null)).StatusCode);
+            var task = Assert.IsType<AgentTextContent>(Assert.Single(model.Requests[0].Messages[0].Content)).Text;
+            Assert.Contains("just now", task);
+            Assert.Contains("no readings after it yet", task);
+
+            // A given time is the alarm's time, with nothing said about now
+            var timed = new ScriptedAgentModel(AgentModelResponse.FromText("Done."));
+            await Run(timed);
+            var timedTask = Assert.IsType<AgentTextContent>(Assert.Single(timed.Requests[0].Messages[0].Content)).Text;
+            Assert.Contains("at 2026-12-07T14:20:00Z", timedTask);
+            Assert.DoesNotContain("just now", timedTask);
+        }
+
+        [Fact]
         public async Task Run_ThatHitsALimit_Is500_WithTheStopReason()
         {
             // A model that never stops calling tools

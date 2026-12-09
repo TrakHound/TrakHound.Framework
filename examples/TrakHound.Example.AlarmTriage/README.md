@@ -18,7 +18,7 @@ It reads the readings the plant stack in [docker/compose/plant](../../docker/com
 | --- | --- | --- | --- |
 | `machine` | Yes | | The machine that raised the alarm (its `machine` Tag, ex. `press-1`) |
 | `alarm` | Yes | | The alarm, as the machine or operator reported it (ex. `High temperature`) |
-| `time` | No | now | When the alarm was raised |
+| `time` | No | now | When the alarm was raised. Leave it out for an alarm happening now: the agent is told there are no readings after it yet |
 
 ## Configuration Parameters
 
