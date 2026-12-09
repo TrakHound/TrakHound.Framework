@@ -198,15 +198,14 @@ namespace TrakHound.Api
 
 
                                     // Add Responses
-                                    var responseAttributes = method.GetCustomAttributes<TrakHoundApiResponseAttribute>();
+                                    var responseAttributes = method.GetCustomAttributes<ApiResponseAttribute>();
                                     if (!responseAttributes.IsNullOrEmpty())
                                     {
                                         var responses = new List<TrakHoundApiResponseInformation>();
 
-                                        foreach (var responseAttribute in responseAttributes)
+                                        foreach (var responseAttribute in responseAttributes.OrderBy(o => o.StatusCode))
                                         {
-                                            var response = TrakHoundApiResponseInformation.Create(responseAttribute.StatusCode, responseAttribute.ReturnType);
-                                            if (response != null) responses.Add(response);
+                                            responses.Add(TrakHoundApiResponseInformation.Create(responseAttribute.StatusCode, responseAttribute.ReturnType, responseAttribute.Description));
                                         }
 
                                         endpoint.Responses = responses;

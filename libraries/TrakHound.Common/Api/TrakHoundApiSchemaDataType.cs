@@ -6,59 +6,37 @@ using System;
 namespace TrakHound.Api
 {
     /// <summary>
-    /// The Data Type names used in Api Schema Information
+    /// The Data Types of the Properties in an Api Schema
     /// </summary>
     public static class TrakHoundApiSchemaDataType
     {
-        /// <summary>
-        /// Used for double and decimal
-        /// </summary>
         public const string Float = "float";
-        /// <summary>
-        /// Used for long
-        /// </summary>
         public const string Long = "long";
-        /// <summary>
-        /// Used for int
-        /// </summary>
         public const string Integer = "integer";
-        /// <summary>
-        /// Used for string
-        /// </summary>
+        public const string Boolean = "boolean";
         public const string String = "string";
-        /// <summary>
-        /// Used for DateTime
-        /// </summary>
         public const string Timestamp = "timestamp";
+        public const string Object = "object";
+        public const string Array = "array";
 
 
         /// <summary>
-        /// Gets the Data Type name for the specified Type (null if the Type is not supported)
+        /// The Data Type of a Type written as a single JSON value. Null for an Object, an Array or an enum
         /// </summary>
         public static string Get(Type type)
         {
             if (type != null)
             {
-                if (type == typeof(double) || type == typeof(decimal))
-                {
-                    return Float;
-                }
-                else if (type == typeof(long))
-                {
-                    return Long;
-                }
-                else if (type == typeof(int))
-                {
-                    return Integer;
-                }
-                else if (type == typeof(string))
-                {
-                    return String;
-                }
-                else if (type == typeof(DateTime))
-                {
-                    return Timestamp;
-                }
+                type = Nullable.GetUnderlyingType(type) ?? type;
+
+                if (type == typeof(double) || type == typeof(float) || type == typeof(decimal)) return Float;
+                if (type == typeof(long) || type == typeof(ulong) || type == typeof(uint)) return Long;
+                if (type == typeof(int) || type == typeof(short) || type == typeof(ushort) || type == typeof(byte) || type == typeof(sbyte)) return Integer;
+                if (type == typeof(bool)) return Boolean;
+                if (type == typeof(DateTime) || type == typeof(DateTimeOffset)) return Timestamp;
+                if (type == typeof(string) || type == typeof(char) || type == typeof(Guid) || type == typeof(TimeSpan) || type == typeof(Uri)) return String;
+                if (type == typeof(byte[])) return String; // Base64
+                if (type == typeof(object)) return Object;
             }
 
             return null;

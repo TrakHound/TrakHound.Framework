@@ -50,6 +50,19 @@ public async Task<TrakHoundApiResponse> GetOrders(
     )
 ```
 
+### Describe what each endpoint returns
+
+An endpoint returns `TrakHoundApiResponse`, so the Instance can't tell what's in it. Add an `[ApiResponse]` for each status code it returns on purpose, with the type of its content (`string` for text, `byte[]` or `Stream` for a file, otherwise the type that is sent as JSON) and when it's returned. Leave the type out when the response has no content. 500 can come from any endpoint, so it isn't listed. The responses appear in the Api information, the OpenAPI document (as response schemas) and the Api Debugger:
+
+```csharp
+[ApiGet("orders/{id}", Description = "Gets an order.")]
+[ApiResponse(200, typeof(Order), Description = "The order, with its lines")]
+[ApiResponse(404, Description = "There's no order with that ID")]
+public async Task<TrakHoundApiResponse> GetOrder(
+    [FromRoute(Description = "The order ID")] string id
+    )
+```
+
 ### Offering endpoints to AI clients (MCP)
 
 Mark an endpoint with `[ApiMcpTool]` to offer it as a Tool of the Instance's MCP Server (`/_mcp`):

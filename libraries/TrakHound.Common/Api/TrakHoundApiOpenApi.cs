@@ -527,13 +527,13 @@ namespace TrakHound.Api
             {
                 var responses = new JsonObject();
 
-                foreach (var responseAttribute in method.GetCustomAttributes<TrakHoundApiResponseAttribute>().OrderBy(o => o.StatusCode))
+                foreach (var responseAttribute in method.GetCustomAttributes<ApiResponseAttribute>().OrderBy(o => o.StatusCode))
                 {
                     var statusCode = responseAttribute.StatusCode.ToString();
                     if (responses.ContainsKey(statusCode)) continue;
 
                     var response = new JsonObject();
-                    response["description"] = GetStatusDescription(responseAttribute.StatusCode);
+                    response["description"] = !string.IsNullOrWhiteSpace(responseAttribute.Description) ? responseAttribute.Description.Trim() : GetStatusDescription(responseAttribute.StatusCode);
 
                     if (responseAttribute.ReturnType != null)
                     {
@@ -550,7 +550,7 @@ namespace TrakHound.Api
                     responses[statusCode] = response;
                 }
 
-                // Response Types aren't known from the Method (TrakHoundApiResponse), so describe a Success response without content
+                // Without ApiResponse attributes the Response Types aren't known (the Method returns TrakHoundApiResponse), so describe a Success response without content
                 if (responses.Count < 1)
                 {
                     responses["200"] = new JsonObject { ["description"] = GetStatusDescription(200) };

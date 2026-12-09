@@ -2,6 +2,7 @@
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System;
+using System.IO;
 using System.Text.Json.Serialization;
 
 namespace TrakHound.Api
@@ -18,7 +19,7 @@ namespace TrakHound.Api
         public int StatusCode { get; set; }
 
         /// <summary>
-        /// The Content Type of the Response ("application/octet-stream" for byte[], "text/plain" for primitives, strings, and DateTime, otherwise "application/json")
+        /// The Content Type of the Response ("text/plain" for string, "application/octet-stream" for byte[] and Stream, otherwise "application/json". Null when the Response has no content)
         /// </summary>
         [JsonPropertyName("contentType")]
         public string ContentType { get; set; }
@@ -31,33 +32,40 @@ namespace TrakHound.Api
 
 
         /// <summary>
-        /// Creates the Information for a Response with the specified Status Code and Content Type. Returns null if the Type is null
+        /// When the Endpoint returns this Response, or what it holds
         /// </summary>
-        public static TrakHoundApiResponseInformation Create(int statusCode, Type objectType)
+        [JsonPropertyName("description")]
+        public string Description { get; set; }
+
+
+        /// <summary>
+        /// Creates the Information for a Response with the specified Status Code and Content Type (null when the Response has no content)
+        /// </summary>
+        public static TrakHoundApiResponseInformation Create(int statusCode, Type objectType, string description = null)
         {
+            var responseInformation = new TrakHoundApiResponseInformation();
+            responseInformation.StatusCode = statusCode;
+            responseInformation.Description = !string.IsNullOrWhiteSpace(description) ? description : null;
+
             if (objectType != null)
             {
-                var responseInformation = new TrakHoundApiResponseInformation();
-                responseInformation.StatusCode = statusCode;
-
-                if (objectType == typeof(byte[]))
+                // The same Content Types as the OpenAPI Document (and as TrakHoundApiResponse.Ok sends them)
+                if (objectType == typeof(string))
+                {
+                    responseInformation.ContentType = "text/plain";
+                }
+                else if (objectType == typeof(byte[]) || typeof(Stream).IsAssignableFrom(objectType))
                 {
                     responseInformation.ContentType = "application/octet-stream";
                 }
-                else if (!objectType.IsPrimitive && objectType != typeof(string) && objectType != typeof(DateTime))
+                else
                 {
                     responseInformation.ContentType = "application/json";
                     responseInformation.Schema = TrakHoundApiSchemaInformation.Create(objectType);
                 }
-                else
-                {
-                    responseInformation.ContentType = "text/plain";
-                }
-
-                return responseInformation;
             }
 
-            return null;
+            return responseInformation;
         }
     }
 }

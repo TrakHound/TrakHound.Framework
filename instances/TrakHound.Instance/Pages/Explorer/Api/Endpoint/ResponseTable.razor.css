@@ -20,6 +20,10 @@ td {
     width: 100px;
 }
 
+.description-cell {
+    width: 300px;
+}
+
 .content-type-cell {
     width: 175px;
 }

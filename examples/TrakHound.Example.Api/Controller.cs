@@ -19,6 +19,7 @@ namespace TrakHound.Example.Api
 
         [ApiGet("hello", Description = "Returns a greeting with the Instance time. Use it to check that the Api is running.")]
         [ApiMcpTool]
+        [ApiResponse(200, typeof(string), Description = "The greeting")]
         public TrakHoundApiResponse Hello(
             [FromQuery(Description = "Who to greet")] string name = "World"
             )
@@ -31,6 +32,8 @@ namespace TrakHound.Example.Api
 
         [ApiGet("readings/latest", Description = "Gets the most recent simulated sensor Reading (written by TrakHound.Example.Worker).")]
         [ApiMcpTool]
+        [ApiResponse(200, typeof(SensorReading), Description = "The most recent Reading")]
+        [ApiResponse(404, typeof(string), Description = "There are no Readings (the Worker isn't running, or uses another Volume)")]
         public async Task<TrakHoundApiResponse> GetLatestReading()
         {
             var reading = (await SensorReading.ReadAll(Volume)).LastOrDefault();
@@ -39,6 +42,7 @@ namespace TrakHound.Example.Api
 
         [ApiGet("readings", Description = "Lists the most recent simulated sensor Readings, newest first.")]
         [ApiMcpTool]
+        [ApiResponse(200, typeof(IEnumerable<SensorReading>), Description = "The Readings, newest first")]
         public async Task<TrakHoundApiResponse> GetReadings(
             [FromQuery(Description = "The most Readings to return (1 to 10,000)")] int take = 100
             )
@@ -73,6 +77,7 @@ namespace TrakHound.Example.Api
 
         [ApiGet("summary", Description = "Gets the count, minimum, maximum and average of the recent Readings by running TrakHound.Example.Function.")]
         [ApiMcpTool]
+        [ApiResponse(200, typeof(Dictionary<string, string>), Description = "The Function's output: count, minimum, maximum, average, from and to")]
         public async Task<TrakHoundApiResponse> GetSummary(
             [FromQuery(Description = "How many minutes of Readings to summarize")] int minutes = 10
             )
@@ -99,6 +104,8 @@ namespace TrakHound.Example.Api
 
         [ApiGet("variables/{key}", Description = "Reads a Variable of the Instance.")]
         [ApiMcpTool]
+        [ApiResponse(200, typeof(string), Description = "The Variable's value")]
+        [ApiResponse(404, Description = "There's no Variable with that key")]
         public async Task<TrakHoundApiResponse> GetVariable(
             [FromRoute(Description = "The Variable key")] string key
             )
@@ -108,6 +115,8 @@ namespace TrakHound.Example.Api
         }
 
         [ApiPut("variables/{key}", Description = "Sets a Variable of the Instance.")]
+        [ApiResponse(200, Description = "The Variable was set")]
+        [ApiResponse(400, Description = "The Variable couldn't be set")]
         public async Task<TrakHoundApiResponse> SetVariable(
             [FromRoute(Description = "The Variable key")] string key,
             [FromQuery(Description = "The value to set")] string value

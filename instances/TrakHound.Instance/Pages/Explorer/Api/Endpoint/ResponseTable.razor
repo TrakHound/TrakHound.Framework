@@ -6,6 +6,7 @@
         <thead>
             <tr>
                 <th>Status Code</th>
+                <th>Description</th>
                 <th>Content-Type</th>
                 <th>Schema</th>
             </tr>
@@ -16,9 +17,13 @@
             {
                 <tr>
                     <td class="status-code-cell">@response.StatusCode</td>
+                    <td class="description-cell">@response.Description</td>
                     <td class="content-type-cell">@response.ContentType</td>
                     <td class="schema-cell">
-                        <pre>@response.Schema.ToJson(true)</pre>
+                        @if (response.Schema != null)
+                        {
+                            <pre>@response.Schema.ToJson(true)</pre>
+                        }
                     </td>
                 </tr>
             }

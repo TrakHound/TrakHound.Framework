@@ -437,16 +437,18 @@ Derive from `TrakHoundApiController` (namespace `TrakHound.Api`) and mark method
 ```csharp
 public class Controller : TrakHoundApiController
 {
-    [ApiGet]
-    public async Task<TrakHoundApiResponse> Get([FromQuery] string name)
+    [ApiGet(Description = "Returns a greeting.")]
+    [ApiResponse(200, typeof(string), Description = "The greeting")]
+    public async Task<TrakHoundApiResponse> Get([FromQuery(Description = "Who to greet")] string name)
     {
         return Ok("Hello " + name);
     }
 
-    [ApiPost("items/{id}")]
+    [ApiPost("items/{id}", Description = "Saves an item.")]
+    [ApiResponse(201, Description = "The item was saved")]
     public async Task<TrakHoundApiResponse> Save(
-        [FromRoute] string id,
-        [FromBody(ContentType = "application/json")] Item item)
+        [FromRoute(Description = "The item ID")] string id,
+        [FromBody(ContentType = "application/json", Description = "The item")] Item item)
     {
         await Volume.WriteJson($"items/{id}.json", item);
         return Created();
@@ -459,6 +461,7 @@ public class Controller : TrakHoundApiController
 - **Headers:** `[FromHeader("X-Name")]` binds a request header (`[FromHeader]` alone uses the parameter name). Header names are case-insensitive, and a missing header leaves the parameter's default (or null). The OpenAPI document lists them as `in: header`, and MCP Tool inputs leave them out. Headers that carry the caller's credentials for the Instance are never passed to an Api, so it can't act as its caller: `Cookie`, `Authorization`, `Proxy-Authorization`, `X-API-Key`, `X-TrakHound-Module-Token` and `token` (the Token Identity Provider's header). They are withheld on an Instance, in the debug host and with `MapTrakHoundApi` (the list is `TrakHoundApiHeaders.Withheld`). An Identity Provider from another package that reads a different header isn't covered, so an Api could read that header. Authenticate your own callers with another header, ex. `X-TrakHound-Api`, which a package source sends its access token in. Apps and other packages send headers with `Client.Api.Send` and the `Get`, `Post`, `Put`, `Delete` and `Stream` overloads that take `headers`.
 - **Controller route:** `[TrakHoundApiController("orders")]` on the class puts its endpoints under `<route>/orders`.
 - **Responses:** `Ok`, `Created`, `Accepted`, `File`, `Redirect`, `BadRequest`, `NotAuthorized`, `NotFound` and `InternalError`. Each takes nothing, a string (text/plain), an object (JSON) or bytes with a content type.
+- **Describing responses:** an endpoint returns `TrakHoundApiResponse`, so the Instance can't tell what's in it. Add `[ApiResponse(statusCode, type, Description = "...")]` for each status code the endpoint returns on purpose: the type of its content (`string` for text, `byte[]` or `Stream` for a file, otherwise the type sent as JSON, ex. `typeof(IEnumerable<Order>)`) and when it's returned. Leave the type out when the response has no content, ex. `[ApiResponse(404, Description = "There's no order with that ID")]`. 500 can come from any endpoint, so don't list it. The responses appear in the API information (the Admin interface's Explorer shows them with the endpoint), and the OpenAPI document gives each a schema, so clients generated from it get typed results. An endpoint without them is described as returning 200 with no content.
 - **Streams:** an `[ApiStream]` endpoint returns `ITrakHoundStream<TrakHoundApiResponse>`; push values with `TrakHoundStream<T>.Push`. See `examples/TrakHound.Example.Api`. Clients connect with a WebSocket, or with Server-Sent Events: a GET with `Accept: text/event-stream` (ex. a browser `EventSource` or `curl -N -H "Accept: text/event-stream"`) receives each value as a `data` event. Server-Sent Events only go from the server to the client, so input from the client needs a WebSocket. The System API subscribe routes (`/_logs/subscribe`, `/_services/messages/subscribe`, function run status and log, and so on) accept both too.
 - **Message publish stream:** `/_services/messages/publish/stream` is a WebSocket that publishes each binary frame it receives as a Message. A frame is the Message frame the subscribe route sends: `TOPIC\rRETAIN\rQOS\rTIMESTAMP\r`, then the bytes LF CR, then the Content. Empty Topic, Retain and QoS fields use the `topic`, `retain` and `qos` query parameters, and the Timestamp is ignored. Only failures are sent back, as JSON (ex. `{"topic":"line1/status","statusCode":403,"message":"..."}`); a frame that can't be parsed fails with 400. Each Message is authorized as a Publish (the `write` Permission on the Service's `publish` operation), the same as `POST /_services/messages/publish`. The route only accepts WebSockets.
 - **Working with Streams:** a `TrakHoundStream` that wraps other Streams processes their Items one at a time, in order, and disposes itself when its last input is disposed (set `LeaveInputsOpen` to keep shared inputs running after it is disposed). Exceptions thrown by hooks and subscribers are raised on the `Error` event instead of being thrown. To read a Stream in a loop, use `await foreach (var item in stream.ReadAllAsync(cancellationToken))`.

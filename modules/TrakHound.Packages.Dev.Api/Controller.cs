@@ -72,6 +72,8 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("organizations", Description = "Lists the organizations that have packages.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(IEnumerable<string>), Description = "The organizations")]
+        [ApiResponse(404, typeof(string), Description = "There are no packages")]
         public async Task<TrakHoundApiResponse> ListOrganizations()
         {
             var organizations = await Store.GetOrganizations();
@@ -83,6 +85,8 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("{organization}/{uuid}", Description = "Gets the information of a package version by its UUID.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(TrakHoundPackageJson), Description = "The package version")]
+        [ApiResponse(404, typeof(string), Description = "There's no package with that UUID")]
         public async Task<TrakHoundApiResponse> Get(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromRoute(Description = "The package UUID, which identifies one version of a package")] string uuid
@@ -99,6 +103,9 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("{organization}/{id}/{version}", Description = "Gets the information of a version of a package. A version with a * wildcard (ex. 1.* or *) returns the highest matching version.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(TrakHoundPackageJson), Description = "The package version")]
+        [ApiResponse(400, typeof(string), Description = "The version isn't valid")]
+        [ApiResponse(404, typeof(string), Description = "There's no matching package version")]
         public async Task<TrakHoundApiResponse> Get(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromRoute(Description = "The package ID, ex. Contoso.Hello.App")] string id,
@@ -117,6 +124,8 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("{organization}/{id}/latest", Description = "Gets the information of a package's latest version: the highest stable version, or the highest prerelease if the package has no stable version (in semantic versioning order, so 1.0.0-dev.2 is newer than 1.0.0-dev.1).")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(TrakHoundPackageJson), Description = "The latest version of the package")]
+        [ApiResponse(404, typeof(string), Description = "There's no package with that ID")]
         public async Task<TrakHoundApiResponse> GetLatest(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromRoute(Description = "The package ID, ex. Contoso.Hello.App")] string id
@@ -133,6 +142,8 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("{organization}/{id}/versions", Description = "Lists every version of a package, including prereleases (ex. 1.2.4-dev.20261114153000), oldest first in semantic versioning order.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(IEnumerable<string>), Description = "The versions, oldest first")]
+        [ApiResponse(404, typeof(string), Description = "There's no package with that ID")]
         public async Task<TrakHoundApiResponse> GetVersions(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromRoute(Description = "The package ID, ex. Contoso.Hello.App")] string id
@@ -149,6 +160,7 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("{organization}/latest", Description = "Lists the latest version of each package in an organization (the most recently built version of each), optionally filtered by q.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(IEnumerable<TrakHoundPackageJson>), Description = "The latest version of each package (empty when none match)")]
         public async Task<TrakHoundApiResponse> QueryLatest(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromQuery(Description = "A package UUID (matched exactly), or the start of a package ID")] string q = null
@@ -164,6 +176,7 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("{organization}/category/{category}", Description = "Lists the latest version of each package of a category in an organization (the most recently built version of each), optionally filtered by q.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(IEnumerable<TrakHoundPackageJson>), Description = "The latest version of each package of the category (empty when none match)")]
         public async Task<TrakHoundApiResponse> QueryByCategory(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromRoute(Description = "The package category, ex. api, app, function, service or worker")] string category,
@@ -203,6 +216,8 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("{organization}/{uuid}/download", Description = "Downloads a package file (.thp) by its UUID.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(Stream), Description = "The package file (.thp)")]
+        [ApiResponse(404, typeof(string), Description = "There's no package with that UUID, or its file can't be read")]
         public async Task<TrakHoundApiResponse> Download(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromRoute(Description = "The package UUID, which identifies one version of a package")] string uuid
@@ -219,6 +234,8 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("{organization}/{id}/{version}/download", Description = "Downloads a package file (.thp) by its ID and version. A version with a * wildcard (ex. 1.*) downloads the highest matching version.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(Stream), Description = "The package file (.thp)")]
+        [ApiResponse(404, typeof(string), Description = "There's no matching package version, or its file can't be read")]
         public async Task<TrakHoundApiResponse> Download(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromRoute(Description = "The package ID, ex. Contoso.Hello.App")] string id,
@@ -245,6 +262,8 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("{organization}/{id}/{version}/manifest", Description = "Gets the manifest and signature of a package version, without downloading the package, as the exact signed bytes (Base64). Shows who signed the package, but not that the package's files match. A version with a * wildcard returns the highest matching version.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(TrakHoundPackageManifestJson), Description = "The manifest and signature")]
+        [ApiResponse(404, typeof(string), Description = "There's no matching package version")]
         public async Task<TrakHoundApiResponse> GetManifest(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromRoute(Description = "The package ID, ex. Contoso.Hello.App")] string id,
@@ -262,6 +281,8 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiGet("{organization}/{id}/{version}/readme", Description = "Gets the readme of a package version (Readme.md or Readme.txt in the package), without downloading the package. Its content is null if the package doesn't have one. A version with a * wildcard returns the highest matching version.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(TrakHoundPackageReadMeJson), Description = "The readme (its content is null when the package has none)")]
+        [ApiResponse(404, typeof(string), Description = "There's no matching package version")]
         public async Task<TrakHoundApiResponse> GetReadMe(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromRoute(Description = "The package ID, ex. Contoso.Hello.App")] string id,
@@ -279,6 +300,8 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiPost("{organization}/manifests", Description = "Gets the manifests and signatures of up to 200 package versions, without downloading the packages. A package that isn't found is left out of the result.")]
         [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(IEnumerable<TrakHoundPackageManifestJson>), Description = "The manifests and signatures of the packages that were found")]
+        [ApiResponse(400, typeof(string), Description = "No packages, or more than 200, were requested")]
         public async Task<TrakHoundApiResponse> GetManifests(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromBody(Description = "The UUIDs of the package versions (up to 200)")] IEnumerable<string> packageUuids
@@ -316,6 +339,11 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiPost("{organization}", Description = "Uploads a package file (.thp) to an organization. The package's information is read from the file, and the file is kept in the Api's Volume. Returns the package's information. Needs the Api's uploadToken (in X-TrakHound-Api, which th packages push sends) or an Instance API Key, unless allowAnonymousUploads is set.")]
         [TrakHoundPermission("write")]
+        [ApiResponse(200, typeof(TrakHoundPackageJson), Description = "The uploaded package's information")]
+        [ApiResponse(400, typeof(string), Description = "The organization or the package file isn't valid")]
+        [ApiResponse(401, typeof(string), Description = "The uploadToken is missing or wrong")]
+        [ApiResponse(409, typeof(string), Description = "That version of the package is already uploaded (and the allowOverwrite Parameter isn't set)")]
+        [ApiResponse(413, typeof(string), Description = "The package file is larger than the maxUploadSize Parameter allows")]
         public async Task<TrakHoundApiResponse> Upload(
             [FromRoute(Description = "The organization to upload the package to")] string organization,
             [FromBody(ContentType = "application/octet-stream", Description = "The package file contents (.thp, built by the TrakHound CLI or TrakHoundPackageBuilder)")] Stream packageStream,
@@ -371,6 +399,9 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiDelete("{organization}/{packageId}", Description = "Deletes every version of a package. Needs the Api's uploadToken or an Instance API Key, unless allowAnonymousUploads is set.")]
         [TrakHoundPermission("write")]
+        [ApiResponse(200, Description = "Every version of the package was deleted")]
+        [ApiResponse(401, typeof(string), Description = "The uploadToken is missing or wrong")]
+        [ApiResponse(404, typeof(string), Description = "There's no package with that ID")]
         public async Task<TrakHoundApiResponse> DeletePackage(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromRoute(Description = "The package ID")] string packageId,
@@ -394,6 +425,10 @@ namespace TrakHound.Packages.Dev.Api
         /// </summary>
         [ApiDelete("{organization}", Description = "Deletes a version of a package. Needs the Api's uploadToken or an Instance API Key, unless allowAnonymousUploads is set.")]
         [TrakHoundPermission("write")]
+        [ApiResponse(200, Description = "The package version was deleted")]
+        [ApiResponse(400, Description = "packageUuid is empty")]
+        [ApiResponse(401, typeof(string), Description = "The uploadToken is missing or wrong")]
+        [ApiResponse(404, typeof(string), Description = "There's no package with that UUID")]
         public async Task<TrakHoundApiResponse> DeletePackageVersion(
             [FromRoute(Description = "The organization the packages belong to")] string organization,
             [FromQuery(Description = "The UUID of the package version to delete")] string packageUuid,

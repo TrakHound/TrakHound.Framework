@@ -2,7 +2,6 @@
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
 
 namespace TrakHound.Api
@@ -24,47 +23,47 @@ namespace TrakHound.Api
 
 
         /// <summary>
-        /// Creates the Schema Information for the specified Type using reflection. Returns null if the Type is null
+        /// Creates the Schema Information for the specified Type using reflection (a collection is described by its items, and named
+        /// with "[]"). Returns null if the Type is null
         /// </summary>
         public static TrakHoundApiSchemaInformation Create(Type objectType)
         {
             if (objectType != null)
             {
                 var information = new TrakHoundApiSchemaInformation();
-                information.Name = objectType.Name;
 
-                //if (typeof(IEnumerable).IsAssignableFrom(objectType))
-                //{
-                //    var types = objectType.GetGenericArguments();
-                //    if (!types.IsNullOrEmpty())
-                //    {
+                var itemType = TrakHoundApiSchemaPropertyInformation.GetItemType(objectType);
+                var describedType = itemType ?? objectType;
+                information.Name = itemType != null ? $"{GetTypeName(itemType)}[]" : GetTypeName(objectType);
 
-                //    }
-                //}
-                //else
-                //{
-
-                //}
-
-                // Add Properties
-                var objProperties = objectType.GetProperties();
-                if (!objProperties.IsNullOrEmpty())
-                {
-                    var properties = new List<TrakHoundApiSchemaPropertyInformation>();
-
-                    foreach (var objProperty in objProperties)
-                    {
-                        var property = TrakHoundApiSchemaPropertyInformation.Create(objProperty);
-                        if (property != null) properties.Add(property);
-                    }
-
-                    information.Properties = properties;
-                }
+                var properties = TrakHoundApiSchemaPropertyInformation.CreateProperties(describedType, new HashSet<Type>());
+                if (!properties.IsNullOrEmpty()) information.Properties = properties;
 
                 return information;
             }
 
             return null;
+        }
+
+        // ex. Nullable<int> => int?, Dictionary<string, int> => Dictionary<String, Int32>
+        private static string GetTypeName(Type type)
+        {
+            var nullableType = Nullable.GetUnderlyingType(type);
+            if (nullableType != null) return $"{GetTypeName(nullableType)}?";
+
+            if (type.IsGenericType)
+            {
+                var name = type.Name;
+                var index = name.IndexOf('`');
+                if (index > 0) name = name.Substring(0, index);
+
+                var argumentNames = new List<string>();
+                foreach (var argument in type.GetGenericArguments()) argumentNames.Add(GetTypeName(argument));
+
+                return $"{name}<{string.Join(", ", argumentNames)}>";
+            }
+
+            return type.Name;
         }
     }
 }

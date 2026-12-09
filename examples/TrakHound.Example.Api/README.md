@@ -2,7 +2,7 @@
 
 An example Api (default route `example/api`). It serves the readings that `TrakHound.Example.Worker` writes to the shared Volume, runs `TrakHound.Example.Function` to summarize them, and reads and writes Instance Variables.
 
-It shows how to describe endpoints and their parameters, mark the safe ones as MCP Tools (`[ApiMcpTool]`), return JSON, text and status codes, stream values (`[ApiStream]`), and call a Function through the Client.
+It shows how to describe endpoints, their parameters and their responses (`[ApiResponse]`), mark the safe ones as MCP Tools (`[ApiMcpTool]`), return JSON, text and status codes, stream values (`[ApiStream]`), and call a Function through the Client.
 
 ## Endpoints
 

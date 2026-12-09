@@ -71,7 +71,7 @@ namespace TrakHound.Api
         public IEnumerable<TrakHoundApiParameterInformation> Parameters { get; set; }
 
         /// <summary>
-        /// The Responses the Endpoint can return (from TrakHoundApiResponseAttributes)
+        /// The Responses the Endpoint can return (from ApiResponseAttributes)
         /// </summary>
         [JsonPropertyName("responses")]
         public IEnumerable<TrakHoundApiResponseInformation> Responses { get; set; }

@@ -169,6 +169,8 @@ namespace TrakHound.Functions
 
 
         [ApiGet("list", Description = "Lists the Functions on the Instance (ID, name, description, package, run count and average duration). Returns 404 when there are none.")]
+        [ApiResponse(200, typeof(IEnumerable<TrakHoundFunctionInformation>), Description = "The Functions")]
+        [ApiResponse(404, Description = "There are no Functions on the Instance")]
         public async Task<TrakHoundApiResponse> GetFunctions()
         {
             var informations = await Client.Functions.GetInformation();
@@ -187,6 +189,8 @@ namespace TrakHound.Functions
         /// by Trigger and by Scheduled Task, with the next Run of each Schedule
         /// </summary>
         [ApiGet("summary", Description = "Summarizes the Runs of each Function (or only functionId) that started between start and stop (default the last 24 hours) in bucketCount time buckets: by trigger (scheduled, manual or api) and by Scheduled Task, with the next Run of each Schedule.")]
+        [ApiResponse(200, typeof(IEnumerable<FunctionSummary>), Description = "A Summary for each Function")]
+        [ApiResponse(400, Description = "stop isn't after start")]
         public async Task<TrakHoundApiResponse> GetSummary(
             [FromQuery(Description = "The earliest Run start to include, as a date and time (default 24 hours ago)")] string start = null,
             [FromQuery(Description = "Runs that start before this are included, as a date and time (default now)")] string stop = null,
@@ -434,6 +438,7 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
         /// The start of a Scheduled Task's latest Run (read by the Scheduled Tasks Worker to find an occurrence missed while it was stopped)
         /// </summary>
         [ApiGet("tasks/{taskId}/last-run", Description = "Gets the start of a Scheduled Task's latest recorded Run (lastRun is null when it has no Runs).")]
+        [ApiResponse(200, typeof(FunctionTaskLastRun), Description = "The start of the Scheduled Task's latest Run (lastRun is null when it has none)")]
         public async Task<TrakHoundApiResponse> GetTaskLastRun(
             [FromRoute(Description = "The Scheduled Task ID")] string taskId,
             CancellationToken cancellationToken = default
@@ -477,6 +482,7 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
         /// The Schedule Board columns (columns for Schedules that Tasks use without a saved column are added by the Board)
         /// </summary>
         [ApiGet("schedule-columns", Description = "Lists the Schedule Board's columns: one per Schedule (cron expression), with its title and interval.")]
+        [ApiResponse(200, typeof(IEnumerable<FunctionScheduleColumn>), Description = "The Schedule Board's columns")]
         public async Task<TrakHoundApiResponse> GetScheduleColumns()
         {
             if (string.IsNullOrEmpty(InstanceId)) return BadRequest();
@@ -529,6 +535,8 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
         }
 
         [ApiPost("schedule-columns", Description = "Adds a Schedule Board column for a Schedule (a cron expression with 5 fields, or 6 with seconds), or changes its title.")]
+        [ApiResponse(200, typeof(FunctionScheduleColumn), Description = "The column that was added or changed")]
+        [ApiResponse(400, typeof(string), Description = "The Schedule isn't a valid cron expression")]
         public async Task<TrakHoundApiResponse> AddScheduleColumn(
             [FromQuery(Description = "The Schedule: a cron expression with 5 fields, or 6 with seconds")] string schedule,
             [FromQuery(Description = "A title for the column")] string title = null
@@ -566,6 +574,8 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
         }
 
         [ApiDelete("schedule-columns", Description = "Removes a Schedule Board column. Refused while Scheduled Tasks use its Schedule.")]
+        [ApiResponse(200, Description = "The column was removed")]
+        [ApiResponse(400, typeof(string), Description = "Scheduled Tasks use the column's Schedule")]
         public async Task<TrakHoundApiResponse> DeleteScheduleColumn(
             [FromQuery(Description = "The Schedule (cron expression) of the column to remove")] string schedule
             )
@@ -747,6 +757,7 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
         /// The Jobs and Scheduled Tasks of every Function (or the ones in functionId : comma separated) as a Document that can be imported on another Instance
         /// </summary>
         [ApiGet("schedules/export", Description = "Exports the Jobs and Scheduled Tasks of every Function (or of the comma separated Function IDs in functionId) as a document that schedules/import can import on another Instance.")]
+        [ApiResponse(200, typeof(FunctionScheduleExport), Description = "The export document (send it to schedules/import)")]
         public async Task<TrakHoundApiResponse> ExportSchedules(
             [FromQuery(Description = "Comma separated Function IDs to export (every Function when empty)")] string functionId = null
             )
@@ -787,6 +798,8 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
         /// a different Job or Task with the same ID exists. mode=skip keeps existing ones, mode=overwrite replaces them. dryRun=true only returns what would happen
         /// </summary>
         [ApiPost("schedules/import", Description = "Imports the Jobs and Scheduled Tasks of an export document. Everything is validated first, and nothing is written if anything is invalid. When a Job or Task with the same ID exists: mode=fail (the default) refuses, mode=skip keeps it, and mode=overwrite replaces it. dryRun=true only reports what would happen.")]
+        [ApiResponse(200, typeof(FunctionScheduleImportResult), Description = "What was imported, or with dryRun what would be")]
+        [ApiResponse(400, typeof(FunctionScheduleImportResult), Description = "Nothing was imported: the Result lists the invalid and conflicting Jobs and Tasks (text when mode or the document is invalid)")]
         public async Task<TrakHoundApiResponse> ImportSchedules(
             [FromBody(ContentType = "application/json", Description = "An export document from schedules/export")] FunctionScheduleExport document,
             [FromQuery(Description = "When a Job or Task with the same ID exists: fail (the default) refuses the import, skip keeps it, overwrite replaces it")] string mode = null,
@@ -955,6 +968,8 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
         #endregion
 
         [ApiGet("{functionId}", Description = "Gets a Function's details: name, description, package, run count, average duration and its package ReadMe (which usually describes its input parameters).")]
+        [ApiResponse(200, typeof(TrakHoundFunctionInformation), Description = "The Function")]
+        [ApiResponse(404, Description = "There's no Function with that ID")]
         public async Task<TrakHoundApiResponse> GetFunction(
             [FromRoute(Description = "The Function ID (from list)")] string functionId
             )
@@ -978,6 +993,8 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
         }
 
         [ApiGet("{functionId}/tasks", Description = "Lists the Scheduled Tasks that run the Function (schedule, time zone, enabled, and Job). Returns 404 when there are none.")]
+		[ApiResponse(200, typeof(IEnumerable<FunctionTask>), Description = "The Scheduled Tasks that run the Function")]
+		[ApiResponse(404, Description = "No Scheduled Tasks run the Function")]
 		public async Task<TrakHoundApiResponse> GetFunctionTasks(
 			[FromRoute(Description = "The Function ID (from list)")] string functionId
 			)
@@ -1049,6 +1066,8 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
 		}
 
         [ApiGet("runs", Description = "Lists the Runs of every Function that started between start and stop (dates), with each Run's status, status code, start, end and duration. Sorted by start (sortOrder 1 = oldest first, -1 = newest first) and paged with skip and take (up to 10,000). Returns 404 when there are none.")]
+        [ApiResponse(200, typeof(IEnumerable<FunctionRun>), Description = "The Runs")]
+        [ApiResponse(404, Description = "No Runs started between start and stop")]
         public async Task<TrakHoundApiResponse> GetFunctionRuns(
             [FromQuery(Description = "The earliest Run start to include, as a date and time")] string start,
             [FromQuery(Description = "Runs that start before this are included, as a date and time")] string stop,
@@ -1115,6 +1134,8 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
         }
 
         [ApiGet("{functionId}/runs", Description = "Lists the Runs of a Function that started between start and stop (dates), with each Run's status, status code, start, end and duration. Sorted by start (sortOrder 1 = oldest first, -1 = newest first) and paged with skip and take (up to 10,000). Returns 404 when there are none.")]
+        [ApiResponse(200, typeof(IEnumerable<FunctionRun>), Description = "The Function's Runs")]
+        [ApiResponse(404, Description = "No Runs of the Function started between start and stop")]
         public async Task<TrakHoundApiResponse> GetFunctionRuns(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromQuery(Description = "The earliest Run start to include, as a date and time")] string start,
@@ -1184,6 +1205,8 @@ select 2 as ""grouping"", ""function_id"", cast(null as varchar(255)) as ""task_
         }
 
         [ApiGet("{functionId}/runs/{runId}", Description = "Gets a Run of a Function: its status, status code, start, end, duration, what started it (trigger and Scheduled Task), the package version that ran, its Job and the CPU it used.")]
+        [ApiResponse(200, typeof(FunctionRun), Description = "The Run")]
+        [ApiResponse(404, Description = "There's no recorded Run with that ID")]
         public async Task<TrakHoundApiResponse> GetFunctionRun(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromRoute(Description = "The Run ID")] string runId
@@ -1261,6 +1284,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         }
 
         [ApiGet("{functionId}/runs/{runId}/input", Description = "Gets a completed Run's input parameters (names and values, after a Job's parameters are applied). Returns 404 when the Run had no input or isn't recorded.")]
+        [ApiResponse(200, typeof(Dictionary<string, string>), Description = "The input parameters (names and values)")]
+        [ApiResponse(404, Description = "The Run had no input, or isn't recorded")]
         public async Task<TrakHoundApiResponse> GetFunctionRunInput(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromRoute(Description = "The Run ID")] string runId
@@ -1291,6 +1316,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         }
 
         [ApiGet("{functionId}/runs/{runId}/output", Description = "Gets a completed Run's output parameters (names and values, recorded by {functionId}/run). Returns 404 when the Run had no output or isn't recorded.")]
+        [ApiResponse(200, typeof(Dictionary<string, string>), Description = "The output parameters (names and values)")]
+        [ApiResponse(404, Description = "The Run had no output, or isn't recorded")]
         public async Task<TrakHoundApiResponse> GetFunctionRunOutput(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromRoute(Description = "The Run ID")] string runId
@@ -1321,6 +1348,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         }
 
         [ApiGet("{functionId}/runs/{runId}/status", Description = "Gets a completed Run's statuses: Started at its start, then Completed, Stopped or Error at its end. Runs are recorded when they complete, so a running Run returns 404 (use the Stream at the same route for live status).")]
+        [ApiResponse(200, typeof(IEnumerable<FunctionStatus>), Description = "The Run's statuses, oldest first")]
+        [ApiResponse(404, Description = "The Run isn't recorded (it may still be running)")]
         public async Task<TrakHoundApiResponse> GetFunctionRunStatus(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromRoute(Description = "The Run ID")] string runId
@@ -1378,6 +1407,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         }
 
         [ApiGet("{functionId}/runs/{runId}/log", Description = "Gets a Run's log (recorded when the Run completes) at minimumLevel or more severe: Critical, Error, Warning, Information, Debug or Trace (the default).")]
+		[ApiResponse(200, typeof(IEnumerable<FunctionLog>), Description = "The Run's log entries")]
+		[ApiResponse(404, Description = "The Run has no log entries at minimumLevel, or isn't recorded")]
 		public async Task<TrakHoundApiResponse> GetFunctionRunLog(
 			[FromRoute(Description = "The Function ID (from list)")] string functionId,
 			[FromRoute(Description = "The Run ID")] string runId,
@@ -1470,6 +1501,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
 
 
 		[ApiPost("{functionId}/run", Description = "Runs a Function and waits for it to complete. The body holds its input parameters (names and string values); with jobId, the Job's parameters are used and the body's are applied on top. Returns the Run's status code, output parameters and log, and records the Run as triggered by the Scheduled Task in taskId, by trigger=manual, or otherwise by the api. runId and timestamp set the Run's ID and start time.")]
+        [ApiResponse(200, typeof(TrakHoundFunctionJsonResponse), Description = "The Run: its status code, output parameters and log. The response's status code is the Run's")]
+        [ApiResponse(404, typeof(string), Description = "There's no Job with jobId for the Function")]
         public async Task<TrakHoundApiResponse> RunFunction(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromBody(ContentType = "application/json", Description = "Input parameters (names and string values), applied on top of the Job's parameters when jobId is set")] Dictionary<string, string> inputParameters = null,
@@ -1621,6 +1654,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         }
 
         [ApiPost("{functionId}/runs/{runId}/cancel", Description = "Cancels a Run that is still running. Returns 404 when it isn't running.")]
+        [ApiResponse(200, Description = "The Run was cancelled")]
+        [ApiResponse(404, Description = "The Run isn't running")]
         public async Task<TrakHoundApiResponse> CancelFunctionRun(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromRoute(Description = "The Run ID")] string runId
@@ -1735,6 +1770,7 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         }
 
         [ApiGet("{functionId}/jobs", Description = "Lists the Jobs of a Function (named sets of input parameters that Runs and Scheduled Tasks can use), sorted by name.")]
+        [ApiResponse(200, typeof(IEnumerable<FunctionJob>), Description = "The Function's Jobs, sorted by name (empty when there are none)")]
         public async Task<TrakHoundApiResponse> GetJobs(
             [FromRoute(Description = "The Function ID (from list)")] string functionId
             )
@@ -1748,6 +1784,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         }
 
         [ApiGet("{functionId}/jobs/{jobId}", Description = "Gets a Job of a Function: its name, description and parameters.")]
+        [ApiResponse(200, typeof(FunctionJob), Description = "The Job")]
+        [ApiResponse(404, Description = "There's no Job with that ID for the Function")]
         public async Task<TrakHoundApiResponse> GetJob(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromRoute(Description = "The Job ID (from {functionId}/jobs)")] string jobId
@@ -1762,6 +1800,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         }
 
         [ApiPost("{functionId}/jobs", Description = "Adds a Job (a named set of input parameters) to a Function. The name is required and must be unique for the Function. The Job's ID is the one in the body, or is made from the name.")]
+        [ApiResponse(200, typeof(FunctionJob), Description = "The Job that was added")]
+        [ApiResponse(400, typeof(string), Description = "The Job is invalid, or its name or ID is already used")]
         public async Task<TrakHoundApiResponse> AddJob(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromBody(ContentType = "application/json", Description = "The Job: name (required and unique for the Function), description, parameters (names and string values), and optionally an id")] FunctionJob job
@@ -1803,6 +1843,9 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         /// Updates a Job's Name, Description, and Parameters (Scheduled Tasks using the Job get the new Parameters on their next Run)
         /// </summary>
         [ApiPost("{functionId}/jobs/{jobId}", Description = "Updates a Job's name, description and parameters. Scheduled Tasks that use the Job get the new parameters on their next Run.")] // POST (the Api Client can only send a Request Body with POST)
+        [ApiResponse(200, typeof(FunctionJob), Description = "The updated Job")]
+        [ApiResponse(400, typeof(string), Description = "The Job is invalid, or its name is already used")]
+        [ApiResponse(404, Description = "There's no Job with that ID for the Function")]
         public async Task<TrakHoundApiResponse> UpdateJob(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromRoute(Description = "The Job ID (from {functionId}/jobs)")] string jobId,
@@ -1832,6 +1875,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         /// Deletes a Job (refused while Scheduled Tasks use it)
         /// </summary>
         [ApiDelete("{functionId}/jobs/{jobId}", Description = "Deletes a Job. Refused while Scheduled Tasks use it.")]
+        [ApiResponse(200, Description = "The Job was deleted")]
+        [ApiResponse(400, typeof(string), Description = "Scheduled Tasks use the Job")]
         public async Task<TrakHoundApiResponse> DeleteJob(
             [FromRoute(Description = "The Function ID (from list)")] string functionId,
             [FromRoute(Description = "The Job ID (from {functionId}/jobs)")] string jobId
@@ -1859,6 +1904,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         #endregion
 
 		[ApiPost("{functionId}/tasks", Description = "Adds a Scheduled Task that runs the Function on a schedule (a cron expression with 5 fields, or 6 with seconds) in timeZone (IANA or Windows ID, the server's when empty), optionally with a Job's parameters. runMissed runs it once when the Scheduled Tasks Worker starts if a Run was missed while it was stopped.")]
+		[ApiResponse(200, typeof(FunctionTask), Description = "The Scheduled Task that was added")]
+		[ApiResponse(400, typeof(string), Description = "The schedule, time zone or Job is invalid")]
 		public async Task<TrakHoundApiResponse> AddFunctionTask(
 			[FromRoute(Description = "The Function ID (from list)")] string functionId,
 			[FromQuery(Description = "A description of the Scheduled Task")] string description,
@@ -1931,6 +1978,9 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
 		/// restarts the Task's Engine when its configuration changes
 		/// </summary>
 		[ApiPut("{functionId}/tasks/{taskConfigurationId}", Description = "Changes a Scheduled Task's schedule (a cron expression), and its description when one is given.")]
+		[ApiResponse(200, typeof(FunctionTask), Description = "The updated Scheduled Task")]
+		[ApiResponse(400, typeof(string), Description = "The schedule isn't a valid cron expression")]
+		[ApiResponse(404, Description = "There's no Scheduled Task with that ID")]
 		public async Task<TrakHoundApiResponse> UpdateFunctionTask(
 			[FromRoute(Description = "The Function ID (from list)")] string functionId,
 			[FromRoute(Description = "The Scheduled Task ID (from {functionId}/tasks)")] string taskConfigurationId,
@@ -1985,6 +2035,9 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
 		/// (an empty Job runs the Function without Parameters). The Enabled state is kept. POST (the Api Client can only send a Request Body with POST)
 		/// </summary>
 		[ApiPost("{functionId}/tasks/{taskConfigurationId}", Description = "Edits a Scheduled Task: its description, schedule, time zone, runMissed and Job are replaced with the ones in the body (no Job runs the Function without parameters). Whether it is enabled is kept.")]
+		[ApiResponse(200, typeof(FunctionTask), Description = "The edited Scheduled Task")]
+		[ApiResponse(400, typeof(string), Description = "The schedule, time zone or Job is invalid")]
+		[ApiResponse(404, Description = "There's no Scheduled Task with that ID for the Function")]
 		public async Task<TrakHoundApiResponse> EditFunctionTask(
 			[FromRoute(Description = "The Function ID (from list)")] string functionId,
 			[FromRoute(Description = "The Scheduled Task ID (from {functionId}/tasks)")] string taskConfigurationId,
@@ -2019,6 +2072,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
 		}
 
 		[ApiPut("{functionId}/tasks/{taskConfigurationId}/enable", Description = "Enables a Scheduled Task so it runs on its schedule.")]
+		[ApiResponse(200, typeof(FunctionTask), Description = "The enabled Scheduled Task")]
+		[ApiResponse(404, Description = "There's no Scheduled Task with that ID")]
 		public async Task<TrakHoundApiResponse> EnableFunctionTask(
 			[FromRoute(Description = "The Function ID (from list)")] string functionId,
 			[FromRoute(Description = "The Scheduled Task ID (from {functionId}/tasks)")] string taskConfigurationId
@@ -2053,6 +2108,8 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
 		}
 
 		[ApiPut("{functionId}/tasks/{taskConfigurationId}/disable", Description = "Disables a Scheduled Task so it stops running (it is kept and can be enabled again).")]
+		[ApiResponse(200, typeof(FunctionTask), Description = "The disabled Scheduled Task")]
+		[ApiResponse(404, Description = "There's no Scheduled Task with that ID")]
 		public async Task<TrakHoundApiResponse> DisableFunctionTask(
 			[FromRoute(Description = "The Function ID (from list)")] string functionId,
 			[FromRoute(Description = "The Scheduled Task ID (from {functionId}/tasks)")] string taskConfigurationId
@@ -2087,6 +2144,7 @@ where ""run"".""instance_id"" = @instanceId and ""run"".""function_id"" = @funct
         }
 
 		[ApiDelete("{functionId}/tasks/{taskConfigurationId}", Description = "Deletes a Scheduled Task.")]
+		[ApiResponse(200, Description = "The Scheduled Task was deleted")]
 		public async Task<TrakHoundApiResponse> DeleteFunctionTask(
 			[FromRoute(Description = "The Function ID (from list)")] string functionId,
 			[FromRoute(Description = "The Scheduled Task ID (from {functionId}/tasks)")] string taskConfigurationId
