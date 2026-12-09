@@ -60,7 +60,7 @@ namespace TrakHound.Agents
                 "timeseries_measurements",
                 "Lists the Measurements of the Time Series Service.",
                 new { type = "object", properties = new { } },
-                async (input, cancellationToken) => Check(await client.Services.TimeSeries.ListMeasurements(routerId, cancellationToken), "List Measurements")));
+                async (input, cancellationToken) => Check(await client.Services.TimeSeries.ListMeasurements(routerId, cancellationToken), "List Measurements", "Time Series")));
 
             tools.Add(Read<SeriesInput>(
                 "timeseries_series",
@@ -79,7 +79,7 @@ namespace TrakHound.Agents
                 },
                 async (input, cancellationToken) =>
                 {
-                    var series = Check(await client.Services.TimeSeries.ListSeries(Required(input.Measurement, "measurement"), input.Tags, Math.Max(0, input.Skip), Math.Clamp(input.Take, 1, MaxRows), routerId, cancellationToken), "List Series");
+                    var series = Check(await client.Services.TimeSeries.ListSeries(Required(input.Measurement, "measurement"), input.Tags, Math.Max(0, input.Skip), Math.Clamp(input.Take, 1, MaxRows), routerId, cancellationToken), "List Series", "Time Series");
                     return series?.Select(o => o.Tags);
                 }));
 
@@ -89,7 +89,7 @@ namespace TrakHound.Agents
                 MeasurementSchema(),
                 async (input, cancellationToken) =>
                 {
-                    var fields = Check(await client.Services.TimeSeries.ListFields(Required(input.Measurement, "measurement"), routerId, cancellationToken), "List Fields");
+                    var fields = Check(await client.Services.TimeSeries.ListFields(Required(input.Measurement, "measurement"), routerId, cancellationToken), "List Fields", "Time Series");
                     return fields?.Select(o => new { name = o.Name, type = o.Type?.ToString() });
                 }));
 
@@ -125,7 +125,7 @@ namespace TrakHound.Agents
                         Descending = input.Descending,
                         IncludePrevious = input.IncludePrevious
                     };
-                    return GetOutput(Check(await client.Services.TimeSeries.Read(query, routerId, cancellationToken), "Read"));
+                    return GetOutput(Check(await client.Services.TimeSeries.Read(query, routerId, cancellationToken), "Read", "Time Series"));
                 }));
 
             tools.Add(Read<LatestInput>(
@@ -144,7 +144,7 @@ namespace TrakHound.Agents
                 },
                 async (input, cancellationToken) =>
                 {
-                    var results = Check(await client.Services.TimeSeries.ReadLatest(Required(input.Measurement, "measurement"), input.Tags, EmptyToNull(input.Fields), routerId, cancellationToken), "Read Latest");
+                    var results = Check(await client.Services.TimeSeries.ReadLatest(Required(input.Measurement, "measurement"), input.Tags, EmptyToNull(input.Fields), routerId, cancellationToken), "Read Latest", "Time Series");
                     return new
                     {
                         seriesCount = results?.Length ?? 0,
@@ -199,7 +199,7 @@ namespace TrakHound.Agents
                     var error = GetRangeError(query.Start, query.Stop, query.Interval);
                     if (error != null) throw new AgentToolException(error);
 
-                    return GetOutput(Check(await client.Services.TimeSeries.Aggregate(query, routerId, cancellationToken), "Aggregate"));
+                    return GetOutput(Check(await client.Services.TimeSeries.Aggregate(query, routerId, cancellationToken), "Aggregate", "Time Series"));
                 }));
 
             return tools;
@@ -281,7 +281,7 @@ namespace TrakHound.Agents
                 new { type = "object", properties = new { } },
                 async (input, cancellationToken) =>
                 {
-                    var tables = Check(await client.Services.Tables.List(routerId, cancellationToken), "List Tables");
+                    var tables = Check(await client.Services.Tables.List(routerId, cancellationToken), "List Tables", "Table");
                     return tables?.Select(o => new { table = GetTableName(o), type = o.Type.ToString() });
                 }));
 
@@ -297,7 +297,7 @@ namespace TrakHound.Agents
                 async (input, cancellationToken) =>
                 {
                     var table = await GetTable(client, input.Table, routerId, cancellationToken);
-                    var columns = Check(await client.Services.Tables.GetColumns(GetTableName(table), routerId, cancellationToken), "Get Columns");
+                    var columns = Check(await client.Services.Tables.GetColumns(GetTableName(table), routerId, cancellationToken), "Get Columns", "Table");
                     return columns?.Select(o => new { name = o.Name, dataType = o.DataType.ToString(), allowNull = o.AllowNull });
                 }));
 
@@ -344,7 +344,7 @@ namespace TrakHound.Agents
             var table = await GetTable(client, input.Table, routerId, cancellationToken);
             var tableName = GetTableName(table);
 
-            var columns = Check(await client.Services.Tables.GetColumns(tableName, routerId, cancellationToken), "Get Columns") ?? Array.Empty<TrakHoundTableColumn>();
+            var columns = Check(await client.Services.Tables.GetColumns(tableName, routerId, cancellationToken), "Get Columns", "Table") ?? Array.Empty<TrakHoundTableColumn>();
             if (columns.Length < 1) throw new AgentToolException($"'{tableName}' has no Columns");
 
             // Every identifier is one of the Table's own (as the Service names it), so nothing the model sends is put in the SQL
@@ -390,7 +390,7 @@ namespace TrakHound.Agents
             var take = Math.Clamp(input.Take, 1, MaxRows);
             var request = TrakHoundTableRequest.Ansi(sql.ToString(), parameters, Math.Max(0, input.Skip), take + 1);
 
-            var steps = Check(await client.Services.Tables.Execute(request, routerId, cancellationToken), "Read");
+            var steps = Check(await client.Services.Tables.Execute(request, routerId, cancellationToken), "Read", "Table");
             var result = steps?.FirstOrDefault()?.Results?.FirstOrDefault();
             var rows = result?.Rows ?? Array.Empty<object[]>();
             var resultColumns = result?.Columns ?? selected;
@@ -409,7 +409,7 @@ namespace TrakHound.Agents
         {
             name = Required(name, "table");
 
-            var tables = Check(await client.Services.Tables.List(routerId, cancellationToken), "List Tables") ?? Array.Empty<TrakHoundTable>();
+            var tables = Check(await client.Services.Tables.List(routerId, cancellationToken), "List Tables", "Table") ?? Array.Empty<TrakHoundTable>();
             return tables.FirstOrDefault(o => GetTableName(o) == name)
                 ?? tables.FirstOrDefault(o => string.Equals(GetTableName(o), name, StringComparison.OrdinalIgnoreCase))
                 ?? tables.FirstOrDefault(o => string.Equals(o.Name, name, StringComparison.OrdinalIgnoreCase))
@@ -646,20 +646,25 @@ namespace TrakHound.Agents
             };
         }
 
-        private static T Check<T>(TrakHoundServiceResponse<T> response, string operation)
+        private static T Check<T>(TrakHoundServiceResponse<T> response, string operation, string service)
         {
-            if (!response.Success) throw new AgentToolException(DescribeFailure(operation, response.StatusCode, response.Message));
+            if (!response.Success) throw new AgentToolException(DescribeFailure(operation, response.StatusCode, response.Message, service));
             return response.Result;
         }
 
         /// <summary>
-        /// A failed Service call as text. A 405 without a message means the Router has no Service for the request: say so, since a bare
-        /// "405" leads the model to guess (and retry) instead of reporting that an administrator must route it
+        /// A failed Service call as text. A 405 without a message means the Router has no Service of that type: say so, and that every tool
+        /// of that type fails the same way, since a bare "405" leads the model to guess, and to try the type's other tools one by one
         /// </summary>
-        internal static string DescribeFailure(string operation, int statusCode, string message)
+        internal static string DescribeFailure(string operation, int statusCode, string message, string service = null)
         {
             if (!string.IsNullOrEmpty(message)) return $"{operation} failed ({statusCode}) : {message}";
-            if (statusCode == 405) return $"{operation} failed (405) : Route Not Configured. The Router has no Service for this request, so retrying won't help. An administrator must add one to the Router";
+            if (statusCode == 405)
+            {
+                var serviceName = !string.IsNullOrEmpty(service) ? $"{service} Service" : "Service for this request";
+                var tools = !string.IsNullOrEmpty(service) ? $"every {service} tool fails the same way, so don't retry or try the other {service} tools" : "retrying won't help";
+                return $"{operation} failed (405) : Route Not Configured. The Router has no {serviceName}: {tools}. An administrator must add one to the Router";
+            }
             return $"{operation} failed ({statusCode})";
         }
 

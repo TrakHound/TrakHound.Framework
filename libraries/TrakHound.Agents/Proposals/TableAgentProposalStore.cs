@@ -305,12 +305,12 @@ namespace TrakHound.Agents
 
         private static void Check(TrakHoundServiceResponse response, string operation)
         {
-            if (!response.Success) throw new InvalidOperationException(AgentTools.DescribeFailure(operation, response.StatusCode, response.Message));
+            if (!response.Success) throw new InvalidOperationException(AgentTools.DescribeFailure(operation, response.StatusCode, response.Message, "Table"));
         }
 
         private static T Check<T>(TrakHoundServiceResponse<T> response, string operation)
         {
-            if (!response.Success) throw new InvalidOperationException(AgentTools.DescribeFailure(operation, response.StatusCode, response.Message));
+            if (!response.Success) throw new InvalidOperationException(AgentTools.DescribeFailure(operation, response.StatusCode, response.Message, "Table"));
             return response.Result;
         }
     }

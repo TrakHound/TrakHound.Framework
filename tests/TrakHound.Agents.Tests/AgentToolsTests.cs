@@ -192,8 +192,12 @@ namespace TrakHound.Agents.Tests
             var tools = AgentTools.TimeSeries(_client);
 
             var error = (await CallError(tools, "timeseries_latest", new { measurement = "spindle" })).Content;
-            Assert.StartsWith("Read Latest failed (405) : Route Not Configured", error);
-            Assert.Contains("retrying won't help", error);
+            Assert.StartsWith("Read Latest failed (405) : Route Not Configured. The Router has no Time Series Service", error);
+            Assert.Contains("every Time Series tool fails the same way", error);
+
+            // Every Time Series tool says the same
+            var readError = (await CallError(tools, "timeseries_read", new { measurement = "spindle", start = "1h" })).Content;
+            Assert.StartsWith("Read failed (405) : Route Not Configured. The Router has no Time Series Service", readError);
         }
 
         [Fact]
