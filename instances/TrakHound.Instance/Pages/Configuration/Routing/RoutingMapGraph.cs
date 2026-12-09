@@ -229,7 +229,7 @@ namespace TrakHound.Instance.Pages.Configuration.Routing
 
                 if (target.IsRouter)
                 {
-                    var targetRouter = model.Get(target.Source) as RouterItem;
+                    var targetRouter = model.FindTargetRouter(target);
                     node.Title = targetRouter != null ? graph._nodes[targetRouter.Id].Title : target.Source ?? "Not Selected";
                     node.Subtitle = "Router";
 

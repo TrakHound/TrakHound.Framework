@@ -264,5 +264,26 @@ namespace TrakHound.Common.Tests
             Assert.Equal(new[] { "a" }, response.Result);
             Assert.Equal(0, b.Calls);
         }
+
+        [Fact]
+        public async Task Router_Targets_Find_Their_Router_By_Id_Then_Name()
+        {
+            // The "default" Router's ID is generated, so a Target naming it by Name must still reach it
+            var inner = Create(new TrakHoundServiceRouterConfiguration
+            {
+                Id = "3e1bca0e-4f23-4bb8-8b4b-645724ebfdb5",
+                Name = "default",
+                Routes = new[] { new TrakHoundServiceRouteConfiguration { Id = "inner-route", Patterns = new[] { "*" }, Targets = new[] { Service("a") } } }
+            }, new TestService("a"));
+
+            var configuration = Router("outer", new TrakHoundServiceTargetConfiguration { Id = "to-default", Type = "Router", Source = "default" });
+            var router = new TrakHoundServiceRouter(configuration, null, null);
+            router.MapTargets(new[] { inner }, Array.Empty<ITrakHoundService>());
+            router.Initialize();
+
+            var response = await router.KeyValues.ListCollections();
+
+            Assert.Equal(new[] { "a" }, response.Result);
+        }
     }
 }

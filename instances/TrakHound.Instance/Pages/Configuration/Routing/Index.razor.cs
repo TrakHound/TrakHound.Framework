@@ -395,7 +395,7 @@ namespace TrakHound.Instance.Pages.Configuration.Routing
 
             if (target.IsRouter)
             {
-                var router = model.Get(target.Source) as RouterItem;
+                var router = model.FindTargetRouter(target);
                 return router != null ? (!string.IsNullOrWhiteSpace(router.Name) ? router.Name : "No Name") : null;
             }
 

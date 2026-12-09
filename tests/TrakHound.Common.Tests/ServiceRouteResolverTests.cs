@@ -138,6 +138,25 @@ namespace TrakHound.Common.Tests
         }
 
         [Fact]
+        public void Router_Targets_Find_Their_Router_By_Id_Then_Name()
+        {
+            var routers = new[]
+            {
+                Router("git-local", "git-local", (new[] { "*" }, new[] { RouterTarget("default"), RouterTarget("missing") })),
+                Router("3e1bca0e", "default", (new[] { "*" }, new[] { ServiceTarget("database") }))
+            };
+            var services = new[] { Service("database", KeyValues) };
+
+            var path = TrakHoundServiceRouteResolver.Resolve(routers, "git-local", "KeyValues", services);
+
+            Assert.Null(path.Targets[0].Problem);
+            Assert.Equal("default", path.Targets[0].SourceName);
+            Assert.Equal("3e1bca0e", path.Targets[0].Router.RouterId);
+            Assert.Null(path.Targets[1].Router);
+            Assert.NotNull(path.Targets[1].Problem);
+        }
+
+        [Fact]
         public void Without_A_Default_Router_The_First_Is_Used()
         {
             var routers = new[] { Router("r1", "first"), Router("r2", "second") };

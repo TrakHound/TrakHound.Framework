@@ -301,6 +301,33 @@ namespace TrakHound.Instance.Routing.Tests
         }
 
         [Fact]
+        public void Router_Targets_Can_Name_A_Router_By_Id_Or_Name()
+        {
+            // The "default" Router's ID is generated, and git-local names it by Name (as the Instance allows)
+            var model = RoutingModel.FromConfigurations(new[]
+            {
+                Router("3e1bca0e", "default", ("Service", "cache")),
+                Router("git-local", "git-local", ("Router", "default"), ("Router", "3e1bca0e"))
+            });
+
+            Assert.Empty(model.Validate(_services.Contains));
+            Assert.Equal("3e1bca0e", model.FindTargetRouter((TargetItem)model.Get("git-local-target-0")).Id);
+            Assert.Equal("3e1bca0e", model.FindTargetRouter((TargetItem)model.Get("git-local-target-1")).Id);
+
+            var graph = RoutingMapGraph.Build(model, Array.Empty<RoutingModule>(), Array.Empty<TrakHoundServiceRouteService>());
+            Assert.Null(graph.Nodes.First(o => o.Key == "git-local-target-0").Problem);
+        }
+
+        [Fact]
+        public void Router_Targets_Can_Not_Loop_Through_A_Router_Named_By_Name()
+        {
+            // a => b (by Name) => a
+            var model = RoutingModel.FromConfigurations(new[] { Router("a", "default", ("Router", "other")), Router("b", "other", ("Router", "a")) });
+
+            Assert.Contains(Validate(model, "a-target-0"), o => o.Severity == RoutingIssueSeverity.Error && o.Message.Contains("loop"));
+        }
+
+        [Fact]
         public void Router_Targets_Can_Not_Loop()
         {
             // a => b => a

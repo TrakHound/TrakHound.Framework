@@ -504,10 +504,12 @@
         List<SourceOption> options;
         if (target.IsRouter)
         {
+            // A Target can name its Router by Name instead of ID, so that Router's option keeps the Source as its value
             var ownRouter = target.GetRouter();
+            var targetRouter = model.FindTargetRouter(target);
             options = model.Routers
                 .Where(o => o != ownRouter)
-                .Select(o => new SourceOption(o.Id, !string.IsNullOrWhiteSpace(o.Name) ? o.Name : o.Id))
+                .Select(o => new SourceOption(o == targetRouter ? target.Source : o.Id, !string.IsNullOrWhiteSpace(o.Name) ? o.Name : o.Id))
                 .ToList();
         }
         else

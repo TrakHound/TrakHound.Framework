@@ -125,6 +125,15 @@ namespace TrakHound.Services
         }
 
         /// <summary>
+        /// The Router a Router Target's Source names: a Router by ID, then by Name (ignoring case), the same as a Router Key.
+        /// Null if there isn't one (an empty Source names no Router, not the default one)
+        /// </summary>
+        public static TrakHoundServiceRouterConfiguration FindTargetRouter(IEnumerable<TrakHoundServiceRouterConfiguration> routers, string source)
+        {
+            return !string.IsNullOrEmpty(source) ? FindRouter(routers, source) : null;
+        }
+
+        /// <summary>
         /// Works out where a Request for the Route (ex. "KeyValues") sent to the Router would go: its Targets in the order they are tried,
         /// the Services each Service Target sends it to, and the path through each Router Target's Router
         /// </summary>
@@ -193,7 +202,7 @@ namespace TrakHound.Services
                     }
                     else if (string.Equals(targetConfiguration.Type, nameof(TrakHoundServiceRouteTargetType.Router), StringComparison.OrdinalIgnoreCase))
                     {
-                        var targetRouter = routers.FirstOrDefault(o => o.Id == targetConfiguration.Source);
+                        var targetRouter = FindTargetRouter(routers, targetConfiguration.Source);
                         if (!string.IsNullOrEmpty(targetRouter?.Name)) target.SourceName = targetRouter.Name;
 
                         if (targetRouter == null)

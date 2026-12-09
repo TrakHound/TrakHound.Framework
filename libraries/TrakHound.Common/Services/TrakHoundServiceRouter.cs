@@ -213,8 +213,12 @@ namespace TrakHound.Services
                 // Map Router
                 if (target is IRouteRouterTarget routerTarget)
                 {
-                    // Assign Router
-                    if (target.Id == _id)
+                    // Assign Router (by ID, then by Name, the same as a Router Key)
+                    var routerList = routers.Where(o => o != null).ToList();
+                    var configuration = TrakHoundServiceRouteResolver.FindTargetRouter(routerList.Select(o => o.Configuration), target.Id);
+                    var router = configuration != null ? routerList.FirstOrDefault(o => o.Configuration == configuration) : null;
+
+                    if (router == this)
                     {
                         // A Router targeting itself would recurse until the process crashes
                         routerTarget.Router = null;
@@ -222,7 +226,7 @@ namespace TrakHound.Services
                     }
                     else
                     {
-                        routerTarget.Router = routers.FirstOrDefault(o => o != null && o.Id == target.Id);
+                        routerTarget.Router = router;
                     }
                 }
             }

@@ -457,6 +457,20 @@ namespace TrakHound.Instance.Pages.Configuration.Routing
         }
 
         /// <summary>
+        /// The Router a Router Target sends Requests to once the Routers are saved (null if it doesn't exist).
+        /// The same lookup the Instance uses: its Source is a Router's ID, or else a Router's Name
+        /// </summary>
+        public RouterItem FindTargetRouter(TargetItem target)
+        {
+            if (target == null || !target.IsRouter) return null;
+
+            var routers = Routers.ToList();
+            var configurations = routers.Select(o => new TrakHoundServiceRouterConfiguration { Id = o.Id, Name = o.Name?.Trim() });
+            var configuration = TrakHoundServiceRouteResolver.FindTargetRouter(configurations, target.Source);
+            return configuration != null ? routers.FirstOrDefault(o => o.Id == configuration.Id) : null;
+        }
+
+        /// <summary>
         /// Checks every item. Services that don't exist are only checked if ServiceExists is set, and the Routers Modules use only if Modules is set
         /// </summary>
         public List<RoutingIssue> Validate(Func<string, bool> serviceExists = null, IEnumerable<RoutingModule> modules = null)
@@ -505,7 +519,7 @@ namespace TrakHound.Instance.Pages.Configuration.Routing
                         }
                         else if (target.IsRouter)
                         {
-                            var targetRouter = Get(target.Source) as RouterItem;
+                            var targetRouter = FindTargetRouter(target);
                             if (targetRouter == null) Error(target, $"The Router ({target.Source}) doesn't exist");
                             else if (loops.Contains(target)) Error(target, $"Requests would loop back to the \"{target.GetRouter()?.Name}\" Router");
                         }
@@ -572,14 +586,16 @@ namespace TrakHound.Instance.Pages.Configuration.Routing
         /// </summary>
         private HashSet<TargetItem> GetRouterLoops()
         {
-            // Router ID => the Routers its Targets send Requests to
+            // Router ID => the IDs of the Routers its Targets send Requests to
             var routerTargets = Items.OfType<TargetItem>()
-                .Where(o => o.IsRouter && o.GetRouter() != null && Get(o.Source) is RouterItem)
+                .Where(o => o.IsRouter && o.GetRouter() != null)
+                .Select(o => (Target: o, Router: FindTargetRouter(o)))
+                .Where(o => o.Router != null)
                 .ToList();
 
             var edges = routerTargets
-                .GroupBy(o => o.GetRouter().Id)
-                .ToDictionary(o => o.Key, o => o.Select(t => t.Source).Distinct().ToList());
+                .GroupBy(o => o.Target.GetRouter().Id)
+                .ToDictionary(o => o.Key, o => o.Select(t => t.Router.Id).Distinct().ToList());
 
             bool Reaches(string fromRouterId, string toRouterId)
             {
@@ -599,7 +615,7 @@ namespace TrakHound.Instance.Pages.Configuration.Routing
                 return false;
             }
 
-            return routerTargets.Where(o => Reaches(o.Source, o.GetRouter().Id)).ToHashSet();
+            return routerTargets.Where(o => Reaches(o.Router.Id, o.Target.GetRouter().Id)).Select(o => o.Target).ToHashSet();
         }
 
         #endregion
