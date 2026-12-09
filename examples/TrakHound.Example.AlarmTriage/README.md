@@ -30,7 +30,7 @@ It reads the readings the plant stack in [docker/compose/plant](../../docker/com
 | `measurement` | `machine` | The Time Series Measurement with the machines' readings |
 | `limits` | temperature up to 80 C, spindle_speed up to 12000 rpm | The limits of each Field, as JSON (ex. `{"temperature":{"max":80,"unit":"C"},"pressure":{"min":2,"max":6}}`) |
 | `workOrderApi` | | The ID of an Api that creates work orders. The agent gets its MCP Tools, and a work order it creates is saved as a Proposal |
-| `routerId` | | The Service Router for the Time Series and the Proposals |
+| `routerId` | | The Service Router for the Time Series and the Proposals. It needs a Time Series Service: if `failedTools` lists the `timeseries_` tools with 405 "Route Not Configured", this Router has none |
 
 ## Output
 

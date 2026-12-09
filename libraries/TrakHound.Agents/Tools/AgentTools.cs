@@ -648,8 +648,19 @@ namespace TrakHound.Agents
 
         private static T Check<T>(TrakHoundServiceResponse<T> response, string operation)
         {
-            if (!response.Success) throw new AgentToolException($"{operation} failed ({response.StatusCode}){(string.IsNullOrEmpty(response.Message) ? "" : $" : {response.Message}")}");
+            if (!response.Success) throw new AgentToolException(DescribeFailure(operation, response.StatusCode, response.Message));
             return response.Result;
+        }
+
+        /// <summary>
+        /// A failed Service call as text. A 405 without a message means the Router has no Service for the request: say so, since a bare
+        /// "405" leads the model to guess (and retry) instead of reporting that an administrator must route it
+        /// </summary>
+        internal static string DescribeFailure(string operation, int statusCode, string message)
+        {
+            if (!string.IsNullOrEmpty(message)) return $"{operation} failed ({statusCode}) : {message}";
+            if (statusCode == 405) return $"{operation} failed (405) : Route Not Configured. The Router has no Service for this request, so retrying won't help. An administrator must add one to the Router";
+            return $"{operation} failed ({statusCode})";
         }
 
         private static string Required(string value, string name)

@@ -2,7 +2,9 @@
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System.Text.Json;
+using TrakHound.Clients.Services;
 using TrakHound.Functions;
+using TrakHound.Services;
 using TrakHound.Services.TimeSeries;
 using TrakHound.Testing;
 
@@ -183,6 +185,18 @@ namespace TrakHound.Agents.Tests
         }
 
         [Fact]
+        public async Task NoRoutedService_SaysTheRouteIsNotConfigured()
+        {
+            // On an Instance, a Router with no Time Series Service answers 405 with no message
+            _client.Services.TimeSeries = new UnroutedTimeSeriesClient();
+            var tools = AgentTools.TimeSeries(_client);
+
+            var error = (await CallError(tools, "timeseries_latest", new { measurement = "spindle" })).Content;
+            Assert.StartsWith("Read Latest failed (405) : Route Not Configured", error);
+            Assert.Contains("retrying won't help", error);
+        }
+
+        [Fact]
         public void ParseTime_ReadsIsoAndRelativeTimes()
         {
             Assert.Equal(_start, AgentTools.ParseTime("2026-12-07T08:00:00", "start", null));
@@ -194,6 +208,21 @@ namespace TrakHound.Agents.Tests
 
             Assert.Equal(_start, AgentTools.ParseTime(null, "stop", _start));
             Assert.Throws<AgentToolException>(() => AgentTools.ParseTime(null, "start", null));
+        }
+
+        private class UnroutedTimeSeriesClient : ITrakHoundTimeSeriesServiceClient
+        {
+            private static Task<TrakHoundServiceResponse<T>> NotRouted<T>() => Task.FromResult(TrakHoundServiceResponse<T>.RouteNotConfigured());
+
+            public Task<TrakHoundServiceResponse<TrakHoundServiceAvailabilityResponse>> CheckAvailability(string routerId = null, CancellationToken cancellationToken = default) => NotRouted<TrakHoundServiceAvailabilityResponse>();
+            public Task<TrakHoundServiceResponse<IEnumerable<string>>> ListMeasurements(string routerId = null, CancellationToken cancellationToken = default) => NotRouted<IEnumerable<string>>();
+            public Task<TrakHoundServiceResponse<IEnumerable<TrakHoundTimeSeries>>> ListSeries(string measurement, IReadOnlyDictionary<string, string> tags = null, int skip = 0, int take = TrakHoundTimeSeriesQuery.DefaultTake, string routerId = null, CancellationToken cancellationToken = default) => NotRouted<IEnumerable<TrakHoundTimeSeries>>();
+            public Task<TrakHoundServiceResponse<IEnumerable<TrakHoundTimeSeriesField>>> ListFields(string measurement, string routerId = null, CancellationToken cancellationToken = default) => NotRouted<IEnumerable<TrakHoundTimeSeriesField>>();
+            public Task<TrakHoundServiceResponse> Write(IEnumerable<TrakHoundTimeSeriesPoint> points, string routerId = null, CancellationToken cancellationToken = default) => Task.FromResult(TrakHoundServiceResponse.RouteNotConfigured());
+            public Task<TrakHoundServiceResponse<TrakHoundTimeSeriesResult[]>> Read(TrakHoundTimeSeriesQuery query, string routerId = null, CancellationToken cancellationToken = default) => NotRouted<TrakHoundTimeSeriesResult[]>();
+            public Task<TrakHoundServiceResponse<TrakHoundTimeSeriesLatestResult[]>> ReadLatest(string measurement, IReadOnlyDictionary<string, string[]> tags = null, IEnumerable<string> fields = null, string routerId = null, CancellationToken cancellationToken = default) => NotRouted<TrakHoundTimeSeriesLatestResult[]>();
+            public Task<TrakHoundServiceResponse<TrakHoundTimeSeriesResult[]>> Aggregate(TrakHoundTimeSeriesAggregateQuery query, string routerId = null, CancellationToken cancellationToken = default) => NotRouted<TrakHoundTimeSeriesResult[]>();
+            public Task<TrakHoundServiceResponse> Delete(string measurement, IReadOnlyDictionary<string, string> tags, DateTimeOffset start, DateTimeOffset stop, string routerId = null, CancellationToken cancellationToken = default) => Task.FromResult(TrakHoundServiceResponse.RouteNotConfigured());
         }
     }
 }

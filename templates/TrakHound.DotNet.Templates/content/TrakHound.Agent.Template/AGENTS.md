@@ -87,5 +87,6 @@ Put tests in a separate test project that references this project and the `TrakH
 | "Assembly Not Found" or "No ... Types Found" (Explorer > Diagnostics > Modules) | The assembly isn't named after the package ID, or has no public, non-abstract class of the right base type |
 | `Client` calls fail in the debug host ("Instance Not Reachable") | The debug host connects to `instanceUrl` in `trakhound.debug.json` (default `http://localhost:8472`); start that Instance, or set `apiKey` if it requires one |
 | `Client` calls return 403 "Zone Access Denied" | The package's Zone doesn't allow the call |
+| Tools fail with 405 "Route Not Configured" | The Router has no Service for them (ex. no Time Series Service): route one, or set `routerId` to a Router that has it |
 | "Set the 'anthropicApiKey' parameter" | The Function's configuration (or `parameters` in `trakhound.debug.json`) has no Claude API key |
 | The Run stops with `MaxTurns` | The agent needed more turns: raise `maxTurns`, or make the prompt and tools more direct |
