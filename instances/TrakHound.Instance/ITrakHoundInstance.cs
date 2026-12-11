@@ -133,7 +133,11 @@ namespace TrakHound.Instances
         Task Stop();
 
 
-        Task InstallPackage(TrakHoundPackage package, bool downloadPackage = true, TrakHoundPackageClient packageClient = null);
+        /// <summary>
+        /// Installs a Package (when downloadPackage) and adds its default Configuration, and the MCP Servers it declares when addMcpServers
+        /// (the Admin Interface leaves them out for an Admin whose Roles can't change MCP Servers)
+        /// </summary>
+        Task InstallPackage(TrakHoundPackage package, bool downloadPackage = true, TrakHoundPackageClient packageClient = null, bool addMcpServers = true);
 
         void CleanPackages();
 

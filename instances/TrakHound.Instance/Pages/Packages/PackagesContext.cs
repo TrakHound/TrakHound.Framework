@@ -651,13 +651,25 @@ namespace TrakHound.Instance.Pages.Packages
 
             var installed = new List<string>();
             var failed = new List<string>();
+            var skippedMcpServers = new List<string>();
+
+            // A Package's MCP Servers are MCP Server Configurations, so they're only added for an Admin who could add them on the MCP Servers page
+            var canAddMcpServers = TrakHoundAdminContext.IsAllowed(TrakHoundAdminSecurity.GetConfigurationResource(TrakHound.Mcp.TrakHoundMcpServerConfiguration.ConfigurationCategory), TrakHoundAdminSecurity.WritePermission);
 
             foreach (var result in results)
             {
                 if (result.Success)
                 {
                     var installedPackage = PackageManager.Get(result.PackageId, result.PackageVersion);
-                    if (installedPackage != null && CanConfigure(installedPackage)) await _instance.InstallPackage(installedPackage, false);
+                    if (installedPackage != null && CanConfigure(installedPackage))
+                    {
+                        await _instance.InstallPackage(installedPackage, false, addMcpServers: canAddMcpServers);
+
+                        if (!canAddMcpServers && TrakHoundPackageConfigurations.CreateMcpServers(installedPackage, out _).Any(o => _instance.ConfigurationProfile.Get(o.Category, o.Id) == null))
+                        {
+                            skippedMcpServers.Add(installedPackage.Id);
+                        }
+                    }
 
                     installed.Add($"{result.PackageId} v{result.PackageVersion}");
                     if (result.PackageId == packageId) success = true;
@@ -678,6 +690,11 @@ namespace TrakHound.Instance.Pages.Packages
             {
                 var dependencies = installed.Count > 1 ? $" (and {installed.Count - 1} {(installed.Count == 2 ? "dependency" : "dependencies")})" : "";
                 Notify(PackageNotificationType.Success, $"{packageId} Installed", $"v{packageVersion ?? results.First().PackageVersion}{dependencies}. A default Configuration is added if it doesn't already have one, and Configurations without a Volume ID get the Package's default.");
+            }
+
+            if (skippedMcpServers.Count > 0)
+            {
+                Notify(PackageNotificationType.Warning, "MCP Servers Not Added", $"{string.Join(", ", skippedMcpServers)} declares MCP Servers, which weren't added because your Admin Roles can't change MCP Servers.");
             }
 
             NotifyChanged();

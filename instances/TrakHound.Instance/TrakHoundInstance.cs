@@ -642,7 +642,7 @@ namespace TrakHound.Instances
             else logger.LogInformation(message); // Unsigned Packages are normal unless Require is set
         }
 
-        public async Task InstallPackage(TrakHoundPackage package, bool downloadPackage = true, TrakHoundPackageClient packageClient = null)
+        public async Task InstallPackage(TrakHoundPackage package, bool downloadPackage = true, TrakHoundPackageClient packageClient = null, bool addMcpServers = true)
         {
             if (package == null) return;
 
@@ -675,7 +675,7 @@ namespace TrakHound.Instances
                 }
             }
 
-            AddMcpServers(package);
+            if (addMcpServers) AddMcpServers(package);
         }
 
         /// <summary>
