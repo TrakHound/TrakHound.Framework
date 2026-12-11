@@ -597,7 +597,7 @@ Each MCP Server is a Security Resource, `mcp:<id>` (choose **MCP Server** as the
 | `mcp:<id>` | read | Connecting, and the Tools that only read |
 | `mcp:<id>` | write | Also the Tools that change data (when **Read-only Tools only** is off) |
 
-Each Tool is also authorized like an HTTP request to its endpoint (its `api:...` resource), so an endpoint that no Profile covers is public there, as it is over HTTP. A package can add MCP Servers when it's installed (Developer Guide, section 8). An MCP Server that already has the ID is kept as it is.
+Each Tool is also authorized like an HTTP request to its endpoint (its `api:...` resource), so an endpoint that no Profile covers is public there, as it is over HTTP. The exception is an Api that isn't served over HTTP (its **Serve over HTTP** is off, or Settings turns off serving APIs over HTTP): its endpoints are only for use within the Instance, so through an MCP Server an endpoint that no Profile covers can only be used from the same machine. A package can add MCP Servers when it's installed (Developer Guide, section 8). An MCP Server that already has the ID is kept as it is.
 
 Diagnostics > Metrics > **MCP** shows Tool calls, errors, denied calls, durations and the clients that connected.
 

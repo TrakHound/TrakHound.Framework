@@ -15,7 +15,9 @@ namespace TrakHound.Instance.Mcp
     /// </summary>
     public sealed class TrakHoundMcpRequestScope
     {
-        private static readonly TrakHoundMcpRequestScope _instanceScope = new TrakHoundMcpRequestScope(null, null, null);
+        private static readonly TrakHoundMcpRequestScope _instanceScope = new TrakHoundMcpRequestScope(null, null, null, null);
+
+        private readonly ITrakHoundInstance _instance;
 
 
         /// <summary>
@@ -41,8 +43,9 @@ namespace TrakHound.Instance.Mcp
         public ITrakHoundSecurityManager SecurityManager { get; }
 
 
-        private TrakHoundMcpRequestScope(string serverId, TrakHoundMcpServerConfiguration server, ITrakHoundSecurityManager securityManager)
+        private TrakHoundMcpRequestScope(ITrakHoundInstance instance, string serverId, TrakHoundMcpServerConfiguration server, ITrakHoundSecurityManager securityManager)
         {
+            _instance = instance;
             ServerId = serverId;
             Server = server;
             SecurityManager = securityManager;
@@ -64,7 +67,7 @@ namespace TrakHound.Instance.Mcp
             var server = instance?.McpServers?.GetServer(serverId);
             if (server != null && !server.Enabled) server = null;
 
-            return new TrakHoundMcpRequestScope(serverId, server, instance?.SecurityManager);
+            return new TrakHoundMcpRequestScope(instance, serverId, server, instance?.SecurityManager);
         }
 
 
@@ -83,6 +86,36 @@ namespace TrakHound.Instance.Mcp
         public bool ServesApi(string apiId, string packageId)
         {
             return Server != null && Server.GetApiEntries(apiId, packageId).Any();
+        }
+
+        /// <summary>
+        /// Authorizes the caller for a Tool's Api Endpoint. On the Instance's own MCP Server (and a configured one's Tools of Apis that aren't
+        /// served over HTTP) it's the Request's Security Context, so an Endpoint that no Profile covers can only be used from the same machine.
+        /// A configured MCP Server's caller was already let in through its own protected Resource (mcp:{id}), so the Endpoints of Apis served
+        /// over HTTP are authorized exactly like HTTP Requests to them : one that no Profile covers is public, as it is over HTTP
+        /// </summary>
+        public TrakHoundAuthorizationResult AuthorizeEndpoint(TrakHoundSecurityContext securityContext, TrakHoundMcpApiEndpointTool tool)
+        {
+            if (securityContext == null || tool == null) return TrakHoundAuthorizationResult.Forbidden("The caller could not be identified");
+
+            if (IsServer && SecurityManager != null && IsServedOverHttp(tool.ApiId))
+            {
+                return SecurityManager.Authorize(securityContext.Identity, tool.ResourceId);
+            }
+
+            return securityContext.Authorize(tool.ResourceId);
+        }
+
+        /// <summary>
+        /// Whether an Api is served over HTTP (by the Instance, and by its Configuration). One that isn't can still be called within the
+        /// Instance, including by MCP Tools, but isn't public just because no Profile covers its Endpoints
+        /// </summary>
+        public bool IsServedOverHttp(string apiId)
+        {
+            if (_instance?.Configuration?.ApiHttpEnabled != true || string.IsNullOrEmpty(apiId)) return false;
+
+            var configuration = _instance.ConfigurationProfile?.Get<TrakHound.Api.TrakHoundApiConfiguration>(TrakHound.Api.TrakHoundApiConfiguration.ConfigurationCategory, apiId);
+            return configuration != null && configuration.HttpEnabled;
         }
 
         public Implementation CreateServerInfo(string version)

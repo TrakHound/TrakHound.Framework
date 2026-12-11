@@ -6,6 +6,7 @@ using TrakHound.Api;
 using TrakHound.Instance.Api;
 using TrakHound.Instance.Mcp;
 using TrakHound.Instance.Pages.Configuration;
+using TrakHound.Instance.Security;
 using TrakHound.Instances;
 using TrakHound.Mcp;
 using TrakHound.Security;
@@ -24,6 +25,8 @@ namespace TrakHound.Instance.Runtime.Tests
         private TrakHoundApiProvider _provider;
         private TrakHoundMcpServerManager _servers;
         private ITrakHoundInstance _instance;
+        private readonly TrakHoundInstanceConfiguration _instanceConfiguration = new TrakHoundInstanceConfiguration();
+        private ITrakHoundSecurityManager _securityManager;
 
 
         public void Dispose()
@@ -36,16 +39,20 @@ namespace TrakHound.Instance.Runtime.Tests
 
         private async Task<TrakHoundMcpApiEndpointTools> Load(params TrakHoundApiConfiguration[] configurations)
         {
+            // No Security Profile covers anything, so every Resource is uncovered (public, except where protection applies)
             var securityManager = Fake.Create<ITrakHoundSecurityManager>(o => o
                 .On("AddResource", args => { _addedResources.Add((string)args[1]); return null; })
-                .On("RemoveResource", args => { _removedResources.Add((string)args[0]); return null; }));
+                .On("RemoveResource", args => { _removedResources.Add((string)args[0]); return null; })
+                .On("Authorize", _ => TrakHoundAuthorizationResult.Uncovered()));
+            _securityManager = securityManager;
 
             _servers = new TrakHoundMcpServerManager(_fixture.ConfigurationProfile, securityManager);
 
             _instance = Fake.Create<ITrakHoundInstance>(o => o
                 .On("get_Id", _ => "test-instance")
                 .On("get_Information", _ => new TrakHoundInstanceInformation())
-                .On("get_Configuration", _ => new TrakHoundInstanceConfiguration())
+                .On("get_Configuration", _ => _instanceConfiguration)
+                .On("get_ConfigurationProfile", _ => _fixture.ConfigurationProfile)
                 .On("get_SecurityManager", _ => securityManager)
                 .On("get_ApiProvider", _ => _provider)
                 .On("get_McpServers", _ => _servers));
@@ -202,6 +209,60 @@ namespace TrakHound.Instance.Runtime.Tests
             _fixture.ConfigurationProfile.Remove(TrakHoundMcpServerConfiguration.ConfigurationCategory, "shop");
             Assert.Contains("mcp:shop", _removedResources);
             Assert.Null(_servers.GetServer("shop"));
+        }
+
+
+        // A remote caller of /_mcp/shop : the Request's Security Context refuses uncovered Resources (see TrakHoundSystemApiProtection)
+        private TrakHoundAuthorizationResult AuthorizeRemote(TrakHoundMcpApiEndpointTools tools, string path = "/_mcp/shop")
+        {
+            var scope = TrakHoundMcpRequestScope.Get(_instance, CreateContext(path));
+            var tool = tools.GetTools().First(o => o.Name.EndsWith("get_order"));
+
+            using (TrakHoundSecurityContext.Begin(new TrakHoundProtectedResourceAuthorizer(_securityManager), null))
+            {
+                return scope.AuthorizeEndpoint(TrakHoundSecurityContext.Current, tool);
+            }
+        }
+
+        [Fact]
+        public async Task ServerEndpoint_OfAnApiServedOverHttp_IsAuthorizedLikeHttp()
+        {
+            // An Endpoint that no Profile covers is public over HTTP, so it is through the MCP Server too
+            var tools = await Load(CreateApi());
+            _fixture.ConfigurationProfile.Add(CreateServer(new TrakHoundMcpServerApi { PackageId = "Test.Package" }));
+
+            Assert.True(AuthorizeRemote(tools).IsAllowed);
+        }
+
+        [Fact]
+        public async Task ServerEndpoint_OfAnApiNotServedOverHttp_IsProtected()
+        {
+            // The Api is only for use within the Instance, so its uncovered Endpoints aren't public through the MCP Server either
+            var api = CreateApi();
+            api.HttpEnabled = false;
+            var tools = await Load(api);
+            _fixture.ConfigurationProfile.Add(CreateServer(new TrakHoundMcpServerApi { PackageId = "Test.Package" }));
+
+            Assert.False(AuthorizeRemote(tools).IsAllowed);
+        }
+
+        [Fact]
+        public async Task ServerEndpoint_WhenTheInstanceDoesntServeApisOverHttp_IsProtected()
+        {
+            var tools = await Load(CreateApi());
+            _fixture.ConfigurationProfile.Add(CreateServer(new TrakHoundMcpServerApi { PackageId = "Test.Package" }));
+            _instanceConfiguration.ApiHttpEnabled = false;
+
+            Assert.False(AuthorizeRemote(tools).IsAllowed);
+        }
+
+        [Fact]
+        public async Task InstanceMcpServerEndpoint_IsProtected()
+        {
+            // /_mcp always uses the Request's Security Context
+            var tools = await Load(CreateApi());
+
+            Assert.False(AuthorizeRemote(tools, "/_mcp").IsAllowed);
         }
 
 

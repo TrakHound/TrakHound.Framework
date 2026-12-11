@@ -271,11 +271,8 @@ namespace TrakHound.Instance.Mcp
                 }
             }
 
-            // Callers only reach a configured MCP Server through its own Resource (protected like the System API), so its Tools are authorized
-            // exactly like HTTP Requests to the Endpoints : an Endpoint that no Profile covers is public, as it is over HTTP
-            var endpointAuthorization = scope.IsServer && scope.SecurityManager != null
-                ? scope.SecurityManager.Authorize(securityContext.Identity, tool.ResourceId)
-                : securityContext.Authorize(tool.ResourceId);
+            // Like an HTTP Request to the Endpoint (see TrakHoundMcpRequestScope.AuthorizeEndpoint for Apis that aren't served over HTTP)
+            var endpointAuthorization = scope.AuthorizeEndpoint(securityContext, tool);
             if (endpointAuthorization.Status != TrakHoundAuthorizationStatus.Allowed)
             {
                 return $"Access Denied : '{tool.Name}' requires access to its Api Endpoint ('{tool.ResourceId}')";
