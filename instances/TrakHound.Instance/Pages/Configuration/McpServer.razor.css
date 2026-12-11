@@ -522,7 +522,22 @@ a.tree-name {
 
 /* Connect */
 
+.connect-value {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+    .connect-value ::deep .copy-button {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        margin: 0;
+    }
+
 .connect-code {
+    flex: 1;
+    min-width: 0;
     display: block;
     padding: 6px 10px;
     border-radius: 4px;

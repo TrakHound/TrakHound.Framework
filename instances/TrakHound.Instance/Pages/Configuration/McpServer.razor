@@ -334,13 +334,22 @@ else
 
                 <SettingsSection Title="Connect" Description="How AI clients connect. It's served on the HTTP Port, and on the Admin Port when there is one" Icon="thi thi-plug">
                     <SettingsField Label="Address">
-                        <code class="connect-code">@GetUrl()</code>
+                        <div class="connect-value">
+                            <code class="connect-code">@GetUrl()</code>
+                            <CopyButton Value="@GetUrl()" Title="Copy Address" />
+                        </div>
                     </SettingsField>
                     <SettingsField Label="Claude Code" Description="Adds it to Claude Code. Remove the header from the same machine, where no API key is needed">
-                        <code class="connect-code">claude mcp add --transport http @server.Id @GetUrl() --header "X-API-Key: thk_..."</code>
+                        <div class="connect-value">
+                            <code class="connect-code">@GetClaudeCommand()</code>
+                            <CopyButton Value="@GetClaudeCommand()" Title="Copy Command" />
+                        </div>
                     </SettingsField>
                     <SettingsField Label="Access" Description="Clients on other machines need a Security Profile that covers it (Config > Security Profiles): read to connect and use the read-only Tools, write for the Tools that change data. Each Tool is also authorized like an HTTP Request to its Api Endpoint">
-                        <code>@TrakHoundMcpServerConfiguration.GetResourceId(server.Id)</code>
+                        <div class="connect-value">
+                            <code class="connect-code">@TrakHoundMcpServerConfiguration.GetResourceId(server.Id)</code>
+                            <CopyButton Value="@TrakHoundMcpServerConfiguration.GetResourceId(server.Id)" Title="Copy Resource" />
+                        </div>
                     </SettingsField>
                 </SettingsSection>
 
@@ -553,6 +562,8 @@ else
     private static RenderFragment ToolKindBadge(McpServerTool tool) => tool.ReadOnly ? null : @<span class="tool-kind @(tool.Destructive ? "destructive" : "")" title="@(tool.Destructive ? "Changes or deletes data (AI clients ask first)" : "Changes data")">@(tool.Destructive ? "Destructive" : "Write")</span>;
 
     private string GetUrl() => navigationManager.BaseUri + McpServerPages.GetPath(server?.Id);
+
+    private string GetClaudeCommand() => $"claude mcp add --transport http {server.Id} {GetUrl()} --header \"X-API-Key: thk_...\"";
 
     private void BeforeNavigation(LocationChangingContext context)
     {
