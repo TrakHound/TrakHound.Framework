@@ -721,7 +721,9 @@ namespace TrakHound.Api
         /// The OpenAPI Document (JSON) for an Api served over HTTP, describing only the Endpoints that the Identity (null for anonymous) is allowed
         /// to call. Null if the Api isn't served over HTTP or the Identity can't call any of its Endpoints
         /// </summary>
-        public string GetCatalogOpenApiDocument(string apiId, ITrakHoundAuthorizer authorizer, TrakHoundIdentity identity, string serverUrl = null, string apiKeyHeader = null)
+        /// <param name="endpointFilter">Leaves out the Endpoints whose Security Resource (api:{apiId}:{controllerId}:{endpointId}) it returns false
+        /// for (ex. a configured MCP Server's Document only has the Endpoints it serves as Tools). A filtered Document isn't cached</param>
+        public string GetCatalogOpenApiDocument(string apiId, ITrakHoundAuthorizer authorizer, TrakHoundIdentity identity, string serverUrl = null, string apiKeyHeader = null, Func<string, bool> endpointFilter = null)
         {
             if (string.IsNullOrEmpty(apiId)) return null;
 
@@ -732,6 +734,7 @@ namespace TrakHound.Api
             Func<Type, TrakHoundApiEndpointRouteAttribute, (bool Allowed, bool AuthenticationRequired)> getAccess = (controllerType, routeAttribute) =>
             {
                 var resourceId = TrakHoundApiInformation.GetEndpointResourceId(configurationId, TrakHoundApiInformation.GetControllerId(configurationId, controllerType), TrakHoundApiInformationFactory.GetEndpointId(routeAttribute));
+                if (endpointFilter != null && !endpointFilter(resourceId)) return (false, false);
                 return GetCatalogAccess(authorizer, identity, resourceId);
             };
 
@@ -740,7 +743,7 @@ namespace TrakHound.Api
             // The Document only depends on which Endpoints the caller can use (and whether they need Authentication), so it is
             // built once for each combination (from the Information built when the Route was loaded) instead of for every request
             string cacheKey = null;
-            var access = GetCatalogAccessSignature(route, authorizer, identity);
+            var access = endpointFilter == null ? GetCatalogAccessSignature(route, authorizer, identity) : null;
             if (access != null)
             {
                 // Not found when the Identity can't call any of the Endpoints (the same as an Api that doesn't exist)

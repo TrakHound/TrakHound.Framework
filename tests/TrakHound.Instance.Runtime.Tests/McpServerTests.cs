@@ -257,6 +257,28 @@ namespace TrakHound.Instance.Runtime.Tests
         }
 
         [Fact]
+        public async Task ServerOpenApiDocument_HasOnlyTheEndpointsItServes()
+        {
+            // A Server narrowed to get_order describes only that Endpoint, not cancel_order or status
+            var tools = await Load(CreateApi());
+            var getOrder = tools.GetTools().First(o => o.Name.EndsWith("get_order"));
+
+            var document = System.Text.Json.Nodes.JsonNode.Parse(_provider.GetCatalogOpenApiDocument("orders", _securityManager, null, endpointFilter: o => o == getOrder.ResourceId));
+            var paths = document["paths"].AsObject();
+
+            Assert.Equal(["/orders/{id}"], paths.Select(o => o.Key).ToList());
+            Assert.Equal(["get"], paths["/orders/{id}"].AsObject().Select(o => o.Key).Where(o => o != "parameters").ToList());
+        }
+
+        [Fact]
+        public async Task ServerOpenApiDocument_WithNoServedEndpoints_IsNotFound()
+        {
+            await Load(CreateApi());
+
+            Assert.Null(_provider.GetCatalogOpenApiDocument("orders", _securityManager, null, endpointFilter: _ => false));
+        }
+
+        [Fact]
         public async Task InstanceMcpServerEndpoint_IsProtected()
         {
             // /_mcp always uses the Request's Security Context

@@ -15,7 +15,8 @@ namespace TrakHound.Instance.Mcp
     /// <summary>
     /// The MCP Server's Resources : the Instance's llms.txt, and the OpenAPI Document of each Api the caller can use (with only the
     /// Endpoints they can use). Both are the Api Catalog's content, so they require "read" on system:api-catalog like /_developer.
-    /// A configured MCP Server (/_mcp/{id}) only has the OpenAPI Documents of its Apis, which its own Resource (mcp:{id}) gives access to
+    /// A configured MCP Server (/_mcp/{id}) only has the OpenAPI Documents of its Apis, which its own Resource (mcp:{id}) gives access to,
+    /// with only the Endpoints it serves as Tools (so the Endpoints it leaves out, ex. by its patterns or Read Only, aren't described)
     /// </summary>
     public static class TrakHoundMcpResources
     {
@@ -31,7 +32,8 @@ namespace TrakHound.Instance.Mcp
 
             if (scope.IsServer)
             {
-                foreach (var api in GetServerApis(instance, scope)) resources.Add(CreateOpenApiResource(api));
+                var served = GetServedEndpoints(context.Services, scope);
+                foreach (var api in GetServerApis(instance, scope).Where(o => served.ContainsKey(o.Id))) resources.Add(CreateOpenApiResource(api));
             }
             else if (CanReadCatalog())
             {
@@ -70,12 +72,20 @@ namespace TrakHound.Instance.Mcp
                 var apiId = Uri.UnescapeDataString(uri[ApiUriPrefix.Length..^OpenApiUriSuffix.Length]);
                 if (scope.IsServer && !scope.ServesApi(apiId, GetPackageId(instance, apiId))) throw new McpException($"Resource not found : {uri}");
 
+                Func<string, bool> endpointFilter = null;
+                if (scope.IsServer)
+                {
+                    var served = GetServedEndpoints(context.Services, scope).GetValueOrDefault(apiId);
+                    if (served == null) throw new McpException($"Resource not found : {uri}");
+                    endpointFilter = served.Contains;
+                }
+
                 var apiProvider = instance.ApiProvider as TrakHoundApiProvider;
                 var api = apiProvider?.GetCatalogApi(apiId, instance.SecurityManager, TrakHoundSecurityContext.Current?.Identity); // Only this Api (not the whole Catalog)
                 if (api != null)
                 {
                     var serverUrl = baseUrl + (api.Route != "/" ? api.Route : "");
-                    var document = apiProvider.GetCatalogOpenApiDocument(apiId, instance.SecurityManager, TrakHoundSecurityContext.Current?.Identity, serverUrl, TrakHoundApiKeyIdentityProvider.ApiKeyHeader);
+                    var document = apiProvider.GetCatalogOpenApiDocument(apiId, instance.SecurityManager, TrakHoundSecurityContext.Current?.Identity, serverUrl, TrakHoundApiKeyIdentityProvider.ApiKeyHeader, endpointFilter);
                     if (document != null) return Result(uri, "application/json", document);
                 }
             }
@@ -103,6 +113,17 @@ namespace TrakHound.Instance.Mcp
         private static IEnumerable<TrakHoundApiCatalogApi> GetServerApis(ITrakHoundInstance instance, TrakHoundMcpRequestScope scope)
         {
             return GetApis(instance).Where(o => scope.ServesApi(o.Id, GetPackageId(instance, o.Id)));
+        }
+
+        // The Security Resources of the Endpoints a configured MCP Server serves as Tools, by Api ID
+        private static Dictionary<string, HashSet<string>> GetServedEndpoints(IServiceProvider services, TrakHoundMcpRequestScope scope)
+        {
+            var tools = services?.GetService<TrakHoundMcpApiEndpointTools>()?.GetTools();
+            if (tools == null) return new Dictionary<string, HashSet<string>>();
+
+            return tools.Where(scope.Serves)
+                .GroupBy(o => o.ApiId)
+                .ToDictionary(o => o.Key, o => o.Select(t => t.ResourceId).ToHashSet(StringComparer.OrdinalIgnoreCase));
         }
 
         private static string GetPackageId(ITrakHoundInstance instance, string apiId)
