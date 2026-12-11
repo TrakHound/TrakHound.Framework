@@ -76,7 +76,7 @@ else
                     </SettingsField>
                 </SettingsSection>
 
-                <SettingsSection Title="Apis" Description="The Apis whose MCP Tools it serves. Each Api's own MCP Tools settings (Config > Api) decide which of its Endpoints are Tools; an MCP Server can only leave some out. Add a Package to include every Api that runs it, including ones added later, or add an Api or single Tools" Icon="fa-solid fa-sharp fa-cloud">
+                <SettingsSection Title="Apis" Description="The Apis whose MCP Tools it serves. Each Api's own MCP Tools settings (Config > Api) decide which of its Endpoints are Tools; an MCP Server can only leave some out. Add a Package to include every Api that runs it, including ones added later, or add an Api or single Tools" Icon="thi thi-cloud">
                     @{
                         var current = GetEntries();
                         var live = configurationsService.Target.IsLive;
@@ -90,7 +90,7 @@ else
                             <div class="picker-header">
                                 <span class="picker-title">Available</span>
                                 <div class="picker-search">
-                                    <span class="fa-solid fa-sharp fa-magnifying-glass"></span>
+                                    <span class="thi thi-magnifier"></span>
                                     <input type="search" placeholder="Search Apis and Tools.." @bind="treeFilter" @bind:event="oninput" />
                                 </div>
                             </div>
@@ -111,8 +111,8 @@ else
                                     var packageOpen = filtering || expanded.Contains(packageKey);
 
                                     <div class="tree-row @(packageAdded ? "added" : "")">
-                                        <button class="tree-toggle" title="@(packageOpen ? "Collapse" : "Expand")" @onclick="() => Toggle(packageKey)"><span class="fa-solid fa-sharp @(packageOpen ? "fa-chevron-down" : "fa-chevron-right")"></span></button>
-                                        <span class="tree-icon package-icon fa-solid fa-sharp fa-box"></span>
+                                        <button class="tree-toggle" title="@(packageOpen ? "Collapse" : "Expand")" @onclick="() => Toggle(packageKey)"><span class="thi @(packageOpen ? "thi-chevron-down" : "thi-chevron-right")"></span></button>
+                                        <span class="tree-icon package-icon thi thi-box"></span>
                                         <span class="tree-label clickable" @onclick="() => Toggle(packageKey)">
                                             <span class="tree-name" title="@packageId">@packageId</span>
                                             <span class="tree-detail">Package · @(packageApis.Count == 1 ? "1 Api" : $"{packageApis.Count} Apis")</span>
@@ -120,11 +120,11 @@ else
                                         <span class="tree-action">
                                             @if (packageAdded)
                                             {
-                                                <span class="state-pill" title="Every Api that runs this Package is added"><span class="fa-solid fa-sharp fa-check"></span>Added</span>
+                                                <span class="state-pill" title="Every Api that runs this Package is added"><span class="thi thi-check"></span>Added</span>
                                             }
                                             else
                                             {
-                                                <button class="admin-write btn btn-sm btn-light picker-btn" title="Add every Api that runs this Package, including ones added later" @onclick="() => Change(o => McpServerPages.AddPackage(o, packageId))"><span class="fa-solid fa-sharp fa-plus"></span>Add</button>
+                                                <button class="admin-write btn btn-sm btn-light picker-btn" title="Add every Api that runs this Package, including ones added later" @onclick="() => Change(o => McpServerPages.AddPackage(o, packageId))"><span class="thi thi-plus"></span>Add</button>
                                             }
                                         </span>
                                     </div>
@@ -144,13 +144,13 @@ else
                                                 <div class="tree-row @(packageAdded || apiAdded ? "added" : "")">
                                                     @if (apiTools.Count > 0)
                                                     {
-                                                        <button class="tree-toggle" title="@(apiOpen ? "Collapse" : "Expand")" @onclick="() => Toggle(apiKey)"><span class="fa-solid fa-sharp @(apiOpen ? "fa-chevron-down" : "fa-chevron-right")"></span></button>
+                                                        <button class="tree-toggle" title="@(apiOpen ? "Collapse" : "Expand")" @onclick="() => Toggle(apiKey)"><span class="thi @(apiOpen ? "thi-chevron-down" : "thi-chevron-right")"></span></button>
                                                     }
                                                     else
                                                     {
                                                         <span class="tree-toggle"></span>
                                                     }
-                                                    <span class="tree-icon api-icon fa-solid fa-sharp fa-cloud"></span>
+                                                    <span class="tree-icon api-icon thi thi-cloud"></span>
                                                     <span class="tree-label @(apiTools.Count > 0 ? "clickable" : "")" @onclick="() => { if (apiTools.Count > 0) Toggle(apiKey); }">
                                                         <span class="tree-name" title="@api.Id">@GetApiName(api)</span>
                                                         @if (live && apiTools.Count == 0)
@@ -173,11 +173,11 @@ else
                                                         }
                                                         else if (apiAdded)
                                                         {
-                                                            <span class="state-pill" title="Every Tool of this Api is added"><span class="fa-solid fa-sharp fa-check"></span>Added</span>
+                                                            <span class="state-pill" title="Every Tool of this Api is added"><span class="thi thi-check"></span>Added</span>
                                                         }
                                                         else
                                                         {
-                                                            <button class="admin-write btn btn-sm btn-light picker-btn" title="Add every Tool of this Api" @onclick="() => Change(o => McpServerPages.AddApi(o, api.Id))"><span class="fa-solid fa-sharp fa-plus"></span>@(selectedCount > 0 ? "Add All" : "Add")</button>
+                                                            <button class="admin-write btn btn-sm btn-light picker-btn" title="Add every Tool of this Api" @onclick="() => Change(o => McpServerPages.AddApi(o, api.Id))"><span class="thi thi-plus"></span>@(selectedCount > 0 ? "Add All" : "Add")</button>
                                                         }
                                                     </span>
                                                 </div>
@@ -191,7 +191,7 @@ else
 
                                                             <div class="tree-row tool-row @(selected ? "selected" : "")" title="@(selected ? "Click to leave this Tool out" : "Click to add this Tool")"
                                                                  @onclick="() => Change(o => { if (selected) McpServerPages.RemoveTool(o, tool); else McpServerPages.AddTool(o, tool); })">
-                                                                <span class="tree-check fa-sharp @(selected ? "fa-solid fa-square-check" : "fa-regular fa-square")"></span>
+                                                                <span class="tree-check thi @(selected ? "thi-square-check" : "thi-square")"></span>
                                                                 <span class="method-box">@tool.Method</span>
                                                                 <span class="tree-label">
                                                                     <span class="tree-route">@tool.RelativeRoute</span>
@@ -209,7 +209,7 @@ else
                                 @if (!anyShown)
                                 {
                                     <div class="picker-empty">
-                                        <span class="fa-solid fa-sharp @(filtering ? "fa-magnifying-glass" : "fa-cloud")"></span>
+                                        <span class="thi @(filtering ? "thi-magnifier" : "thi-cloud")"></span>
                                         <span>@(filtering ? $"Nothing matches '{filter}'" : "No Apis are configured (Config > Apis)")</span>
                                     </div>
                                 }
@@ -230,7 +230,7 @@ else
                                 @if (entries.Count == 0)
                                 {
                                     <div class="picker-empty">
-                                        <span class="fa-solid fa-sharp fa-plug-circle-xmark"></span>
+                                        <span class="thi thi-plug-slash"></span>
                                         <span>Nothing is added, so it serves no Tools</span>
                                         <span class="picker-empty-hint">Add a Package, an Api or single Tools from Available</span>
                                     </div>
@@ -247,7 +247,7 @@ else
                                         <div class="added-header">
                                             @if (entry.ConfigurationId != null)
                                             {
-                                                <span class="tree-icon api-icon fa-solid fa-sharp fa-cloud"></span>
+                                                <span class="tree-icon api-icon thi thi-cloud"></span>
                                                 <span class="tree-label">
                                                     @{
                                                         var entryConfiguration = apis.FirstOrDefault(o => o.Id == entry.ConfigurationId);
@@ -258,7 +258,7 @@ else
                                             }
                                             else
                                             {
-                                                <span class="tree-icon package-icon fa-solid fa-sharp fa-box"></span>
+                                                <span class="tree-icon package-icon thi thi-box"></span>
                                                 <span class="tree-label">
                                                     <span class="tree-name">@entry.PackageId</span>
                                                     <span class="tree-detail">Package · @(entryApis.Count == 0 ? "No Api runs it" : entryApis.Count == 1 ? "Every Api that runs it (1 now)" : $"Every Api that runs it ({entryApis.Count} now)")@(entry.HasPatterns ? ", with patterns" : "")</span>
@@ -266,9 +266,9 @@ else
                                             }
                                             @if (live)
                                             {
-                                                <button class="btn btn-sm btn-light picker-icon-btn @(patternsOpen.Contains(entryKey) ? "active" : "")" title="Edit its Included and Excluded patterns" @onclick="() => TogglePatterns(entryKey)"><span class="fa-solid fa-sharp fa-code"></span></button>
+                                                <button class="btn btn-sm btn-light picker-icon-btn @(patternsOpen.Contains(entryKey) ? "active" : "")" title="Edit its Included and Excluded patterns" @onclick="() => TogglePatterns(entryKey)"><span class="thi thi-code"></span></button>
                                             }
-                                            <button class="admin-write btn btn-sm btn-light picker-icon-btn remove" title="Remove" @onclick="() => entries.Remove(entry)"><span class="fa-regular fa-sharp fa-trash-can"></span></button>
+                                            <button class="admin-write btn btn-sm btn-light picker-icon-btn remove" title="Remove" @onclick="() => entries.Remove(entry)"><span class="thi thi-trash"></span></button>
                                         </div>
 
                                         @if (live)
@@ -292,7 +292,7 @@ else
                                                             }
                                                         </span>
                                                         @ToolKindBadge(tool)
-                                                        <button class="admin-write tool-remove" title="Leave this Tool out" @onclick="() => Change(o => McpServerPages.RemoveTool(o, tool))"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                                                        <button class="admin-write tool-remove" title="Leave this Tool out" @onclick="() => Change(o => McpServerPages.RemoveTool(o, tool))"><span class="thi thi-x"></span></button>
                                                     </div>
                                                 }
                                             </div>
@@ -322,13 +322,13 @@ else
                         var writeHidden = McpServerPages.GetWriteToolsHidden(Build(), apiTools);
                         if (writeHidden > 0)
                         {
-                            <span class="field-hint"><span class="fa-solid fa-sharp fa-circle-info"></span><span>@writeHidden added Tool(s) that change data are left out (greyed) by Read-only Tools only.</span></span>
+                            <span class="field-hint"><span class="thi thi-circle-info"></span><span>@writeHidden added Tool(s) that change data are left out (greyed) by Read-only Tools only.</span></span>
                         }
-                        <span class="field-hint"><span class="fa-solid fa-sharp fa-circle-info"></span><span>A caller only sees the Tools whose Api Endpoints it can call. Patterns (<span class="fa-solid fa-sharp fa-code"></span> on an Added entry), one per line: a route relative to the Api Route ('*' matches anything, ex. /devices/*), optionally after methods and a space (ex. GET * for every GET, or STREAM * for Streams).</span></span>
+                        <span class="field-hint"><span class="thi thi-circle-info"></span><span>A caller only sees the Tools whose Api Endpoints it can call. Patterns (<span class="thi thi-code"></span> on an Added entry), one per line: a route relative to the Api Route ('*' matches anything, ex. /devices/*), optionally after methods and a space (ex. GET * for every GET, or STREAM * for Streams).</span></span>
                     }
                     else
                     {
-                        <span class="field-hint"><span class="fa-solid fa-sharp fa-circle-info"></span><span>The Apis aren't loaded in a Workspace, so their Tools aren't listed: choose Tools with patterns, one per line: a route relative to the Api Route ('*' matches anything, ex. /devices/*), optionally after methods and a space (ex. GET * for every GET, or STREAM * for Streams).</span></span>
+                        <span class="field-hint"><span class="thi thi-circle-info"></span><span>The Apis aren't loaded in a Workspace, so their Tools aren't listed: choose Tools with patterns, one per line: a route relative to the Api Route ('*' matches anything, ex. /devices/*), optionally after methods and a space (ex. GET * for every GET, or STREAM * for Streams).</span></span>
                     }
                 </SettingsSection>
 

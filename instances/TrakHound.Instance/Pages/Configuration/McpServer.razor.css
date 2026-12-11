@@ -109,7 +109,7 @@
     margin-left: auto;
 }
 
-    .picker-search .fa-magnifying-glass {
+    .picker-search .thi-magnifier {
         position: absolute;
         top: 50%;
         left: 10px;
@@ -162,7 +162,7 @@
     color: var(--textMild);
 }
 
-    .picker-empty .fa-solid {
+    .picker-empty .thi {
         margin-bottom: 4px;
         font-size: 26px;
         color: var(--textLight);
@@ -285,7 +285,7 @@ a.tree-name {
     white-space: nowrap;
 }
 
-    .picker-btn .fa-plus {
+    .picker-btn .thi-plus {
         font-size: 10px;
     }
 
@@ -305,7 +305,7 @@ a.tree-name {
     background: color-mix(in srgb, var(--accentLight) 12%, transparent);
 }
 
-    .state-pill .fa-check {
+    .state-pill .thi-check {
         font-size: 10px;
     }
 
@@ -514,7 +514,7 @@ a.tree-name {
     color: var(--textMild);
 }
 
-    .field-hint > .fa-circle-info {
+    .field-hint > .thi-circle-info {
         flex: none;
         margin-top: 3px;
         color: var(--textLight);
