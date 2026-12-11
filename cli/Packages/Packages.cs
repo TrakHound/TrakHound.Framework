@@ -222,7 +222,7 @@ namespace TrakHound.CLI.Packages
         private static bool AddDefaultConfigurations(string rootPath, string profile, List<TrakHoundPackage> installed, string group)
         {
             Console.WriteLine("-----");
-            return CLI.Config.Config.AddDefaultConfigurations(rootPath, profile, installed, group);
+            return PackageConfigurations.AddDefaultConfigurations(rootPath, profile, installed, group);
         }
 
         /// <summary>
@@ -316,7 +316,7 @@ namespace TrakHound.CLI.Packages
             bool requireSignature = false
             )
         {
-            var trustedPublishers = TrakHoundTrustedPublishers.Read(Trust.Trust.GetProfilePath(path, profile));
+            var trustedPublishers = TrakHoundTrustedPublishers.Read(PackageConfigurations.GetProfilePath(path, profile));
 
             bool IsVerified(TrakHoundPackageVerificationResult result)
             {

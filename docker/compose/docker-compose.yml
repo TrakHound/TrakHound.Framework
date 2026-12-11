@@ -4,7 +4,7 @@
 #
 # The admin account is created on first start from the trakhound_admin_password secret (a file whose first line is the password).
 # The file must be readable by the container's user (uid 1654). It's ignored once an account exists; use
-# 'docker compose exec instance /opt/trakhound/docker-entrypoint.sh set-admin admin' to change it.
+# 'docker compose exec instance trakhound set-admin admin' to change it.
 # Without TRAKHOUND_ADMIN_USERNAME and the secret, the Instance creates 'admin' with a generated password instead, and shows
 # it once in the container's output ('docker compose logs instance'). TRAKHOUND_ADMIN_GENERATE: "false" turns that off.
 

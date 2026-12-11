@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Reflection;
 using YamlDotNet.Serialization;
 
-namespace TrakHound.CLI
+namespace TrakHound.Instance.Commands
 {
     /// <summary>
     /// Sets the properties of a Configuration object from command line text (ex. --property packageId=MyPackage)

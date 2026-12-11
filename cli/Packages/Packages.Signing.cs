@@ -50,7 +50,7 @@ namespace TrakHound.CLI.Packages
 
             Console.WriteLine($"Private Key : {privatePath}");
             Console.WriteLine($"Public Key : {publicPath}");
-            Console.WriteLine("Keep the private key secret, and give the public key to whoever needs to trust your Packages (th trust add).");
+            Console.WriteLine("Keep the private key secret, and give the public key to whoever needs to trust your Packages (trakhound trust add).");
 
             if (GitCommands.IsInRepository(outputPath))
             {
@@ -79,7 +79,7 @@ namespace TrakHound.CLI.Packages
 
         private static Func<byte[], bool> GetInstallCheck(string path, string profile)
         {
-            var profilePath = Trust.Trust.GetProfilePath(path, profile);
+            var profilePath = PackageConfigurations.GetProfilePath(path, profile);
             var configuration = TrakHoundInstanceConfiguration.Read(Path.Combine(profilePath, TrakHoundInstanceConfiguration.Filename));
 
             var mode = configuration?.PackageVerification ?? TrakHoundPackageVerificationMode.Off;

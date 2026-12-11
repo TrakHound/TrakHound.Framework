@@ -1218,10 +1218,10 @@ th packages dotnet --sign-key ~/.trakhound/keys/contoso.private.pem
 
 The build stops if the working tree has uncommitted changes, because the package wouldn't match the recorded commit. `--allow-dirty` signs anyway and records that it did. The key can't be inside the folder being packed.
 
-Whoever installs the package trusts your public key, per configuration profile:
+Whoever installs the package trusts your public key, per configuration profile, in Security > **Trusted Publishers** or with the Instance's `trakhound` command:
 
 ```bash
-th trust add ./contoso.public.pem --name Contoso --prefix Contoso.
+trakhound trust add ./contoso.public.pem --name Contoso --prefix Contoso.
 ```
 
 `--prefix` limits you to package IDs that start with that text, so that you can't sign a package that claims another publisher's ID. After that, `th packages verify` shows the publisher, and `--require-signature` fails any package without a trusted signature. A package signed by a key that isn't trusted is reported as untrusted: without the key, its signature can't be checked. An Instance with `packageVerification` set to `Require` only uses signed packages from its trusted publishers, so sign your packages for those Instances, including when you test them there with `th dev`. A new configuration profile trusts TrakHound's key by default, for package IDs that start with `TrakHound.` only. Give your own packages IDs with your own prefix, not `TrakHound.`.
@@ -1267,7 +1267,6 @@ TrakHound itself is only referenced to compile: the Instance provides `TrakHound
 | `th packages verify [id]` / `--file <file.thp>` | Check that a package's files match its manifest, and who signed it |
 | `th packages rebuild <file.thp>` | Build a package's recorded commit again and compare the files |
 | `th packages keygen [name]` | Create a key pair for signing packages |
-| `th trust list\|add\|remove` | Manage the publishers a configuration profile trusts |
 
 **Signing in to a package server:** the CLI reads `packageServer`, `organization` and `apiToken` from `cli.config.yaml` (next to `th.exe`, then `~/.trakhound/cli.config.yaml`) or from the `TRAKHOUND_PACKAGE_SERVER`, `TRAKHOUND_ORGANIZATION` and `TRAKHOUND_API_TOKEN` environment variables.
 

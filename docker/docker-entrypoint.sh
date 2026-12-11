@@ -3,7 +3,7 @@
 #
 # Copies the Default Packages to the Package directory when it has no packages yet (a new volume), like the
 # Windows installer does on new installs, then runs the Instance with the container's arguments
-# (ex. 'docker exec -it <container> /opt/trakhound/docker-entrypoint.sh set-admin admin', which asks for the password)
+# (the Instance's other commands run with 'trakhound', ex. 'docker exec -it <container> trakhound set-admin admin')
 #
 # TRAKHOUND_DEFAULT_PACKAGES=false (or no, 0) starts without them, like the installer's /DEFAULTPACKAGES=no
 #

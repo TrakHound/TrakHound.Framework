@@ -86,7 +86,7 @@ namespace TrakHound.Instance
 
         /// <param name="configurationProfileId">The Configuration Profile (a directory in the Configuration Path)</param>
         /// <param name="configurationRootPath">The Configuration Path (the parent of the Profile directories)</param>
-        /// <param name="variablePath">The Variable directory (see InstanceApplication.GetDefaultVariablePath)</param>
+        /// <param name="variablePath">The Variable directory (see TrakHoundInstancePaths.GetDefaultVariablePath)</param>
         public TrakHoundInstanceHost(string configurationProfileId, string configurationRootPath, string packagePath, string volumePath, string variablePath, TrakHoundStartupDeployments startupDeployments)
         {
             _configurationProfileId = configurationProfileId;

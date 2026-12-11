@@ -437,7 +437,7 @@ namespace TrakHound.Instance.Pages.Explorer
         }
 
         /// <summary>
-        /// Logger Names (ex. "system/TrakHound.Instance.InstanceApplication")
+        /// Logger Names (ex. "system/TrakHound.Instance.TrakHoundInstanceHost")
         /// </summary>
         public IEnumerable<string> GetLogs(string instanceId)
         {

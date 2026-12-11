@@ -7,6 +7,9 @@ namespace TrakHound.CLI
 {
     internal class Program
     {
+        private static readonly TrakHoundCommandParser _parser = new TrakHoundCommandParser("th", Assembly.GetExecutingAssembly());
+
+
         public static async Task<int> Main(string[] args)
         {
             // Use a per-process Temp directory so that multiple 'th' processes don't clear each other's files
@@ -22,11 +25,11 @@ namespace TrakHound.CLI
                 if (args == null || args.Length == 0)
                 {
                     await Debug();
-                    return CommandParser.SuccessExitCode;
+                    return TrakHoundCommandParser.SuccessExitCode;
                 }
 #endif
 
-                return await CommandParser.Run(args);
+                return await _parser.Run(args);
             }
             finally
             {
@@ -47,8 +50,8 @@ namespace TrakHound.CLI
 
                 if (!string.IsNullOrEmpty(cmd))
                 {
-                    var exitCode = await CommandParser.Run(CommandParser.Tokenize(cmd));
-                    if (exitCode != CommandParser.SuccessExitCode) Console.WriteLine($"Exit Code : {exitCode}");
+                    var exitCode = await _parser.Run(TrakHoundCommandParser.Tokenize(cmd));
+                    if (exitCode != TrakHoundCommandParser.SuccessExitCode) Console.WriteLine($"Exit Code : {exitCode}");
                 }
             }
         }

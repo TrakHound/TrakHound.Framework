@@ -1,10 +1,10 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System.Text.Json;
 using TrakHound.Licenses;
 
-namespace TrakHound.Instance.Runtime.Tests
+namespace TrakHound.Instance.Commands.Tests
 {
     /// <summary>
     /// The device-id command shows the Device ID that Licenses are issued for, so a License can be requested for an Instance without an Admin interface
@@ -19,10 +19,12 @@ namespace TrakHound.Instance.Runtime.Tests
         [Fact]
         public void IsCommand_OnlyTheFirstArgument()
         {
-            Assert.True(TrakHoundDeviceIdCommand.IsCommand(new[] { "device-id" }));
-            Assert.True(TrakHoundDeviceIdCommand.IsCommand(new[] { "device-id", "--json" }));
-            Assert.False(TrakHoundDeviceIdCommand.IsCommand(new[] { "default", "device-id" }));
-            Assert.False(TrakHoundDeviceIdCommand.IsCommand(Array.Empty<string>()));
+            var parser = TrakHoundInstanceCommands.CreateParser();
+
+            Assert.True(parser.IsCommand(new[] { "device-id" }));
+            Assert.True(parser.IsCommand(new[] { "device-id", "--json" }));
+            Assert.False(parser.IsCommand(new[] { "default", "device-id" }));
+            Assert.False(parser.IsCommand(Array.Empty<string>()));
         }
 
         [Fact]
@@ -76,11 +78,13 @@ namespace TrakHound.Instance.Runtime.Tests
         [InlineData("extra")]
         public void Run_RejectsOtherArguments(string argument)
         {
-            var (code, output, messages) = Run(_machineName, "device-id", argument);
+            using var runner = new CommandRunner();
 
-            Assert.Equal(2, code);
-            Assert.Empty(output);
-            Assert.Contains(TrakHoundDeviceIdCommand.Usage, messages);
+            var result = runner.RunWith(null, "device-id", argument);
+
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(result.Output);
+            Assert.Contains("trakhound help", result.Error);
         }
 
 
@@ -88,7 +92,8 @@ namespace TrakHound.Instance.Runtime.Tests
         {
             var output = new StringWriter();
             var messages = new StringWriter();
-            var code = TrakHoundDeviceIdCommand.Run(args, output, messages, information, "PLANT-PC-04");
+            var context = new TrakHoundCommandContext { Out = output, Error = messages };
+            var code = TrakHoundDeviceIdCommand.Run(context, args.Contains("--json"), information, "PLANT-PC-04");
             return (code, output.ToString(), messages.ToString());
         }
     }

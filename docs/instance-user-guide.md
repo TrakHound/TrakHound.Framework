@@ -358,7 +358,7 @@ A workspace holds the configurations, Variables, Zones and Instance Settings for
 **Licenses and Target Device ID.** Licenses are issued for one device, so a deployment only carries them when it's for one device:
 
 - **Licenses** on a workspace holds the license files you received for the devices it's exported for (paste them or choose a file). One file can hold licenses for several devices. They're kept in the `workspaces\.licenses` folder, aren't used on this Instance, and aren't part of the workspace's configuration.
-- Enter the device's ID in **Target Device ID** when you export (`TrakHound.Instance device-id` shows it on a device without the Admin interface; TrakHound Instance Installation Guide, section 6.4). The deployment then includes the workspace's licenses for that device (and any licenses for any device), and the dialog shows how many.
+- Enter the device's ID in **Target Device ID** when you export (`trakhound device-id` shows it on a device without the Admin interface; TrakHound Instance Installation Guide, section 6.4). The deployment then includes the workspace's licenses for that device (and any licenses for any device), and the dialog shows how many.
 - A deployment with a Target Device ID can only be installed on that device. On another device the install fails before anything is changed (Install section, or at startup, where the file is moved to `deployments\failed`).
 - Installing adds its licenses to the device's own. The device's other licenses are kept.
 - A deployment never sets a device's ID. Without a Target Device ID, a deployment is for any device and carries no licenses.
@@ -500,7 +500,7 @@ It gives nothing on the other areas, even if the role includes them: the Instanc
 - The Owner role can't be limited, and neither can a role with nothing about a module (ex. Security Operator).
 - By its address, a limited account can still open the Explorer page of a module outside its Zones and read what it shows. It can't change or run it, and can't open its configuration page or read Service data or Volume files outside its Zones.
 
-There is always an enabled Owner: the only one can't be deleted, disabled or given other roles. If no Owner can sign in (ex. a forgotten password), run `set-admin` on the machine the Instance runs on (section 3.2).
+There is always an enabled Owner: the only one can't be deleted, disabled or given other roles. If no Owner can sign in (ex. a forgotten password), run `trakhound set-admin` on the machine the Instance runs on (section 3.2).
 
 What a restricted account sees:
 
@@ -515,7 +515,7 @@ Changes to admin accounts are in the Audit Log with the Owner who made them. Acc
 
 Licenses (`/_admin/licenses`) manages product licenses. They are checked on this server without contacting the publisher, so a server without internet access can be licensed: request the license from another computer and bring the license file over.
 
-- Copy the **Device ID** (in the area header) when you request a license for this server. It comes from the machine name, so renaming the server needs new licenses. On an Instance without the Admin interface, run `TrakHound.Instance device-id` instead (TrakHound Instance Installation Guide, section 6.4).
+- Copy the **Device ID** (in the area header) when you request a license for this server. It comes from the machine name, so renaming the server needs new licenses. On an Instance without the Admin interface, run `trakhound device-id` instead (TrakHound Instance Installation Guide, section 6.4).
 - **Add License** with a Publisher ID, Product ID, License Code and an optional Description, or **Import Licenses** from a license file. A license issued for a different Device ID is refused.
 - **Request a License** opens the TrakHound license request page, for a trial or subscription. The Licensing Guide is linked from the page when there are no licenses yet.
 - The **Licenses** section shows each license's Product (with its Description), Publisher, Status and Expires date, with **Edit Description**, **Renew** (replace the code with a renewed one, keeping its assignments and description) and **Remove**.
@@ -723,10 +723,10 @@ adminHttpAddress: 127.0.0.1
 
 Each admin account is a file in `security/admins` in the configuration profile folder, with the password hashed. The first account, an Owner, is created by the Windows installer, by the `set-admin` command, or from the `TRAKHOUND_ADMIN_USERNAME` and `TRAKHOUND_ADMIN_PASSWORD_FILE` environment variables when the Instance starts (Installation Guide, section 6). It can't be created from the Admin interface, so whoever reaches a new Instance first can't claim it. After that, an Owner adds and changes accounts on Security > **Admin Accounts** (section 2.7.3).
 
-`set-admin` also gets you back in when no Owner can sign in. Run it on the machine the Instance runs on. It asks for the password:
+`set-admin` also gets you back in when no Owner can sign in. Run it on the machine the Instance runs on (`sudo trakhound` on Linux, `trakhound.cmd` in the program folder on Windows, `docker exec -it <container> trakhound` in a container; Installation Guide, section 6.5). It asks for the password:
 
 ```
-TrakHound.Instance set-admin <username> --configurationPath <configuration folder>
+trakhound set-admin <username>
 ```
 
 - With a new username it adds an Owner. The other accounts aren't changed.
@@ -867,10 +867,10 @@ TrakHound is a trusted publisher by default. Its key (Key ID `bcf48d79c2149b20`)
 
 To turn on `Require`:
 
-1. Add the public key of each other publisher in Security > **Trusted Publishers**, or with `th trust add <public-key-file> --name <name>`. The list is kept in `security/trusted-publishers.json` in the configuration profile folder. Confirm with the publisher that the key is theirs, since anyone holding the matching private key will be trusted. Changes in the Admin interface apply right away. After `th trust`, click **Verify All**.
+1. Add the public key of each other publisher in Security > **Trusted Publishers**, or with `trakhound trust add <public-key-file> --name <name>`. The list is kept in `security/trusted-publishers.json` in the configuration profile folder. Confirm with the publisher that the key is theirs, since anyone holding the matching private key will be trusted. Changes in the Admin interface apply right away. After `th trust`, click **Verify All**.
    Publishers from a TrakHound Package Manager source (section 2.4) are trusted too. The Instance reads them when it starts and every hour, and keeps the last copy in `security/package-manager-publishers.json` so they're still trusted when the Package Manager can't be reached. Trusted Publishers lists them under **From TrakHound Package Managers** with the source they came from. They can't be changed there: change them on the Package Manager. A publisher you add yourself with the same key is used instead, with your name and package IDs. When the synced publishers change, the Instance checks its packages again. Removing the source, or clearing **TrakHound Package Manager** on it, stops trusting its publishers right away.
 2. Click **Verify All** on Packages > Installed. Each package shows `Verified`, `Unsigned`, `No Manifest`, `Untrusted`, `Modified` or (under `RequireApproval`) `Not Approved`, and expanding it shows who signed each version, the commit it was built from and any changed files. Anything other than `Verified` would be refused. Settings > Packages > **Package Verification** lists them when you choose `Require`.
-3. Set the mode in Settings > Packages > **Package Verification**, or with `th instance set packageVerification Require`, then restart the Instance.
+3. Set the mode in Settings > Packages > **Package Verification**, or with `trakhound settings set packageVerification Require`, then restart the Instance.
 
 **Before installing:** Packages > Browse shows who signed each package, without downloading it, if the Package Source provides manifests:
 
@@ -968,8 +968,8 @@ Start with the logs: Explorer > Diagnostics > Logs in the Admin interface, or th
 | Saving a configuration said the package "could not be downloaded" | Earlier versions couldn't download the latest version of a package that wasn't installed yet. Update the Instance, or install the package first (section 2.4). Package Source Organizations now match regardless of case |
 | An import on the Schedule Board says a Task's Job is missing | Export the Tasks together with their Jobs, or add a Job with that ID on the Function's Jobs tab first (section 2.3.4) |
 | An App or the Admin interface shows a reconnecting message | The browser lost its connection to the Instance and retries automatically, showing a countdown. Click **Retry Now**, or reload the page; if it doesn't reconnect, check that the Instance is running |
-| Forgot an admin password | An Owner sets a new one on Security > Admin Accounts > **Edit**. If no Owner can sign in, run `set-admin` with that username on the machine the Instance runs on (section 3.2) |
-| The login page says "No Admin Account" | No admin account exists. Create one with `set-admin`, or with the installer or environment variables (section 3.2), then reload the page |
+| Forgot an admin password | An Owner sets a new one on Security > Admin Accounts > **Edit**. If no Owner can sign in, run `trakhound set-admin` with that username on the machine the Instance runs on (section 3.2) |
+| The login page says "No Admin Account" | No admin account exists. Create one with `trakhound set-admin`, or with the installer or environment variables (section 3.2), then reload the page |
 | Adding or changing a User or API Key says "These Roles give access to the System API or Services" | A Security Profile gives one of the roles permissions on System or Service resources, and only an Owner can give or change those (section 2.7.3). Use a role that only reaches APIs and Apps, or ask an Owner |
 | A page shows "No Access", or an action shows "Not Allowed" | Your admin account's roles don't cover it (section 2.7.3). Nothing was changed. An Owner can change your roles on Security > Admin Accounts |
 | Adding or changing a User or API Key says "Your Admin Account can't give this Role" | One of your admin roles lists the roles it can give, and this one isn't in the list (section 2.7.3). An Owner can change the list on Security > Admin Roles |

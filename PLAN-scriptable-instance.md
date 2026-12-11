@@ -1,0 +1,115 @@
+# Plan: a script-friendly Instance
+
+Branch `scriptable-instance` (from `main` at 318a875). This file is the working plan; delete it before the branch is merged.
+
+## Goal
+
+Everything the Admin interface can change can also be changed by a script, in one of two ways:
+
+- **A file in the Configuration Profile.** It is the source of truth, and a running Instance picks up an edit to it without a restart. Where a restart really is needed, the docs say so.
+- **A command of the Instance executable (`trakhound`).** It edits those files with the same code the Admin interface uses, whether the Instance is running or not. Runtime actions (restart, stop) are the one exception: they go to the running Instance's System API.
+
+Out of scope: the per-browser state (theme, Package Source picker), the Explorer's live views, and the cosmetic diagram layouts (`diagram/*.yaml`), which only get a line in the docs.
+
+## The two tools
+
+**`trakhound` (the Instance executable) runs and administers the Instance it is installed with.** It is always present where an Instance is: the Windows installer, IIS, the Linux `install.sh` and the Docker image (`docker exec <container> trakhound ...`). It always matches the file formats of its Instance, and it already holds the code these commands need: the security stores, password hashing, profile path rules, and package revert and clean.
+
+**`th` builds, publishes and develops packages.** It is installed separately, on developer and build machines.
+
+| `trakhound` | `th` |
+|---|---|
+| `run [profile]` (the default command) | `packages pack / publish / push / dotnet / build / rebuild / keygen` |
+| `config ...` (from `th config`) | `packages verify <file.thp or folder>` |
+| `settings ...` (from `th instance`), `logs ...` | `dev run / clean`: installs into a local Instance by calling its `trakhound` |
+| `set-admin`, and `admins`, `admin-roles`, `users`, `api-keys`, `security profiles` | `host create`, `theme ...` |
+| `trust ...` (from `th trust`), `sources ...` | `licenses keygen / sign / inspect` (issuing Licenses) |
+| `licenses add / list / remove / assign / unassign`, `device-id` | `deployments create <folder>` (writing a `.thd` from a folder) |
+| `packages list / install / uninstall / revert / clean / verify` (installed Packages) | Later, maybe: remote commands against an Instance's System API with an API key |
+| `deployments install / export / backups / workspaces` | |
+| `restart`, `stop` (through the System API, found from the profile) | |
+
+Every `trakhound` command is local and works on files, so it needs access to the Instance's folders. Managing an Instance from another machine goes through the System API.
+
+## Rules for every `trakhound` command
+
+1. **Same paths as `run`.** Every command takes `--profile`, `--configurationPath`, `--packagePath`, `--dataPath`, `--volumePath`, `--variablePath`, and reads `TRAKHOUND_CONFIGURATION_PATH`, `TRAKHOUND_PACKAGE_PATH`, `TRAKHOUND_DATA_PATH` and `TRAKHOUND_CONFIGURATION_PROFILE`. They resolve through the one code path `run` uses (`InstanceApplication`), so a command always finds the files the running Instance uses.
+2. **Same code as the Admin interface.** A command calls the class the page calls (the store, the service or `ITrakHoundInstance`'s package methods), so it applies the same checks: the last-Owner guard, ID rules, hashing, the API Key format, and Configuration usage on uninstall. Where that code sits in a Razor page or a Blazor-only service, move it into a plain class first.
+3. **Files are watched, and the UI writes only what it changed.** The stores that load once (Admin Roles, Users, API Keys, Security Profiles, Package Sources, Licenses, `instance.config.yaml`, `logs.config.yaml`) get a debounced watcher, like the one `TrakHoundAdminAccounts` already uses. A UI save writes the one item it changed, not every item held in memory. That fixes the case where a save overwrites hand edits and brings deleted files back.
+4. **Output scripts can use.** Plain text by default, `--json` for machine-readable output, a non-zero exit code on failure, and no prompts unless stdin is a terminal. A secret comes from stdin or `--password-file`, never from an argument, so it stays out of shell history. The one exception is printing a new API Key once.
+5. **No console header** for commands other than `run`, so a script reads only the command's output (as `device-id` does now).
+6. **Pre-release, so no shims.** Commands removed from `th` are deleted, not aliased (AGENTS.md).
+
+## Phase 0: the command structure (done)
+
+- [x] The command parser is in `TrakHound.Common/CommandLine` (namespace `TrakHound.CommandLine`, not `TrakHound.Commands`, which hid LibGit2Sharp's `Commands` class), used by `th` and the Instance. A command gets a `TrakHoundCommandContext` (output, error, input, environment) as a parameter or as its class's constructor parameter, so tests run commands without the console.
+- [x] The Instance executable has explicit commands, with `run` as the default when there are no arguments or the first is an option. An unknown word is an error, not a profile ID, so `TrakHound.Instance <profile>` is now `trakhound run --profile <profile>` (nothing in the repository used the positional form).
+- [x] `set-admin` and `device-id` keep their names: the Windows installer (Builder) and the docs call `set-admin`. `admins set-owner` is dropped from the plan; phase 1 adds the `admins` group next to it. `--configurationPath` still works (the parser accepts camelCase options).
+- [x] `TrakHoundInstancePaths` resolves every path for `run` and the commands: option, then the shell's environment variable, then (commands only) the installed service's environment (`TrakHoundServiceEnvironment`: the Windows Service's registry Environment, IIS `web.config`, or `systemctl show`), then the default. Options now beat environment variables for `run` too.
+- [x] `trakhound` on PATH: Linux `install.sh` writes `/usr/local/bin/trakhound` (runs as the service user when run as root), the Docker images have `/usr/local/bin/trakhound`, and `trakhound.cmd` ships next to the Windows executable.
+- [x] `th config`, `th instance` (now `trakhound settings`, with `list` in place of `settings`) and `th trust` moved to the Instance and were deleted from `th`. `th packages install --configure` keeps its own copy of the default-configuration code (`cli/Packages/PackageConfigurations.cs`) until phase 3 moves package installs. `TrakHoundConfigurationCategories` (Common) lists the categories for both.
+- [x] `th dev` needed no change: it already uses Common's package install and Configuration Profile directly.
+- [x] Tests: `TrakHound.Instance.Commands.Tests` (config, settings, trust, device-id, paths, service environment), `CommandParserTests` in `TrakHound.Common.Tests`, and the set-admin tests in `TrakHound.Instance.Runtime.Tests` go through the parser.
+- [x] Docs: Installation Guide 5.1, 6, 6.1, 6.2, 6.4 and the new 6.5 (the `trakhound` command), User Guide, Developer Guide, `cli/README.md`, `docker/README.md`, the Compose example and AGENTS.md. PDFs aren't regenerated yet (Finish).
+- [ ] Builder (separate repository): add the Instance's program folder to PATH in the Windows installer, so `trakhound` runs from any folder.
+
+## Phase 1: Security
+
+The largest gap: no command for most of it, and hand edits need hashes.
+
+- [ ] `trakhound admins list | add <user> [--role <id>[:zone,zone]]... | set <user> [--name] [--role ...] [--enable|--disable] | password <user> | sign-out <user> | remove <user>`. `trakhound set-admin` stays as the way back in.
+- [ ] `trakhound admin-roles list | get | add <file.yaml> | remove <id>`. Report a file that fails to load instead of dropping it silently (`TrakHoundAdminRoles.cs:59-61`), in the Instance's log and in `admin-roles list`.
+- [ ] `trakhound users list | add | set | password | sign-out [--all] | remove`, and `trakhound users settings --sign-in-route ... --sign-in-product ... --sign-in-logo ...` for `users/_settings.yaml`.
+- [ ] `trakhound api-keys list | add <name> --role ... [--expires] | revoke <id>`. `add` prints the key once.
+- [ ] `trakhound security profiles list | get | add <file.yaml> | remove <id>`. Read every `security/*.config.yaml` the way the Instance does (`TrakHoundSecurityManager.cs:745-763`), and remove by profile ID, not file name.
+- [ ] `trakhound trust clear-pinned-key` for `security/package-manager-key.json`.
+- [ ] Watchers (rule 3): Admin Roles, Users and `_settings.yaml`, API Keys, Security Profiles, and `package-manager-key.json`. Change `TrakHoundSecurityManager` to save one profile at a time (`:858-869`), and change "Sign out all" to update the user files without rewriting the ones it doesn't hold.
+- [ ] Watch `trusted-publishers.json` and run `VerifyAll` on a change, as the Trusted Publishers page does, so `trakhound trust add/remove` re-verifies loaded Packages.
+- [ ] Tests in `TrakHound.Instance.Commands.Tests` for each command, and `TrakHound.Instance.Runtime.Tests` (or a new `TrakHound.Instance.Security.Tests`) for watch-and-apply and the no-overwrite save.
+- [ ] Docs: User Guide security sections, Installation Guide (scripted first setup).
+
+## Phase 2: Settings apply while running
+
+- [ ] Watch `instance.config.yaml`. On a change, run the same `ApplyTo` path as a Settings save (`SettingsEditContext.cs:222-289`, `ConfigurationTarget.cs:108-130`). Settings that need a restart (ports, base path, data paths) log "applies at restart" instead. Make the UI and the watcher share one apply method, so they can't drift.
+- [ ] `trakhound settings set`: accept `${var}` for any setting (int ones included), keep an existing reference unless one is passed, write the same backup as a UI save, and record it in the Audit Log.
+- [ ] `trakhound logs settings | get | set` for `logs.config.yaml`, with live apply where the log history service allows it, and `trakhound logs maintenance` for "Run Maintenance".
+- [ ] Watch `remotes.config.yaml` and reload the Package Sources singleton. Add `trakhound sources list | add | set | remove`. `trakhound packages install --source <id>` reads the source, organization and token from that file.
+- [ ] `trakhound config`: list `mcp` in the help text. Removing a group clears its members' `groupId`, as the UI does (`Groups.razor:260-262`). Check reserved MCP IDs (`McpServers.razor:242`).
+- [ ] Tests and docs (User Guide settings section, Installation Guide 6.x, `docker/README.md` if any entrypoint variable changes).
+
+## Phase 3: Packages, Deployments and Licenses
+
+- [ ] `trakhound packages list | install | uninstall | revert <id> <version> | clean | verify`, using `ITrakHoundInstance`'s package methods or the classes they call (`TrakHoundInstance.cs:702-744, 818-913`).
+  - `install` takes a Package ID or a `.thp` file, records where a Package came from, and with `--configure` adds the default Configuration as the UI does.
+  - `uninstall` refuses versions a Configuration uses (`--force` overrides), requires `-v` or `--all`, finds refused Packages too, and rewrites `trakhound-packages.json`.
+  - Delete `th packages install / uninstall / list`.
+- [ ] `trakhound deployments install <file.thd>`: the same install as the Deployments page (volumes, variables, backup and rollback, info file in `<cfg>`). While the Instance is running, it copies the file to the startup drop folder and restarts the Instance through the System API (or tells the user to restart, with `--no-restart`). Delete `th deployments install / clean`.
+- [ ] `trakhound deployments export`: the Deployments page's Create, using `TrakHoundDeploymentInstaller.CreateFile` with the same options (`--profile`, `--category`, `--volumes`, `--variables`, `--packages used|all|none`, `--include-secrets`, `--target-device`). Masks secrets by default and excludes `.local`.
+- [ ] `th deployments create <folder>` stays for authoring a `.thd` from a folder, but uses `CreateFile` too, so it masks secrets and excludes `.local`.
+- [ ] `trakhound deployments backups list | restore <id> | remove <id>`.
+- [ ] `trakhound workspaces list | create | remove | devices ... | licenses ... | export`, and `--workspace <id>` on `config` and `settings` to edit one.
+- [ ] `trakhound licenses add <code> [--description] | list | remove | assign | unassign`, plus a watcher on `licenses/` so a running Instance picks up a new or changed file.
+- [ ] Tests (`TrakHound.Instance.Commands.Tests`, `TrakHound.Instance.Deployments.Tests`, `TrakHound.CLI.Tests` for `th deployments create`) and docs.
+
+## Phase 4: Runtime actions
+
+- [ ] System API: `POST _instances/restart` and `POST _instances/stop` (write, `[TrakHoundSystemWrite]`, `[ApiResponse]`s), and the matching methods on `TrakHoundHttpInstancesClient` in place of the stubs (`:63,65`). Restart re-reads `instance.config.yaml` (today it reuses the in-memory one, `TrakHoundInstance.cs:293`). Check TrakHound.Client's sync list for the client change.
+- [ ] `trakhound restart` and `trakhound stop`: find the running Instance's address from the profile's settings, authenticate with a local token the Instance writes to `.local` (readable only by its own account), and call the routes. Decide at the start of this phase between the local token and requiring an API key.
+- [ ] Workers: a persisted `enabled` property on `TrakHoundWorkerConfiguration` (default `true`, always serialized), using or removing the unused `TrakHoundWorkerStatupType`. `trakhound config set worker <id> --property enabled=false` then covers it.
+- [ ] `POST _functions/runs/{runId}/cancel` on the System API.
+- [ ] `POST _logs/maintenance`, and a server-side `DemandWrite` on the Logs page's Run Maintenance button (today only the CSS hides it).
+- [ ] Optional, decide during the phase: `_apps` routes for Identify, Notify and Send Message, and routes for Notifications read and dismiss. Neither is configuration, so they may stay UI-only.
+- [ ] Tests (`TrakHound.Instance.Http.Tests`) and docs (Developer Guide System API section).
+
+## Finish
+
+- [ ] A test that keeps this true: every `DemandWrite` resource maps to `trakhound` commands or System API routes, listed in a table in the test. A new Admin action without a scripted path then fails the build. If that turns out too rigid, use a checklist in AGENTS.md instead.
+- [ ] A "Scripting an Instance" section in the Installation Guide with a full unattended setup: install, first admin, API Key, packages, configurations, settings and start, on Windows, Docker and Linux (in that order).
+- [ ] Update AGENTS.md: what belongs in `trakhound` and what belongs in `th`.
+- [ ] Regenerate the doc PDFs.
+- [ ] Delete this file.
+
+## Notes
+
+- `main` is 5 commits behind `phosphor-icon-examples` (the MCP Server Api picker work). The review ran on that branch, but none of those commits touch the areas above.
+- One commit per checked item, or per small group of them, on this branch. Each phase ends with a full build of the Instance and the CLI and the test projects listed above.

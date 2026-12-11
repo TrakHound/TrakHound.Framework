@@ -31,6 +31,11 @@
 	  <ProjectReference Include="..\libraries\TrakHound.Common\TrakHound.Common.csproj" />
 	</ItemGroup>
 
+	<!-- The command parser and attributes ('th' and the Instance executable share them) -->
+	<ItemGroup>
+	  <Using Include="TrakHound.CommandLine" />
+	</ItemGroup>
+
 	<!-- The Package version and Publish Target logic is tested in tests/TrakHound.CLI.Tests -->
 	<ItemGroup>
 	  <InternalsVisibleTo Include="TrakHound.CLI.Tests" />

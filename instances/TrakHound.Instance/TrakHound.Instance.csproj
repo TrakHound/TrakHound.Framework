@@ -14,6 +14,11 @@
 		<ApplicationIcon>__TemplateIcon.ico</ApplicationIcon>
 	</PropertyGroup>
 
+	<!-- The command parser and attributes ('trakhound' commands; 'th' shares them) -->
+	<ItemGroup>
+	  <Using Include="TrakHound.CommandLine" />
+	</ItemGroup>
+
 	<ItemGroup>
 	  <Compile Remove="Pages\Explorer\Services\Commands\**" />
 	  <Content Remove="Pages\Explorer\Services\Commands\**" />
@@ -62,6 +67,8 @@
 		<!-- systemd unit and install script for Linux installs -->
 		<None Update="trakhound-instance.service" CopyToPublishDirectory="PreserveNewest" />
 		<None Update="install.sh" CopyToPublishDirectory="PreserveNewest" />
+		<!-- The 'trakhound' command on Windows (install.sh writes the Linux one, and the Docker image has its own) -->
+		<None Update="trakhound.cmd" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<ItemGroup>

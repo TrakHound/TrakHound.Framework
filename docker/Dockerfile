@@ -53,11 +53,14 @@ COPY default-configuration/ /opt/trakhound/default-configuration/
 COPY dev-packages/ /opt/trakhound/dev-packages/
 COPY docker-entrypoint.sh docker-healthcheck.sh /opt/trakhound/
 
-# The directories are created here so that volumes mounted on them are owned by the Instance's user
+# The directories are created here so that volumes mounted on them are owned by the Instance's user. 'trakhound' runs the Instance's
+# commands (ex. 'docker exec <container> trakhound config list'), with the image's paths, as the user the exec runs as ('app')
 RUN mkdir -p /var/lib/trakhound/instance/config /var/lib/trakhound/instance/packages /var/lib/trakhound/instance/volumes \
     && chown -R app:app /var/lib/trakhound \
     && chmod -R a+rX,go-w /opt/trakhound \
-    && chmod 755 /opt/trakhound/docker-entrypoint.sh /opt/trakhound/docker-healthcheck.sh
+    && chmod 755 /opt/trakhound/docker-entrypoint.sh /opt/trakhound/docker-healthcheck.sh \
+    && printf '#!/bin/sh\nexec dotnet /opt/trakhound/instance/TrakHound.Instance.dll "$@"\n' > /usr/local/bin/trakhound \
+    && chmod 755 /usr/local/bin/trakhound
 
 USER app
 WORKDIR /opt/trakhound/instance

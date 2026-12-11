@@ -84,7 +84,6 @@ Settings are read from the files below (later sources override earlier ones):
 | `th licenses sign --product <id> --device <id> [--limit] --expires <yyyy-MM-dd>\|--days <n>\|--permanent [--key]` | Issue a License Code. `--any-device` replaces `--device` for a license that works on any device. The key can also come from `TRAKHOUND_LICENSE_KEY` |
 | `th licenses inspect <code> [--public-key] [--product] [--device]` | Show what a License Code contains and check its signature, product and device |
 | `th licenses device-id` | Show this machine's Device ID |
-| `th trust list\|add\|remove [--path] [--profile]` | Manage the publishers a configuration profile trusts. `th trust add <public-key-file> --name <name> [--prefix <id-start>]` limits a publisher to the package IDs that start with a prefix |
 | `th packages pack [path] [--output] [--version] [--version-suffix] [--sign-key] [--allow-dirty] ...` | Create a package file (`.thp`) from a directory |
 | `th packages publish [path] [--version] [--version-suffix] [--server] [--organization] [--sign-key] [--allow-dirty] [--target] [--skip-existing] ...` | Create a package from a directory and upload it |
 | `th packages push <path> [--server] [--organization]` | Upload an existing package file (`.thp`) |
@@ -200,46 +199,8 @@ th packages dotnet ./MyFunction --publish --include-debug-symbols false
 | `th deployments install <target> [path]` | Install a deployment from a local file |
 | `th deployments clean [path] [--yes]` | Remove the installed packages, configurations, packages file and deployment file (prompts for confirmation unless `--yes` is set) |
 
-## Config Commands
-The `config` commands add, change, remove and check the configuration files and variables of a Configuration Profile, so an Instance can be set up from a script. They read and save the files the same way the Instance does.
-
-| Command | Description |
-|---|---|
-| `th config list [path] [--profile] [--category]` | List the configurations |
-| `th config get <category> <id> [path] [--profile]` | Print the YAML of a configuration |
-| `th config add <category> <file> [path] [--profile] [--id]` | Add a configuration from a YAML file, or replace the configuration with the same ID. The ID comes from `--id`, then the `id` in the file, then the filename |
-| `th config set <category> <id> [path] [--profile] [--param] [--remove-param] [--property]` | Change the parameters or properties of a configuration. It's created if it doesn't exist |
-| `th config remove <category> <id> [path] [--profile]` | Remove a configuration |
-| `th config validate [path] [--profile] [--package-path]` | Check the profile for problems that stop configurations from loading. Exits with `1` if it finds errors |
-| `th config variables [path] [--profile]` | List the variables |
-| `th config set-variable <name> <value> [path] [--profile]` | Add or change a variable |
-| `th config remove-variable <name> [path] [--profile]` | Remove a variable |
-
-- `path` is the root directory and `--profile` is the Configuration Profile (`default` if not specified). The files are in `[path]/config/[profile]`. The root directory is the Instance directory, except for a Windows Service (`C:\ProgramData\TrakHound\Instance`, run as an Administrator) and Linux (`/var/lib/trakhound/instance`).
-- The categories are `api`, `app`, `function`, `group`, `identity`, `router`, `service`, `worker` and `zone`.
-- `--param name=value`, `--remove-param name` and `--property name=value` can be repeated. Parameters are saved as text, the same as parameters read from a file. Properties are the configuration's other settings (ex. `packageId`, `routerId`). Separate list values with commas (ex. `--property mcpInclude=a,b`). Settings that aren't text, numbers, true/false or lists (ex. a router's routes) can only be set with `add`.
-- Set `packageVersion` as well as `packageId`: the Instance doesn't load a configuration without a version. Use `*` for the latest installed version.
-- Secret parameters and variables (ex. `password`, `apiKey`) are encrypted when they're saved, with the key in `[path]/config/.secretkey`. The key is created if it doesn't exist. An Instance can only read secrets encrypted with its own key, so run the commands against the Instance's own directory. A value typed on the command line is kept in the shell history, so for a secret, consider a variable that reads an environment variable of the Instance (ex. `th config set-variable dbPassword '${env:DB_PASSWORD}'`).
-- A running Instance applies configuration changes within a few seconds, without a restart. Variables are read when the Instance starts, so restart it after changing them.
-- On Linux, run the commands as the service user (ex. `sudo -u trakhound th config list /var/lib/trakhound/instance`) so the Instance can read the files they create.
-
-### Validate
-`th config validate` reports:
-- Files that can't be read, files without an `id`, and IDs used by more than one file.
-- Configurations whose package isn't installed, has no installed version that matches `packageVersion`, or has no `packageVersion`. Packages are read from `[path]/packages`, or `--package-path` (ex. `C:\ProgramData\TrakHound\Instance\packages` for a Windows Service).
-- A `routerId` that isn't the ID or name of a router, or the ID of a service.
-- Parameters that reference a variable (`${name}`) that isn't defined, and secrets that can't be decrypted with the profile's key.
-- Invalid ports in `instance.config.yaml`.
-- Warnings for a `groupId` that isn't a configured Group, and for zone members (Modules or `group:<id>`) that aren't configured.
-
-### Example
-```
-th config set worker my-worker ./instance --property packageId=MyCompany.MyWorker --property packageVersion='*' --param interval=5000
-th config set-variable dbHost sql01 ./instance
-th config add api ./my-api.yaml ./instance --profile staging
-th config validate ./instance
-th config remove worker my-worker ./instance
-```
+## Instance Configuration
+The configurations, variables, settings and trusted publishers of an installed Instance are changed with the Instance's own command, `trakhound` (ex. `trakhound config set`, `trakhound settings set`, `trakhound trust add`). It's installed with every Instance and finds that Instance's files by itself. See section 6.5 of the [Installation Guide](../docs/instance-installation-guide.md).
 
 ## Dev Commands
 The `dev` commands run a package project inside a local Instance while you work on it. `th dev run` builds the project (Debug, with `.pdb` files), installs it in the Instance's `packages` folder, adds a configuration for it (`[path]/config/[profile]/[category]/dev-[packageId].yaml`), and reinstalls it each time a project file changes. A running Instance picks up each change within a few seconds.
@@ -301,26 +262,4 @@ The `host` commands create a standalone host for a package project: a project ne
 ```
 th host create ./Contoso.Hello --api-key
 dotnet run --project ./Contoso.Hello.Host
-```
-
-## Instance Commands
-The `instance` commands read and change the Instance's settings (`[path]/config/[profile]/instance.config.yaml`), such as its ports, trusted proxies and which interfaces it serves.
-
-| Command | Description |
-|---|---|
-| `th instance settings [path] [--profile]` | Print the settings |
-| `th instance get <name> [path] [--profile]` | Print the value of a setting |
-| `th instance set <name> <value> [path] [--profile]` | Change a setting |
-
-- Names are the keys in `instance.config.yaml` (ex. `httpPort`, `mcpEnabled`). Use `.` for nested settings (ex. `metrics.enabled`, `rateLimits.api.permitLimit`). Separate list values with commas (ex. `th instance set trustedProxies 127.0.0.1,10.0.0.0/8`).
-- If the file doesn't exist yet, `set` creates it with the defaults the Instance would use, and `get` and `settings` show those defaults.
-- A setting can reference a Variable (ex. `httpPort: ${port}`). `get` prints the reference, `set` replaces it with the value, and the other settings' references are kept. `th config validate` resolves them with the profile's Variables and warns about the ones it can't.
-- The Instance reads the file when it starts, so restart it to apply a change.
-- `path` and `--profile` work the same as for the `config` commands.
-
-### Example
-```
-th instance set httpPort 8080 ./instance
-th instance set adminHttpPort 8473 ./instance
-th instance get httpPort ./instance
 ```

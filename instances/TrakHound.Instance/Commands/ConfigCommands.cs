@@ -18,19 +18,22 @@ using TrakHound.Zones;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
-namespace TrakHound.CLI.Config
+namespace TrakHound.Instance.Commands
 {
     /// <summary>
-    /// Works on the Configuration files of a Profile directory ("[path]/config/[profile]/[category]/[id].yaml") through TrakHoundConfigurationProfile,
+    /// Works on the Configuration files of a Profile directory ("[configuration path]/[profile]/[category]/[id].yaml") through TrakHoundConfigurationProfile,
     /// so files are read and saved the same way the Instance does (secrets encrypted, saved to a temporary file and moved into place).
     /// A running Instance watches these directories and applies the changes
     /// </summary>
     [CommandGroup("config", "List, Add, Change, Remove and Validate the Configurations and Variables of a Configuration Profile")]
-    internal static class Config
+    public class ConfigCommands
     {
-        private const string PathDescription = "The root directory (ex. the TrakHound Instance directory) that contains the 'config' directory. If not specified, the current working directory is used";
-        private const string ProfileDescription = "The Configuration Profile";
-        private const string CategoryDescription = "The Configuration Category (api, app, function, identity, router, service, worker, group or zone)";
+        private readonly TrakHoundCommandContext _context;
+
+        private TextWriter Out => _context.Out;
+        private TextWriter Error => _context.Error;
+
+        private const string CategoryDescription = "The Configuration Category (api, app, function, group, identity, mcp, router, service, worker or zone)";
 
         // Properties that identify the Configuration (or aren't stored), so they can't be changed with --property
         private static readonly string[] _reservedProperties = new string[] { "Id", "Category", "Path", "Hash", "Parameters" };
@@ -48,34 +51,30 @@ namespace TrakHound.CLI.Config
         private static readonly Regex _variableReferenceRegex = new Regex(@"\$\$\{|\$\{(env:)?([A-Za-z0-9_.\-]+)\}", RegexOptions.Compiled);
 
         // The Categories the Instance loads, and the Type each is read as
-        private static readonly Dictionary<string, ConfigurationCategory> _categories = new ConfigurationCategory[]
+        private static readonly Dictionary<string, ConfigurationCategory> _categories = TrakHoundConfigurationCategories.Names
+            .Select(ConfigurationCategory.Create)
+            .ToDictionary(o => o.Name, StringComparer.OrdinalIgnoreCase);
+
+
+        public ConfigCommands(TrakHoundCommandContext context)
         {
-            ConfigurationCategory.Create<TrakHoundApiConfiguration>(TrakHoundApiConfiguration.ConfigurationCategory),
-            ConfigurationCategory.Create<TrakHoundAppConfiguration>(TrakHoundAppConfiguration.ConfigurationCategory),
-            ConfigurationCategory.Create<TrakHoundFunctionConfiguration>(TrakHoundFunctionConfiguration.ConfigurationCategory),
-            ConfigurationCategory.Create<TrakHoundIdentityProviderConfiguration>(TrakHoundIdentityProviderConfiguration.ConfigurationCategory),
-            ConfigurationCategory.Create<TrakHoundServiceRouterConfiguration>(TrakHoundServiceRouterConfiguration.ConfigurationCategory),
-            ConfigurationCategory.Create<TrakHoundServiceConfiguration>(TrakHoundServiceConfiguration.ConfigurationCategory),
-            ConfigurationCategory.Create<TrakHoundWorkerConfiguration>(TrakHoundWorkerConfiguration.ConfigurationCategory),
-            ConfigurationCategory.Create<TrakHoundGroupConfiguration>(TrakHoundGroupConfiguration.ConfigurationCategory),
-            ConfigurationCategory.Create<TrakHoundZoneConfiguration>(TrakHoundZoneConfiguration.ConfigurationCategory),
-            ConfigurationCategory.Create<TrakHoundMcpServerConfiguration>(TrakHoundMcpServerConfiguration.ConfigurationCategory)
-        }.ToDictionary(o => o.Name, StringComparer.OrdinalIgnoreCase);
+            _context = context;
+        }
 
 
         [Command("list", "List the Configurations in a Configuration Profile")]
-        [CommandHelp(null, "th config list ./instance --category worker")]
-        public static bool List(
-            [CommandParameter(PathDescription)]
-            string path = null,
-            [CommandOption(ProfileDescription)]
-            string profile = TrakHoundConfigurationProfile.Default,
+        [CommandHelp(null, "trakhound config list ./instance --category worker")]
+        public bool List(
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null,
             [CommandOption("The Category of the Configurations to list. If not specified, every Category is listed", "-c")]
             string category = null
             )
         {
             var categories = category != null ? new[] { GetCategory(category) } : _categories.Values.OrderBy(o => o.Name).ToArray();
-            var configurationProfile = OpenProfile(path, profile, false, out var errors);
+            var configurationProfile = OpenProfile(profile, configurationPath, false, out var errors);
             if (configurationProfile == null) return false;
 
             var rows = new List<string[]>();
@@ -89,7 +88,7 @@ namespace TrakHound.CLI.Config
                         configuration.Id,
                         GetPropertyValue(configuration, "Name"),
                         GetPropertyValue(configuration, "PackageId"),
-                        System.IO.Path.GetRelativePath(configurationProfile.Path, configuration.Path)
+                        Path.GetRelativePath(configurationProfile.Path, configuration.Path)
                     });
                 }
             }
@@ -100,62 +99,62 @@ namespace TrakHound.CLI.Config
             }
             else
             {
-                Console.WriteLine($"No Configurations Found in ({configurationProfile.Path})");
+                Out.WriteLine($"No Configurations Found in ({configurationProfile.Path})");
             }
 
             return errors.Count == 0;
         }
 
         [Command("get", "Print the YAML of a Configuration")]
-        [CommandHelp(null, "th config get worker my-worker ./instance")]
-        public static bool Get(
+        [CommandHelp(null, "trakhound config get worker my-worker")]
+        public bool Get(
             [CommandParameter(CategoryDescription)]
             string category,
             [CommandParameter("The ID of the Configuration")]
             string id,
-            [CommandParameter(PathDescription)]
-            string path = null,
-            [CommandOption(ProfileDescription)]
-            string profile = TrakHoundConfigurationProfile.Default
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
             )
         {
             var configurationCategory = GetCategory(category);
-            var configurationProfile = OpenProfile(path, profile, false, out _);
+            var configurationProfile = OpenProfile(profile, configurationPath, false, out _);
             if (configurationProfile == null) return false;
 
             var configuration = Find(configurationProfile, configurationCategory, id);
             if (configuration == null)
             {
-                Console.Error.WriteLine($"Error : Configuration not Found : ({configurationCategory.Name} : {id})");
+                Error.WriteLine($"Error : Configuration not Found : ({configurationCategory.Name} : {id})");
                 return false;
             }
 
             // The file as stored (secret Parameters are encrypted when the file is read)
-            Console.Write(File.ReadAllText(configuration.Path));
+            Out.Write(File.ReadAllText(configuration.Path));
             return true;
         }
 
         [Command("add", "Add a Configuration from a YAML file, or replace the Configuration with the same ID")]
-        [CommandHelp(null, "th config add worker ./my-worker.yaml ./instance")]
-        public static bool Add(
+        [CommandHelp(null, "trakhound config add worker ./my-worker.yaml")]
+        public bool Add(
             [CommandParameter(CategoryDescription)]
             string category,
             [CommandParameter("The path of the YAML file to read the Configuration from")]
             string file,
-            [CommandParameter(PathDescription)]
-            string path = null,
-            [CommandOption(ProfileDescription)]
-            string profile = TrakHoundConfigurationProfile.Default,
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null,
             [CommandOption("The ID of the Configuration. If not specified, the 'id' in the file is used (or the filename if the file has none)")]
             string id = null
             )
         {
             var configurationCategory = GetCategory(category);
-            var filePath = CliPath.Resolve(file);
+            var filePath = _context.ResolvePath(file);
 
             if (!File.Exists(filePath))
             {
-                Console.Error.WriteLine($"Error : File not Found : ({filePath})");
+                Error.WriteLine($"Error : File not Found : ({filePath})");
                 return false;
             }
 
@@ -171,20 +170,20 @@ namespace TrakHound.CLI.Config
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"Error : Unable to read a {configurationCategory.Name} Configuration from ({filePath}) : {ex.Message}");
+                Error.WriteLine($"Error : Unable to read a {configurationCategory.Name} Configuration from ({filePath}) : {ex.Message}");
                 return false;
             }
 
             if (configuration == null)
             {
-                Console.Error.WriteLine($"Error : The file is empty : ({filePath})");
+                Error.WriteLine($"Error : The file is empty : ({filePath})");
                 return false;
             }
 
             if (!string.IsNullOrEmpty(id)) SetId(configuration, id);
-            else if (string.IsNullOrEmpty(configuration.Id)) SetId(configuration, System.IO.Path.GetFileNameWithoutExtension(filePath));
+            else if (string.IsNullOrEmpty(configuration.Id)) SetId(configuration, Path.GetFileNameWithoutExtension(filePath));
 
-            var configurationProfile = OpenProfile(path, profile, true, out var errors);
+            var configurationProfile = OpenProfile(profile, configurationPath, true, out var errors);
             if (configurationProfile == null) return false;
 
             var existing = Find(configurationProfile, configurationCategory, configuration.Id);
@@ -194,16 +193,16 @@ namespace TrakHound.CLI.Config
         }
 
         [Command("set", "Change the Parameters or Properties of a Configuration (it is created if it doesn't exist)")]
-        [CommandHelp(null, "th config set worker my-worker ./instance --property packageId=MyCompany.MyWorker --property packageVersion=* --param interval=5000")]
-        public static bool Set(
+        [CommandHelp(null, "trakhound config set worker my-worker ./instance --property packageId=MyCompany.MyWorker --property packageVersion=* --param interval=5000")]
+        public bool Set(
             [CommandParameter(CategoryDescription)]
             string category,
             [CommandParameter("The ID of the Configuration")]
             string id,
-            [CommandParameter(PathDescription)]
-            string path = null,
-            [CommandOption(ProfileDescription)]
-            string profile = TrakHoundConfigurationProfile.Default,
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null,
             [CommandOption("A Parameter to set, as name=value. Can be repeated")]
             string[] param = null,
             [CommandOption("The name of a Parameter to remove. Can be repeated")]
@@ -219,7 +218,7 @@ namespace TrakHound.CLI.Config
                 throw new CommandException("Nothing to set. Specify --param, --remove-param or --property");
             }
 
-            var configurationProfile = OpenProfile(path, profile, true, out var errors);
+            var configurationProfile = OpenProfile(profile, configurationPath, true, out var errors);
             if (configurationProfile == null) return false;
 
             var configuration = Find(configurationProfile, configurationCategory, id);
@@ -268,7 +267,7 @@ namespace TrakHound.CLI.Config
                 {
                     foreach (var name in removeParam)
                     {
-                        if (!parameters.Remove(name)) Console.WriteLine($"Warning : Parameter not Found : {name}");
+                        if (!parameters.Remove(name)) Out.WriteLine($"Warning : Parameter not Found : {name}");
                     }
                 }
             }
@@ -277,55 +276,55 @@ namespace TrakHound.CLI.Config
         }
 
         [Command("remove", "Remove a Configuration")]
-        [CommandHelp(null, "th config remove worker my-worker ./instance")]
-        public static bool Remove(
+        [CommandHelp(null, "trakhound config remove worker my-worker")]
+        public bool Remove(
             [CommandParameter(CategoryDescription)]
             string category,
             [CommandParameter("The ID of the Configuration")]
             string id,
-            [CommandParameter(PathDescription)]
-            string path = null,
-            [CommandOption(ProfileDescription)]
-            string profile = TrakHoundConfigurationProfile.Default
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
             )
         {
             var configurationCategory = GetCategory(category);
-            var configurationProfile = OpenProfile(path, profile, false, out _);
+            var configurationProfile = OpenProfile(profile, configurationPath, false, out _);
             if (configurationProfile == null) return false;
 
             var configuration = Find(configurationProfile, configurationCategory, id);
             if (configuration == null)
             {
-                Console.Error.WriteLine($"Error : Configuration not Found : ({configurationCategory.Name} : {id})");
+                Error.WriteLine($"Error : Configuration not Found : ({configurationCategory.Name} : {id})");
                 return false;
             }
 
-            Console.Write($"Removing Configuration ({configurationCategory.Name} : {configuration.Id}) from ({configuration.Path})..");
+            Out.Write($"Removing Configuration ({configurationCategory.Name} : {configuration.Id}) from ({configuration.Path})..");
             File.Delete(configuration.Path);
-            Console.WriteLine("Done");
+            Out.WriteLine("Done");
 
             return true;
         }
 
 
         [Command("validate", "Check a Configuration Profile for problems that stop Configurations from loading")]
-        [CommandHelp(null, "th config validate ./instance")]
-        public static bool Validate(
-            [CommandParameter(PathDescription)]
-            string path = null,
-            [CommandOption(ProfileDescription)]
-            string profile = TrakHoundConfigurationProfile.Default,
-            [CommandOption("The directory the Packages are installed in. If not specified, the 'packages' subdirectory of the root directory is used")]
+        [CommandHelp(null, "trakhound config validate")]
+        public bool Validate(
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null,
+            [CommandOption(TrakHoundInstancePaths.PackagePathDescription)]
             string packagePath = null
             )
         {
-            var configurationProfile = OpenProfile(path, profile, false, out var profileErrors);
+            var configurationProfile = OpenProfile(profile, configurationPath, false, out var profileErrors);
             if (configurationProfile == null) return false;
 
             var errorCount = 0;
             var warningCount = 0;
-            void Error(string message) { errorCount++; Console.WriteLine($"Error : {message}"); }
-            void Warning(string message) { warningCount++; Console.WriteLine($"Warning : {message}"); }
+            void Error(string message) { errorCount++; Out.WriteLine($"Error : {message}"); }
+            void Warning(string message) { warningCount++; Out.WriteLine($"Warning : {message}"); }
 
             // Files that can't be read (or have no Id) are reported by the Profile
             var configurations = _categories.Values.OrderBy(o => o.Name).SelectMany(o => o.Read(configurationProfile)).ToList();
@@ -335,7 +334,7 @@ namespace TrakHound.CLI.Config
                 Error($"{duplicate.Key.Category} : {duplicate.Key.Id} : Duplicate ID in {string.Join(", ", duplicate.Select(o => $"({o.Path})"))}");
             }
 
-            var packagesPath = !string.IsNullOrEmpty(packagePath) ? CliPath.Resolve(packagePath) : Packages.Packages.GetPackagesPath(CliPath.Resolve(path));
+            var packagesPath = TrakHoundInstancePaths.Resolve(_context, profile, configurationPath, packagePath).PackagePath;
             var installedPackages = TrakHoundPackage.GetInstalled(packagesPath)?.ToList() ?? new List<TrakHoundPackage>();
 
             // A Router ID can be a Router's ID or Name, or a Service ID (the Service's direct Router)
@@ -355,7 +354,7 @@ namespace TrakHound.CLI.Config
             }
 
             var variables = TrakHoundConfigurationVariables.Read(configurationProfile.Path);
-            var keyPath = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(configurationProfile.Path)), TrakHoundSecrets.KeyFilename);
+            var keyPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(configurationProfile.Path)), TrakHoundSecrets.KeyFilename);
 
             foreach (var variable in variables)
             {
@@ -455,7 +454,7 @@ namespace TrakHound.CLI.Config
                 }
             }
 
-            var instanceConfigurationPath = System.IO.Path.Combine(configurationProfile.Path, TrakHoundInstanceConfiguration.Filename);
+            var instanceConfigurationPath = Path.Combine(configurationProfile.Path, TrakHoundInstanceConfiguration.Filename);
             if (File.Exists(instanceConfigurationPath))
             {
                 // Settings can reference the Profile's Variables (ex. "httpPort: ${port}"), resolved the way the Instance resolves them
@@ -479,23 +478,23 @@ namespace TrakHound.CLI.Config
 
             errorCount += profileErrors.Count;
 
-            Console.WriteLine();
-            if (errorCount == 0 && warningCount == 0) Console.WriteLine($"No problems found in ({configurationProfile.Path}) : {configurations.Count} Configurations");
-            else Console.WriteLine($"{errorCount} Errors and {warningCount} Warnings in ({configurationProfile.Path}) : {configurations.Count} Configurations");
+            Out.WriteLine();
+            if (errorCount == 0 && warningCount == 0) Out.WriteLine($"No problems found in ({configurationProfile.Path}) : {configurations.Count} Configurations");
+            else Out.WriteLine($"{errorCount} Errors and {warningCount} Warnings in ({configurationProfile.Path}) : {configurations.Count} Configurations");
 
             return errorCount == 0;
         }
 
         [Command("variables", "List the Variables of a Configuration Profile")]
-        [CommandHelp(null, "th config variables ./instance")]
-        public static bool Variables(
-            [CommandParameter(PathDescription)]
-            string path = null,
-            [CommandOption(ProfileDescription)]
-            string profile = TrakHoundConfigurationProfile.Default
+        [CommandHelp(null, "trakhound config variables")]
+        public bool Variables(
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
             )
         {
-            var configurationProfile = OpenProfile(path, profile, false, out _);
+            var configurationProfile = OpenProfile(profile, configurationPath, false, out _);
             if (configurationProfile == null) return false;
 
             // Values as stored (secrets are encrypted when the file is read)
@@ -506,23 +505,23 @@ namespace TrakHound.CLI.Config
             }
             else
             {
-                Console.WriteLine($"No Variables Found in ({TrakHoundConfigurationVariables.GetPath(configurationProfile.Path)})");
+                Out.WriteLine($"No Variables Found in ({TrakHoundConfigurationVariables.GetPath(configurationProfile.Path)})");
             }
 
             return true;
         }
 
         [Command("set-variable", "Add or change a Variable of a Configuration Profile")]
-        [CommandHelp(null, "th config set-variable dbHost sql01 ./instance")]
-        public static bool SetVariable(
+        [CommandHelp(null, "trakhound config set-variable dbHost sql01")]
+        public bool SetVariable(
             [CommandParameter("The name of the Variable (letters, numbers, '_', '.' and '-')")]
             string name,
             [CommandParameter("The value. Secrets (ex. dbPassword) are encrypted. Use ${env:NAME} to read it from an Environment Variable of the Instance")]
             string value,
-            [CommandParameter(PathDescription)]
-            string path = null,
-            [CommandOption(ProfileDescription)]
-            string profile = TrakHoundConfigurationProfile.Default
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
             )
         {
             if (!TrakHoundConfigurationVariables.IsValidName(name))
@@ -530,7 +529,7 @@ namespace TrakHound.CLI.Config
                 throw new CommandException($"Invalid Variable name : {name} (letters, numbers, '_', '.' and '-')");
             }
 
-            var configurationProfile = OpenProfile(path, profile, true, out _);
+            var configurationProfile = OpenProfile(profile, configurationPath, true, out _);
             if (configurationProfile == null) return false;
 
             var variables = TrakHoundConfigurationVariables.Read(configurationProfile.Path);
@@ -539,34 +538,34 @@ namespace TrakHound.CLI.Config
 
             TrakHoundConfigurationVariables.Save(configurationProfile.Path, variables);
 
-            Console.WriteLine($"{(exists ? "Updated" : "Added")} Variable ({name}) in ({TrakHoundConfigurationVariables.GetPath(configurationProfile.Path)}). Restart the Instance to apply it");
+            Out.WriteLine($"{(exists ? "Updated" : "Added")} Variable ({name}) in ({TrakHoundConfigurationVariables.GetPath(configurationProfile.Path)}). Restart the Instance to apply it");
             return true;
         }
 
         [Command("remove-variable", "Remove a Variable from a Configuration Profile")]
-        [CommandHelp(null, "th config remove-variable dbHost ./instance")]
-        public static bool RemoveVariable(
+        [CommandHelp(null, "trakhound config remove-variable dbHost")]
+        public bool RemoveVariable(
             [CommandParameter("The name of the Variable")]
             string name,
-            [CommandParameter(PathDescription)]
-            string path = null,
-            [CommandOption(ProfileDescription)]
-            string profile = TrakHoundConfigurationProfile.Default
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
             )
         {
-            var configurationProfile = OpenProfile(path, profile, false, out _);
+            var configurationProfile = OpenProfile(profile, configurationPath, false, out _);
             if (configurationProfile == null) return false;
 
             var variables = TrakHoundConfigurationVariables.Read(configurationProfile.Path);
             if (!variables.Remove(name))
             {
-                Console.Error.WriteLine($"Error : Variable not Found : {name}");
+                Error.WriteLine($"Error : Variable not Found : {name}");
                 return false;
             }
 
             TrakHoundConfigurationVariables.Save(configurationProfile.Path, variables);
 
-            Console.WriteLine($"Removed Variable ({name}) from ({TrakHoundConfigurationVariables.GetPath(configurationProfile.Path)}). Restart the Instance to apply it");
+            Out.WriteLine($"Removed Variable ({name}) from ({TrakHoundConfigurationVariables.GetPath(configurationProfile.Path)}). Restart the Instance to apply it");
             return true;
         }
 
@@ -579,115 +578,43 @@ namespace TrakHound.CLI.Config
         }
 
         /// <summary>
-        /// Returns null (with the error printed) if the directory, or the Profile when create is false, doesn't exist
+        /// Returns null (with the error printed) if the Profile doesn't exist and create is false
         /// </summary>
-        /// <summary>
-        /// Add the default Configuration (TrakHoundPackageConfigurations) of each Package that doesn't have a Configuration in the Profile yet (th packages install --configure)
-        /// </summary>
-        internal static bool AddDefaultConfigurations(string path, string profile, IEnumerable<TrakHoundPackage> packages, string groupId = null)
+        private TrakHoundConfigurationProfile OpenProfile(string profile, string configurationPath, bool create, out List<string> errors)
         {
-            var configurationProfile = OpenProfile(path, profile, true, out var errors);
-            if (configurationProfile == null) return false;
-
-            var success = true;
-            groupId = !string.IsNullOrWhiteSpace(groupId) ? groupId.Trim() : null;
-
-            // The Group is created (with only its ID) if it doesn't exist, so the new Configurations don't name a missing Group
-            if (groupId != null && !_categories[TrakHoundGroupConfiguration.ConfigurationCategory].Read(configurationProfile).Any(o => o.Id == groupId))
+            var paths = TrakHoundInstancePaths.Resolve(_context, profile, configurationPath);
+            if (!create && !Directory.Exists(paths.ProfilePath))
             {
-                if (!Save(configurationProfile, new TrakHoundGroupConfiguration { Id = groupId }, false, errors)) success = false;
-            }
-
-            foreach (var package in packages.DistinctBy(o => o.Id))
-            {
-                var configuration = TrakHoundPackageConfigurations.CreateDefault(package);
-                if (configuration == null) continue;
-
-                var configurations = _categories[configuration.Category].Read(configurationProfile);
-                if (configurations.Any(o => TrakHoundPackageConfigurations.GetPackageId(o) == package.Id))
-                {
-                    Console.WriteLine($"Configuration Already Exists : ({configuration.Category} : {package.Id})");
-
-                    // Existing Configurations without a Volume ID get the Package's default (ex. one added by this version)
-                    foreach (var existing in configurations.ToList())
-                    {
-                        var updated = TrakHoundPackageConfigurations.WithDefaultVolumeId(existing, package);
-                        if (updated != null && !Save(configurationProfile, updated, true, errors)) success = false;
-                    }
-
-                    continue;
-                }
-
-                if (groupId != null) TrakHoundPackageConfigurations.SetGroupId(configuration, groupId);
-                if (!Save(configurationProfile, configuration, false, errors)) success = false;
-            }
-
-            // The MCP Servers the Packages declare (".mcpServers"), unless the Profile already has one with the ID
-            foreach (var package in packages.DistinctBy(o => o.Id))
-            {
-                var servers = TrakHoundPackageConfigurations.CreateMcpServers(package, out var mcpError);
-                if (mcpError != null) Console.Error.WriteLine($"Warning : {mcpError}");
-
-                foreach (var server in servers)
-                {
-                    if (_categories[TrakHoundMcpServerConfiguration.ConfigurationCategory].Read(configurationProfile).Any(o => o.Id == server.Id))
-                    {
-                        Console.WriteLine($"MCP Server Already Exists : ({server.Id})");
-                        continue;
-                    }
-
-                    if (!Save(configurationProfile, server, false, errors)) success = false;
-                }
-            }
-
-            return success;
-        }
-
-        private static TrakHoundConfigurationProfile OpenProfile(string path, string profile, bool create, out List<string> errors)
-        {
-            var rootPath = CliPath.Resolve(path);
-            if (!Directory.Exists(rootPath))
-            {
-                Console.Error.WriteLine($"Error : Directory not Found : ({rootPath})");
+                Error.WriteLine($"Error : Configuration Profile not Found : ({paths.ProfilePath})");
                 errors = null;
                 return null;
             }
 
-            if (string.IsNullOrEmpty(profile)) profile = TrakHoundConfigurationProfile.Default;
-
-            var profilePath = System.IO.Path.Combine(rootPath, TrakHoundConfigurations.Directory, profile);
-            if (!create && !Directory.Exists(profilePath))
-            {
-                Console.Error.WriteLine($"Error : Configuration Profile not Found : ({profilePath})");
-                errors = null;
-                return null;
-            }
-
-            var configurationProfile = new TrakHoundConfigurationProfile(profile, path: profilePath);
+            var configurationProfile = new TrakHoundConfigurationProfile(paths.ProfileId, path: paths.ProfilePath);
 
             var profileErrors = new List<string>();
             configurationProfile.ErrorReceived += (sender, message) =>
             {
                 profileErrors.Add(message);
-                Console.Error.WriteLine($"Error : {message}");
+                Error.WriteLine($"Error : {message}");
             };
 
             errors = profileErrors;
             return configurationProfile;
         }
 
-        private static ITrakHoundConfiguration Find(TrakHoundConfigurationProfile profile, ConfigurationCategory category, string id)
+        private ITrakHoundConfiguration Find(TrakHoundConfigurationProfile profile, ConfigurationCategory category, string id)
         {
             var configurations = category.Read(profile).Where(o => string.Equals(o.Id, id, StringComparison.Ordinal)).ToList();
             if (configurations.Count > 1)
             {
-                Console.WriteLine($"Warning : Duplicate Configuration ({category.Name} : {id}) in {string.Join(", ", configurations.Select(o => $"({o.Path})"))}. Using ({configurations[0].Path})");
+                Out.WriteLine($"Warning : Duplicate Configuration ({category.Name} : {id}) in {string.Join(", ", configurations.Select(o => $"({o.Path})"))}. Using ({configurations[0].Path})");
             }
 
             return configurations.FirstOrDefault();
         }
 
-        private static bool Save(TrakHoundConfigurationProfile profile, ITrakHoundConfiguration configuration, bool exists, List<string> errors)
+        private bool Save(TrakHoundConfigurationProfile profile, ITrakHoundConfiguration configuration, bool exists, List<string> errors)
         {
             // Errors reading other files in the Category were already reported and don't stop the Save
             var errorCount = errors.Count;
@@ -695,7 +622,7 @@ namespace TrakHound.CLI.Config
             profile.Add(configuration, true);
             if (errors.Count > errorCount) return false;
 
-            Console.WriteLine($"{(exists ? "Updated" : "Added")} Configuration ({configuration.Category} : {configuration.Id}) in ({configuration.Path})");
+            Out.WriteLine($"{(exists ? "Updated" : "Added")} Configuration ({configuration.Category} : {configuration.Id}) in ({configuration.Path})");
             return true;
         }
 
@@ -722,7 +649,7 @@ namespace TrakHound.CLI.Config
 
             if (!SettingValue.IsSupported(property.PropertyType))
             {
-                throw new CommandException($"The {property.Name.ToCamelCase()} Property can't be set with --property. Use 'th config add' with a YAML file instead");
+                throw new CommandException($"The {property.Name.ToCamelCase()} Property can't be set with --property. Use 'trakhound config add' with a YAML file instead");
             }
 
             property.SetValue(configuration, SettingValue.Parse(property.PropertyType, value, property.Name.ToCamelCase()));
@@ -738,14 +665,14 @@ namespace TrakHound.CLI.Config
             return configuration.GetType().GetProperty(name)?.GetValue(configuration)?.ToString();
         }
 
-        private static void PrintTable(string[] headers, List<string[]> rows)
+        private void PrintTable(string[] headers, List<string[]> rows)
         {
             var widths = headers.Select((header, i) => Math.Max(header.Length, rows.Max(o => o[i]?.Length ?? 0))).ToArray();
             string Format(string[] values) => string.Join("  ", values.Select((value, i) => (value ?? "").PadRight(widths[i]))).TrimEnd();
 
-            Console.WriteLine(Format(headers));
-            Console.WriteLine(Format(widths.Select(o => new string('-', o)).ToArray()));
-            foreach (var row in rows) Console.WriteLine(Format(row));
+            Out.WriteLine(Format(headers));
+            Out.WriteLine(Format(widths.Select(o => new string('-', o)).ToArray()));
+            foreach (var row in rows) Out.WriteLine(Format(row));
         }
 
 
@@ -758,14 +685,14 @@ namespace TrakHound.CLI.Config
             public Func<TrakHoundConfigurationProfile, IEnumerable<ITrakHoundConfiguration>> Read { get; init; }
 
 
-            public static ConfigurationCategory Create<TConfiguration>(string name) where TConfiguration : ITrakHoundConfiguration
+            public static ConfigurationCategory Create(string name)
             {
                 return new ConfigurationCategory
                 {
                     Name = name,
-                    Type = typeof(TConfiguration),
+                    Type = TrakHoundConfigurationCategories.GetType(name),
                     // Files without an Id aren't loaded by the Instance (the Profile reports them)
-                    Read = profile => profile.Read<TConfiguration>(name).Cast<ITrakHoundConfiguration>().Where(o => !string.IsNullOrEmpty(o.Id))
+                    Read = profile => TrakHoundConfigurationCategories.Read(profile, name).Where(o => !string.IsNullOrEmpty(o.Id))
                 };
             }
         }

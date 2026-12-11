@@ -28,7 +28,7 @@ namespace TrakHound.Instance.Logging.History
         public const string SenderProperty = "sender";
         public const string CodeProperty = "code";
 
-        // NLog Loggers that aren't TrakHound Loggers (ex. "TrakHound.Instance.InstanceApplication") are listed under this directory
+        // NLog Loggers that aren't TrakHound Loggers (ex. "TrakHound.Instance.TrakHoundInstanceHost") are listed under this directory
         public const string SystemLoggerDirectory = "system";
 
         // Legacy default File Target (replaced by Log History)
@@ -139,7 +139,7 @@ namespace TrakHound.Instance.Logging.History
             }
             else
             {
-                // NLog Logger (ex. "TrakHound.Instance.InstanceApplication", "Microsoft.Hosting.Lifetime")
+                // NLog Logger (ex. "TrakHound.Instance.TrakHoundInstanceHost", "Microsoft.Hosting.Lifetime")
                 var loggerName = logEvent.LoggerName ?? "unknown";
                 if (IsFrameworkLogger(loggerName) && logEvent.Level < _frameworkMinimumLevel) return null;
 

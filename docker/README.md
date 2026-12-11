@@ -62,8 +62,10 @@ The Instance runs as the image's `app` user, listens on port **8472** (`ASPNETCO
 To set the admin password again (ex. if the generated one is lost):
 
 ```bash
-docker exec -it trakhound /opt/trakhound/docker-entrypoint.sh set-admin admin
+docker exec -it trakhound trakhound set-admin admin
 ```
+
+The Instance's other commands work the same way, ex. `docker exec trakhound trakhound config list` or `docker exec trakhound trakhound settings set httpPort 8080` (Installation Guide, section 6.5).
 
 See the [Installation Guide](../docs/instance-installation-guide.md#62-containers-and-scripted-installs) (section 6.2) for each variable.
 

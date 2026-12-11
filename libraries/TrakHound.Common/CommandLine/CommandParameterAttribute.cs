@@ -1,10 +1,15 @@
-﻿// Copyright (c) 2024 TrakHound Inc., All Rights Reserved.
+// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
-namespace TrakHound.Instance
+using System;
+
+namespace TrakHound.CommandLine
 {
+    /// <summary>
+    /// A positional argument of a command
+    /// </summary>
     [AttributeUsage(AttributeTargets.Parameter)]
-    internal class CommandParameterAttribute : Attribute
+    public class CommandParameterAttribute : Attribute
     {
         public string Description { get; set; }
 

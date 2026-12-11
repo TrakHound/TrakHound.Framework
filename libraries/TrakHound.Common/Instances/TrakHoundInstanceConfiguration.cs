@@ -232,7 +232,7 @@ namespace TrakHound.Instances
 
         /// <summary>
         /// The settings that are Variable references in the file (the YAML keys joined by '.' => the reference, ex. "httpPort" => "${port}").
-        /// They are written back while their value is unchanged, so a value changed elsewhere (ex. "th instance set") replaces the reference
+        /// They are written back while their value is unchanged, so a value changed elsewhere (ex. "trakhound settings set") replaces the reference
         /// </summary>
         [JsonIgnore]
         [YamlIgnore]

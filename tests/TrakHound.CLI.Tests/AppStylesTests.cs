@@ -3,6 +3,7 @@
 
 using System.IO.Compression;
 using TrakHound.CLI.Themes;
+using TrakHound.CommandLine;
 
 namespace TrakHound.CLI.Tests
 {

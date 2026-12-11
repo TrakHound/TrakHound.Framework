@@ -42,7 +42,7 @@ namespace TrakHound.CLI.Packages
             }
 
             var packageBytes = File.ReadAllBytes(filePath);
-            var verification = TrakHoundPackageVerifier.VerifyArchive(packageBytes, TrakHoundTrustedPublishers.Read(Trust.Trust.GetProfilePath(path, profile)));
+            var verification = TrakHoundPackageVerifier.VerifyArchive(packageBytes, TrakHoundTrustedPublishers.Read(PackageConfigurations.GetProfilePath(path, profile)));
             var manifest = verification.Manifest;
 
             if (verification.Status != TrakHoundPackageVerificationStatus.Valid)
@@ -54,7 +54,7 @@ namespace TrakHound.CLI.Packages
             // The Package names the repository, and a build runs that repository's code
             if (verification.SignatureStatus != TrakHoundPackageSignatureStatus.Trusted && !allowUntrusted)
             {
-                Console.Error.WriteLine($"Error : {TrakHoundPackageVerificationPolicy.Describe(verification)}. Building runs code from the repository, so add the publisher (th trust add) or use --allow-untrusted if you trust the source");
+                Console.Error.WriteLine($"Error : {TrakHoundPackageVerificationPolicy.Describe(verification)}. Building runs code from the repository, so add the publisher (trakhound trust add) or use --allow-untrusted if you trust the source");
                 return false;
             }
 

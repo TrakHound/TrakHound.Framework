@@ -1,10 +1,15 @@
-﻿// Copyright (c) 2024 TrakHound Inc., All Rights Reserved.
+// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
-namespace TrakHound.CLI
+using System;
+
+namespace TrakHound.CommandLine
 {
+    /// <summary>
+    /// A named option of a command (--kebab-case, also accepted as --camelCase)
+    /// </summary>
     [AttributeUsage(AttributeTargets.Parameter)]
-    internal class CommandOptionAttribute : Attribute
+    public class CommandOptionAttribute : Attribute
     {
         public string Description { get; set; }
 

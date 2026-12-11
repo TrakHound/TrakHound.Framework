@@ -1,6 +1,8 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
+using TrakHound.CommandLine;
+using TrakHound.Instance.Commands;
 using TrakHound.Instance.Security;
 
 namespace TrakHound.Instance.Runtime.Tests
@@ -34,8 +36,17 @@ namespace TrakHound.Instance.Runtime.Tests
 
         private (int ExitCode, string Output) SetAdmin(string password, params string[] args)
         {
+            // Output and errors together, as a person running it sees them
             var output = new StringWriter();
-            var exitCode = TrakHoundAdminAccountCommand.Run(new[] { "set-admin" }.Concat(args).ToArray(), new StringReader(password + Environment.NewLine), output, false, GetEnvironmentVariable);
+            var context = new TrakHoundCommandContext
+            {
+                Out = output,
+                Error = output,
+                In = new StringReader(password + Environment.NewLine),
+                Interactive = false,
+                GetEnvironmentVariable = GetEnvironmentVariable
+            };
+            var exitCode = TrakHoundInstanceCommands.Run(new[] { "set-admin" }.Concat(args).ToArray(), context).GetAwaiter().GetResult();
             return (exitCode, output.ToString());
         }
 
@@ -174,15 +185,17 @@ namespace TrakHound.Instance.Runtime.Tests
             var (exitCode, output) = SetAdmin("secret-1", args.Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
             Assert.Equal(2, exitCode);
-            Assert.Contains("Usage", output);
+            Assert.Contains("trakhound help", output);
         }
 
         [Fact]
         public void SetAdmin_IsRecognized()
         {
-            Assert.True(TrakHoundAdminAccountCommand.IsCommand(new[] { "set-admin", "admin" }));
-            Assert.False(TrakHoundAdminAccountCommand.IsCommand(new[] { "default" }));
-            Assert.False(TrakHoundAdminAccountCommand.IsCommand(new string[] { }));
+            var parser = TrakHoundInstanceCommands.CreateParser();
+
+            Assert.True(parser.IsCommand(new[] { "set-admin", "admin" }));
+            Assert.False(parser.IsCommand(new[] { "default" }));
+            Assert.False(parser.IsCommand(new string[] { }));
         }
 
 

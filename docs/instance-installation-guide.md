@@ -25,6 +25,7 @@ Oct 18, 2026 · Patrick Ritchie
     - 6.2 Containers and scripted installs
     - 6.3 Connecting to a TrakHound Package Manager
     - 6.4 The device-id command
+    - 6.5 The trakhound command
 7. Upgrading and converting
     - 7.1 Converting between hosting types
 8. Silent installs
@@ -173,8 +174,8 @@ sudo bash trakhound-instance/install.sh
 
 1. Checks that the archive matches the machine's architecture and that ICU is installed.
 2. Creates the `trakhound` system user, which can't sign in.
-3. Copies the program files to `/opt/trakhound/instance` and creates the data folder. Only the `trakhound` user can open the data folder. On Windows the keys that protect sign-in cookies are encrypted for the machine, but on Linux they're stored unencrypted in `config/default/.local/data-protection`. The Instance also limits that folder, the key for encrypted configuration values (`config/.secretkey`) and the admin account file (`.user`) to the service user when it starts. The program folder is owned by `root` and read-only to the `trakhound` user, since the Instance writes its logs, temporary files and backups in the data folder.
-4. Asks for the admin username and password, if no account exists and you run it in a terminal. It creates the account with `set-admin` (section 6.1).
+3. Copies the program files to `/opt/trakhound/instance`, adds the `trakhound` command (`/usr/local/bin/trakhound`, section 6.5) and creates the data folder. Only the `trakhound` user can open the data folder. On Windows the keys that protect sign-in cookies are encrypted for the machine, but on Linux they're stored unencrypted in `config/default/.local/data-protection`. The Instance also limits that folder, the key for encrypted configuration values (`config/.secretkey`) and the admin account file (`.user`) to the service user when it starts. The program folder is owned by `root` and read-only to the `trakhound` user, since the Instance writes its logs, temporary files and backups in the data folder.
+4. Asks for the admin username and password, if no account exists and you run it in a terminal. It creates the account with `trakhound set-admin` (section 6.1).
 5. Installs the `trakhound-instance` systemd service, enables it so it starts with the system, and starts it. The service tells systemd when the Instance has finished starting, so `install.sh` waits until it's ready.
 
 It ends with the Admin interface address. Then continue with section 6.
@@ -282,33 +283,39 @@ The first admin account is created on the machine the Instance runs on, never in
 1. Create the first admin account:
     - **Windows installer** (Windows Service or IIS): enter the account on the **Admin Account** page and Setup creates it with `set-admin` (required for a new install; on an upgrade the page is skipped if an account exists). For a silent install, pass `/ADMINUSER=` with `/ADMINPASSWORDFILE=` (first line of the file) or `/ADMINPASSWORD=`.
     - **Linux**: `install.sh` asks for the account when you run it in a terminal, or takes `--admin-user` (section 5.1).
-    - **Any other install**, or to get back in later when no Owner can sign in: run the `set-admin` command from the program folder (section 6.1).
+    - **Any other install**, or to get back in later when no Owner can sign in: run `trakhound set-admin` (section 6.1).
     - **Containers**: set `TRAKHOUND_ADMIN_USERNAME` and `TRAKHOUND_ADMIN_PASSWORD_FILE` (section 6.2). Without them, a new container creates `admin` with a generated password and shows it once in the container's output.
 2. Open the Admin interface: `http://localhost:8472/_admin` for a Windows Service or Linux (use your port if you changed it), or `/_admin` on the IIS site or behind your reverse proxy. If no account exists yet, the page says how to create one.
 3. Sign in with that account. Sessions last 7 days and survive restarts.
 
 ### 6.1 The set-admin command
 
-`set-admin` creates an Owner admin account. With the username of an account that already exists, it sets that account's password, enables it and makes it an Owner (ex. to reset a forgotten password when no Owner can sign in). The other accounts aren't changed. It asks for the password twice, or reads it from the first line of standard input when input is redirected, so the password isn't kept in the command line or shell history. Run it as a user that can write to the configuration folder.
+`set-admin` creates an Owner admin account. With the username of an account that already exists, it sets that account's password, enables it and makes it an Owner (ex. to reset a forgotten password when no Owner can sign in). The other accounts aren't changed. It asks for the password twice, or reads it from the first line of standard input when input is redirected, so the password isn't kept in the command line or shell history. It's a `trakhound` command (section 6.5), so it finds the configuration folder of the installed Instance by itself.
 
 ```
-TrakHound.Instance set-admin <username> [--profile <id>] [--configurationPath <path>]
+trakhound set-admin <username> [--profile <id>] [--configuration-path <path>]
 ```
 
-- `--configurationPath` is the configuration folder (the one that holds the profile folders). The default is `config` in the program folder, or `TRAKHOUND_CONFIGURATION_PATH` when it's set in the shell. A Windows Service and Linux keep their configuration elsewhere and set that variable only for the service, so pass the folder: `C:\ProgramData\TrakHound\Instance\config` (Windows Service) or `/var/lib/trakhound/instance/config` (Linux).
-- `--profile` is the configuration profile. The default is `default`, or `TRAKHOUND_CONFIGURATION_PROFILE` when it's set.
 - The command prints the folder it wrote to (`security/admins` in the configuration profile folder). It takes effect within a few seconds, even while the Instance is running, and setting the password of an existing account signs out that account's sessions.
+- `--configuration-path` and `--profile` pick another configuration folder or profile (section 6.5).
 
-Windows Service (from an administrator prompt):
-
-```
-"C:\Program Files\TrakHound\Instance\TrakHound.Instance.exe" set-admin admin --configurationPath "C:\ProgramData\TrakHound\Instance\config"
-```
-
-Linux (as the service user, so the file has the right owner):
+Windows Service (from an administrator prompt, in the program folder):
 
 ```
-sudo -u trakhound /opt/trakhound/instance/TrakHound.Instance set-admin admin --configurationPath /var/lib/trakhound/instance/config
+cd "C:\Program Files\TrakHound\Instance"
+.\trakhound set-admin admin
+```
+
+Linux:
+
+```
+sudo trakhound set-admin admin
+```
+
+Docker:
+
+```
+docker exec -it <container> trakhound set-admin admin
 ```
 
 ### 6.2 Containers and scripted installs
@@ -334,7 +341,7 @@ In a container (`DOTNET_RUNNING_IN_CONTAINER=true`, which the .NET images set) w
 
 - Sign in with it, then change the password in Security > **Admin Accounts**. A notification in the Admin interface reminds you.
 - The password is random for each new volume, so there are still no default credentials. It's written only to the container's output, not to the Instance's log history, which other admins can read. Anyone who can read the container's output can already control the container.
-- It's shown once. If it's lost, set a new one with `set-admin` in the container (`docker exec -it <container> /opt/trakhound/docker-entrypoint.sh set-admin admin`).
+- It's shown once. If it's lost, set a new one with `set-admin` in the container (`docker exec -it <container> trakhound set-admin admin`).
 - Set `TRAKHOUND_ADMIN_GENERATE=false` to turn it off, and create the account with `set-admin` instead. Setting one of the two variables above also turns it off, and a mistake in them is reported rather than replaced by a generated password.
 - Installed Instances (Windows, Linux) don't generate one, since Setup creates the account.
 
@@ -361,7 +368,7 @@ Anyone who can reach the port can upload packages to it without signing in. They
 
 Both are checked on each start: without them (or with a token that's too short), the Dev Package Server's configuration, the `Development` package source and the `dev-system-information` Security Profile are removed, so it's only served (and listed) while they're set. `trakhound/instance-dev` has `TRAKHOUND_DEV_PACKAGES` set, so set it to `false` there to turn it off. The package and the packages pushed to it stay on the volume. Don't use `trakhound/instance-dev`, or set them, in production. The developer guide (section 2.5) covers the workflow.
 
-Next, install packages and add configurations: see the TrakHound Instance User Guide. To script them, use the TrakHound CLI: `th packages install` installs packages, `th config` adds and changes configurations and variables, `th instance set` changes the Instance settings (ex. the HTTP port), and `th config validate` checks the result (see the CLI README).
+Next, install packages and add configurations: see the TrakHound Instance User Guide. To script them, use the `trakhound` command (section 6.5): `trakhound config` adds and changes configurations and variables, `trakhound settings set` changes the Instance settings (ex. the HTTP port), and `trakhound config validate` checks the result. `th packages install` (the TrakHound CLI) installs packages.
 
 ### 6.3 Connecting to a TrakHound Package Manager
 
@@ -384,13 +391,63 @@ remotes:
 Licenses are issued for a Device ID. On an Instance without the Admin interface (ex. a device with no screen), `device-id` shows it, so you can request a license for that device:
 
 ```
-TrakHound.Instance device-id [--json]
+trakhound device-id [--json]
 ```
 
-- It writes the Device ID alone to standard output, so a script can read it (ex. `id=$(./TrakHound.Instance device-id)`), and where it came from to standard error.
+- It writes the Device ID alone to standard output, so a script can read it (ex. `id=$(trakhound device-id)`), and where it came from to standard error.
 - `--json` writes one object instead : `deviceId`, `source` (`machineName` or `variable`), `machineName`, `container` and `warning`.
 - The Device ID comes from the machine name, so renaming the device changes it and its licenses no longer apply. In a container it comes from `TRAKHOUND_DEVICE_ID` (TrakHound Instance User Guide, section 2.8), and the command says why when the variable is ignored.
 - The Instance also shows the Device ID when it starts and writes it to its log.
+
+### 6.5 The trakhound command
+
+The Instance's program is also its command line tool, so scripts can set up and change an Instance without the Admin interface. Each install puts it where a script can run it as `trakhound`:
+
+| Install | How to run it |
+| --- | --- |
+| Windows Service or IIS | `trakhound.cmd` in the program folder (ex. `C:\Program Files\TrakHound\Instance`). Run it from there, or add the folder to `PATH`. Use an administrator prompt, since only administrators can open the data folder |
+| Linux | `/usr/local/bin/trakhound`, added by `install.sh`. Run it with `sudo`: it runs as the `trakhound` user, so the files it writes stay readable by the service |
+| Docker | `trakhound` in the image, ex. `docker exec <container> trakhound config list` |
+
+The commands work on the Instance's files, so they work whether the Instance is running or not. A running Instance picks up a changed configuration within a few seconds; the output says when a change (ex. a setting) waits for a restart.
+
+| Command | What it does |
+| --- | --- |
+| `trakhound` or `trakhound run` | Runs the Instance (what the service runs) |
+| `trakhound set-admin <username>` | Creates an Owner admin account, or resets one (section 6.1) |
+| `trakhound device-id` | Shows the Device ID licenses are issued for (section 6.4) |
+| `trakhound config ...` | Lists, adds, changes, removes and validates configurations and variables |
+| `trakhound settings list\|get\|set` | Reads and changes the Instance settings (`instance.config.yaml`) |
+| `trakhound trust list\|add\|remove` | Lists and changes the publishers whose package signatures the Instance trusts |
+
+`trakhound help` lists them, and `trakhound help <group> <command>` (or `--help` after a command) shows a command's parameters and an example.
+
+**Finding the Instance's files.** Each command finds the configuration folder the same way the Instance does, from the first of these that's set:
+
+1. The option: `--configuration-path` (and `--profile`, `--package-path` where a command uses packages).
+2. The environment variable in the shell: `TRAKHOUND_CONFIGURATION_PATH`, `TRAKHOUND_CONFIGURATION_PROFILE`, `TRAKHOUND_PACKAGE_PATH`.
+3. The same variables of the installed service that runs this program: the Windows Service's environment, the IIS site's `web.config`, or the `trakhound-instance` systemd service (including `systemctl edit` changes).
+4. The defaults: `config` and `packages` in the program folder, and the `default` profile.
+
+So on a Windows Service, IIS, Linux or Docker install, `trakhound config list` works on the installed Instance's configuration without any options.
+
+**For scripts.** Results go to standard output, and errors and progress to standard error. The exit code is `0` on success, `1` when the command failed, and `2` when the command line is wrong (ex. an unknown option). A command reads a password from standard input when input is redirected, and never prompts otherwise.
+
+```powershell
+trakhound settings set httpPort 8080
+trakhound config set-variable dbHost sql01
+trakhound config set worker line1-collector --property packageId=Contoso.Collector --property packageVersion='*' --param interval=5000
+trakhound config validate
+```
+
+Configuration values:
+
+- `config set` changes parameters (`--param name=value`, `--remove-param name`) and properties (`--property name=value`, with lists comma separated). It creates the configuration if it doesn't exist. Properties that hold objects (ex. a router's routes, a zone's rules, an MCP server's Apis) can't be set this way: write the configuration as a YAML file and use `config add <category> <file>`.
+- Secret parameters and variables (ex. `password`, `apiKey`) are encrypted when they're saved, with the key in the configuration folder's `.secretkey`, which is created if it doesn't exist.
+- `config validate` exits with `1` if it finds errors: duplicate IDs, a package that isn't installed or has no matching version, a router or group that isn't configured, a variable that isn't defined, a value that can't be decrypted, and invalid ports in `instance.config.yaml`.
+- Set `packageVersion` as well as `packageId`: the Instance doesn't load a configuration without a version. Use `*` for the latest installed version.
+- A value typed on the command line is kept in the shell history, so for a secret, use a variable that reads an environment variable of the Instance (ex. `trakhound config set-variable dbPassword '${env:DB_PASSWORD}'`). Variables are read when the Instance starts, so restart it after changing them.
+- Setting names for `settings` are the keys in `instance.config.yaml` (ex. `httpPort`). Use `.` for nested settings (ex. `rateLimits.api.permitLimit`) and commas for lists (ex. `trakhound settings set trustedProxies 127.0.0.1,10.0.0.0/8`). If the file doesn't exist yet, `set` creates it with the defaults, and `get` and `list` show them. A setting can reference a variable (ex. `httpPort: ${port}`): `get` prints the reference, and `set` replaces it with the value. The Instance applies changed settings when it restarts.
 
 ## 7. Upgrading and converting
 

@@ -28,7 +28,7 @@ namespace TrakHound.Instance.Http
 
 
     /// <summary>
-    /// The fixed route prefixes served by the Instance. Used by the request pipeline (InstanceApplication), the TrakHoundAuthenticationMiddleware,
+    /// The fixed route prefixes served by the Instance. Used by the request pipeline (TrakHoundInstanceHost), the TrakHoundAuthenticationMiddleware,
     /// and the Security 'What is Public?' page so that they always agree on which routes exist and how they are handled
     /// </summary>
     public static class TrakHoundInstanceRoutes

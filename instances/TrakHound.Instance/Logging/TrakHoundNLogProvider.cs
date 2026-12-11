@@ -33,10 +33,10 @@ namespace TrakHound.Instance.Logging
             _instanceId = instanceId;
             _store = store;
 
-            // Stream entries from NLog Loggers (ex. "system/TrakHound.Instance.InstanceApplication") like TrakHound Logger entries
+            // Stream entries from NLog Loggers (ex. "system/TrakHound.Instance.TrakHoundInstanceHost") like TrakHound Logger entries
             TrakHoundLogHistoryTarget.SystemRecordsWritten += SystemRecordsWritten;
 
-            // Skip the Levels that no NLog Rule writes (re-read when nlog.config is reloaded). Subscribed after InstanceApplication's
+            // Skip the Levels that no NLog Rule writes (re-read when nlog.config is reloaded). Subscribed after TrakHoundInstanceHost's
             // handlers, so the Log History Rule has already been added to the new configuration
             if (_logger != null) _logger.Factory.ConfigurationChanged += (s, args) => UpdateLoggerMinimumLevel();
             UpdateLoggerMinimumLevel();

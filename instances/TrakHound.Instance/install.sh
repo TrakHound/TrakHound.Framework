@@ -16,6 +16,8 @@ readonly CONFIGURATION_DIR="$DATA_DIR/config"
 readonly PROFILE_DIR="$CONFIGURATION_DIR/default"
 readonly UNIT_PATH="/etc/systemd/system/$SERVICE_NAME.service"
 readonly EXECUTABLE="TrakHound.Instance"
+# The 'trakhound' command (the Instance's commands, run as the service user)
+readonly COMMAND_PATH="/usr/local/bin/trakhound"
 readonly DEFAULT_PORT=8472
 
 SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -92,6 +94,8 @@ uninstall() {
         rm -rf "/etc/systemd/system/$SERVICE_NAME.service.d"
         systemctl daemon-reload
     fi
+
+    rm -f "$COMMAND_PATH"
 
     if [[ -d "$PROGRAM_DIR" ]]; then
         info "Removing $PROGRAM_DIR"
@@ -185,6 +189,19 @@ chown -R root:root "$PROGRAM_DIR"
 chmod -R a+rX,go-w "$PROGRAM_DIR"
 
 
+# The 'trakhound' command. It runs as the service user, so the files it writes stay readable by the service. The Instance reads the
+# service's paths (TRAKHOUND_CONFIGURATION_PATH and the others) from systemd, so the commands work on the service's files
+cat > "$COMMAND_PATH" <<COMMAND
+#!/bin/sh
+# TrakHound Instance commands (ex. 'sudo trakhound config list'). Written by install.sh
+if [ "\$(id -u)" = "0" ]; then
+    exec runuser -u $SERVICE_USER -- "$PROGRAM_DIR/$EXECUTABLE" "\$@"
+fi
+exec "$PROGRAM_DIR/$EXECUTABLE" "\$@"
+COMMAND
+chmod 755 "$COMMAND_PATH"
+
+
 # Create the Data Folder (only the service user can read it: the keys that protect sign-in cookies are stored unencrypted on Linux)
 mkdir -p "$PROFILE_DIR" "$DATA_DIR/packages" "$DATA_DIR/volumes"
 chown -R "$SERVICE_USER:$SERVICE_USER" "$DATA_ROOT"
@@ -219,9 +236,9 @@ set_admin() {
     local user="$1"
     info "Setting the admin account '$user'"
     if [[ -n "$admin_password_file" ]]; then
-        run_as_service_user "$PROGRAM_DIR/$EXECUTABLE" set-admin "$user" --configurationPath "$CONFIGURATION_DIR" < "$admin_password_file"
+        run_as_service_user "$PROGRAM_DIR/$EXECUTABLE" set-admin "$user" --configuration-path "$CONFIGURATION_DIR" < "$admin_password_file"
     else
-        run_as_service_user "$PROGRAM_DIR/$EXECUTABLE" set-admin "$user" --configurationPath "$CONFIGURATION_DIR"
+        run_as_service_user "$PROGRAM_DIR/$EXECUTABLE" set-admin "$user" --configuration-path "$CONFIGURATION_DIR"
     fi
 }
 
@@ -234,7 +251,7 @@ elif ! compgen -G "$PROFILE_DIR/security/admins/*.yaml" > /dev/null; then
         read -r -p "Admin username [admin]: " admin_user
         set_admin "${admin_user:-admin}"
     else
-        warn "No admin account exists. Create one with: sudo -u $SERVICE_USER $PROGRAM_DIR/$EXECUTABLE set-admin <username> --configurationPath $CONFIGURATION_DIR"
+        warn "No admin account exists. Create one with: sudo trakhound set-admin <username>"
     fi
 fi
 
