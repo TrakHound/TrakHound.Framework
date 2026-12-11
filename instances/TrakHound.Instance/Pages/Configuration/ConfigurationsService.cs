@@ -95,7 +95,7 @@ namespace TrakHound.Instance.Pages.Configuration
         {
             _adminAccess = adminAccess;
             _instance = instance;
-            _liveTarget = new LiveConfigurationTarget(instance, instanceConfiguration, remotesConfiguration, logHistoryService);
+            _liveTarget = new LiveConfigurationTarget(instance, instanceConfiguration, logHistoryService);
             _workspaces = workspaces;
             _navigationManager = navigationManager;
             _packages = new PackagesContext(instance, remotesConfiguration);

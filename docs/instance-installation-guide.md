@@ -418,6 +418,8 @@ The commands work on the Instance's files, so they work whether the Instance is 
 | `trakhound device-id` | Shows the Device ID licenses are issued for (section 6.4) |
 | `trakhound config ...` | Lists, adds, changes, removes and validates configurations and variables |
 | `trakhound settings list\|get\|set` | Reads and changes the Instance settings (`instance.config.yaml`) |
+| `trakhound logs settings\|get\|set` | Reads and changes the log history settings (`logs.config.yaml`, User Guide section 3.3) |
+| `trakhound sources list\|add\|set\|remove` | Manages the package sources (`remotes.config.yaml`). `--token` reads the Access Token from standard input |
 | `trakhound trust list\|add\|remove` | Lists and changes the publishers whose package signatures the Instance trusts |
 | `trakhound trust pinned-keys\|clear-pinned-key` | Lists and clears the server keys pinned for TrakHound Package Managers (User Guide, section 3.7.1) |
 | `trakhound admins list\|add\|set\|password\|sign-out\|remove` | Manages the Admin Accounts (User Guide, section 2.7.3) |
@@ -475,7 +477,10 @@ Configuration values:
 - `config validate` exits with `1` if it finds errors: duplicate IDs, a package that isn't installed or has no matching version, a router or group that isn't configured, a variable that isn't defined, a value that can't be decrypted, and invalid ports in `instance.config.yaml`.
 - Set `packageVersion` as well as `packageId`: the Instance doesn't load a configuration without a version. Use `*` for the latest installed version.
 - A value typed on the command line is kept in the shell history, so for a secret, use a variable that reads an environment variable of the Instance (ex. `trakhound config set-variable dbPassword '${env:DB_PASSWORD}'`). Variables are read when the Instance starts, so restart it after changing them.
-- Setting names for `settings` are the keys in `instance.config.yaml` (ex. `httpPort`). Use `.` for nested settings (ex. `rateLimits.api.permitLimit`) and commas for lists (ex. `trakhound settings set trustedProxies 127.0.0.1,10.0.0.0/8`). If the file doesn't exist yet, `set` creates it with the defaults, and `get` and `list` show them. A setting can reference a variable (ex. `httpPort: ${port}`): `get` prints the reference, and `set` replaces it with the value. The Instance applies changed settings when it restarts.
+- Setting names for `settings` are the keys in `instance.config.yaml` (ex. `httpPort`). Use `.` for nested settings (ex. `rateLimits.api.permitLimit`) and commas for lists (ex. `trakhound settings set trustedProxies 127.0.0.1,10.0.0.0/8`). If the file doesn't exist yet, `set` creates it with the defaults, and `get` and `list` show them. A setting can reference a variable: `trakhound settings set httpPort '${port}'` writes the reference (with a warning if the variable isn't defined), `get` prints it, and setting a value replaces it. Changing one setting keeps the references of the others. Each `set` copies the file to the `backup` folder in the Instance's data folder first (pass `--data-path` if the Instance runs with one). A running Instance applies most settings within a few seconds; the output says when a setting (ex. a port, `basePath`, `packageVerification` or `metrics`) waits for a restart.
+- `logs set` changes `logs.config.yaml`. The retention settings apply at the next maintenance run, and `provider`, `path` and the levels after a restart.
+- A running Instance applies a change to the package sources within a few seconds, and syncs with a TrakHound Package Manager source right away.
+- `config remove group <id>` takes the group's modules out of it first, as the Admin interface does. `config add` and `config set` refuse an MCP server ID the Instance uses for its own routes (ex. `metrics`).
 
 ## 7. Upgrading and converting
 

@@ -3,13 +3,15 @@
 
 using NLog;
 
-namespace TrakHound.Instance.Security
+namespace TrakHound.Instance.Configurations
 {
     /// <summary>
-    /// Applies changes made to the security files outside of the Admin Interface (ex. by the trakhound commands, a script or by hand) while the
-    /// Instance runs : each check compares the files with what was read (by their write times and sizes) and reads them again if they changed
+    /// Applies changes made to the Instance's files outside of the Admin Interface (ex. by the trakhound commands, a script or by hand) while it
+    /// runs : the Settings, the Package Sources and the security files. Each check compares its files with what was read (by their write times
+    /// and sizes, see TrakHoundFileSignature) and reads them again if they changed. Polled rather than watched, so it works the same on network
+    /// and container volumes
     /// </summary>
-    internal sealed class TrakHoundSecurityFileMonitor : BackgroundService
+    internal sealed class TrakHoundFileMonitor : BackgroundService
     {
         public static readonly TimeSpan DefaultInterval = TimeSpan.FromSeconds(2);
 
@@ -18,7 +20,7 @@ namespace TrakHound.Instance.Security
         private readonly Logger _logger;
 
 
-        public TrakHoundSecurityFileMonitor(Logger logger, TimeSpan? interval = null)
+        public TrakHoundFileMonitor(Logger logger, TimeSpan? interval = null)
         {
             _logger = logger;
             _interval = interval ?? DefaultInterval;

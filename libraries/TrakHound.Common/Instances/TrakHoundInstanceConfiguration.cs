@@ -16,7 +16,7 @@ namespace TrakHound.Instances
 {
     public class TrakHoundInstanceConfiguration
     {
-        private const string BackupDirectoryName = "backup";
+        public const string BackupDirectoryName = "backup";
         public const string Filename = "instance.config.yaml";
         public const int DefaultPackageUpdateCheckInterval = 6; // Hours
         public const int DefaultPackageInventoryReportInterval = 6; // Hours

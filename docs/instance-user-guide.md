@@ -237,6 +237,8 @@ Packages (`/_admin/packages`) installs, updates and removes packages. Choose the
 
 **TrakHound Public:** on first run the Instance adds the TrakHound public Package Server (`https://packages.trakhound.com`, Organization `TrakHound`) as a source. If it was removed, add it back with **Add TrakHound Public** (shown when there are no sources) or **Use TrakHound Public** in the Add Source dialog, which fills in the form so an Access Token or TrakHound Package Manager can still be set. Both are hidden while a source with that Base URL and Organization exists.
 
+Sources are kept in `remotes.config.yaml` in the configuration folder. `trakhound sources list|add|set|remove` changes them from a script, and a running Instance applies a change to the file within a few seconds.
+
 Installing a package doesn't run it. Add a configuration that uses it (section 2.5).
 
 **Readme:** Browse shows the Readme in the package (`Readme.md` or `Readme.txt`) for the selected version, from the installed copy if that version is installed, else from the package server. A package server (or TrakHound Package Manager) from before Readmes doesn't provide them, so the section isn't shown. A Readme from a package server is shown without any HTML in it, and its links open in a new tab.
@@ -677,11 +679,11 @@ Only signed-in users (or API Keys) can decide, so an agent can't approve its own
 
 ## 3. Configuring the Instance
 
-Instance settings live in `instance.config.yaml`, in the configuration folder. Edit it with a text editor, save it in place, then restart the Instance. Each save writes a backup to the `backup` folder in the Instance's data folder (the folder that holds its configuration folder).
+Instance settings live in `instance.config.yaml`, in the configuration folder. Edit it with a text editor (or `trakhound settings set`, Installation Guide section 6.5) and save it in place. A running Instance applies most changes within a few seconds, as a save in the Admin interface does, and logs which settings it applied and which wait for a restart: the addresses and ports, `basePath`, `packageVerification`, `metrics`, `directories`, `routeRewrites` and the Admin interface settings. Each save from the Admin interface or `trakhound settings set` writes a backup to the `backup` folder in the Instance's data folder (the folder that holds its configuration folder).
 
 You can also change most of these settings in the Admin interface under Settings (section 2.9), which saves them to the same files.
 
-A setting's value can reference a Variable (section 2.5) or an environment variable, ex. `httpPort: ${port}` or `name: ${env:DEVICE_NAME}`. The Instance resolves them when it starts. A reference that isn't defined (or doesn't give a valid value, ex. a port that isn't a number) leaves the setting at its default, with a warning in the log. Saving settings keeps a reference while its setting keeps the value it resolved to; a changed value (ex. `trakhound settings set httpPort 9000`) replaces it.
+A setting's value can reference a Variable (section 2.5) or an environment variable, ex. `httpPort: ${port}` or `name: ${env:DEVICE_NAME}`. The Instance resolves them when it reads the file. A reference that isn't defined (or doesn't give a valid value, ex. a port that isn't a number) leaves the setting at its default, with a warning in the log. Saving settings keeps a reference while its setting keeps the value it resolved to; a changed value (ex. `trakhound settings set httpPort 9000`) replaces it.
 
 The Instance ID isn't one of these settings: it's kept in `instance.id` in the configuration folder, which deployments and backups leave out, so a deployment never gives every device the same ID. A file saved by an earlier version has `instanceId` in `instance.config.yaml`; it moves to `instance.id` when the Instance starts.
 
@@ -766,7 +768,7 @@ The error page shows a Request ID for unhandled errors. To find the error, searc
 
 When an App page throws an exception, the App shows its error message and a Request ID. The exception is logged with that ID, the page's path and the stack trace under the `Microsoft.AspNetCore.Components.Web.ErrorBoundary` logger. The stack trace is shown on the page only when the Instance runs in the Development environment.
 
-Changes to `provider`, `path` or the levels apply after a restart.
+Changes to `provider`, `path` or the levels apply after a restart. The other settings are read again before each maintenance run. `trakhound logs settings|get|set` reads and changes them from a script.
 
 ### 3.4 Health checks
 
@@ -945,7 +947,7 @@ Start with the logs: Explorer > Diagnostics > Logs in the Admin interface, or th
 | Problem | What to do |
 | --- | --- |
 | An App, API, Function or Worker shows Not loaded | Open Explorer > Diagnostics > Modules for the load error. If Config shows Package missing, install the package (section 2.4) |
-| Changes to `instance.config.yaml` don't apply | Restart the Instance (section 2.3.1). Settings saved in the Admin interface say when they need a restart |
+| Changes to `instance.config.yaml` don't apply | Check the log: the Instance logs the settings it applied and the ones that wait for a restart (section 3). Restart the Instance for those (section 2.3.1) |
 | A client gets `413 Payload Too Large` | The request body is larger than **Max Request Size** (Settings > Interfaces, 256 MB by default). Raise it, or set 0 for no limit. Under IIS, the site's `web.config` limit applies too |
 | The log says "Invalid HTTP Address" and the Instance is only reachable from the same computer | `httpAddress` isn't an IP address, so the Instance listens on localhost only. Correct it in Settings > Interfaces (or `instance.config.yaml`) and restart |
 | A client gets `429 Too Many Requests`, or an MCP Tool returns "Rate Limit Exceeded" | The caller went over a Rate Limit (section 3.5). Wait for the `Retry-After` time, slow the client down, or raise the limit in Settings > Rate Limits |

@@ -534,14 +534,15 @@ namespace TrakHound.Instance
             services.AddScoped<AdminAuthenticationService>();
             services.AddScoped<AdminAccess>();
 
-            // Apply changes made to the security files outside of the Admin Interface (ex. by the trakhound commands) while the Instance runs.
-            // The Admin Accounts check their own files each time they're read
-            var securityFiles = new TrakHoundSecurityFileMonitor(LogManager.GetLogger("TrakHound.Instance.Security"));
-            securityFiles.Add("Admin Roles", () => { if (adminRoles.Refresh()) LogAdminRoleErrors(adminRoles); });
-            securityFiles.Add("Users", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.Users.Refresh());
-            securityFiles.Add("API Keys", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.ApiKeys.Refresh());
-            securityFiles.Add("Security Profiles", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.RefreshProfiles());
-            services.AddHostedService(o => securityFiles);
+            // Apply changes made to the Settings, Package Sources and security files outside of the Admin Interface (ex. by the trakhound commands)
+            // while the Instance runs. The Admin Accounts check their own files each time they're read
+            var fileMonitor = new TrakHoundFileMonitor(LogManager.GetLogger("TrakHound.Instance"));
+            AddSettingsCheck(fileMonitor, instanceConfiguration);
+            fileMonitor.Add("Admin Roles", () => { if (adminRoles.Refresh()) LogAdminRoleErrors(adminRoles); });
+            fileMonitor.Add("Users", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.Users.Refresh());
+            fileMonitor.Add("API Keys", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.ApiKeys.Refresh());
+            fileMonitor.Add("Security Profiles", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.RefreshProfiles());
+            services.AddHostedService(o => fileMonitor);
 
             // Rate Limits for the Apis, System API and MCP Tools (read from the Instance Configuration on every Request, so saved changes apply immediately)
             services.AddSingleton(new TrakHoundRateLimiter(() => _instance.Configuration?.RateLimits));
@@ -551,7 +552,7 @@ namespace TrakHound.Instance
             services.AddSingleton(remotesConfiguration);
             CreateDefaultTrustedPublishers();
             services.AddHostedService(o => new TrakHoundPackageUpdateNotifier(_instance, remotesConfiguration, notificationService, LogManager.GetLogger("TrakHound.Instance.Notifications")));
-            AddPackageManagerServices(services, remotesConfiguration, notificationService, securityFiles);
+            AddPackageManagerServices(services, remotesConfiguration, notificationService, fileMonitor);
 
             // Add TrakHound Blazor Services (Apps)
             services.AddTrakHoundHosting(_instance);
@@ -657,7 +658,7 @@ namespace TrakHound.Instance
         /// For the Package Sources that are TrakHound Package Managers : report the installed Packages to them, trust the publishers they verified,
         /// and read their attestation lists (for the RequireApproval Verification Mode)
         /// </summary>
-        private void AddPackageManagerServices(IServiceCollection services, RemotesConfiguration remotesConfiguration, TrakHoundInstanceNotificationService notificationService, TrakHoundSecurityFileMonitor securityFiles)
+        private void AddPackageManagerServices(IServiceCollection services, RemotesConfiguration remotesConfiguration, TrakHoundInstanceNotificationService notificationService, TrakHoundFileMonitor fileMonitor)
         {
             var logger = LogManager.GetLogger("TrakHound.Instance.PackageSources");
 
@@ -687,11 +688,45 @@ namespace TrakHound.Instance
                 if (title != null) notificationService.Notify(TrakHoundInstanceNotificationType.Warning, TrakHoundInstanceNotificationCategories.Packages, title, message, "_admin/security/trusted-publishers", "View Package Managers", key);
             };
 
+            // Package Sources changed outside of the Admin Interface (ex. 'trakhound sources'), applied as the Sources page applies them
+            var remotesPath = Path.Combine(_instance.ConfigurationProfile.Path, RemotesConfiguration.Filename);
+            var remotesSignature = TrakHoundFileSignature.ReadFile(remotesPath);
+            fileMonitor.Add("Package Sources", () =>
+            {
+                var signature = TrakHoundFileSignature.ReadFile(remotesPath);
+                if (signature == remotesSignature) return;
+                remotesSignature = signature;
+
+                var read = RemotesConfiguration.Read(remotesPath);
+                if (read == null)
+                {
+                    logger.Warn($"Package Sources file can't be read, so the Package Sources aren't changed : {remotesPath}");
+                    return;
+                }
+
+                var sources = read.Remotes?.Where(o => o != null).ToList() ?? new List<RemoteConfiguration>();
+                if (SerializeSources(sources) == SerializeSources(remotesConfiguration.Remotes)) return;
+
+                remotesConfiguration.Remotes = sources;
+                logger.Info($"Package Sources file changed : {string.Join(", ", sources.Select(o => o.Id))}");
+
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await publisherSync.Sync();
+                        await approvalSync.Sync();
+                        await inventoryReporter.Report(TrakHound.Packages.TrakHoundPackageInventoryReason.Change);
+                    }
+                    catch { } // Logged by each
+                });
+            });
+
             // A pinned key cleared, or a Trusted Publisher added or removed, outside of the Admin Interface (ex. 'trakhound trust')
-            securityFiles.Add("Package Manager Keys", () => approvalSync.ReloadPinnedKeys());
+            fileMonitor.Add("Package Manager Keys", () => approvalSync.ReloadPinnedKeys());
             var trustedPublishersPath = TrakHound.Packages.TrakHoundTrustedPublishers.GetPath(_instance.ConfigurationProfile.Path);
             var trustedPublishersSignature = TrakHoundFileSignature.ReadFile(trustedPublishersPath);
-            securityFiles.Add("Trusted Publishers", () =>
+            fileMonitor.Add("Trusted Publishers", () =>
             {
                 var signature = TrakHoundFileSignature.ReadFile(trustedPublishersPath);
                 if (signature == trustedPublishersSignature) return;
@@ -707,6 +742,55 @@ namespace TrakHound.Instance
             services.AddHostedService(o => publisherSync);
             services.AddHostedService(o => approvalSync);
             services.AddHostedService(o => inventoryReporter);
+        }
+
+        private static string SerializeSources(IEnumerable<RemoteConfiguration> sources)
+        {
+            return System.Text.Json.JsonSerializer.Serialize(sources ?? Enumerable.Empty<RemoteConfiguration>());
+        }
+
+        /// <summary>
+        /// Applies instance.config.yaml when it's changed outside of the Admin Interface (ex. with 'trakhound settings set'), the same way a Settings
+        /// save does. The Settings the running Instance can't change are logged as applying when it restarts
+        /// </summary>
+        private void AddSettingsCheck(TrakHoundFileMonitor fileMonitor, TrakHoundInstanceConfiguration instanceConfiguration)
+        {
+            var path = instanceConfiguration.Path;
+            if (string.IsNullOrEmpty(path)) return;
+
+            var logger = LogManager.GetLogger("TrakHound.Instance.Settings");
+            Func<string, string> resolve = value => TrakHound.Configurations.TrakHoundConfigurationVariables.Resolve(value);
+
+            var signature = TrakHoundFileSignature.ReadFile(path);
+            var lastRead = TrakHoundInstanceConfiguration.Read(path, resolve) ?? instanceConfiguration;
+
+            fileMonitor.Add("Instance Settings", () =>
+            {
+                var current = TrakHoundFileSignature.ReadFile(path);
+                if (current == signature) return;
+                signature = current;
+
+                var read = TrakHoundInstanceConfiguration.Read(path, resolve);
+                if (read == null)
+                {
+                    logger.Warn($"Instance Settings file can't be read, so the Settings aren't changed : {path}");
+                    return;
+                }
+
+                var changed = TrakHoundInstanceSettings.GetChanged(lastRead, read);
+                lastRead = read;
+                if (changed.Count == 0) return;
+
+                // The Instance ID is kept in its own file, not the settings
+                read.InstanceId = instanceConfiguration.InstanceId;
+                TrakHoundInstanceSettings.Apply(_instance, instanceConfiguration, Pages.Settings.InstanceSettingsModel.Create(read));
+
+                var live = changed.Where(o => !TrakHoundInstanceSettings.RequiresRestart(o)).ToList();
+                var restart = changed.Where(TrakHoundInstanceSettings.RequiresRestart).ToList();
+                if (live.Count > 0) logger.Info($"Instance Settings changed and applied : {string.Join(", ", live)}");
+                if (restart.Count > 0) logger.Warn($"Instance Settings changed, applied when the Instance restarts : {string.Join(", ", restart)}");
+                foreach (var reference in read.UnresolvedReferences) logger.Warn($"Instance Setting not resolved, so its default is used : {reference}");
+            });
         }
 
         private void VerifyPackagesAgain(TrakHoundPackageInventoryReporter inventoryReporter, Logger logger, string changed)

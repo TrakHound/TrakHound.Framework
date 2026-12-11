@@ -187,6 +187,7 @@ namespace TrakHound.Instance.Commands
             if (configurationProfile == null) return false;
 
             var existing = Find(configurationProfile, configurationCategory, configuration.Id);
+            if (existing == null && !CanAdd(configurationCategory, configuration.Id)) return false;
             configuration.Path = existing?.Path;
 
             return Save(configurationProfile, configuration, existing != null, errors);
@@ -225,6 +226,7 @@ namespace TrakHound.Instance.Commands
             var exists = configuration != null;
             if (!exists)
             {
+                if (!CanAdd(configurationCategory, id)) return false;
                 configuration = (ITrakHoundConfiguration)Activator.CreateInstance(configurationCategory.Type);
                 SetId(configuration, id);
             }
@@ -297,6 +299,12 @@ namespace TrakHound.Instance.Commands
             {
                 Error.WriteLine($"Error : Configuration not Found : ({configurationCategory.Name} : {id})");
                 return false;
+            }
+
+            // The Modules are taken out of a removed Group first (as Configuration > Groups does), so none is left naming a Group that doesn't exist
+            if (configurationCategory.Name == TrakHoundGroupConfiguration.ConfigurationCategory)
+            {
+                if (!RemoveGroupMembers(configurationProfile, configuration.Id)) return false;
             }
 
             Out.Write($"Removing Configuration ({configurationCategory.Name} : {configuration.Id}) from ({configuration.Path})..");
@@ -623,6 +631,54 @@ namespace TrakHound.Instance.Commands
             if (errors.Count > errorCount) return false;
 
             Out.WriteLine($"{(exists ? "Updated" : "Added")} Configuration ({configuration.Category} : {configuration.Id}) in ({configuration.Path})");
+            return true;
+        }
+
+        /// <summary>
+        /// The checks the Admin Interface makes before it adds a Configuration
+        /// </summary>
+        private bool CanAdd(ConfigurationCategory category, string id)
+        {
+            if (category.Name == TrakHoundMcpServerConfiguration.ConfigurationCategory && TrakHoundMcpServerConfiguration.IsReservedId(id))
+            {
+                Error.WriteLine($"Error : \"{id}\" is used by the Instance for its own MCP Server. Choose another ID");
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool RemoveGroupMembers(TrakHoundConfigurationProfile profile, string groupId)
+        {
+            foreach (var category in _categories.Values)
+            {
+                var groupProperty = category.Type.GetProperty("GroupId");
+                if (groupProperty?.PropertyType != typeof(string) || !groupProperty.CanWrite) continue;
+
+                foreach (var member in category.Read(profile))
+                {
+                    var memberGroupId = (string)groupProperty.GetValue(member);
+                    if (!string.Equals(memberGroupId?.Trim(), groupId, StringComparison.OrdinalIgnoreCase)) continue;
+
+                    groupProperty.SetValue(member, null);
+                    var errors = new List<string>();
+                    profile.ErrorReceived += Collect;
+                    try
+                    {
+                        profile.Add(member, true);
+                    }
+                    finally
+                    {
+                        profile.ErrorReceived -= Collect;
+                    }
+                    if (errors.Count > 0) return false;
+
+                    Out.WriteLine($"Removed ({category.Name} : {member.Id}) from the Group");
+
+                    void Collect(object sender, string message) => errors.Add(message);
+                }
+            }
+
             return true;
         }
 

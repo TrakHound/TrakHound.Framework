@@ -67,14 +67,16 @@ Every `trakhound` command is local and works on files, so it needs access to the
 - [x] Docs: User Guide 2.7, 2.7.2, 2.7.3, 3.7 and 3.7.1; Installation Guide 6.5 (the commands, and securing a new Instance from a script).
 - Not done: the commands don't write Audit Log records themselves. Their changes show as **Detected**, as hand edits do.
 
-## Phase 2: Settings apply while running
+## Phase 2: Settings apply while running (done)
 
-- [ ] Watch `instance.config.yaml`. On a change, run the same `ApplyTo` path as a Settings save (`SettingsEditContext.cs:222-289`, `ConfigurationTarget.cs:108-130`). Settings that need a restart (ports, base path, data paths) log "applies at restart" instead. Make the UI and the watcher share one apply method, so they can't drift.
-- [ ] `trakhound settings set`: accept `${var}` for any setting (int ones included), keep an existing reference unless one is passed, write the same backup as a UI save, and record it in the Audit Log.
-- [ ] `trakhound logs settings | get | set` for `logs.config.yaml`, with live apply where the log history service allows it, and `trakhound logs maintenance` for "Run Maintenance".
-- [ ] Watch `remotes.config.yaml` and reload the Package Sources singleton. Add `trakhound sources list | add | set | remove`. `trakhound packages install --source <id>` reads the source, organization and token from that file.
-- [ ] `trakhound config`: list `mcp` in the help text. Removing a group clears its members' `groupId`, as the UI does (`Groups.razor:260-262`). Check reserved MCP IDs (`McpServers.razor:242`).
-- [ ] Tests and docs (User Guide settings section, Installation Guide 6.x, `docker/README.md` if any entrypoint variable changes).
+- [x] `TrakHoundInstanceSettings.Apply` is the one apply method: a Settings save (`LiveConfigurationTarget.SaveSettings`) and the watcher both call it. `TrakHoundFileMonitor` (the phase 1 monitor, renamed and moved to `Configurations`) checks `instance.config.yaml` and applies a changed file the same way, then logs the settings it applied and the ones that wait for a restart (`TrakHoundInstanceSettings.LiveSettings` lists the live ones; a test checks they're settings). A Settings save no longer rewrites `remotes.config.yaml`, which the Settings pages don't change.
+- [x] `trakhound settings set`: a `${var}` or `${env:VAR}` value writes the reference for any setting (with a warning if the Variable isn't defined), other references are kept, and the file is copied to the data folder's `backup` first (`--data-path`). The output says whether a running Instance applies it now or at restart.
+- [x] `trakhound logs settings | get | set` for `logs.config.yaml` (retention settings apply at the next maintenance run, the rest at restart).
+- [x] `TrakHoundFileMonitor` checks `remotes.config.yaml`, replaces the Package Sources singleton's list and syncs the Package Managers, as the Sources page does. `trakhound sources list | add | set | remove` (`--token` reads the Access Token from standard input; `list` never prints it).
+- [x] `trakhound config remove group` takes its modules out of the group first; `config add`/`set` refuse reserved MCP server IDs. `mcp` was already in the help text.
+- [x] Tests: `LogsAndSourcesCommandsTests` (Commands.Tests), `InstanceSettingsTests` (Runtime.Tests). Checked against a running Instance: `name` and `mcpEnabled` applied within 4 seconds (MCP answered again once re-enabled), `httpPort` logged as waiting for a restart, and a Source added and removed with the commands applied.
+- [x] Docs: User Guide 3, 3.3, the Sources section and troubleshooting; Installation Guide 6.5. No entrypoint variable changed, so `docker/README.md` is unchanged.
+- Not done: `trakhound logs maintenance`. Maintenance works on the store the running Instance has open, so it belongs with `POST _logs/maintenance` in phase 4. `packages install --source` moves to phase 3. As in phase 1, the commands don't write Audit Log records: their changes show as **Detected**.
 
 ## Phase 3: Packages, Deployments and Licenses
 
@@ -96,7 +98,7 @@ Every `trakhound` command is local and works on files, so it needs access to the
 - [ ] `trakhound restart` and `trakhound stop`: find the running Instance's address from the profile's settings, authenticate with a local token the Instance writes to `.local` (readable only by its own account), and call the routes. Decide at the start of this phase between the local token and requiring an API key.
 - [ ] Workers: a persisted `enabled` property on `TrakHoundWorkerConfiguration` (default `true`, always serialized), using or removing the unused `TrakHoundWorkerStatupType`. `trakhound config set worker <id> --property enabled=false` then covers it.
 - [ ] `POST _functions/runs/{runId}/cancel` on the System API.
-- [ ] `POST _logs/maintenance`, and a server-side `DemandWrite` on the Logs page's Run Maintenance button (today only the CSS hides it).
+- [ ] `POST _logs/maintenance` and `trakhound logs maintenance` (which calls it), and a server-side `DemandWrite` on the Logs page's Run Maintenance button (today only the CSS hides it).
 - [ ] Optional, decide during the phase: `_apps` routes for Identify, Notify and Send Message, and routes for Notifications read and dismiss. Neither is configuration, so they may stay UI-only.
 - [ ] Tests (`TrakHound.Instance.Http.Tests`) and docs (Developer Guide System API section).
 

@@ -10,8 +10,8 @@ using YamlDotNet.Serialization.NamingConventions;
 namespace TrakHound.Instance.Commands
 {
     /// <summary>
-    /// Reads and changes the Instance Settings ("[configuration path]/[profile]/instance.config.yaml"). The Instance reads the file when it starts,
-    /// so changes are applied when it is restarted
+    /// Reads and changes the Instance Settings ("[configuration path]/[profile]/instance.config.yaml"). A running Instance applies a changed
+    /// setting within a few seconds, the same way a Settings save does, except the ones it only uses when it restarts (ex. ports)
     /// </summary>
     [CommandGroup("settings", "Read and Change the Settings of the Instance (instance.config.yaml)")]
     public class SettingsCommands
@@ -92,17 +92,19 @@ namespace TrakHound.Instance.Commands
             return true;
         }
 
-        [Command("set", "Change a Setting. The Instance applies it when it is restarted")]
+        [Command("set", "Change a Setting. A running Instance applies it within a few seconds, or when it restarts for the Settings that need it (ex. ports)")]
         [CommandHelp(null, "trakhound settings set httpPort 8080")]
         public bool Set(
             [CommandParameter(NameDescription)]
             string name,
-            [CommandParameter("The value. Lists are comma separated (ex. 127.0.0.1,10.0.0.0/8)")]
+            [CommandParameter("The value. Lists are comma separated (ex. 127.0.0.1,10.0.0.0/8). A Variable reference (ex. '${port}' or '${env:PORT}') is resolved by the Instance when it reads the file")]
             string value,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
-            string configurationPath = null
+            string configurationPath = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + ". The file before the change is kept in its 'backup' directory")]
+            string dataPath = null
             )
         {
             var filePath = GetFilePath(profile, configurationPath);
@@ -113,8 +115,20 @@ namespace TrakHound.Instance.Commands
 
             var (target, property) = Resolve(configuration, name, true);
             var settingName = GetSettingName(name);
-            property.SetValue(target, SettingValue.Parse(property.PropertyType, value, settingName));
-            configuration.RemoveReference(settingName); // The value replaces a Variable reference
+
+            var reference = value?.Trim();
+            if (TrakHoundConfigurationVariables.IsReference(reference))
+            {
+                // The setting keeps its value, and the reference is written in its place (as the Settings pages' Variable button does)
+                if (!SettingValue.IsSupported(property.PropertyType)) throw new CommandException($"{settingName} is a group of Settings, so it can't reference a Variable");
+                configuration.SetReference(settingName, reference);
+                WarnIfNotDefined(reference, Path.GetDirectoryName(filePath));
+            }
+            else
+            {
+                property.SetValue(target, SettingValue.Parse(property.PropertyType, value, settingName));
+                configuration.RemoveReference(settingName); // The value replaces a Variable reference
+            }
 
             var directory = Path.GetDirectoryName(filePath);
             if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
@@ -122,13 +136,37 @@ namespace TrakHound.Instance.Commands
             // The Instance ID isn't saved with the settings : one in an older file moves to its own file first, so it isn't lost
             if (!string.IsNullOrEmpty(configuration.FileInstanceId)) TrakHoundInstanceIdentity.Load(directory, configuration);
 
+            // The file before the change is kept in the Instance's backup folder, as a Settings save does
+            if (File.Exists(filePath))
+            {
+                var backupDirectory = Path.Combine(TrakHoundInstancePaths.Resolve(_context, profile, configurationPath, dataPath: dataPath).DataPath, TrakHoundInstanceConfiguration.BackupDirectoryName);
+                Directory.CreateDirectory(backupDirectory);
+                File.Copy(filePath, Path.Combine(backupDirectory, $"{UnixDateTime.Now}.backup.yaml"), true);
+            }
+
             // Written to a temporary file and then moved over the file so that it is never read partially written (with the other Settings' Variable references)
             var tempPath = filePath + _tempFileExtension;
             File.WriteAllText(tempPath, configuration.ToYaml());
             File.Move(tempPath, filePath, true);
 
-            Out.WriteLine($"Set {settingName} to {SettingValue.Format(property.GetValue(target))} in ({filePath}). Restart the Instance to apply it");
+            var shown = configuration.References.TryGetValue(settingName, out var savedReference) ? savedReference : SettingValue.Format(property.GetValue(target));
+            var applied = TrakHound.Instance.Configurations.TrakHoundInstanceSettings.RequiresRestart(settingName)
+                ? "Restart the Instance to apply it"
+                : "A running Instance applies it within a few seconds";
+            Out.WriteLine($"Set {settingName} to {shown} in ({filePath}). {applied}");
             return true;
+        }
+
+        // A Variable that isn't defined leaves the setting at its default when the Instance reads it. Environment Variables are the Instance's own, so they aren't checked here
+        private void WarnIfNotDefined(string reference, string profilePath)
+        {
+            if (reference.StartsWith("${env:", StringComparison.Ordinal)) return;
+
+            var variables = TrakHoundConfigurationVariables.Read(profilePath);
+            if (TrakHoundConfigurationVariables.Resolve(reference, variables) == null)
+            {
+                Error.WriteLine($"Warning : The Variable in {reference} isn't defined, so the setting uses its default until it is (trakhound config set-variable)");
+            }
         }
 
 

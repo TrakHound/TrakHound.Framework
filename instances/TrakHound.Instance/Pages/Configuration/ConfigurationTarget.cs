@@ -65,7 +65,6 @@ namespace TrakHound.Instance.Pages.Configuration
     {
         private readonly ITrakHoundInstance _instance;
         private readonly TrakHoundInstanceConfiguration _instanceConfiguration;
-        private readonly RemotesConfiguration _remotesConfiguration;
         private readonly TrakHoundLogHistoryService _logHistoryService;
 
 
@@ -80,11 +79,10 @@ namespace TrakHound.Instance.Pages.Configuration
         public TrakHoundInstanceConfiguration InstanceConfiguration => _instanceConfiguration;
 
 
-        public LiveConfigurationTarget(ITrakHoundInstance instance, TrakHoundInstanceConfiguration instanceConfiguration, RemotesConfiguration remotesConfiguration, TrakHoundLogHistoryService logHistoryService)
+        public LiveConfigurationTarget(ITrakHoundInstance instance, TrakHoundInstanceConfiguration instanceConfiguration, TrakHoundLogHistoryService logHistoryService)
         {
             _instance = instance;
             _instanceConfiguration = instanceConfiguration;
-            _remotesConfiguration = remotesConfiguration;
             _logHistoryService = logHistoryService;
         }
 
@@ -112,19 +110,13 @@ namespace TrakHound.Instance.Pages.Configuration
             // Save to the Configuration directory the Instance was started with (not ConfigurationProfile.Id, which is always 'default')
             var instanceConfigurationPath = _instanceConfiguration.Path;
             if (string.IsNullOrEmpty(instanceConfigurationPath)) throw new InvalidOperationException("The Instance Configuration file path is not known");
-            var configurationDirectory = Path.GetDirectoryName(instanceConfigurationPath);
-            var remotesPath = Path.Combine(configurationDirectory, RemotesConfiguration.Filename);
 
             // Apply to the running Configuration (ex. System API Enabled is checked for each request)
-            instanceSettings.ApplyTo(_instanceConfiguration);
+            // The same method applies the file when it's changed outside of the Admin Interface (TrakHoundInstanceHost)
+            TrakHoundInstanceSettings.Apply(_instance, _instanceConfiguration, instanceSettings);
+            // Only the files the Settings pages change are written (the Package Sources are saved by the Sources page), so a change made to another file outside of the Admin Interface is kept
             _instanceConfiguration.Save(instanceConfigurationPath);
-            _remotesConfiguration.Save(remotesPath);
             RecordFile(instanceConfigurationPath);
-            RecordFile(remotesPath);
-
-            _instance.Information.Id = _instanceConfiguration.InstanceId;
-            _instance.Information.Name = _instanceConfiguration.Name;
-            _instance.Information.Description = _instanceConfiguration.Description;
 
             _logHistoryService.SaveConfiguration(logConfiguration);
         }
