@@ -7,7 +7,7 @@ namespace TrakHound.Blazor
 {
     /// <summary>
     /// The Stylesheet and Font for icons: TrakHound Icons, drawn for TrakHound: an icon is an element with the classes "thi" and the icon's, ex. "thi thi-gear".
-    /// It's in git, so every build has the same icons. Icons/build/font.py builds both from the sources in Icons/src
+    /// They're drawn and built in the TrakHound.Icons repository (icons.trakhound.com); Icons/sync.ps1 copies a release here, so every build has the same icons
     /// </summary>
     public static class TrakHoundIconAssets
     {

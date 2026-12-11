@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <circle cx="16.5" cy="6.5" r="3.5"/>
-  <path d="M13 12h6.5a4 4 0 0 1 4 4v4H13z"/>
-  <circle class="cut" fill="black" stroke-width="3" cx="9" cy="8" r="4"/>
-  <path class="cut" fill="black" stroke-width="3" d="M1 22v-3.4a4.4 4.4 0 0 1 4.4-4.4h7.2a4.4 4.4 0 0 1 4.4 4.4V22z"/>
-  <circle cx="9" cy="8" r="4"/>
-  <path d="M1 22v-3.4a4.4 4.4 0 0 1 4.4-4.4h7.2a4.4 4.4 0 0 1 4.4 4.4V22z"/>
-</svg>

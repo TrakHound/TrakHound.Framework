@@ -320,7 +320,7 @@ docs/        Installation, User and Developer guides (Markdown, with PDF copies)
 
 The `debug/` projects are NuGet packages too: `TrakHound.Debug`, `TrakHound.Debug.AspNetCore` and `TrakHound.Debug.Apps` run a package locally without an Instance, and `TrakHound.Testing` runs its modules in unit tests. See the [Developer Guide](docs/developer-guide.md#11-libraries) (section 10).
 
-The icons are TrakHound Icons, drawn for TrakHound (ex. `<span class="thi thi-gear"></span>`). Their sources, style guide and build are in [libraries/TrakHound.Blazor.Hosting/Icons](libraries/TrakHound.Blazor.Hosting/Icons/STYLE.md); the built font is in git, so a build from source has the same icons as an official one.
+The icons are [TrakHound Icons](https://icons.trakhound.com) (ex. `<span class="thi thi-gear"></span>`), drawn and built in their own repository, TrakHound.Icons. A copy of the built font is in `libraries/TrakHound.Blazor.Hosting/wwwroot/css/trakhound-icons` (updated by `Icons/sync.ps1` there), so a build from source has the same icons as an official one.
 
 ### Modules
 

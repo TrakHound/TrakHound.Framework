@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <path stroke-width="2.5" d="M12 2.5v19"/>
-  <path stroke-width="2.5" d="M12 2.5v19" transform="rotate(60 12 12)"/>
-  <path stroke-width="2.5" d="M12 2.5v19" transform="rotate(-60 12 12)"/>
-</svg>
