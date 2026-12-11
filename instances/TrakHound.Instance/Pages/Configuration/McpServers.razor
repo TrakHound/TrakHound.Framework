@@ -238,8 +238,7 @@
     {
         var id = addId?.Trim();
 
-        addError = TrakHound.Instance.Pages.Security.SecurityProfileValidation.ValidateId(id);
-        if (addError == null && TrakHoundMcpServerConfiguration.IsReservedId(id)) addError = $"\"{id}\" is used by the Instance. Choose another ID.";
+        addError = TrakHoundMcpServerConfiguration.ValidateId(id);
         if (addError == null && servers.Any(o => string.Equals(o.Id, id, StringComparison.OrdinalIgnoreCase))) addError = $"An MCP Server with the ID \"{id}\" already exists.";
         if (addError != null) return;
 

@@ -113,6 +113,19 @@ namespace TrakHound.Mcp
         public static bool IsReservedId(string mcpServerId) => !string.IsNullOrEmpty(mcpServerId) && ReservedIds.Contains(mcpServerId.Trim(), StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
+        /// Why an ID can't be used for an MCP Server, or null when it can. The ID is part of its route (/_mcp/{id}) and its file name, so it
+        /// is limited to letters, numbers, '-', '_' and '.' (not first). Every way an MCP Server is added checks it, including Packages
+        /// </summary>
+        public static string ValidateId(string mcpServerId)
+        {
+            if (string.IsNullOrWhiteSpace(mcpServerId)) return "An ID is required.";
+            if (mcpServerId.Length > 100) return "The ID must be 100 characters or less.";
+            if (mcpServerId.StartsWith('.') || !mcpServerId.All(o => char.IsLetterOrDigit(o) || o == '-' || o == '_' || o == '.')) return "The ID can only contain letters, numbers, '-', '_', and '.' (and can't start with '.').";
+            if (IsReservedId(mcpServerId)) return $"\"{mcpServerId}\" is used by the Instance. Choose another ID.";
+            return null;
+        }
+
+        /// <summary>
         /// The entries of Apis that select an Api (by its Configuration ID, or by its Package ID)
         /// </summary>
         public IEnumerable<TrakHoundMcpServerApi> GetApiEntries(string apiConfigurationId, string apiPackageId)

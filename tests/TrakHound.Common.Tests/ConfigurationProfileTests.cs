@@ -134,6 +134,21 @@ namespace TrakHound.Common.Tests
             Assert.Equal(1, added);
         }
 
+        [Theory]
+        [InlineData("../escaped")]
+        [InlineData("nested/escaped")]
+        [InlineData("..\\escaped")]
+        public void A_Configuration_Is_Never_Saved_Outside_Its_Category_Directory(string id)
+        {
+            // IDs can come from outside the Admin Interface (ex. a Package's Metadata), and the ID is the file name
+            _profile.Load<TrakHoundWorkerConfiguration>(WorkerCategory);
+            _profile.Add(new TrakHoundWorkerConfiguration { Id = id, Name = "Escaped", PackageId = "Test.Worker" }, true);
+
+            var files = Directory.GetFiles(_root, "*", SearchOption.AllDirectories);
+            Assert.DoesNotContain(files, o => Path.GetFileName(o).StartsWith("escaped", StringComparison.OrdinalIgnoreCase));
+            lock (_errors) Assert.Contains(_errors, o => o.Contains("was not saved"));
+        }
+
         [Fact]
         public void Invalid_Yaml_Is_Reported()
         {

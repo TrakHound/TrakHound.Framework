@@ -74,8 +74,8 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_.-]+$",
-                "description": "The ID (its route is /_mcp/{id}, and its Security Resource mcp:{id}). 'metrics' is reserved."
+                "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}$",
+                "description": "The ID (its route is /_mcp/{id}, and its Security Resource mcp:{id}): letters, numbers, '-', '_' and '.', not starting with '.'. 'metrics' is reserved."
               },
               "name": {
                 "type": "string",

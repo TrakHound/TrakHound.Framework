@@ -114,10 +114,12 @@ namespace TrakHound.Packages
 
             foreach (var item in items ?? new List<TrakHoundMcpServerConfiguration>())
             {
+                // The ID is also the MCP Server's file name, so one that isn't valid (ex. "../instance.config") is never added
                 var id = item?.Id?.Trim();
-                if (string.IsNullOrEmpty(id) || TrakHoundMcpServerConfiguration.IsReservedId(id))
+                var idError = TrakHoundMcpServerConfiguration.ValidateId(id);
+                if (idError != null)
                 {
-                    error = $"{McpServersMetadataKey} of {package.Id} has an MCP Server without a valid ID ({id ?? "none"})";
+                    error = $"{McpServersMetadataKey} of {package.Id} has an MCP Server without a valid ID ({id ?? "none"}) : {idError}";
                     continue;
                 }
 

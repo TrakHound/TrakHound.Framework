@@ -384,6 +384,11 @@ namespace TrakHound.Configurations
             if (Get(category, configurationId) is ITrakHoundConfiguration configuration)
             {
                 var configurationPath = GetFilePath(configuration);
+                if (configurationPath == null)
+                {
+                    OnError($"Configuration ({category} : {configurationId}) was not saved : its ID can't be used as a file name in the \"{category}\" directory");
+                    return;
+                }
 
                 try
                 {
@@ -450,9 +455,25 @@ namespace TrakHound.Configurations
             return GetDefaultFilePath(configuration.Category, configuration.Id);
         }
 
+        /// <summary>
+        /// "{Path}/{category}/{configurationId}.yaml", or null when the ID would put the file anywhere else (ex. "../instance.config", a
+        /// rooted path or a subdirectory). IDs can come from outside the Admin Interface (ex. a Package's Metadata or a Deployment), so a
+        /// Configuration is never saved, read or deleted outside its Category directory
+        /// </summary>
         private string GetDefaultFilePath(string category, string configurationId)
         {
-            return System.IO.Path.Combine(_path, category, configurationId + _fileExtension);
+            if (string.IsNullOrEmpty(category) || string.IsNullOrEmpty(configurationId)) return null;
+
+            try
+            {
+                var categoryDirectory = System.IO.Path.GetFullPath(System.IO.Path.Combine(_path, category));
+                var path = System.IO.Path.GetFullPath(System.IO.Path.Combine(categoryDirectory, configurationId + _fileExtension));
+                return string.Equals(System.IO.Path.GetDirectoryName(path), categoryDirectory, _pathComparison) ? path : null;
+            }
+            catch
+            {
+                return null; // Characters a path can't contain
+            }
         }
 
         private static bool IsSamePath(string a, string b)

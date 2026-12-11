@@ -93,6 +93,23 @@ namespace TrakHound.Common.Tests
         public void ReservedIds_CantBeUsed(string id)
         {
             Assert.True(TrakHoundMcpServerConfiguration.IsReservedId(id));
+            Assert.NotNull(TrakHoundMcpServerConfiguration.ValidateId(id));
+        }
+
+        [Theory]
+        [InlineData("mtconnect", true)]
+        [InlineData("line-1_cell.2", true)]
+        [InlineData("", false)]
+        [InlineData("../escaped", false)]
+        [InlineData("..", false)]
+        [InlineData("a/b", false)]
+        [InlineData("a\\b", false)]
+        [InlineData("C:x", false)]
+        [InlineData("has space", false)]
+        [InlineData(".hidden", false)]
+        public void ValidateId_AllowsOnlyRouteAndFileSafeIds(string id, bool valid)
+        {
+            Assert.Equal(valid, TrakHoundMcpServerConfiguration.ValidateId(id) == null);
         }
 
         [Fact]
@@ -177,6 +194,10 @@ namespace TrakHound.Common.Tests
         [Theory]
         [InlineData("""[ { "name": "No ID" } ]""")]
         [InlineData("""[ { "id": "metrics" } ]""")]
+        [InlineData("""[ { "id": "../instance.config" } ]""")] // The ID is the file name, so it can't leave the mcp directory
+        [InlineData("""[ { "id": "C:/Windows/Temp/x" } ]""")]
+        [InlineData("""[ { "id": "nested/server" } ]""")]
+        [InlineData("""[ { "id": ".hidden" } ]""")]
         [InlineData("""{ "id": "not-an-array" }""")]
         [InlineData("not json")]
         public void InvalidPackageMetadata_IsReported(string json)
