@@ -418,7 +418,8 @@ The commands work on the Instance's files, so they work whether the Instance is 
 | `trakhound start\|stop\|restart` | Starts, stops or restarts the running Instance's runtime (its Apps, APIs, Functions, Workers and Services), as the Admin interface's **Restart** does. The process keeps running, with the Admin interface and System API, so settings it reads when it starts (ex. ports) need the service restarted |
 | `trakhound set-admin <username>` | Creates an Owner admin account, or resets one (section 6.1) |
 | `trakhound device-id` | Shows the Device ID licenses are issued for (section 6.4) |
-| `trakhound config ...` | Lists, adds, changes, removes and validates configurations and variables |
+| `trakhound config list\|get\|add\|set\|remove\|validate` | Lists, prints (as YAML), adds, changes, removes and validates configurations. `add` reads a YAML file, the format `get` prints |
+| `trakhound config variables\|set-variable\|remove-variable` | Lists, adds or changes, and removes the configuration profile's variables |
 | `trakhound settings list\|get\|set` | Reads and changes the Instance settings (`instance.config.yaml`) |
 | `trakhound logs settings\|get\|set\|maintenance` | Reads and changes the log history settings (`logs.config.yaml`, User Guide section 3.3). `maintenance` applies the retention and archive settings now in the running Instance |
 | `trakhound sources list\|add\|set\|remove` | Manages the package sources (`remotes.config.yaml`). `--token` reads the Access Token from standard input |
