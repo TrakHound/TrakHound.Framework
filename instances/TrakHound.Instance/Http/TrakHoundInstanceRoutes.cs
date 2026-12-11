@@ -124,6 +124,22 @@ namespace TrakHound.Instance.Http
         public static bool IsMcpRoute(PathString path) => path.StartsWithSegments(McpPrefix, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
+        /// Whether the path is an MCP Server's endpoint : the Instance's own (/_mcp) or a configured one (/_mcp/{id}). Not the System API
+        /// Controllers under /_mcp (ex. /_mcp/metrics)
+        /// </summary>
+        public static bool IsMcpServerRoute(PathString path)
+        {
+            if (!path.StartsWithSegments(McpPrefix, StringComparison.OrdinalIgnoreCase, out var remaining)) return false;
+            return !remaining.HasValue || remaining.Value == "/" || GetMcpServerId(path) != null;
+        }
+
+        /// <summary>
+        /// Whether a Request to the path can be made with a Module Token (besides an Api's routes) : the System API and the Api Catalog. Not the
+        /// MCP Servers, whose Tools aren't called as a Module, so a Module Token would only skip their own Resource's check
+        /// </summary>
+        public static bool IsModuleTokenRoute(PathString path) => (IsSystemApiRoute(path) && !IsMcpServerRoute(path)) || IsDeveloperRoute(path);
+
+        /// <summary>
         /// The ID of the configured MCP Server a path is for (/_mcp/{id}), or null when it isn't one (ex. /_mcp, or /_mcp/metrics, whose IDs are reserved)
         /// </summary>
         public static string GetMcpServerId(PathString path)

@@ -141,10 +141,7 @@ namespace TrakHound.Instance.Security
         /// </summary>
         private bool AcceptsModuleToken(HttpContext context)
         {
-            var path = context.Request.Path;
-            return TrakHoundInstanceRoutes.IsSystemApiRoute(path) ||
-                TrakHoundInstanceRoutes.IsDeveloperRoute(path) ||
-                _instance.ApiProvider.IsRouteValid(context);
+            return TrakHoundInstanceRoutes.IsModuleTokenRoute(context.Request.Path) || _instance.ApiProvider.IsRouteValid(context);
         }
 
         private async Task<(TrakHoundIdentity Identity, bool CredentialsRejected)> GetIdentity(HttpContext context)

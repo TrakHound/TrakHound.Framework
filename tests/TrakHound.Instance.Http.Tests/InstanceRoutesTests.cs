@@ -45,6 +45,20 @@ namespace TrakHound.Instance.Http.Tests
         }
 
         [Theory]
+        [InlineData("/_mcp", false)] // An MCP Server : its Tools aren't called as a Module, and a token would skip its Resource's check
+        [InlineData("/_mcp/", false)]
+        [InlineData("/_mcp/mtconnect", false)]
+        [InlineData("/_MCP/mtconnect", false)]
+        [InlineData("/_mcp/metrics", true)] // A System API Controller (a Module reads its MCP Metrics)
+        [InlineData("/_functions/run", true)]
+        [InlineData("/_developer/catalog", true)]
+        [InlineData("/_admin", false)]
+        public void IsModuleTokenRoute(string path, bool expected)
+        {
+            Assert.Equal(expected, TrakHoundInstanceRoutes.IsModuleTokenRoute(new PathString(path)));
+        }
+
+        [Theory]
         [InlineData("/_blazor/negotiate", true)]
         [InlineData("/_BLAZOR/negotiate", true)]
         [InlineData("/_framework/blazor.web.js", true)]
