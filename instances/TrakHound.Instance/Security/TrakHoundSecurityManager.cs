@@ -38,6 +38,9 @@ namespace TrakHound.Security
         private readonly ITrakHoundVariableProvider _variableProvider;
         private readonly Dictionary<string, ITrakHoundIdentityProvider> _identityProviders = new Dictionary<string, ITrakHoundIdentityProvider>(StringComparer.OrdinalIgnoreCase); // ProviderId => Provider
         private readonly Dictionary<string, TrakHoundSecurityProfile> _profiles = new Dictionary<string, TrakHoundSecurityProfile>(); // ProfileId => Profile
+        private readonly Dictionary<string, string> _profilePaths = new Dictionary<string, string>(); // ProfileId => the file it was read from (or is saved to)
+        private readonly HashSet<string> _changedProfiles = new HashSet<string>(); // ProfileIds changed here and not saved yet
+        private string _profileSignature;
         private readonly Dictionary<string, TrakHoundIdentityResource> _resources = new Dictionary<string, TrakHoundIdentityResource>(); // ResourceId => Resource
         private readonly TrakHoundApiKeyIdentityProvider _apiKeyProvider;
         private readonly TrakHoundUserIdentityProvider _userProvider;
@@ -491,7 +494,7 @@ namespace TrakHound.Security
             profile.ProviderId = providerId;
 
             AddProfileInternal(profile);
-            _delaySaveEvent.Set();
+            SetProfileChanged(profile.Id);
             OnChanged();
         }
 
@@ -500,11 +503,11 @@ namespace TrakHound.Security
             DemandProfileWrite(profile?.Assignments, GetProfile(profile?.Id)?.Assignments);
 
             AddProfileInternal(profile);
-            _delaySaveEvent.Set();
+            SetProfileChanged(profile?.Id);
             OnChanged();
         }
 
-        private void AddProfileInternal(TrakHoundSecurityProfile profile)
+        private void AddProfileInternal(TrakHoundSecurityProfile profile, string path = null)
         {
             if (profile != null && !string.IsNullOrEmpty(profile.Id))
             {
@@ -520,13 +523,14 @@ namespace TrakHound.Security
                 if (profile.Assignments != null && profile.Assignments.Any(o => TrakHoundSystemSecurity.MigrateResourceId(o.ResourceId) != o.ResourceId))
                 {
                     foreach (var assignment in profile.Assignments) assignment.ResourceId = TrakHoundSystemSecurity.MigrateResourceId(assignment.ResourceId);
-                    _delaySaveEvent.Set();
+                    SetProfileChanged(profile.Id);
                 }
 
                 lock (_lock)
                 {
                     _profiles.Remove(profile.Id);
                     _profiles.Add(profile.Id, profile);
+                    if (path != null) _profilePaths[profile.Id] = path;
                     RebuildProfileSnapshot();
                 }
             }
@@ -549,18 +553,24 @@ namespace TrakHound.Security
             {
                 lock (_lock)
                 {
+                    var path = GetProfilePath(profileId);
+
                     _profiles.Remove(profileId);
+                    _profilePaths.Remove(profileId);
+                    _changedProfiles.Remove(profileId);
                     RebuildProfileSnapshot();
-                }
 
-                try
-                {
-                    var path = Path.Combine(_configurationProfile.Path, _profileDirectory);
-                    path = Path.Combine(path, $"{profileId}.config.yaml");
+                    try
+                    {
+                        if (path != null && File.Exists(path)) File.Delete(path);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError($"Security Profile ({profileId}) file couldn't be deleted : {ex.Message}");
+                    }
 
-                    if (File.Exists(path)) File.Delete(path);
+                    _profileSignature = ReadProfileSignature();
                 }
-                catch { }
 
                 OnChanged();
             }
@@ -589,6 +599,7 @@ namespace TrakHound.Security
                         profile.Assignments = profileAssignments;
                         RebuildProfileSnapshot();
                         WarnPublicWildcard(profile, assignment);
+                        _changedProfiles.Add(profileId);
                     }
                 }
 
@@ -610,6 +621,7 @@ namespace TrakHound.Security
                         if (profile.Assignments != null && profile.Assignments.Any(o => o.Id == assignmentId))
                         {
                             profile.Assignments = profile.Assignments.Where(o => o.Id != assignmentId).ToList();
+                            _changedProfiles.Add(profile.Id);
                         }
                     }
 
@@ -742,24 +754,74 @@ namespace TrakHound.Security
             }
         }
 
+        // The files are what the Profiles are : a Profile whose file was removed is removed, except one changed here that isn't saved yet
         private void LoadProfiles()
         {
-            var profilesDir = Path.Combine(_configurationProfile.Path, _profileDirectory);
-            if (Directory.Exists(profilesDir))
+            var signature = ReadProfileSignature();
+            var files = TrakHoundSecurityProfileFiles.ReadAll(GetProfileDirectory());
+
+            foreach (var file in files.Where(o => o.Error != null))
             {
-                var profilePaths = Directory.GetFiles(profilesDir);
-                if (!profilePaths.IsNullOrEmpty())
-                {
-                    foreach (var profilePath in profilePaths)
-                    {
-                        var profile = TrakHoundSecurityProfile.Read(profilePath);
-                        if (profile != null)
-                        {
-                            AddProfileInternal(profile);
-                        }
-                    }
-                }
+                _logger.LogWarning($"Security Profile Not Loaded : {file.Path} : {file.Error}");
             }
+
+            var loaded = files.Where(o => o.Profile != null).ToList();
+            lock (_lock)
+            {
+                foreach (var removed in _profiles.Keys.Where(o => !_changedProfiles.Contains(o) && !loaded.Any(f => f.Profile.Id == o)).ToList())
+                {
+                    _profiles.Remove(removed);
+                    _profilePaths.Remove(removed);
+                }
+
+                RebuildProfileSnapshot();
+            }
+
+            foreach (var file in loaded)
+            {
+                bool changed;
+                lock (_lock) changed = _changedProfiles.Contains(file.Profile.Id);
+                if (!changed) AddProfileInternal(file.Profile, file.Path);
+            }
+
+            lock (_lock) _profileSignature = signature;
+        }
+
+        /// <summary>
+        /// Reads the Security Profiles again if their files changed outside of the Instance (ex. with 'trakhound security profiles'). Returns whether they did
+        /// </summary>
+        public bool RefreshProfiles()
+        {
+            lock (_lock)
+            {
+                // Wait until the changes made here are saved, so they're read back rather than lost
+                if (_changedProfiles.Count > 0 || ReadProfileSignature() == _profileSignature) return false;
+            }
+
+            LoadProfiles();
+            OnChanged();
+            return true;
+        }
+
+        private string GetProfileDirectory() => TrakHoundSecurityProfileFiles.GetDirectory(_configurationProfile.Path);
+
+        private string ReadProfileSignature() => TrakHoundFileSignature.Read(GetProfileDirectory(), TrakHoundSecurityProfileFiles.SearchPattern);
+
+        // Inside the lock
+        private string GetProfilePath(string profileId)
+        {
+            // A Profile read from a file is saved to that file. A new one is saved to a file named after its ID, which needs a valid ID
+            var path = _profilePaths.GetValueOrDefault(profileId);
+            if (path == null && TrakHoundSecurityProfileFiles.ValidateId(profileId) == null) path = TrakHoundSecurityProfileFiles.GetPath(GetProfileDirectory(), profileId);
+            return path;
+        }
+
+        private void SetProfileChanged(string profileId)
+        {
+            if (string.IsNullOrEmpty(profileId)) return;
+
+            lock (_lock) _changedProfiles.Add(profileId);
+            _delaySaveEvent.Set();
         }
 
         public void LoadProvider(ITrakHoundIdentityProvider identityProvider)
@@ -855,17 +917,32 @@ namespace TrakHound.Security
             }
         }
 
-        public async Task Save()
+        /// <summary>
+        /// Saves the Profiles changed since the last save. The others aren't written, so a change made to their files outside of the Instance is kept
+        /// </summary>
+        public Task Save()
         {
-            IEnumerable<TrakHoundSecurityProfile> profiles;
-            lock (_lock) profiles = _profiles.Values.ToList();
-            if (!profiles.IsNullOrEmpty())
+            lock (_lock)
             {
-                foreach (var profile in profiles)
+                foreach (var profileId in _changedProfiles.ToList())
                 {
-                    await profile.Save(_configurationProfile.Path);
+                    var profile = _profiles.GetValueOrDefault(profileId);
+                    if (profile != null)
+                    {
+                        var path = GetProfilePath(profileId);
+                        var message = path != null ? TrakHoundSecurityProfileFiles.Write(path, profile) : $"The ID can't be used as a file name : {TrakHoundSecurityProfileFiles.ValidateId(profileId)}";
+                        // Not tried again (it would keep the files from being read again) : the change stays in effect until the Instance restarts
+                        if (message != null) _logger.LogError($"Security Profile ({profileId}) Not Saved : {message}");
+                        else _profilePaths[profileId] = path;
+                    }
+
+                    _changedProfiles.Remove(profileId);
                 }
+
+                _profileSignature = ReadProfileSignature();
             }
+
+            return Task.CompletedTask;
         }
     }
 }

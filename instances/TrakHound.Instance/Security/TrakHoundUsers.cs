@@ -145,6 +145,7 @@ namespace TrakHound.Security
         private readonly Dictionary<string, TrakHoundUser> _users = new Dictionary<string, TrakHoundUser>(); // Id => User
         private readonly object _lock = new object();
         private volatile TrakHoundUserSettings _settings = new TrakHoundUserSettings();
+        private string _signature;
 
 
         /// <summary>
@@ -152,8 +153,10 @@ namespace TrakHound.Security
         /// </summary>
         public TrakHoundUserSettings Settings => _settings;
 
+        public string Directory => _directory;
+
         /// <summary>
-        /// Raised when a User is created, changed, or deleted, or the Settings change
+        /// Raised when a User is created, changed, or deleted, or the Settings change (including changes to the files made outside of the store)
         /// </summary>
         public event EventHandler Changed;
 
@@ -167,19 +170,21 @@ namespace TrakHound.Security
         public void Load()
         {
             var users = new List<TrakHoundUser>();
+            var settings = new TrakHoundUserSettings();
+            var signature = ReadSignature();
 
-            if (Directory.Exists(_directory))
+            if (System.IO.Directory.Exists(_directory))
             {
                 var deserializer = new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).IgnoreUnmatchedProperties().Build();
 
                 try
                 {
                     var settingsPath = Path.Combine(_directory, _settingsFilename);
-                    if (File.Exists(settingsPath)) _settings = (deserializer.Deserialize<TrakHoundUserSettings>(File.ReadAllText(settingsPath)) ?? new TrakHoundUserSettings()).Normalize();
+                    if (File.Exists(settingsPath)) settings = (deserializer.Deserialize<TrakHoundUserSettings>(File.ReadAllText(settingsPath)) ?? new TrakHoundUserSettings()).Normalize();
                 }
                 catch { }
 
-                foreach (var path in Directory.GetFiles(_directory, $"*{_fileExtension}"))
+                foreach (var path in System.IO.Directory.GetFiles(_directory, $"*{_fileExtension}"))
                 {
                     if (string.Equals(Path.GetFileName(path), _settingsFilename, StringComparison.OrdinalIgnoreCase)) continue;
 
@@ -196,8 +201,35 @@ namespace TrakHound.Security
             {
                 _users.Clear();
                 foreach (var user in users) _users[user.Id] = user;
+                _settings = settings;
+                _signature = signature;
             }
         }
+
+        /// <summary>
+        /// Reads the Users and Settings again if their files changed outside of the store (ex. with 'trakhound users'). Returns whether they did
+        /// </summary>
+        public bool Refresh()
+        {
+            if (!IsChanged()) return false;
+
+            Load();
+            OnChanged();
+            return true;
+        }
+
+        // Before a change, so it's made to what the files hold now (a change made outside of the store isn't overwritten)
+        private void RefreshBeforeChange()
+        {
+            if (IsChanged()) Load();
+        }
+
+        private bool IsChanged()
+        {
+            lock (_lock) return ReadSignature() != _signature;
+        }
+
+        private string ReadSignature() => TrakHoundFileSignature.Read(_directory, $"*{_fileExtension}");
 
         public IEnumerable<TrakHoundUser> GetUsers()
         {
@@ -260,6 +292,7 @@ namespace TrakHound.Security
             user.SessionStamp = CreateSessionStamp();
             SetPasswordHash(user, password);
 
+            RefreshBeforeChange();
             lock (_lock)
             {
                 if (GetUserByUsername(username) != null) return $"The Username '{username}' is already used";
@@ -268,6 +301,7 @@ namespace TrakHound.Security
                 if (message != null) return message;
 
                 _users[user.Id] = user;
+                _signature = ReadSignature();
             }
 
             OnChanged();
@@ -340,6 +374,8 @@ namespace TrakHound.Security
 
             var failed = new List<string>();
 
+            // Each User's file is read again and only its Session Stamp changed, so a User added or changed outside of the store is kept
+            RefreshBeforeChange();
             lock (_lock)
             {
                 foreach (var existing in _users.Values.ToList())
@@ -350,6 +386,8 @@ namespace TrakHound.Security
                     if (Write(user) == null) _users[user.Id] = user;
                     else failed.Add(user.Username);
                 }
+
+                _signature = ReadSignature();
             }
 
             OnChanged();
@@ -359,6 +397,7 @@ namespace TrakHound.Security
         public void Delete(string id)
         {
             TrakHoundAdminContext.DemandWrite(TrakHoundAdminSecurity.Users);
+            RefreshBeforeChange();
             if (GetRoleDenial(GetUser(id)?.Roles) != null) throw new TrakHoundAdminAccessException(TrakHoundAdminSecurity.InstanceSecurityProfiles, TrakHoundAdminSecurity.WritePermission);
 
             if (!string.IsNullOrEmpty(id))
@@ -369,6 +408,7 @@ namespace TrakHound.Security
 
                     var path = GetPath(id);
                     if (File.Exists(path)) File.Delete(path);
+                    _signature = ReadSignature();
                 }
 
                 OnChanged();
@@ -392,6 +432,7 @@ namespace TrakHound.Security
                 if (message != null) return message;
 
                 _settings = normalized;
+                _signature = ReadSignature();
             }
 
             OnChanged();
@@ -468,6 +509,7 @@ namespace TrakHound.Security
             var denial = checkAdmin ? GetDenial() : null;
             if (denial != null) return denial;
 
+            RefreshBeforeChange();
             lock (_lock)
             {
                 var existing = GetUser(id);
@@ -483,6 +525,7 @@ namespace TrakHound.Security
                 if (message != null) return message;
 
                 _users[user.Id] = user;
+                _signature = ReadSignature();
             }
 
             if (raiseChanged) OnChanged();
@@ -498,7 +541,7 @@ namespace TrakHound.Security
             try
             {
                 // RestrictDirectory creates the directory only on Linux and macOS
-                Directory.CreateDirectory(_directory);
+                System.IO.Directory.CreateDirectory(_directory);
                 TrakHoundFilePermissions.RestrictDirectory(_directory);
 
                 var serializer = new SerializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build();

@@ -409,7 +409,7 @@ The Instance's program is also its command line tool, so scripts can set up and 
 | Linux | `/usr/local/bin/trakhound`, added by `install.sh`. Run it with `sudo`: it runs as the `trakhound` user, so the files it writes stay readable by the service |
 | Docker | `trakhound` in the image, ex. `docker exec <container> trakhound config list` |
 
-The commands work on the Instance's files, so they work whether the Instance is running or not. A running Instance picks up a changed configuration within a few seconds; the output says when a change (ex. a setting) waits for a restart.
+The commands work on the Instance's files, so they work whether the Instance is running or not. A running Instance picks up a changed configuration or security file within a few seconds; the output says when a change (ex. a setting) waits for a restart.
 
 | Command | What it does |
 | --- | --- |
@@ -419,6 +419,12 @@ The commands work on the Instance's files, so they work whether the Instance is 
 | `trakhound config ...` | Lists, adds, changes, removes and validates configurations and variables |
 | `trakhound settings list\|get\|set` | Reads and changes the Instance settings (`instance.config.yaml`) |
 | `trakhound trust list\|add\|remove` | Lists and changes the publishers whose package signatures the Instance trusts |
+| `trakhound trust pinned-keys\|clear-pinned-key` | Lists and clears the server keys pinned for TrakHound Package Managers (User Guide, section 3.7.1) |
+| `trakhound admins list\|add\|set\|password\|sign-out\|remove` | Manages the Admin Accounts (User Guide, section 2.7.3) |
+| `trakhound admin-roles list\|get\|add\|remove` | Manages the Admin Roles added to the built in ones. `add` reads a YAML file |
+| `trakhound users list\|add\|set\|password\|sign-out\|remove\|settings` | Manages the Users of the built in Users identity provider and its sign in page (User Guide, section 2.7.2) |
+| `trakhound api-keys list\|add\|revoke` | Issues and revokes API Keys. `add` writes the key once, alone on standard output |
+| `trakhound security profiles list\|get\|add\|remove` | Manages the Security Profiles. `add` reads a YAML file, the format `get` prints |
 
 `trakhound help` lists them, and `trakhound help <group> <command>` (or `--help` after a command) shows a command's parameters and an example.
 
@@ -431,13 +437,35 @@ The commands work on the Instance's files, so they work whether the Instance is 
 
 So on a Windows Service, IIS, Linux or Docker install, `trakhound config list` works on the installed Instance's configuration without any options.
 
-**For scripts.** Results go to standard output, and errors and progress to standard error. The exit code is `0` on success, `1` when the command failed, and `2` when the command line is wrong (ex. an unknown option). A command reads a password from standard input when input is redirected, and never prompts otherwise.
+**For scripts.** Results go to standard output, and errors and progress to standard error. The exit code is `0` on success, `1` when the command failed, and `2` when the command line is wrong (ex. an unknown option). A command reads a password from standard input when input is redirected, and never prompts otherwise. The `list` commands take `--json`.
 
 ```powershell
 trakhound settings set httpPort 8080
 trakhound config set-variable dbHost sql01
 trakhound config set worker line1-collector --property packageId=Contoso.Collector --property packageVersion='*' --param interval=5000
 trakhound config validate
+```
+
+Securing a new Instance from a script (Linux, with the passwords in files only root can read):
+
+```bash
+sudo trakhound set-admin owner < /root/owner-password
+sudo trakhound admins add ops --role packages < /root/ops-password
+sudo trakhound users add operator1 --role operators < /root/operator1-password
+sudo trakhound security profiles add ./hmi.config.yaml
+key=$(sudo trakhound api-keys add line1-collector --role collectors --days 365)
+```
+
+`hmi.config.yaml` is a Security Profile, the format `trakhound security profiles get <id>` prints:
+
+```yaml
+id: hmi
+providerId: users
+assignments:
+- id: hmi-operators
+  resourceId: app:hmi:*
+  roles: [operators]
+  permissions: [read]
 ```
 
 Configuration values:

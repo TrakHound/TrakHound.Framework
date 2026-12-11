@@ -63,7 +63,7 @@ namespace TrakHound.Instance.Commands
 
 
         [Command("list", "List the Configurations in a Configuration Profile")]
-        [CommandHelp(null, "trakhound config list ./instance --category worker")]
+        [CommandHelp(null, "trakhound config list --category worker")]
         public bool List(
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
@@ -193,7 +193,7 @@ namespace TrakHound.Instance.Commands
         }
 
         [Command("set", "Change the Parameters or Properties of a Configuration (it is created if it doesn't exist)")]
-        [CommandHelp(null, "trakhound config set worker my-worker ./instance --property packageId=MyCompany.MyWorker --property packageVersion=* --param interval=5000")]
+        [CommandHelp(null, "trakhound config set worker my-worker --property packageId=MyCompany.MyWorker --property packageVersion=* --param interval=5000")]
         public bool Set(
             [CommandParameter(CategoryDescription)]
             string category,

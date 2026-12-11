@@ -21,10 +21,19 @@ namespace TrakHound.Instance.Security
         private readonly string _directory;
         private readonly Dictionary<string, TrakHoundAdminRole> _roles = new Dictionary<string, TrakHoundAdminRole>(StringComparer.OrdinalIgnoreCase); // Id => Role
         private readonly object _lock = new object();
+        private IReadOnlyList<TrakHoundAdminRoleFileError> _errors = Array.Empty<TrakHoundAdminRoleFileError>();
+        private string _signature;
 
+
+        public string Directory => _directory;
 
         /// <summary>
-        /// Raised when a Role is saved or deleted
+        /// The files that weren't loaded the last time the Roles were read, and why (a Role that can't be used gives no Permissions)
+        /// </summary>
+        public IReadOnlyList<TrakHoundAdminRoleFileError> Errors => _errors;
+
+        /// <summary>
+        /// Raised when a Role is saved or deleted, or the files are changed outside of the store
         /// </summary>
         public event EventHandler Changed;
 
@@ -47,20 +56,19 @@ namespace TrakHound.Instance.Security
         public void Load()
         {
             var roles = new List<TrakHoundAdminRole>();
+            var errors = new List<TrakHoundAdminRoleFileError>();
+            var signature = ReadSignature();
 
-            if (Directory.Exists(_directory))
+            if (System.IO.Directory.Exists(_directory))
             {
-                var deserializer = new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).IgnoreUnmatchedProperties().Build();
-
-                foreach (var path in Directory.GetFiles(_directory, $"*{_fileExtension}"))
+                foreach (var path in System.IO.Directory.GetFiles(_directory, $"*{_fileExtension}").OrderBy(o => o, StringComparer.Ordinal))
                 {
-                    try
-                    {
-                        // A file that was edited into something that can't be used gives no Permissions (it isn't loaded)
-                        var role = deserializer.Deserialize<TrakHoundAdminRole>(File.ReadAllText(path));
-                        if (role != null && Validate(role) == null) roles.Add(role);
-                    }
-                    catch { }
+                    // A file that was edited into something that can't be used gives no Permissions (it isn't loaded)
+                    var role = ReadFile(path, out var error);
+                    if (role != null && roles.Any(o => string.Equals(o.Id, role.Id, StringComparison.OrdinalIgnoreCase))) error = $"The ID '{role.Id}' is used by another file";
+
+                    if (error != null) errors.Add(new TrakHoundAdminRoleFileError(path, error));
+                    else roles.Add(role);
                 }
             }
 
@@ -68,7 +76,43 @@ namespace TrakHound.Instance.Security
             {
                 _roles.Clear();
                 foreach (var role in roles) _roles[role.Id] = role;
+                _errors = errors;
+                _signature = signature;
                 Publish();
+            }
+        }
+
+        /// <summary>
+        /// Reads the Roles again if their files changed outside of the store (ex. with 'trakhound admin-roles'). Returns whether they did
+        /// </summary>
+        public bool Refresh()
+        {
+            lock (_lock)
+            {
+                if (ReadSignature() == _signature) return false;
+            }
+
+            Load();
+            OnChanged();
+            return true;
+        }
+
+        /// <summary>
+        /// Reads a Role file. Returns null, with the reason, if it can't be used
+        /// </summary>
+        public static TrakHoundAdminRole ReadFile(string path, out string error)
+        {
+            try
+            {
+                var deserializer = new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).IgnoreUnmatchedProperties().Build();
+                var role = deserializer.Deserialize<TrakHoundAdminRole>(File.ReadAllText(path));
+                error = Validate(role);
+                return error == null ? role : null;
+            }
+            catch (Exception ex)
+            {
+                error = $"The file can't be read : {ex.Message}";
+                return null;
             }
         }
 
@@ -135,6 +179,7 @@ namespace TrakHound.Instance.Security
                 if (message != null) return message;
 
                 _roles[saved.Id] = saved;
+                _signature = ReadSignature();
                 Publish();
             }
 
@@ -168,6 +213,7 @@ namespace TrakHound.Instance.Security
                 }
 
                 _roles.Remove(id);
+                _signature = ReadSignature();
                 Publish();
             }
 
@@ -196,7 +242,7 @@ namespace TrakHound.Instance.Security
             var tempPath = $"{path}.{Guid.NewGuid():N}.tmp";
             try
             {
-                Directory.CreateDirectory(_directory);
+                System.IO.Directory.CreateDirectory(_directory);
 
                 var serializer = new SerializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build();
                 File.WriteAllText(tempPath, serializer.Serialize(role));
@@ -210,9 +256,16 @@ namespace TrakHound.Instance.Security
             }
         }
 
+        private string ReadSignature() => TrakHoundFileSignature.Read(_directory, $"*{_fileExtension}");
+
         private void OnChanged()
         {
             try { Changed?.Invoke(this, EventArgs.Empty); } catch { }
         }
     }
+
+    /// <summary>
+    /// An Admin Role file that wasn't loaded, and why
+    /// </summary>
+    public record TrakHoundAdminRoleFileError(string Path, string Error);
 }

@@ -155,12 +155,6 @@ namespace TrakHound.Instance.Pages.Security
         /// <summary>
         /// Profile IDs are used as File names, so only letters, numbers, '-', '_', and '.' are allowed. Returns an error message (null if valid)
         /// </summary>
-        public static string ValidateId(string id)
-        {
-            if (string.IsNullOrWhiteSpace(id)) return "An ID is required.";
-            if (id.Length > 100) return "The ID must be 100 characters or less.";
-            if (id.StartsWith('.') || !id.All(o => char.IsLetterOrDigit(o) || o == '-' || o == '_' || o == '.')) return "The ID can only contain letters, numbers, '-', '_', and '.' (and can't start with '.').";
-            return null;
-        }
+        public static string ValidateId(string id) => TrakHound.Instance.Security.TrakHoundSecurityProfileFiles.ValidateId(id);
     }
 }

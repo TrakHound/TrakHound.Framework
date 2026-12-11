@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using Microsoft.AspNetCore.Builder;
@@ -176,6 +176,38 @@ namespace TrakHound.Instance.Runtime.Tests
             Assert.Null(status.RefusedKeyId);
             Assert.True(IsApproved(sync, "new"));
             Assert.Null(problems.Last(o => o.Kind.Contains(":key:")).Title);
+        }
+
+        [Fact]
+        public async Task ReloadPinnedKeys_AKeyClearedInTheFile_IsClearedInTheInstance()
+        {
+            var sync = CreateSync();
+            await sync.Sync();
+            Assert.True(IsApproved(sync, "abc"));
+
+            // Nothing changed in the file (the sync's own save isn't a change)
+            Assert.False(sync.ReloadPinnedKeys());
+
+            // Cleared outside of the Instance, as 'trakhound trust clear-pinned-key' does
+            var keys = TrakHoundPackageManagerKeys.Read(_root);
+            Assert.True(keys.Clear("pm"));
+            keys.Save(_root);
+
+            var changed = 0;
+            sync.Changed += (s, e) => changed++;
+            Assert.True(sync.ReloadPinnedKeys());
+            Assert.Equal(1, changed);
+            Assert.Null(Assert.Single(sync.GetStatus()).PinnedKey);
+            Assert.False(IsApproved(sync, "abc"));
+
+            // The next key is pinned, as after ClearPinnedKey
+            _keyResponse = (200, ServerKey(_otherServerKey), null);
+            _listResponse = (200, Sign(_otherServerKey, Approved("new")), null);
+            await sync.Sync();
+
+            Assert.Equal(ServerKey(_otherServerKey).KeyId, Assert.Single(sync.GetStatus()).PinnedKey.KeyId);
+            Assert.True(IsApproved(sync, "new"));
+            Assert.Equal(ServerKey(_otherServerKey).KeyId, TrakHoundPackageManagerKeys.Read(_root).Get("pm").KeyId);
         }
 
         [Fact]

@@ -411,7 +411,7 @@ namespace TrakHound.CommandLine
                 var groupAttribute = type.GetCustomAttribute<CommandGroupAttribute>();
                 if (!string.IsNullOrEmpty(groupAttribute.Name))
                 {
-                    output.WriteLine(string.Format("  {0,-16} {1}", groupAttribute.Name, groupAttribute.Description));
+                    output.WriteLine(string.Format("  {0,-18} {1}", groupAttribute.Name, groupAttribute.Description));
                     foreach (var method in GetCommandMethods(type))
                     {
                         var commandAttribute = method.GetCustomAttribute<CommandAttribute>();
@@ -423,7 +423,7 @@ namespace TrakHound.CommandLine
                     foreach (var method in GetCommandMethods(type))
                     {
                         var commandAttribute = method.GetCustomAttribute<CommandAttribute>();
-                        output.WriteLine(string.Format("  {0,-16} {1}", commandAttribute.Name, commandAttribute.Description));
+                        output.WriteLine(string.Format("  {0,-18} {1}", commandAttribute.Name, commandAttribute.Description));
                     }
                 }
                 output.WriteLine();

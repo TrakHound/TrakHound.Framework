@@ -257,6 +257,61 @@ namespace TrakHound.Instance.PackageSources
         }
 
         /// <summary>
+        /// Read the pinned keys again from their file, for a change made outside of the Instance (ex. 'trakhound trust clear-pinned-key').
+        /// A Source whose key was removed or replaced in the file is handled as ClearPinnedKey does. Returns whether anything changed
+        /// </summary>
+        public bool ReloadPinnedKeys()
+        {
+            if (string.IsNullOrEmpty(_profilePath)) return false;
+
+            TrakHoundPackageManagerKeys fileKeys;
+            try
+            {
+                fileKeys = TrakHoundPackageManagerKeys.Read(_profilePath);
+            }
+            catch
+            {
+                // A damaged file is reported when it's read at startup : keep the keys that were read until it's fixed
+                return false;
+            }
+
+            var cleared = new List<string>();
+            lock (_lock)
+            {
+                if (_keys == null) return false;
+
+                foreach (var pinned in _keys.Sources)
+                {
+                    var inFile = fileKeys.Get(pinned.SourceId);
+                    if (inFile == null || inFile.KeyId != pinned.KeyId || inFile.PublicKeyPem != pinned.PublicKeyPem) cleared.Add(pinned.SourceId);
+                }
+
+                var added = fileKeys.Sources.Any(o => _keys.Get(o.SourceId) == null);
+                if (cleared.Count == 0 && !added) return false;
+
+                _keys = fileKeys;
+                foreach (var sourceId in cleared)
+                {
+                    _attestations.Remove(sourceId);
+                    _refusedKeyIds.Remove(sourceId);
+                    _errors.Remove(sourceId);
+                }
+                _approvals = default;
+
+                if (cleared.Count > 0) SaveFiles(false, true);
+            }
+
+            foreach (var sourceId in cleared)
+            {
+                _logger?.Warn($"Package Manager server key cleared for Source ({sourceId}) in its file. The next key it sends is pinned");
+                Problem?.Invoke(GetNotificationKey(sourceId, "key"), null, null, null);
+            }
+
+            Changed?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
+
+        /// <summary>
         /// Read the lists again before a Package is installed, unless they were read in the last minute. Never throws
         /// </summary>
         public async Task RefreshBeforeInstall(CancellationToken cancellationToken = default)

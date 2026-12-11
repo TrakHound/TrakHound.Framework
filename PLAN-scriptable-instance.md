@@ -53,20 +53,19 @@ Every `trakhound` command is local and works on files, so it needs access to the
 - [x] Docs: Installation Guide 5.1, 6, 6.1, 6.2, 6.4 and the new 6.5 (the `trakhound` command), User Guide, Developer Guide, `cli/README.md`, `docker/README.md`, the Compose example and AGENTS.md. PDFs aren't regenerated yet (Finish).
 - [ ] Builder (separate repository): add the Instance's program folder to PATH in the Windows installer, so `trakhound` runs from any folder.
 
-## Phase 1: Security
+## Phase 1: Security (done)
 
-The largest gap: no command for most of it, and hand edits need hashes.
-
-- [ ] `trakhound admins list | add <user> [--role <id>[:zone,zone]]... | set <user> [--name] [--role ...] [--enable|--disable] | password <user> | sign-out <user> | remove <user>`. `trakhound set-admin` stays as the way back in.
-- [ ] `trakhound admin-roles list | get | add <file.yaml> | remove <id>`. Report a file that fails to load instead of dropping it silently (`TrakHoundAdminRoles.cs:59-61`), in the Instance's log and in `admin-roles list`.
-- [ ] `trakhound users list | add | set | password | sign-out [--all] | remove`, and `trakhound users settings --sign-in-route ... --sign-in-product ... --sign-in-logo ...` for `users/_settings.yaml`.
-- [ ] `trakhound api-keys list | add <name> --role ... [--expires] | revoke <id>`. `add` prints the key once.
-- [ ] `trakhound security profiles list | get | add <file.yaml> | remove <id>`. Read every `security/*.config.yaml` the way the Instance does (`TrakHoundSecurityManager.cs:745-763`), and remove by profile ID, not file name.
-- [ ] `trakhound trust clear-pinned-key` for `security/package-manager-key.json`.
-- [ ] Watchers (rule 3): Admin Roles, Users and `_settings.yaml`, API Keys, Security Profiles, and `package-manager-key.json`. Change `TrakHoundSecurityManager` to save one profile at a time (`:858-869`), and change "Sign out all" to update the user files without rewriting the ones it doesn't hold.
-- [ ] Watch `trusted-publishers.json` and run `VerifyAll` on a change, as the Trusted Publishers page does, so `trakhound trust add/remove` re-verifies loaded Packages.
-- [ ] Tests in `TrakHound.Instance.Commands.Tests` for each command, and `TrakHound.Instance.Runtime.Tests` (or a new `TrakHound.Instance.Security.Tests`) for watch-and-apply and the no-overwrite save.
-- [ ] Docs: User Guide security sections, Installation Guide (scripted first setup).
+- [x] `trakhound admins list | add <user> --role <id>[:zone,zone]... [--name] | set <user> [--name] [--role ...] [--enable|--disable] | password <user> | sign-out <user> | remove <user>`, through `TrakHoundAdminAccountStore` (which keeps an enabled Owner). `trakhound set-admin` stays as the way back in.
+- [x] `trakhound admin-roles list | get | add <file.yaml> | remove <id>`. The store keeps the files it couldn't load (`Errors`): the Instance logs them at startup and after a change, and `admin-roles list` shows them and exits with 1.
+- [x] `trakhound users list | add | set | password | sign-out <user>|--all | remove | settings [--sign-in-route] [--sign-in-product] [--sign-in-logo]`.
+- [x] `trakhound api-keys list | add <name> --role ... [--description] [--expires yyyy-MM-dd|--days n] | revoke <id or name>`. `add` writes the key alone to standard output.
+- [x] `trakhound security profiles list | get | add <file.yaml> | remove <id>`. `TrakHoundSecurityProfileFiles` reads `security/*.config.yaml` for both the Instance and the commands, so a Profile is found by its ID whatever its file is named (the Instance used to read every file in `security`). The Admin page's Profile ID rule moved there.
+- [x] `trakhound trust pinned-keys | clear-pinned-key <source-id>` (also removes the source's attestation list, as the page does).
+- [x] Watching: `TrakHoundSecurityFileMonitor` (a hosted service) checks every 2 seconds, by file names, write times and sizes (`TrakHoundFileSignature`), as the Admin Accounts store already did: Admin Roles, Users and `_settings.yaml`, API Keys, Security Profiles (a removed file removes its Profile), `package-manager-key.json` (`ReloadPinnedKeys`) and `trusted-publishers.json` (checks the Packages again). Polling rather than FileSystemWatcher, so it works the same on network and container volumes.
+- [x] No overwrite: `TrakHoundSecurityManager.Save` writes only the Profiles changed in the Instance, to the file each was read from. The Users and API Keys stores read their files again before a change, so "Sign Out All" and the other changes are made to what the files hold.
+- [x] Tests: `SecurityCommandsTests` (Commands.Tests); `SecurityFileChangesTests` and `ReloadPinnedKeys_...` (Runtime.Tests). Checked against a running Instance: a Profile, an API Key, its revocation and the Profile's removal made with the commands applied within 4 seconds.
+- [x] Docs: User Guide 2.7, 2.7.2, 2.7.3, 3.7 and 3.7.1; Installation Guide 6.5 (the commands, and securing a new Instance from a script).
+- Not done: the commands don't write Audit Log records themselves. Their changes show as **Detected**, as hand edits do.
 
 ## Phase 2: Settings apply while running
 

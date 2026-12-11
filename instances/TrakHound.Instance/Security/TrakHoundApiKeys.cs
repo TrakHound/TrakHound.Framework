@@ -56,6 +56,7 @@ namespace TrakHound.Security
         private readonly string _directory;
         private readonly Dictionary<string, TrakHoundApiKey> _keys = new Dictionary<string, TrakHoundApiKey>(); // Id => Key
         private readonly object _lock = new object();
+        private string _signature;
 
 
         /// <summary>
@@ -101,6 +102,7 @@ namespace TrakHound.Security
         public void Load()
         {
             var keys = new List<TrakHoundApiKey>();
+            var signature = ReadSignature();
 
             if (Directory.Exists(_directory))
             {
@@ -121,8 +123,28 @@ namespace TrakHound.Security
             {
                 _keys.Clear();
                 foreach (var key in keys) _keys[key.Id] = key;
+                _signature = signature;
             }
         }
+
+        /// <summary>
+        /// Reads the Keys again if their files changed outside of the store (ex. with 'trakhound api-keys'). Returns whether they did
+        /// </summary>
+        public bool Refresh()
+        {
+            if (!IsChanged()) return false;
+
+            Load();
+            Changed?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
+
+        private bool IsChanged()
+        {
+            lock (_lock) return ReadSignature() != _signature;
+        }
+
+        private string ReadSignature() => TrakHoundFileSignature.Read(_directory, $"*{_fileExtension}");
 
         public IEnumerable<TrakHoundApiKey> GetKeys()
         {
@@ -153,6 +175,7 @@ namespace TrakHound.Security
             var serializer = new SerializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build();
             File.WriteAllText(GetPath(id), serializer.Serialize(key));
 
+            if (IsChanged()) Load();
             lock (_lock) _keys[id] = key;
             Changed?.Invoke(this, EventArgs.Empty);
 
@@ -163,16 +186,22 @@ namespace TrakHound.Security
         {
             TrakHoundAdminContext.DemandWrite(TrakHoundAdminSecurity.ApiKeys);
 
+            if (IsChanged()) Load();
+
             TrakHoundApiKey existing;
             lock (_lock) existing = _keys.GetValueOrDefault(id ?? "");
             DemandRoles(existing?.Roles);
 
             if (!string.IsNullOrEmpty(id))
             {
-                lock (_lock) _keys.Remove(id);
-
                 var path = GetPath(id);
                 if (File.Exists(path)) File.Delete(path);
+
+                lock (_lock)
+                {
+                    _keys.Remove(id);
+                    _signature = ReadSignature();
+                }
 
                 Changed?.Invoke(this, EventArgs.Empty);
             }

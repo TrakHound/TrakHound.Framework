@@ -6,7 +6,7 @@ using TrakHound.Packages;
 
 namespace TrakHound.Instance.Commands
 {
-    [CommandGroup("trust", "List, Add and Remove the publishers whose Package signatures a Configuration Profile trusts")]
+    [CommandGroup("trust", "List, Add and Remove the publishers whose Package signatures a Configuration Profile trusts, and the pinned Package Manager keys")]
     public class TrustCommands
     {
         private readonly TrakHoundCommandContext _context;
@@ -110,6 +110,75 @@ namespace TrakHound.Instance.Commands
             publishers.Save(profilePath);
 
             Out.WriteLine($"Trusted Publisher Removed : {keyId}");
+            return true;
+        }
+
+
+        [Command("pinned-keys", "List the server keys pinned for the TrakHound Package Manager Package Sources")]
+        [CommandHelp(null, "trakhound trust pinned-keys")]
+        public bool PinnedKeys(
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
+            )
+        {
+            TrakHoundPackageManagerKeys keys;
+            try
+            {
+                keys = TrakHoundPackageManagerKeys.Read(GetProfilePath(profile, configurationPath));
+            }
+            catch (Exception ex)
+            {
+                Error.WriteLine($"Error : {ex.Message}");
+                return false;
+            }
+
+            if (keys.Sources.Count == 0) Out.WriteLine("No Pinned Keys");
+
+            foreach (var key in keys.Sources)
+            {
+                Out.WriteLine($"{key.SourceId} : {key.SourceName} : Key {key.KeyId} (Server {key.ServerId}) : Pinned {key.Pinned.ToUniversalTime():yyyy-MM-dd HH:mm}Z");
+            }
+
+            return true;
+        }
+
+        [Command("clear-pinned-key", "Stop trusting the server key pinned for a TrakHound Package Manager Package Source. The key it sends next is pinned, so confirm its Key ID with the Package Manager afterwards")]
+        [CommandHelp(null, "trakhound trust clear-pinned-key package-manager")]
+        public bool ClearPinnedKey(
+            [CommandParameter("The Package Source ID (see trakhound trust pinned-keys)")]
+            string sourceId,
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
+            )
+        {
+            var profilePath = GetProfilePath(profile, configurationPath);
+
+            try
+            {
+                var keys = TrakHoundPackageManagerKeys.Read(profilePath);
+                if (!keys.Clear(sourceId))
+                {
+                    Error.WriteLine($"Error : No Pinned Key for Package Source : ({sourceId})");
+                    return false;
+                }
+
+                keys.Save(profilePath);
+
+                // The list the key signed is removed too (as Security > Trusted Publishers does), so the Source's Packages are refused until a new list is read
+                var attestations = TrakHoundPackageManagerAttestations.Read(profilePath);
+                if (attestations.Remove(sourceId)) attestations.Save(profilePath);
+            }
+            catch (Exception ex)
+            {
+                Error.WriteLine($"Error : {ex.Message}");
+                return false;
+            }
+
+            Out.WriteLine($"Pinned Key Cleared : {sourceId}. The next key it sends is pinned : confirm its Key ID with the Package Manager");
             return true;
         }
 

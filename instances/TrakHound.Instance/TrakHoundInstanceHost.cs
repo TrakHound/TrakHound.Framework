@@ -524,13 +524,24 @@ namespace TrakHound.Instance
 
             // Add Admin Authentication Services
             // The Roles first, since the Accounts hold them
-            services.AddSingleton(new TrakHoundAdminRoleStore(TrakHoundAdminRoleStore.GetDirectory(_configurationPath)));
+            var adminRoles = new TrakHoundAdminRoleStore(TrakHoundAdminRoleStore.GetDirectory(_configurationPath));
+            LogAdminRoleErrors(adminRoles);
+            services.AddSingleton(adminRoles);
             var adminAccounts = new TrakHoundAdminAccountStore(TrakHoundAdminAccountStore.GetDirectory(_configurationPath));
             services.AddSingleton(adminAccounts);
             services.AddSingleton(new TrakHoundAdminSessions(_configurationPath, adminAccounts));
             services.AddSingleton(new TrakHoundSignInThrottle());
             services.AddScoped<AdminAuthenticationService>();
             services.AddScoped<AdminAccess>();
+
+            // Apply changes made to the security files outside of the Admin Interface (ex. by the trakhound commands) while the Instance runs.
+            // The Admin Accounts check their own files each time they're read
+            var securityFiles = new TrakHoundSecurityFileMonitor(LogManager.GetLogger("TrakHound.Instance.Security"));
+            securityFiles.Add("Admin Roles", () => { if (adminRoles.Refresh()) LogAdminRoleErrors(adminRoles); });
+            securityFiles.Add("Users", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.Users.Refresh());
+            securityFiles.Add("API Keys", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.ApiKeys.Refresh());
+            securityFiles.Add("Security Profiles", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.RefreshProfiles());
+            services.AddHostedService(o => securityFiles);
 
             // Rate Limits for the Apis, System API and MCP Tools (read from the Instance Configuration on every Request, so saved changes apply immediately)
             services.AddSingleton(new TrakHoundRateLimiter(() => _instance.Configuration?.RateLimits));
@@ -540,7 +551,7 @@ namespace TrakHound.Instance
             services.AddSingleton(remotesConfiguration);
             CreateDefaultTrustedPublishers();
             services.AddHostedService(o => new TrakHoundPackageUpdateNotifier(_instance, remotesConfiguration, notificationService, LogManager.GetLogger("TrakHound.Instance.Notifications")));
-            AddPackageManagerServices(services, remotesConfiguration, notificationService);
+            AddPackageManagerServices(services, remotesConfiguration, notificationService, securityFiles);
 
             // Add TrakHound Blazor Services (Apps)
             services.AddTrakHoundHosting(_instance);
@@ -646,7 +657,7 @@ namespace TrakHound.Instance
         /// For the Package Sources that are TrakHound Package Managers : report the installed Packages to them, trust the publishers they verified,
         /// and read their attestation lists (for the RequireApproval Verification Mode)
         /// </summary>
-        private void AddPackageManagerServices(IServiceCollection services, RemotesConfiguration remotesConfiguration, TrakHoundInstanceNotificationService notificationService)
+        private void AddPackageManagerServices(IServiceCollection services, RemotesConfiguration remotesConfiguration, TrakHoundInstanceNotificationService notificationService, TrakHoundSecurityFileMonitor securityFiles)
         {
             var logger = LogManager.GetLogger("TrakHound.Instance.PackageSources");
 
@@ -659,11 +670,11 @@ namespace TrakHound.Instance
             _instance.PackageApprovalsProvider = approvalSync.GetApprovals;
             _instance.PackageApprovalsRefresh = approvalSync.RefreshBeforeInstall;
 
-            publisherSync.Changed += (s, e) => VerifyPackagesAgain(inventoryReporter, logger, "Publishers");
+            publisherSync.Changed += (s, e) => VerifyPackagesAgain(inventoryReporter, logger, "Package Manager Publishers");
             approvalSync.Changed += (s, e) =>
             {
                 // Only the RequireApproval Mode uses the lists
-                if (_instance.PackageManager?.VerificationMode == TrakHound.Packages.TrakHoundPackageVerificationMode.RequireApproval) VerifyPackagesAgain(inventoryReporter, logger, "Attestations");
+                if (_instance.PackageManager?.VerificationMode == TrakHound.Packages.TrakHoundPackageVerificationMode.RequireApproval) VerifyPackagesAgain(inventoryReporter, logger, "Package Manager Attestations");
             };
 
             // A different server key or an expired list, in the Notifications sidebar until it's resolved
@@ -675,6 +686,20 @@ namespace TrakHound.Instance
 
                 if (title != null) notificationService.Notify(TrakHoundInstanceNotificationType.Warning, TrakHoundInstanceNotificationCategories.Packages, title, message, "_admin/security/trusted-publishers", "View Package Managers", key);
             };
+
+            // A pinned key cleared, or a Trusted Publisher added or removed, outside of the Admin Interface (ex. 'trakhound trust')
+            securityFiles.Add("Package Manager Keys", () => approvalSync.ReloadPinnedKeys());
+            var trustedPublishersPath = TrakHound.Packages.TrakHoundTrustedPublishers.GetPath(_instance.ConfigurationProfile.Path);
+            var trustedPublishersSignature = TrakHoundFileSignature.ReadFile(trustedPublishersPath);
+            securityFiles.Add("Trusted Publishers", () =>
+            {
+                var signature = TrakHoundFileSignature.ReadFile(trustedPublishersPath);
+                if (signature == trustedPublishersSignature) return;
+
+                trustedPublishersSignature = signature;
+                logger.Info($"Trusted Publishers file changed : checking the Packages again");
+                VerifyPackagesAgain(inventoryReporter, logger, "Trusted Publishers");
+            });
 
             services.AddSingleton(publisherSync);
             services.AddSingleton(approvalSync);
@@ -701,9 +726,16 @@ namespace TrakHound.Instance
                 }
                 catch (Exception ex)
                 {
-                    logger.Warn($"Packages couldn't be checked against the changed Package Manager {changed} : {ex.Message}");
+                    logger.Warn($"Packages couldn't be checked against the changed {changed} : {ex.Message}");
                 }
             });
+        }
+
+        // A Role file that can't be used gives no Permissions, so say which ones weren't loaded
+        private static void LogAdminRoleErrors(TrakHoundAdminRoleStore adminRoles)
+        {
+            var logger = LogManager.GetLogger("TrakHound.Instance.Security");
+            foreach (var error in adminRoles.Errors) logger.Warn($"Admin Role Not Loaded : {error.Path} : {error.Error}");
         }
 
         /// <summary>

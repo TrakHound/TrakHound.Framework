@@ -389,6 +389,8 @@ APIs and Apps that no Profile covers are public. System Resources (`system:*`) a
 | Zones (Config > Access) | Limit what packages can reach through the Instance (section 2.7.1) |
 | Zone Map (Config > Access) | The Zones drawn as a diagram (section 2.7.1) |
 
+Security Profiles, API Keys, Users, Admin Accounts, Admin Roles and Trusted Publishers can also be changed from a script with the `trakhound` command on the Instance's machine (Installation Guide, section 6.5): `trakhound security profiles`, `trakhound api-keys`, `trakhound users`, `trakhound admins`, `trakhound admin-roles` and `trakhound trust`. They change the same files these pages do, and a running Instance applies the change within a few seconds. The pages only write what they change, so they never overwrite a change made to the files another way.
+
 **Audit Log** (Security > Audit Log) records changes to packages and configuration files: when, what changed, who made the change and the file hash before and after. File contents aren't stored, since configuration files can hold secrets. The first start adds one **Baseline** record, and changes are recorded from then on.
 
 | Source | Meaning |
@@ -397,7 +399,7 @@ APIs and Apps that no Profile covers are public. System Resources (`system:*`) a
 | SystemApi | Made through the System API (or MCP Server), with the identity if the caller had one |
 | Module | Made by a package using a Module Token |
 | Instance | Made by the Instance itself, ex. a package update |
-| Detected | Found by comparing the files on disk, at startup and when files change, so who made the change isn't known. This includes files edited directly, deployments, and settings saved without going through the configuration profile (ex. Security Profiles and Log settings) |
+| Detected | Found by comparing the files on disk, at startup and when files change, so who made the change isn't known. This includes files edited directly or with the `trakhound` commands, deployments, and settings saved without going through the configuration profile (ex. Security Profiles and Log settings) |
 
 Each record includes the hash of the record before it. **Verify** checks this chain and reports the first line that fails, which shows if a record was edited or removed. It can't detect records removed from the end of the file, or the whole file being replaced, by someone with full access to the machine. To protect against that, copy the log somewhere else regularly. **Download** saves the whole log, whatever the search shows.
 
@@ -447,7 +449,7 @@ Usernames match without regard to case and can't be renamed. Changing a user's p
 
 **Preview** opens the saved page in a new tab. These are the same settings (`signInProduct`, `signInLogo` and `signInRoute`) that a configured identity provider sets in its parameters.
 
-Each user is a file in the configuration profile's `security/users` folder, with a salted PBKDF2 hash of the password (never the password). The sign in page settings are in `_settings.yaml` in the same folder. On Linux and macOS the files can only be read by the Instance's user.
+Each user is a file in the configuration profile's `security/users` folder, with a salted PBKDF2 hash of the password (never the password). The sign in page settings are in `_settings.yaml` in the same folder. On Linux and macOS the files can only be read by the Instance's user. `trakhound users` adds, changes and removes users and changes the sign in page settings from a script (ex. `trakhound users add operator1 --role operators`, which reads the password from standard input).
 
 #### 2.7.3 Admin accounts and roles
 
@@ -485,7 +487,9 @@ On Security > **Admin Roles** (Owners only), **View** shows what a built in role
 - For each area of the Admin interface: **None**, **View** or **Change** (Change includes View). The Admin Accounts area is only for the Owner role, so a role you add can never manage admin accounts or roles.
 - **Roles it can give Users and API Keys**: role names, or patterns ending with `*` (ex. `operators, line-1-*`). Leave it blank for any role. An admin with the role can then only give those roles, and can't change a User or Key that has a role outside the list. If the admin holds another role that can change Users or API Keys without a list, that role's wider access applies.
 
-**Edit** changes a role you added, and the change applies to what its accounts do next. **Delete** removes one that no account holds. The built in roles can't be changed. Roles you add are files in `security/admin-roles` in the configuration profile folder, and changes to them are in the Audit Log.
+**Edit** changes a role you added, and the change applies to what its accounts do next. **Delete** removes one that no account holds. The built in roles can't be changed. Roles you add are files in `security/admin-roles` in the configuration profile folder, and changes to them are in the Audit Log. A file that can't be used (ex. edited by hand into a role that includes the Admin Accounts) gives no permissions: the Instance logs a warning, and `trakhound admin-roles list` shows it and exits with `1`.
+
+From a script, `trakhound admins` adds and changes accounts (ex. `trakhound admins add jsmith --role packages --role viewer:line-1`, where `:line-1` limits a role to Zones) and `trakhound admin-roles add <file>` adds a role from the YAML that `trakhound admin-roles get <id>` prints. They keep an enabled Owner the same way the pages do.
 
 **Limiting a role to Zones.** When you tick a role on an account, a box under it takes Zone IDs (ex. `dev, line-1`). Leave it blank for the role to apply everywhere. With Zones, the role only applies to:
 
@@ -677,7 +681,7 @@ Instance settings live in `instance.config.yaml`, in the configuration folder. E
 
 You can also change most of these settings in the Admin interface under Settings (section 2.9), which saves them to the same files.
 
-A setting's value can reference a Variable (section 2.5) or an environment variable, ex. `httpPort: ${port}` or `name: ${env:DEVICE_NAME}`. The Instance resolves them when it starts. A reference that isn't defined (or doesn't give a valid value, ex. a port that isn't a number) leaves the setting at its default, with a warning in the log. Saving settings keeps a reference while its setting keeps the value it resolved to; a changed value (ex. `th instance set httpPort 9000`) replaces it.
+A setting's value can reference a Variable (section 2.5) or an environment variable, ex. `httpPort: ${port}` or `name: ${env:DEVICE_NAME}`. The Instance resolves them when it starts. A reference that isn't defined (or doesn't give a valid value, ex. a port that isn't a number) leaves the setting at its default, with a warning in the log. Saving settings keeps a reference while its setting keeps the value it resolved to; a changed value (ex. `trakhound settings set httpPort 9000`) replaces it.
 
 The Instance ID isn't one of these settings: it's kept in `instance.id` in the configuration folder, which deployments and backups leave out, so a deployment never gives every device the same ID. A file saved by an earlier version has `instanceId` in `instance.config.yaml`; it moves to `instance.id` when the Instance starts.
 
@@ -867,7 +871,7 @@ TrakHound is a trusted publisher by default. Its key (Key ID `bcf48d79c2149b20`)
 
 To turn on `Require`:
 
-1. Add the public key of each other publisher in Security > **Trusted Publishers**, or with `trakhound trust add <public-key-file> --name <name>`. The list is kept in `security/trusted-publishers.json` in the configuration profile folder. Confirm with the publisher that the key is theirs, since anyone holding the matching private key will be trusted. Changes in the Admin interface apply right away. After `th trust`, click **Verify All**.
+1. Add the public key of each other publisher in Security > **Trusted Publishers**, or with `trakhound trust add <public-key-file> --name <name>`. The list is kept in `security/trusted-publishers.json` in the configuration profile folder. Confirm with the publisher that the key is theirs, since anyone holding the matching private key will be trusted. Changes in the Admin interface apply right away. A change made with `trakhound trust` applies within a few seconds: the Instance notices the changed file and checks its packages again.
    Publishers from a TrakHound Package Manager source (section 2.4) are trusted too. The Instance reads them when it starts and every hour, and keeps the last copy in `security/package-manager-publishers.json` so they're still trusted when the Package Manager can't be reached. Trusted Publishers lists them under **From TrakHound Package Managers** with the source they came from. They can't be changed there: change them on the Package Manager. A publisher you add yourself with the same key is used instead, with your name and package IDs. When the synced publishers change, the Instance checks its packages again. Removing the source, or clearing **TrakHound Package Manager** on it, stops trusting its publishers right away.
 2. Click **Verify All** on Packages > Installed. Each package shows `Verified`, `Unsigned`, `No Manifest`, `Untrusted`, `Modified` or (under `RequireApproval`) `Not Approved`, and expanding it shows who signed each version, the commit it was built from and any changed files. Anything other than `Verified` would be refused. Settings > Packages > **Package Verification** lists them when you choose `Require`.
 3. Set the mode in Settings > Packages > **Package Verification**, or with `trakhound settings set packageVerification Require`, then restart the Instance.
@@ -920,7 +924,7 @@ These report the last check and don't read the files. They're protected by the `
 
 Under `Require`, a package signed by a trusted publisher is used however it reached the Instance, including a build copied onto it by hand. `RequireApproval` also requires the build to be approved by a TrakHound Package Manager source (section 2.4). It's only offered in Settings > Packages > **Package Verification** when a source is a TrakHound Package Manager.
 
-**Server key:** the Package Manager signs its lists with its server key. The first time the Instance reads the key, it pins it in `security/package-manager-key.json` (one per source). Security > Trusted Publishers shows the pinned **Key ID** under **Package Manager Approvals**: confirm it matches the key ID the Package Manager shows. If the Package Manager later sends a different key, the Instance refuses it and its lists, logs an error and raises a Notification, and keeps using the last list signed by the pinned key. If the Package Manager's key was replaced on purpose, confirm the new key ID with the Package Manager's administrator, then click **Clear Pinned Key**. The Instance pins the key the Package Manager sends next. Removing the source keeps its pinned key, so adding it back doesn't trust a different key.
+**Server key:** the Package Manager signs its lists with its server key. The first time the Instance reads the key, it pins it in `security/package-manager-key.json` (one per source). Security > Trusted Publishers shows the pinned **Key ID** under **Package Manager Approvals**: confirm it matches the key ID the Package Manager shows. If the Package Manager later sends a different key, the Instance refuses it and its lists, logs an error and raises a Notification, and keeps using the last list signed by the pinned key. If the Package Manager's key was replaced on purpose, confirm the new key ID with the Package Manager's administrator, then click **Clear Pinned Key** (or run `trakhound trust clear-pinned-key <source-id>`; `trakhound trust pinned-keys` lists them). The Instance pins the key the Package Manager sends next. Removing the source keeps its pinned key, so adding it back doesn't trust a different key.
 
 **Attestation list:** the Instance reads the list of builds approved (or deprecated) in its channel when it starts, every hour, and before it installs a package (at most once a minute). A list is only used if its signature matches the pinned key and it hasn't expired (7 days after it was issued, by default). The last valid list is kept in `security/package-manager-attestations.json`, so the Instance still has it when it starts without the Package Manager. When a new list arrives, the Instance checks its packages again: a build that was revoked stops, and one approved since starts.
 
