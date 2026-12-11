@@ -72,197 +72,428 @@
 .mcp-picker {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-    gap: 14px;
+    gap: 16px;
 }
 
 .picker-panel {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    background: var(--panelBackground, transparent);
     border: 1px solid var(--borderColor);
-    border-radius: 6px;
+    border-radius: 8px;
     overflow: hidden;
 }
 
 .picker-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 6px 12px;
-    background: var(--panelItemBackground);
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 12px 8px 14px;
     border-bottom: 1px solid var(--borderColor);
 }
 
 .picker-title {
     font-size: var(--fontSizeSm);
     font-weight: 600;
-    color: var(--textDark);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--textMild);
 }
 
 .picker-search {
+    position: relative;
     flex: 1;
-    min-width: 0;
+    max-width: 280px;
     margin-left: auto;
-    max-width: 260px;
 }
 
-.picker-count {
+    .picker-search .fa-magnifying-glass {
+        position: absolute;
+        top: 50%;
+        left: 10px;
+        transform: translateY(-50%);
+        font-size: 11px;
+        color: var(--textLight);
+        pointer-events: none;
+    }
+
+    .picker-search input {
+        width: 100%;
+        height: 30px;
+        padding: 0 10px 0 28px;
+        font-size: var(--fontSizeSm);
+        color: var(--textDark);
+        background: var(--panelItemBackground);
+        border: 1px solid var(--borderColorLight);
+        border-radius: 6px;
+        outline: none;
+    }
+
+        .picker-search input:focus {
+            border-color: var(--accentLight);
+        }
+
+.picker-header .count-pill {
     margin-left: auto;
-    font-size: var(--fontSizeSm);
-    color: var(--textMild);
 }
 
 .picker-body {
-    height: 460px;
-    padding: 4px 0;
+    flex: 1;
+    min-height: 220px;
+    max-height: 520px;
+    padding: 6px;
     overflow: auto;
 }
 
-.picker-empty,
-.added-empty {
-    display: block;
-    padding: 10px 12px;
+.picker-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    min-height: 200px;
+    padding: 20px;
+    text-align: center;
     font-size: var(--fontSizeSm);
     color: var(--textMild);
+}
+
+    .picker-empty .fa-solid {
+        margin-bottom: 4px;
+        font-size: 26px;
+        color: var(--textLight);
+    }
+
+.picker-empty-hint {
+    color: var(--textLight);
 }
 
 /* Tree */
 
+.tree-children {
+    margin-left: 17px;
+    padding-left: 8px;
+    border-left: 1px solid var(--borderColorLight);
+}
+
 .tree-row {
     display: flex;
     align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 2px 10px 2px 6px;
+    gap: 8px;
+    min-height: 40px;
+    padding: 4px 6px;
+    border-radius: 6px;
 }
 
-    .tree-row:hover,
-    .added-tool:hover {
+    .tree-row:hover {
         background: var(--panelItemBackground);
     }
 
-.tree-level-1 {
-    padding-left: 26px;
-}
-
-.tree-level-2 {
-    padding-left: 46px;
-}
-
 .tree-toggle {
     flex: none;
-    width: 18px;
+    width: 20px;
+    height: 20px;
     padding: 0;
     font-size: 10px;
     color: var(--textMild);
     background: none;
     border: none;
+    border-radius: 4px;
 }
 
-.tree-icon,
-.tree-check {
+    button.tree-toggle:hover {
+        color: var(--textDark);
+        background: var(--borderColorLight);
+    }
+
+.tree-icon {
     flex: none;
-    width: 16px;
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
     text-align: center;
+    font-size: 12px;
+    border-radius: 6px;
     color: var(--textMild);
+    background: var(--panelItemBackground);
 }
 
-.tree-row.selected .tree-check {
-    color: var(--accentLight);
-}
+    .tree-icon.api-icon {
+        color: var(--accentLight);
+    }
 
 .tree-label {
     flex: 1;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    overflow-wrap: anywhere;
+}
+
+.tree-label.clickable {
+    cursor: pointer;
+}
+
+.tree-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
     color: var(--textDark);
 }
 
-    .tree-label a {
-        color: var(--textDark);
+a.tree-name {
+    text-decoration: none;
+}
+
+    a.tree-name:hover {
+        color: var(--accentLight);
+        text-decoration: underline;
     }
 
-        .tree-label a:hover {
-            color: var(--accentLight);
-        }
+.tree-route {
+    overflow-wrap: anywhere;
+    font-family: var(--fontFamilyMono, monospace);
+    font-size: var(--fontSizeSm);
+    color: var(--textDark);
+}
 
 .tree-detail {
-    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--fontSizeSm);
     color: var(--textMild);
 }
 
-.tree-state {
+/* The column of Add buttons and states, so they line up */
+.tree-action {
     flex: none;
+    display: flex;
+    justify-content: flex-end;
+    min-width: 92px;
+}
+
+.picker-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+    .picker-btn .fa-plus {
+        font-size: 10px;
+    }
+
+.state-pill,
+.count-pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    padding: 2px 9px;
+    border-radius: 10px;
     font-size: var(--fontSizeSm);
-    color: var(--accentLight);
     white-space: nowrap;
 }
 
-    .tree-state.muted {
-        color: var(--textMild);
+.state-pill {
+    color: var(--accentLight);
+    background: color-mix(in srgb, var(--accentLight) 12%, transparent);
+}
+
+    .state-pill .fa-check {
+        font-size: 10px;
     }
 
-.tree-add,
-.added-header .btn {
+    .state-pill.muted {
+        color: var(--textMild);
+        background: var(--panelItemBackground);
+    }
+
+.count-pill {
     flex: none;
-    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--textMild);
+    background: var(--panelItemBackground);
 }
 
-    .added-header .btn.active {
+    .count-pill.partial,
+    .count-pill.full {
         color: var(--accentLight);
+        background: color-mix(in srgb, var(--accentLight) 12%, transparent);
+    }
+
+/* Tools : the whole row adds or leaves out the Tool */
+
+.tool-row {
+    min-height: 44px;
+    cursor: pointer;
+    user-select: none;
+}
+
+    .tool-row.selected {
+        background: color-mix(in srgb, var(--accentLight) 8%, transparent);
+    }
+
+        .tool-row.selected:hover {
+            background: color-mix(in srgb, var(--accentLight) 14%, transparent);
+        }
+
+/* An Admin who can only view the page can't change the Tools */
+.admin-view-only .tool-row {
+    cursor: default;
+    pointer-events: none;
+}
+
+.tree-check {
+    flex: none;
+    width: 20px;
+    text-align: center;
+    font-size: 15px;
+    color: var(--textLight);
+}
+
+.tool-row:hover .tree-check {
+    color: var(--textMild);
+}
+
+.tool-row.selected .tree-check {
+    color: var(--accentLight);
+}
+
+/* The same as the Explorer's Api Endpoints */
+.method-box {
+    flex: none;
+    min-width: 50px;
+    padding: 1px 4px;
+    font-size: 0.6rem;
+    font-weight: 600;
+    line-height: 14px;
+    text-align: center;
+    color: var(--accentLight);
+    border: 1px solid var(--accentLight);
+    border-radius: 2px;
+}
+
+.tool-kind {
+    flex: none;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: var(--fontSizeSm);
+    color: var(--bs-warning-text-emphasis, #997404);
+    background: color-mix(in srgb, var(--bs-warning, #ffc107) 14%, transparent);
+}
+
+    .tool-kind.destructive {
+        color: var(--bs-danger-text-emphasis, #b02a37);
+        background: color-mix(in srgb, var(--bs-danger, #dc3545) 14%, transparent);
     }
 
 /* Added */
 
 .added-entry {
-    padding: 4px 0 8px;
-    border-bottom: 1px solid var(--borderColorLight);
+    margin-bottom: 8px;
+    border: 1px solid var(--borderColorLight);
+    border-radius: 8px;
+    overflow: hidden;
 }
 
     .added-entry:last-child {
-        border-bottom: none;
+        margin-bottom: 0;
     }
 
 .added-header {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
+    gap: 8px;
+    padding: 8px 8px 8px 10px;
+    background: var(--panelItemBackground);
+}
+
+.picker-icon-btn {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--textMild);
+}
+
+    .picker-icon-btn:hover,
+    .picker-icon-btn.active {
+        color: var(--accentLight);
+    }
+
+    .picker-icon-btn.remove:hover {
+        color: var(--bs-danger, #dc3545);
+    }
+
+.added-tools {
+    padding: 4px 0;
 }
 
 .added-tool {
     display: flex;
     align-items: center;
-    gap: 6px;
-    min-height: 30px;
-    padding: 2px 10px 2px 32px;
+    gap: 8px;
+    min-height: 36px;
+    padding: 3px 8px 3px 14px;
 }
 
+    .added-tool:hover {
+        background: var(--panelItemBackground);
+    }
+
+    .added-tool.hidden-tool .method-box,
     .added-tool.hidden-tool .tree-label,
     .added-tool.hidden-tool .tool-kind {
-        opacity: 0.5;
+        opacity: 0.45;
+    }
+
+.tool-remove {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: 12px;
+    color: var(--textLight);
+    background: none;
+    border: none;
+    border-radius: 4px;
+    opacity: 0;
+}
+
+.added-tool:hover .tool-remove,
+.tool-remove:focus-visible {
+    opacity: 1;
+}
+
+    .tool-remove:hover {
+        color: var(--bs-danger, #dc3545);
+        background: var(--borderColorLight);
     }
 
 .added-empty {
-    padding: 4px 32px;
+    display: block;
+    padding: 6px 14px;
+    font-size: var(--fontSizeSm);
+    color: var(--textMild);
 }
 
 .added-patterns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    padding: 6px 10px 0 32px;
+    padding: 10px;
+    border-top: 1px solid var(--borderColorLight);
 }
 
     .added-patterns label {
         display: flex;
         flex-direction: column;
         gap: 4px;
+        margin: 0;
         font-size: var(--fontSizeSm);
         color: var(--textMild);
     }
@@ -274,31 +505,17 @@
     }
 
 .field-hint {
-    display: block;
-    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
     font-size: var(--fontSizeSm);
     color: var(--textMild);
 }
 
-.tool-method {
-    font-size: var(--fontSizeSm);
-    font-weight: 600;
-    color: var(--textMild);
-}
-
-.tool-kind {
-    flex: none;
-    display: inline-block;
-    padding: 1px 8px;
-    border-radius: 10px;
-    font-size: var(--fontSizeSm);
-    color: var(--textMild);
-    border: 1px solid var(--borderColor);
-}
-
-    .tool-kind.tool-write {
-        color: var(--bs-warning-text-emphasis, #997404);
-        border-color: var(--bs-warning, #ffc107);
+    .field-hint > .fa-circle-info {
+        flex: none;
+        margin-top: 3px;
+        color: var(--textLight);
     }
 
 /* Connect */
