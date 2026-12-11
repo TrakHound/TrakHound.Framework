@@ -147,11 +147,33 @@ namespace TrakHound.Instance.Commands.Tests
             // Running, but the Control file the Instance writes when it starts can't be read (ex. another account's Instance)
             Directory.CreateDirectory(_target.ProfilePath);
             File.WriteAllText(Path.Combine(_target.ProfilePath, "instance.running"), "");
+            _target.Environment["TRAKHOUND_CONTROL_WAIT"] = "0"; // Don't wait for it, as for an Instance that is starting
 
             var install = RunTarget("deployments", "install", file);
             Assert.Equal(1, install.ExitCode);
             Assert.Contains("--no-restart", install.Error);
             Assert.False(File.Exists(Path.Combine(_target.ProfilePath, TrakHoundInstanceConfiguration.Filename)));
+        }
+
+        [Fact]
+        public void Restart_WaitsForTheControlFileOfAStartingInstance()
+        {
+            Directory.CreateDirectory(_target.ProfilePath);
+            File.WriteAllText(Path.Combine(_target.ProfilePath, "instance.running"), "");
+            _target.Environment["TRAKHOUND_CONTROL_WAIT"] = "3";
+
+            // Written as a starting Instance does once its HTTP server has started (at an address nothing listens on)
+            var started = Task.Run(async () =>
+            {
+                await Task.Delay(500);
+                new TrakHound.Instance.Security.TrakHoundInstanceControl(_target.ProfilePath).Write("http://127.0.0.1:1/");
+            });
+
+            var restart = _target.Run("restart");
+            started.Wait();
+
+            Assert.Equal(1, restart.ExitCode);
+            Assert.Contains("can't be reached", restart.Error); // It read the file, and tried until the wait ended
         }
 
         [Fact]

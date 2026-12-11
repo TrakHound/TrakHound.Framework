@@ -42,7 +42,7 @@ namespace TrakHound.Instance.Commands
         {
             var paths = TrakHoundInstancePaths.Resolve(_context, profile, configurationPath);
 
-            using var client = InstanceControlClient.Open(paths.ProfilePath, out var error);
+            using var client = InstanceControlClient.Open(_context, paths.ProfilePath, out var error);
             if (client == null)
             {
                 Error.WriteLine($"Error : {error}");

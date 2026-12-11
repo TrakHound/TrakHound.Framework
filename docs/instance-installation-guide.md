@@ -26,6 +26,7 @@ Oct 18, 2026 · Patrick Ritchie
     - 6.3 Connecting to a TrakHound Package Manager
     - 6.4 The device-id command
     - 6.5 The trakhound command
+    - 6.6 Scripting an Instance
 7. Upgrading and converting
     - 7.1 Converting between hosting types
 8. Silent installs
@@ -433,7 +434,7 @@ The commands work on the Instance's files, so they work whether the Instance is 
 | `trakhound workspaces list\|create\|remove\|devices\|set-device\|remove-device\|licenses\|import-licenses\|remove-license\|export` | Manages the Deployment Workspaces and exports them, one file or one per device (`--devices`). Change a workspace's configurations and settings with `--workspace <id>` on `config` and `settings` |
 | `trakhound licenses list\|add\|import\|remove\|renew\|set-description\|assign\|unassign` | Manages the Instance's licenses. A license code must be for this device's ID (`trakhound device-id`) or any device |
 
-**Commands that act on the running Instance.** `start`, `stop`, `restart`, `logs maintenance`, and `deployments install` and `restore` on a running Instance, call the Instance's System API. Each time the Instance starts, it writes its local URL and a new control token to `.local/control.json` in its configuration profile folder, readable only by the account it runs as, and deletes it when it stops. The commands read that file, so they need no API Key, but they must run as that account (an administrator prompt on Windows, `sudo` on Linux) on the same machine. The Instance only accepts the token from the same machine, and only for these actions. Whoever can read the file can already change the Instance's security files, so the token gives them nothing more.
+**Commands that act on the running Instance.** `start`, `stop`, `restart`, `logs maintenance`, and `deployments install` and `restore` on a running Instance, call the Instance's System API. Each time the Instance starts, it writes its local URL and a new control token to `.local/control.json` in its configuration profile folder, readable only by the account it runs as, and deletes it when it stops. The commands read that file, so they need no API Key, but they must run as that account (an administrator prompt on Windows, `sudo` on Linux) on the same machine. The Instance only accepts the token from the same machine, and only for these actions. Whoever can read the file can already change the Instance's security files, so the token gives them nothing more. While the Instance is starting or stopping (ex. right after its service starts), these commands wait for it, up to 60 seconds (`TRAKHOUND_CONTROL_WAIT` sets the seconds). A stopped Instance fails at once.
 
 `trakhound help` lists them, and `trakhound help <group> <command>` (or `--help` after a command) shows a command's parameters and an example.
 
@@ -499,6 +500,80 @@ Packages, deployments and licenses:
 - `deployments export <profileId> <version>` creates a deployment from this Instance, as Deploy > Create does: `--profiles`, `--category`, `--packages used|all|none`, `--volume` and `--variables` pick what's included, and secrets are left out unless `--include-secrets` is set.
 - Workspaces are kept in the data folder (`workspaces`), so `--workspace` needs `--data-path` if the Instance runs with one. `workspaces set-device <id> <label> --device-id <id> --variable name=value` adds or changes a device; a secret variable is encrypted with the Instance's key. `workspaces export <id> <version> --devices` writes one deployment per device, each with its device ID, its licenses and its variable values. Packages that aren't installed here are downloaded from the package source.
 - `licenses import <file>` adds the licenses in a license file (as downloaded from TrakHound Cloud) and skips the ones for other devices. `licenses list` masks the license codes unless `--show-codes` is set. `licenses assign <code> <assignmentId>` assigns a license as the Licenses page's Assignments do.
+
+### 6.6 Scripting an Instance
+
+Everything the Admin interface changes can also be done with the `trakhound` command (section 6.5) or the System API, so an Instance can be set up with no one signing in. A setup script usually installs the Instance, creates the first admin account, then adds packages, configurations, settings, security and API Keys, and checks the result. These examples set up the same Instance on each platform: a Worker from the `MyCompany.Collector` package, an MQTT Service, the Instance's name, and an API Key for a collector on another machine.
+
+- Each command returns exit code 0 when it worked, 1 when it failed (with the reason on standard error) and 2 when the command line is wrong, so a script can stop at the first error: `set -e` in bash, and a check of `$LASTEXITCODE` in PowerShell (Windows PowerShell doesn't stop on a failed program, even with `$ErrorActionPreference = "Stop"`, so the example below checks it in a function).
+- Passwords and tokens (`set-admin`, `users password`, `sources --token`) are read from standard input, so they don't end up in shell history. For a secret configuration value, use a variable that reads an environment variable of the Instance (section 6.5) instead of typing the value.
+- The `list` commands take `--json` for output a script can read, and `api-keys add` and `device-id` write only the key or the ID to standard output.
+- Changes are applied by the running Instance within a few seconds. `trakhound restart` applies the ones that wait for a restart (the output says which). Settings the process reads when it starts, such as the HTTP port, need the service restarted.
+- For the same setup on many machines, set it up once and export it as a deployment (`trakhound deployments export`, or a workspace with `trakhound workspaces export --devices` for values that differ per machine), then install that with the Instance (section 8.1).
+
+The Security Profile file (`collector.config.yaml`) gives the `collector` Role access to the Instance's Services; `trakhound security profiles get <id>` prints the format.
+
+Windows (PowerShell, as an administrator):
+
+```powershell
+# Runs trakhound and stops the script when it fails (passing on any input, ex. a password)
+function Invoke-TrakHound {
+    $input | trakhound @args
+    if ($LASTEXITCODE -ne 0) { throw "trakhound $args failed (exit code $LASTEXITCODE)" }
+}
+
+.\trakhound-instance-<version>-install.exe /VERYSILENT /SUPPRESSMSGBOXES /HOSTING=Service /DEFAULTPACKAGES=no /TASKS="autostart,startservice,firewall" | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Setup failed (exit code $LASTEXITCODE)" }
+$env:PATH += ";C:\Program Files\TrakHound\Instance"
+
+Get-Content C:\Setup\admin-password.txt | Invoke-TrakHound set-admin admin
+Invoke-TrakHound settings set name "Line 1"
+Invoke-TrakHound packages install MyCompany.Collector
+Invoke-TrakHound packages install TrakHound.Mqtt.Service --configure
+Invoke-TrakHound config set worker line1-collector --property packageId=MyCompany.Collector --property packageVersion=* --param interval=5000
+Invoke-TrakHound config validate
+Invoke-TrakHound security profiles add C:\Setup\collector.config.yaml
+Invoke-TrakHound api-keys add line1-collector --role collector --days 365 > C:\Setup\line1-collector.key
+Invoke-TrakHound restart
+```
+
+Docker (the admin password comes from a Docker secret, section 6.2):
+
+```bash
+set -e
+docker run -d --name line1 -p 8472:8472 -v line1-data:/var/lib/trakhound/instance \
+  -e TRAKHOUND_ADMIN_USERNAME=admin -e TRAKHOUND_ADMIN_PASSWORD_FILE=/run/secrets/admin-password \
+  -e TRAKHOUND_INSTANCE_NAME=line1 -e TRAKHOUND_DEVICE_ID=line1 -e TRAKHOUND_DEFAULT_PACKAGES=false \
+  -v ./admin-password.txt:/run/secrets/admin-password:ro trakhound/instance
+
+docker exec line1 trakhound packages install MyCompany.Collector
+docker exec line1 trakhound packages install TrakHound.Mqtt.Service --configure
+docker exec line1 trakhound config set worker line1-collector --property packageId=MyCompany.Collector --property packageVersion=* --param interval=5000
+docker exec line1 trakhound config validate
+docker cp collector.config.yaml line1:/tmp/collector.config.yaml
+docker exec line1 trakhound security profiles add /tmp/collector.config.yaml
+docker exec line1 trakhound api-keys add line1-collector --role collector --days 365 > line1-collector.key
+docker exec line1 trakhound restart
+```
+
+Linux:
+
+```bash
+set -e
+tar xzf trakhound-instance-<version>-linux-x64.tar.gz
+sudo bash trakhound-instance/install.sh --admin-user admin --admin-password-file /root/trakhound-admin.txt
+
+sudo trakhound settings set name "Line 1"
+sudo trakhound packages install MyCompany.Collector
+sudo trakhound packages install TrakHound.Mqtt.Service --configure
+sudo trakhound config set worker line1-collector --property packageId=MyCompany.Collector --property packageVersion=* --param interval=5000
+sudo trakhound config validate
+sudo trakhound security profiles add ./collector.config.yaml
+sudo trakhound api-keys add line1-collector --role collector --days 365 > line1-collector.key
+sudo trakhound restart
+```
+
+Keep the API Key file somewhere only the collector's account can read: the key can't be shown again. Later changes work the same way, ex. `trakhound deployments install site-a-1.1.0.thd`, which stops the Instance's runtime while it installs, and `trakhound packages install MyCompany.Collector --version 1.2.0`.
 
 ## 7. Upgrading and converting
 

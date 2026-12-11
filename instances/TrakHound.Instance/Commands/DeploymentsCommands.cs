@@ -293,7 +293,7 @@ namespace TrakHound.Instance.Commands
         /// </summary>
         private async Task<bool> RunWithInstanceStopped(TrakHoundInstancePaths paths, Func<bool> operation)
         {
-            using var client = InstanceControlClient.Open(paths.ProfilePath, out var error);
+            using var client = InstanceControlClient.Open(_context, paths.ProfilePath, out var error);
             if (client == null)
             {
                 Error.WriteLine($"Error : {error}. Use --no-restart to install it when the Instance next starts");
