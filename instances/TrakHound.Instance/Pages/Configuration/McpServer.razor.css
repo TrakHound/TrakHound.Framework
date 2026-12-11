@@ -140,10 +140,10 @@
 }
 
 .picker-body {
-    flex: 1;
+    flex: none;
     font-size: var(--fontSizeMd);
-    min-height: 220px;
-    max-height: 520px;
+    /* Tall enough to see most of a tree, and grows with the window (the panels scroll past it) */
+    height: clamp(400px, 65vh, 800px);
     padding: 6px;
     overflow: auto;
 }
