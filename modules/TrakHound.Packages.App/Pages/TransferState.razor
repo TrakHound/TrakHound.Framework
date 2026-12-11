@@ -1,7 +1,7 @@
 @* Status of a Package Upload or Copy *@
 
 <span class="transfer-state @Status.ToString().ToLower()">
-    <span class="fa-solid fa-sharp @GetIcon()"></span>
+    <span class="thi @GetIcon()"></span>
     <span>@(Text ?? GetText())</span>
 </span>
 
@@ -23,12 +23,12 @@
         {
             case TransferStatus.Checking:
             case TransferStatus.Downloading:
-            case TransferStatus.Uploading: return "fa-loader spin";
-            case TransferStatus.Waiting: return "fa-circle-question";
-            case TransferStatus.Completed: return "fa-circle-check";
-            case TransferStatus.Skipped: return "fa-forward";
-            case TransferStatus.Failed: return "fa-circle-exclamation";
-            default: return "fa-clock";
+            case TransferStatus.Uploading: return "thi-spinner spin";
+            case TransferStatus.Waiting: return "thi-circle-question";
+            case TransferStatus.Completed: return "thi-circle-check";
+            case TransferStatus.Skipped: return "thi-forward";
+            case TransferStatus.Failed: return "thi-circle-exclamation";
+            default: return "thi-clock";
         }
     }
 

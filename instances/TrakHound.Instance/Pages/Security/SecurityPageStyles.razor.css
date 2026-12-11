@@ -20,7 +20,7 @@
 }
 
 .security-page-styles ::deep .spin {
-    animation: fa-spin 1s linear infinite;
+    animation: spin 1s linear infinite;
 }
 
 .security-page-styles ::deep .muted {

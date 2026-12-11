@@ -11,7 +11,7 @@
 
     @* Header : Title and the page's Breadcrumbs (the same as the other areas) *@
     <div class="explorer-header">
-        <AreaHeader Icon="fa-regular fa-sharp fa-list-tree" Title="Explorer" Subtitle="Browse App, API, Functions, Workers, & Services" Link="_admin/explorer" />
+        <AreaHeader Icon="thi thi-sitemap" Title="Explorer" Subtitle="Browse App, API, Functions, Workers, & Services" Link="_admin/explorer" />
         <ExplorerBreadcrumbs />
     </div>
 
@@ -21,10 +21,10 @@
         {
             <div class="explorer-navigation-sidebar">
                 <button class="btn btn-light" title="Show the Explorer Sidebar" aria-label="Show the Explorer Sidebar" @onclick="() => SetSidebarCollapsed(false)">
-                    <span class="icon fa-regular fa-sharp fa-list-tree"></span>
+                    <span class="icon thi thi-sitemap"></span>
                 </button>
                 <button class="btn btn-light" title="Refresh" aria-label="Refresh the Explorer" @onclick="Refresh" disabled="@loading">
-                    <span class="icon fa-solid fa-sharp @(loading ? "fa-loader spin" : "fa-rotate")"></span>
+                    <span class="icon thi @(loading ? "thi-spinner spin" : "thi-arrows-rotate")"></span>
                 </button>
             </div>
         }
@@ -39,33 +39,33 @@
 
                                 @if (!loading)
                                 {
-                                    <button class="btn btn-toolbar" title="Refresh" @onclick="Refresh"><span class="icon fa-solid fa-sharp fa-rotate"></span></button>
+                                    <button class="btn btn-toolbar" title="Refresh" @onclick="Refresh"><span class="icon thi thi-arrows-rotate"></span></button>
                                 }
                                 else
                                 {
-                                    <button class="btn btn-toolbar" title="Refreshing"><span class="icon fa-solid fa-sharp fa-loader spin"></span></button>
+                                    <button class="btn btn-toolbar" title="Refreshing"><span class="icon thi thi-spinner spin"></span></button>
                                 }
 
-                                <button class="btn btn-sm btn-toolbar" title="Expand All" @onclick="explorerTreeService.ExpandAll"><span class="icon fa-solid fa-sharp fa-layer-plus"></span></button>
-                                <button class="btn btn-sm btn-toolbar" title="Collapse All" @onclick="explorerTreeService.CollapseAll"><span class="icon fa-solid fa-sharp fa-layer-minus"></span></button>
+                                <button class="btn btn-sm btn-toolbar" title="Expand All" @onclick="explorerTreeService.ExpandAll"><span class="icon thi thi-layers-plus"></span></button>
+                                <button class="btn btn-sm btn-toolbar" title="Collapse All" @onclick="explorerTreeService.CollapseAll"><span class="icon thi thi-layers-minus"></span></button>
 
                                 <div class="explorer-sidebar-filter">
-                                    <span class="filter-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+                                    <span class="filter-icon thi thi-magnifier"></span>
                                     <input type="text" placeholder="Filter" aria-label="Filter the Explorer" value="@explorerTreeService.Filter" @oninput="FilterChanged" @onkeydown="FilterKeyDown" />
                                     @if (explorerTreeService.IsFiltering)
                                     {
-                                        <button class="btn-clear-filter" title="Clear Filter" @onclick="ClearFilter"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                                        <button class="btn-clear-filter" title="Clear Filter" @onclick="ClearFilter"><span class="thi thi-x"></span></button>
                                     }
                                 </div>
 
-                                <button class="btn btn-sm btn-toolbar" title="Hide the Explorer Sidebar" aria-label="Hide the Explorer Sidebar" @onclick="() => SetSidebarCollapsed(true)"><span class="icon fa-solid fa-sharp fa-angles-left"></span></button>
+                                <button class="btn btn-sm btn-toolbar" title="Hide the Explorer Sidebar" aria-label="Hide the Explorer Sidebar" @onclick="() => SetSidebarCollapsed(true)"><span class="icon thi thi-chevrons-left"></span></button>
 
                             </div>
                             @if (explorerService.IsInstanceStarting)
                             {
                                 @* The Instance is still loading its Modules (the tree reloads when it has Started) *@
                                 <div class="explorer-sidebar-starting" role="status">
-                                    <span class="icon fa-solid fa-sharp fa-loader spin"></span>
+                                    <span class="icon thi thi-spinner spin"></span>
                                     <span>The Instance is starting. More items will appear when it has finished.</span>
                                 </div>
                             }

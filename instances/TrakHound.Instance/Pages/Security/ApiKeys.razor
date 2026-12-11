@@ -12,7 +12,7 @@
 <div class="page">
 
     <div class="page-header">
-        <span class="page-icon fa-solid fa-sharp fa-key"></span>
+        <span class="page-icon thi thi-key"></span>
         <div class="page-title">
             <span class="title">API Keys</span>
             <span class="description">Keys for scripts, integrations, and other Instances. Each Key's Roles are mapped to Permissions by Profiles that use the API Keys Identity Provider</span>
@@ -21,11 +21,11 @@
 
     <div class="toolbar">
         <div class="toolbar-search">
-            <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="search-icon thi thi-magnifier"></span>
             <input class="form-control" type="search" placeholder="Search keys.." value="@search" @oninput="e => search = e.Value?.ToString()" spellcheck="false" />
         </div>
         <div class="toolbar-buttons">
-            <button class="admin-write btn btn-primary" disabled="@(state.KeyStore == null)" @onclick="CreateClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Create Key</button>
+            <button class="admin-write btn btn-primary" disabled="@(state.KeyStore == null)" @onclick="CreateClicked"><span class="icon thi thi-plus"></span>Create Key</button>
         </div>
     </div>
 
@@ -35,7 +35,7 @@
         {
             <div class="section callout-section">
                 <div class="callout warning">
-                    <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                    <span class="icon thi thi-triangle-alert"></span>
                     <div>No Profile uses the API Keys Identity Provider, so these Keys don't grant access to anything yet. <a href="_admin/configuration/security-profiles">Add a Profile</a> for <code>@TrakHoundApiKeyIdentityProvider.ProviderId</code>.</div>
                 </div>
             </div>
@@ -44,10 +44,10 @@
         @if (state.Keys.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-key"></span>
+                <span class="empty-icon thi thi-key"></span>
                 <span class="empty-title">No API Keys</span>
                 <span class="empty-description">Create a Key to let a script, integration, or another Instance access protected Apis and Services.</span>
-                <button class="admin-write btn btn-primary" disabled="@(state.KeyStore == null)" @onclick="CreateClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Create Key</button>
+                <button class="admin-write btn btn-primary" disabled="@(state.KeyStore == null)" @onclick="CreateClicked"><span class="icon thi thi-plus"></span>Create Key</button>
             </div>
         }
         else
@@ -56,7 +56,7 @@
             @if (rows.Count == 0)
             {
                 <div class="empty-state">
-                    <span class="empty-icon fa-regular fa-sharp fa-file-magnifying-glass"></span>
+                    <span class="empty-icon thi thi-file-magnifier"></span>
                     <span class="empty-title">No API Keys match "@search"</span>
                     <button class="btn btn-light" @onclick="() => search = null">Clear Search</button>
                 </div>
@@ -117,7 +117,7 @@
                                 </td>
                                 <td class="col-narrow hide-narrow" title="@key.Created.ToLocalTime().ToString("g")">@key.Created.ToLocalTime().ToString("d")</td>
                                 <td class="col-actions">
-                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => { revokeError = null; revokeKey = key; }"><span class="icon fa-regular fa-sharp fa-ban"></span>Revoke</button>
+                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => { revokeError = null; revokeKey = key; }"><span class="icon thi thi-ban"></span>Revoke</button>
                                 </td>
                             </tr>
                         }
@@ -129,7 +129,7 @@
 
     <Modal Class="security-modal" Visible="@createVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-key"></span>
+            <span class="modal-header-icon thi thi-key"></span>
             <span class="modal-header-title">Create API Key</span>
         </HeaderContent>
         <BodyContent>
@@ -161,25 +161,25 @@
             @if (!string.IsNullOrEmpty(errorMessage))
             {
                 <div class="callout danger key-error">
-                    <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                    <span class="icon thi thi-circle-exclamation"></span>
                     <div>@errorMessage</div>
                 </div>
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => createVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(createName)" @onclick="CreateConfirmClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Create Key</button>
+            <button class="btn btn-secondary" @onclick="() => createVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(createName)" @onclick="CreateConfirmClicked"><span class="icon thi thi-plus"></span>Create Key</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@(createdKey != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-circle-check"></span>
+            <span class="modal-header-icon thi thi-circle-check"></span>
             <span class="modal-header-title">API Key Created</span>
         </HeaderContent>
         <BodyContent>
             <div class="callout warning">
-                <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                <span class="icon thi thi-triangle-alert"></span>
                 <div>Copy the Key now. Only a hash of it is stored, so it can't be shown again.</div>
             </div>
             <div class="created-key">
@@ -192,13 +192,13 @@
             </div>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-primary" @onclick="() => createdKey = null"><span class="icon fa-solid fa-sharp fa-check"></span>Done</button>
+            <button class="btn btn-primary" @onclick="() => createdKey = null"><span class="icon thi thi-check"></span>Done</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@(revokeKey != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-ban"></span>
+            <span class="modal-header-icon thi thi-ban"></span>
             <span class="modal-header-title">Revoke API Key</span>
         </HeaderContent>
         <BodyContent>
@@ -209,15 +209,15 @@
                 @if (!string.IsNullOrEmpty(revokeError))
                 {
                     <div class="callout danger key-error">
-                        <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                        <span class="icon thi thi-circle-exclamation"></span>
                         <div>@revokeError</div>
                     </div>
                 }
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => revokeKey = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="RevokeConfirmClicked"><span class="icon fa-solid fa-sharp fa-ban"></span>Revoke</button>
+            <button class="btn btn-secondary" @onclick="() => revokeKey = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="RevokeConfirmClicked"><span class="icon thi thi-ban"></span>Revoke</button>
         </FooterContent>
     </Modal>
 

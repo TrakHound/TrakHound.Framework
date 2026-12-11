@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path d="M1 4h22v16h-22z"/>
+  <circle class="cut" cx="7.5" cy="10.5" r="2.25"/>
+  <path class="cut" d="M4 16.5v-.25A2.25 2.25 0 0 1 6.25 14h2.5A2.25 2.25 0 0 1 11 16.25v.25zM13 9h7v2h-7zM13 13h5v2h-5z"/>
+</svg>

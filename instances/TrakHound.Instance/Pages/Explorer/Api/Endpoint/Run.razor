@@ -24,25 +24,25 @@
             {
                 @if (responseStream != null)
                 {
-                    <button class="btn btn-light btn-run btn-cancel" @onclick="Unsubscribe"><span class="icon fa-solid fa-stop"></span>Unsubscribe</button>
+                    <button class="btn btn-light btn-run btn-cancel" @onclick="Unsubscribe"><span class="icon thi thi-stop"></span>Unsubscribe</button>
                 }
                 else
                 {
-                    <button class="btn btn-primary btn-run" @onclick="RunRequest"><span class="icon fa-solid fa-play"></span>Subscribe</button>
+                    <button class="btn btn-primary btn-run" @onclick="RunRequest"><span class="icon thi thi-play"></span>Subscribe</button>
                 }
             }
             else
             {
-                <button class="btn btn-primary btn-run" @onclick="RunRequest"><span class="icon fa-solid fa-play"></span>Run</button>
+                <button class="btn btn-primary btn-run" @onclick="RunRequest"><span class="icon thi thi-play"></span>Run</button>
             }
         }
         else if (requestCancellation != null && !requestCancellation.IsCancellationRequested)
         {
-            <button class="btn btn-light btn-run btn-cancel" title="Cancel the Request" @onclick="CancelRequest"><span class="icon fa-solid fa-stop"></span>Cancel</button>
+            <button class="btn btn-light btn-run btn-cancel" title="Cancel the Request" @onclick="CancelRequest"><span class="icon thi thi-stop"></span>Cancel</button>
         }
         else
         {
-            <button class="btn btn-light btn-run btn-cancel btn-loading" disabled><span class="icon fa-regular fa-loader spin"></span>Cancelling..</button>
+            <button class="btn btn-light btn-run btn-cancel btn-loading" disabled><span class="icon thi thi-spinner spin"></span>Cancelling..</button>
         }
 
         <div class="request-panel @GetStatusClass()">
@@ -121,22 +121,22 @@
 
         @if (copied != CopiedUrl)
         {
-            <button class="btn btn-link btn-copy" title="Copy the Request URL" @onclick="CopyRequestUrl"><span class="icon fa-regular fa-sharp fa-copy"></span>Copy URL</button>
+            <button class="btn btn-link btn-copy" title="Copy the Request URL" @onclick="CopyRequestUrl"><span class="icon thi thi-copy"></span>Copy URL</button>
         }
         else
         {
-            <button class="btn btn-link btn-copy copied" title="Copied" @onclick="CopyRequestUrl"><span class="icon fa-solid fa-sharp fa-check"></span>Copied</button>
+            <button class="btn btn-link btn-copy copied" title="Copied" @onclick="CopyRequestUrl"><span class="icon thi thi-check"></span>Copied</button>
         }
 
         @if (Endpoint.Type == TrakHoundApiEndpointType.Request)
         {
             @if (copied != CopiedCurl)
             {
-                <button class="btn btn-link btn-copy" title="Copy the Request as a curl command (method, URL, Content Type and Body)" @onclick="CopyCurl"><span class="icon fa-regular fa-sharp fa-terminal"></span>Copy as curl</button>
+                <button class="btn btn-link btn-copy" title="Copy the Request as a curl command (method, URL, Content Type and Body)" @onclick="CopyCurl"><span class="icon thi thi-terminal"></span>Copy as curl</button>
             }
             else
             {
-                <button class="btn btn-link btn-copy copied" title="Copied" @onclick="CopyCurl"><span class="icon fa-solid fa-sharp fa-check"></span>Copied</button>
+                <button class="btn btn-link btn-copy copied" title="Copied" @onclick="CopyCurl"><span class="icon thi thi-check"></span>Copied</button>
             }
         }
     </div>
@@ -163,7 +163,7 @@
 
                         <div class="stream-message @messageClass @(isSelected ? "selected" : null)" @key="message">
                             <div class="stream-message-header" @onclick="() => StreamMessageClicked(message)" title="@(isSelected ? "Hide the message's content" : "Show the message's content")">
-                                <span class="stream-message-toggle icon fa-solid fa-sharp @(isSelected ? "fa-chevron-down" : "fa-chevron-right")"></span>
+                                <span class="stream-message-toggle icon thi @(isSelected ? "thi-chevron-down" : "thi-chevron-right")"></span>
                                 <span class="stream-message-number">#@message.Number</span>
                                 <span class="stream-message-time">@message.Received.ToString("HH:mm:ss.fff")</span>
                                 <span class="stream-message-status">@message.Response.StatusCode</span>
@@ -261,7 +261,7 @@
         <div class="section-header">
             @if (parametersCollapsed)
             {
-                <button class="btn btn-link btn-collapse" title="Show the Request Parameters" @onclick="() => SetParametersCollapsed(false)"><span class="icon fa-solid fa-sharp fa-angles-left"></span></button>
+                <button class="btn btn-link btn-collapse" title="Show the Request Parameters" @onclick="() => SetParametersCollapsed(false)"><span class="icon thi thi-chevrons-left"></span></button>
                 <span class="section-label" @onclick="() => SetParametersCollapsed(false)">Request Parameters <span class="section-detail">(@(Endpoint.Parameters?.Count() ?? 0))</span></span>
             }
             else
@@ -270,9 +270,9 @@
                 <div class="section-tools">
                     @if (HasValues())
                     {
-                        <button class="btn btn-link btn-clear" title="Clear the Parameter values (and forget the values saved in this browser)" @onclick="ClearValues"><span class="icon fa-regular fa-sharp fa-eraser"></span>Clear</button>
+                        <button class="btn btn-link btn-clear" title="Clear the Parameter values (and forget the values saved in this browser)" @onclick="ClearValues"><span class="icon thi thi-eraser"></span>Clear</button>
                     }
-                    <button class="btn btn-link btn-collapse" title="Hide the Request Parameters" @onclick="() => SetParametersCollapsed(true)"><span class="icon fa-solid fa-sharp fa-angles-right"></span></button>
+                    <button class="btn btn-link btn-collapse" title="Hide the Request Parameters" @onclick="() => SetParametersCollapsed(true)"><span class="icon thi thi-chevrons-right"></span></button>
                 </div>
             }
         </div>
@@ -341,8 +341,8 @@
                                                 @if (IsJsonBody(parameter))
                                                 {
                                                     <div class="body-tools">
-                                                        <button class="btn btn-link" title="Indent the JSON" @onclick="FormatBody"><span class="icon fa-regular fa-sharp fa-align-left"></span>Format</button>
-                                                        <button class="btn btn-link" title="@($"Replace the Body with an example {GetDataTypeLabel(parameter)}")" @onclick="() => ExampleBody(parameter)"><span class="icon fa-regular fa-sharp fa-file-code"></span>Example</button>
+                                                        <button class="btn btn-link" title="Indent the JSON" @onclick="FormatBody"><span class="icon thi thi-align-left"></span>Format</button>
+                                                        <button class="btn btn-link" title="@($"Replace the Body with an example {GetDataTypeLabel(parameter)}")" @onclick="() => ExampleBody(parameter)"><span class="icon thi thi-file-code"></span>Example</button>
                                                     </div>
                                                 }
                                                 break;
@@ -376,7 +376,7 @@
                                                             case UploadType.File:
                                                                 <div class="body-upload-file">
                                                                     <div class="body-upload-file-button">
-                                                                        <button class="btn btn-browse" @onclick="BrowseClicked"><span class="icon fa-solid fa-sharp fa-magnifying-glass"></span>Browse..</button>
+                                                                        <button class="btn btn-browse" @onclick="BrowseClicked"><span class="icon thi thi-magnifier"></span>Browse..</button>
                                                                     </div>
 
                                                                     @if (uploadFilename != null)
@@ -1033,13 +1033,13 @@
         {
             case "Running":
             case "Subscribing":
-            case "Cancelling": return "fa-regular fa-loader spinning";
-            case "Success": return "fa-solid fa-sharp fa-circle-check";
-            case "Error": return "fa-solid fa-sharp fa-circle-xmark";
-            case "Cancelled": return "fa-solid fa-sharp fa-circle-stop";
-            case "Subscribed": return "fa-solid fa-sharp fa-tower-broadcast";
-            case "Unsubscribed": return "fa-regular fa-sharp fa-circle-pause";
-            default: return "fa-regular fa-sharp fa-circle-play";
+            case "Cancelling": return "thi thi-spinner spinning";
+            case "Success": return "thi thi-circle-check";
+            case "Error": return "thi thi-circle-x";
+            case "Cancelled": return "thi thi-circle-stop";
+            case "Subscribed": return "thi thi-tower-broadcast";
+            case "Unsubscribed": return "thi thi-circle-pause";
+            default: return "thi thi-circle-play";
         }
     }
 

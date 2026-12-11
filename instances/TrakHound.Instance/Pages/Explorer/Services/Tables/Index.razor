@@ -12,7 +12,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-table"></span>
+                <span class="icon thi thi-table"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">@GetServiceName()</span>
@@ -26,25 +26,25 @@
         <div class="sidebar-panel">
             <div class="sidebar-toolbar">
                 <div class="filter">
-                    <span class="filter-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+                    <span class="filter-icon thi thi-magnifier"></span>
                     <input type="text" placeholder="Filter Tables" aria-label="Filter Tables" value="@tableFilter" @oninput="TableFilterChanged" @onkeydown="TableFilterKeyDown" />
                     @if (!string.IsNullOrWhiteSpace(tableFilter))
                     {
-                        <button class="btn-clear-filter" title="Clear Filter" @onclick="() => tableFilter = null"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                        <button class="btn-clear-filter" title="Clear Filter" @onclick="() => tableFilter = null"><span class="thi thi-x"></span></button>
                     }
                 </div>
                 <button class="btn btn-light btn-icon" title="Refresh Tables" @onclick="RefreshTablesClicked" disabled="@tablesLoading">
-                    <span class="fa-solid fa-sharp fa-rotate @(tablesLoading ? "spin" : "")"></span>
+                    <span class="thi thi-arrows-rotate @(tablesLoading ? "spin" : "")"></span>
                 </button>
             </div>
             <div class="sidebar-list">
                 @if (tablesLoading && tables.Count < 1)
                 {
-                    <div class="sidebar-message"><span class="icon fa-regular fa-sharp fa-loader spin"></span>Loading Tables..</div>
+                    <div class="sidebar-message"><span class="icon thi thi-spinner spin"></span>Loading Tables..</div>
                 }
                 else if (tablesError != null)
                 {
-                    <div class="sidebar-message error" title="@tablesError"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Tables could not be Loaded</div>
+                    <div class="sidebar-message error" title="@tablesError"><span class="icon thi thi-triangle-alert"></span>Tables could not be Loaded</div>
                 }
                 else if (tables.Count < 1)
                 {
@@ -68,7 +68,7 @@
                         foreach (var table in group)
                         {
                             <a class="table-item @(table.Id == TableId ? "active" : "")" href="@GetTableLink(table)" title="@GetTableTitle(table)">
-                                <span class="icon @(table.Type == TrakHoundTableType.View ? "fa-regular fa-sharp fa-eye" : "fa-regular fa-sharp fa-table")"></span>
+                                <span class="icon @(table.Type == TrakHoundTableType.View ? "thi thi-eye" : "thi thi-table")"></span>
                                 <span class="table-name">@table.Name</span>
                             </a>
                         }
@@ -84,28 +84,28 @@
                         <div class="query-toolbar">
                             @if (!queryLoading)
                             {
-                                <button class="btn btn-primary" @onclick="RunQuery" disabled="@string.IsNullOrWhiteSpace(query)" title="Run (Ctrl+Enter)"><span class="icon fa-solid fa-sharp fa-play"></span>Run</button>
+                                <button class="btn btn-primary" @onclick="RunQuery" disabled="@string.IsNullOrWhiteSpace(query)" title="Run (Ctrl+Enter)"><span class="icon thi thi-play"></span>Run</button>
                             }
                             else if (queryCancellation != null && !queryCancellation.IsCancellationRequested)
                             {
-                                <button class="btn btn-light btn-loading" @onclick="CancelQuery" title="Cancel the Query"><span class="icon fa-regular fa-sharp fa-loader spin"></span>Cancel</button>
+                                <button class="btn btn-light btn-loading" @onclick="CancelQuery" title="Cancel the Query"><span class="icon thi thi-spinner spin"></span>Cancel</button>
                             }
                             else
                             {
-                                <button class="btn btn-light btn-loading" disabled><span class="icon fa-regular fa-sharp fa-loader spin"></span>Cancelling..</button>
+                                <button class="btn btn-light btn-loading" disabled><span class="icon thi thi-spinner spin"></span>Cancelling..</button>
                             }
-                            <button class="btn btn-light" @onclick="ClearQuery" disabled="@(queryLoading || string.IsNullOrEmpty(query))"><span class="icon fa-regular fa-sharp fa-eraser"></span>Clear</button>
+                            <button class="btn btn-light" @onclick="ClearQuery" disabled="@(queryLoading || string.IsNullOrEmpty(query))"><span class="icon thi thi-eraser"></span>Clear</button>
 
                             <span class="query-status">
                                 @if (response != null && response.Cancelled)
                                 {
-                                    <span class="status cancelled"><span class="icon fa-solid fa-sharp fa-ban"></span>Cancelled</span>
+                                    <span class="status cancelled"><span class="icon thi thi-ban"></span>Cancelled</span>
                                     <span class="duration">@FormatDuration(response.Duration)</span>
                                 }
                                 else if (response != null)
                                 {
                                     <span class="status @(response.Success ? "success" : "error")">
-                                        <span class="icon @(response.Success ? "fa-solid fa-sharp fa-check" : "fa-solid fa-sharp fa-triangle-exclamation")"></span>
+                                        <span class="icon @(response.Success ? "thi thi-check" : "thi thi-triangle-alert")"></span>
                                         @(response.Success ? GetResultsText() : $"Failed ({response.StatusCode})")
                                     </span>
                                     <span class="duration">@FormatDuration(response.Duration)</span>
@@ -136,7 +136,7 @@
                         else if (response == null)
                         {
                             <div class="empty-panel">
-                                <span class="icon fa-solid fa-sharp fa-table"></span>
+                                <span class="icon thi thi-table"></span>
                                 <span class="empty-title">No Results</span>
                                 <span class="empty-description">Select a Table, or enter a query and Run it</span>
                             </div>
@@ -144,7 +144,7 @@
                         else if (response.Cancelled)
                         {
                             <div class="empty-panel">
-                                <span class="icon fa-solid fa-sharp fa-ban"></span>
+                                <span class="icon thi thi-ban"></span>
                                 <span class="empty-title">Query Cancelled</span>
                                 <span class="empty-description">The query was cancelled before it completed</span>
                             </div>
@@ -152,7 +152,7 @@
                         else if (!response.Success)
                         {
                             <div class="error-panel">
-                                <div class="error-title"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Query Failed (Status Code @response.StatusCode)</div>
+                                <div class="error-title"><span class="icon thi thi-triangle-alert"></span>Query Failed (Status Code @response.StatusCode)</div>
                                 <pre class="error-message">@(!string.IsNullOrEmpty(response.Message) ? response.Message : "No message was returned")</pre>
                             </div>
                         }
@@ -170,7 +170,7 @@
                                             var tabIndex = i;
                                             var tab = tabs[i];
                                             <button class="tab @(tabIndex == selected ? "active" : "")" role="tab" @onclick="() => selectedTab = tabIndex">
-                                                <span class="icon @(tab.Result != null ? "fa-regular fa-sharp fa-table" : "fa-regular fa-sharp fa-message")"></span>@tab.Title
+                                                <span class="icon @(tab.Result != null ? "thi thi-table" : "thi thi-message")"></span>@tab.Title
                                             </button>
                                         }
                                     </div>
@@ -189,7 +189,7 @@
                             else
                             {
                                 <div class="empty-panel">
-                                    <span class="icon fa-solid fa-sharp fa-check"></span>
+                                    <span class="icon thi thi-check"></span>
                                     <span class="empty-title">Query Completed</span>
                                     <span class="empty-description">The query did not return any Results</span>
                                 </div>

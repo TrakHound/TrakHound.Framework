@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <circle cx="9" cy="6.5" r="4.5"/>
+  <path d="M1 21v-3.5a4.5 4.5 0 0 1 4.5-4.5h7a4.5 4.5 0 0 1 4.5 4.5V21z"/>
+  <circle class="cut" cx="17.5" cy="17.5" r="6.5"/>
+  <circle cx="17.5" cy="17.5" r="3.5"/>
+  <path d="M16.5 12.25h2v2.5h-2z" transform="rotate(0 17.5 17.5)"/>
+  <path d="M16.5 12.25h2v2.5h-2z" transform="rotate(60 17.5 17.5)"/>
+  <path d="M16.5 12.25h2v2.5h-2z" transform="rotate(120 17.5 17.5)"/>
+  <path d="M16.5 12.25h2v2.5h-2z" transform="rotate(180 17.5 17.5)"/>
+  <path d="M16.5 12.25h2v2.5h-2z" transform="rotate(240 17.5 17.5)"/>
+  <path d="M16.5 12.25h2v2.5h-2z" transform="rotate(300 17.5 17.5)"/>
+  <circle class="cut" cx="17.5" cy="17.5" r="1.25"/>
+</svg>

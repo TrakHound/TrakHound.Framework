@@ -36,7 +36,7 @@
                 {
                     var groupCount = configurationsService.ConfigurationProfile.Get<TrakHound.Groups.TrakHoundGroupConfiguration>(TrakHound.Groups.TrakHoundGroupConfiguration.ConfigurationCategory)?.Count() ?? 0;
 
-                    @PageCard("_admin/configuration/groups", "fa-solid fa-sharp fa-layer-group", "Groups", "Organize Apis, Apps, Functions and Workers, and set the Router their Service calls use", groupCount, "Group", "Groups")
+                    @PageCard("_admin/configuration/groups", "thi thi-layers", "Groups", "Organize Apis, Apps, Functions and Workers, and set the Router their Service calls use", groupCount, "Group", "Groups")
                 }
 
                 @if (canViewMcpServers)
@@ -50,7 +50,7 @@
                 {
                     var routerCount = configurationsService.ConfigurationProfile.Get<TrakHoundServiceRouterConfiguration>(TrakHoundServiceRouterConfiguration.ConfigurationCategory)?.Count() ?? 0;
 
-                    @PageCard("_admin/configuration/routing", "fa-regular fa-chart-network", "Routers", "Route requests from Apps, Api, Functions and Workers to Services", routerCount, "Router", "Routers")
+                    @PageCard("_admin/configuration/routing", "thi thi-nodes", "Routers", "Route requests from Apps, Api, Functions and Workers to Services", routerCount, "Router", "Routers")
                 }
 
                 @* Security Profiles are edited through the running Instance's Security Manager (not in a Workspace yet) *@
@@ -59,7 +59,7 @@
                     {
                         var profileCount = configurationsService.Instance.SecurityManager?.GetProfiles()?.Count() ?? 0;
 
-                        @PageCard("_admin/configuration/security-profiles", "fa-solid fa-sharp fa-shield-halved", "Security Profiles", "Choose the Identity Provider for a set of Resources and map its Roles to Permissions", profileCount, "Profile", "Profiles")
+                        @PageCard("_admin/configuration/security-profiles", "thi thi-shield", "Security Profiles", "Choose the Identity Provider for a set of Resources and map its Roles to Permissions", profileCount, "Profile", "Profiles")
                     }
                 }
 
@@ -69,10 +69,10 @@
                     var zoneCount = zoneManager?.GetZones()?.Count() ?? 0;
                     var denied = zoneManager?.GetActivity()?.Count(o => o.Enforced) ?? 0;
 
-                    @PageCard("_admin/configuration/zones", "fa-solid fa-sharp fa-object-group", "Zones", "Limit what Modules can reach through their Client", zoneCount, "Zone", "Zones",
-                        denied > 0 ? AlertChip("error", "fa-solid fa-sharp fa-ban", $"{denied} denied {(denied == 1 ? "call" : "calls")}") : null)
+                    @PageCard("_admin/configuration/zones", "thi thi-object-group", "Zones", "Limit what Modules can reach through their Client", zoneCount, "Zone", "Zones",
+                        denied > 0 ? AlertChip("error", "thi thi-ban", $"{denied} denied {(denied == 1 ? "call" : "calls")}") : null)
 
-                    @PageCard("_admin/configuration/zone-map", "fa-solid fa-sharp fa-diagram-project", "Zone Map", "See what each Zone's Members can reach and grant the calls that were denied")
+                    @PageCard("_admin/configuration/zone-map", "thi thi-sitemap", "Zone Map", "See what each Zone's Members can reach and grant the calls that were denied")
                 }
             </div>
         </div>
@@ -85,7 +85,7 @@
             <div class="category-grid">
                 @if (CanView(TrakHoundAdminSecurity.Settings))
                 {
-                    @PageCard("_admin/configuration/settings", "fa-solid fa-sharp fa-wrench", "Settings", "Interfaces, Rate Limits, Logs, Notifications, Metrics and Health for the Instance")
+                    @PageCard("_admin/configuration/settings", "thi thi-wrench", "Settings", "Interfaces, Rate Limits, Logs, Notifications, Metrics and Health for the Instance")
                 }
 
                 @if (CanView(TrakHoundAdminSecurity.Variables))
@@ -94,8 +94,8 @@
                     // The running Instance applies saved Variables when it restarts
                     var restartRequired = configurationsService.Target.IsLive && !IsSame(savedVariables, TrakHoundConfigurationVariables.Variables);
 
-                    @PageCard("_admin/configuration/variables", "fa-solid fa-sharp fa-brackets-curly", "Variables", "Values shared by every configuration, referenced in a Parameter as ${name}", savedVariables.Count, "Variable", "Variables",
-                        restartRequired ? AlertChip("update", "fa-solid fa-sharp fa-rotate", "Restart to apply") : null)
+                    @PageCard("_admin/configuration/variables", "thi thi-braces", "Variables", "Values shared by every configuration, referenced in a Parameter as ${name}", savedVariables.Count, "Variable", "Variables",
+                        restartRequired ? AlertChip("update", "thi thi-arrows-rotate", "Restart to apply") : null)
                 }
             </div>
         </div>
@@ -156,11 +156,11 @@
                 <div class="card-alerts">
                     @if (missing > 0)
                     {
-                        @AlertChip("error", "fa-solid fa-sharp fa-circle-exclamation", $"{missing} missing {(missing == 1 ? "package" : "packages")}")
+                        @AlertChip("error", "thi thi-circle-exclamation", $"{missing} missing {(missing == 1 ? "package" : "packages")}")
                     }
                     @if (updates > 0)
                     {
-                        @AlertChip("update", "fa-solid fa-sharp fa-up-to-line", $"{updates} {(updates == 1 ? "update" : "updates")} available")
+                        @AlertChip("update", "thi thi-arrow-up-to-line", $"{updates} {(updates == 1 ? "update" : "updates")} available")
                     }
                 </div>
             }

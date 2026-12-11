@@ -15,19 +15,19 @@
     var statusIcon = "";
     switch (instance.Status)
     {
-        case TrakHoundInstanceStatus.Started: statusIcon = "fa-solid fa-sharp fa-play"; break;
-        case TrakHoundInstanceStatus.Starting: statusIcon = "fa-solid fa-sharp fa-loader spin"; break;
-        case TrakHoundInstanceStatus.Stopped: statusIcon = "fa-solid fa-sharp fa-stop"; break;
-        case TrakHoundInstanceStatus.Stopping: statusIcon = "fa-solid fa-sharp fa-loader spin"; break;
-        case TrakHoundInstanceStatus.Error: statusIcon = "fa-solid fa-sharp fa-triangle-exclamation"; break;
+        case TrakHoundInstanceStatus.Started: statusIcon = "thi thi-play"; break;
+        case TrakHoundInstanceStatus.Starting: statusIcon = "thi thi-spinner spin"; break;
+        case TrakHoundInstanceStatus.Stopped: statusIcon = "thi thi-stop"; break;
+        case TrakHoundInstanceStatus.Stopping: statusIcon = "thi thi-spinner spin"; break;
+        case TrakHoundInstanceStatus.Error: statusIcon = "thi thi-triangle-alert"; break;
     }
 
     var themeIcon = "";
     var themeTitle = "";
     switch (themeService.Theme)
     {
-        case TrakHoundThemes.Light: themeIcon = "fa-regular fa-sharp fa-sun-bright"; themeTitle = "Switch to the Dark theme"; break;
-        case TrakHoundThemes.Dark: themeIcon = "fa-regular fa-sharp fa-moon"; themeTitle = "Switch to the Light theme"; break;
+        case TrakHoundThemes.Light: themeIcon = "thi thi-sun"; themeTitle = "Switch to the Dark theme"; break;
+        case TrakHoundThemes.Dark: themeIcon = "thi thi-moon"; themeTitle = "Switch to the Light theme"; break;
     }
 }
 
@@ -68,7 +68,7 @@
             <button class="btn btn-theme" title="@themeTitle" aria-label="@themeTitle" @onclick="ToggleTheme"><span class="icon @themeIcon"></span></button>
             <div class="help-menu-container" @onkeydown="HelpMenuKeyDown">
                 <button class="btn btn-help @(helpMenuOpen ? "active" : "")" title="Help" aria-label="Help" aria-haspopup="menu" aria-expanded="@(helpMenuOpen ? "true" : "false")" @onclick="ToggleHelpMenu">
-                    <span class="icon fa-solid fa-sharp fa-circle-question"></span>
+                    <span class="icon thi thi-circle-question"></span>
                 </button>
 
                 @if (helpMenuOpen)
@@ -76,17 +76,17 @@
                     @* Clicking anywhere else closes the menu *@
                     <div class="help-menu-backdrop" @onclick="CloseHelpMenu"></div>
                     <div class="help-menu" role="menu">
-                        <a role="menuitem" href="@TrakHoundWebsite.FrameworkDocs" target="_blank" rel="noopener" @onclick="CloseHelpMenu"><span class="icon fa-solid fa-sharp fa-book"></span>Documentation</a>
-                        <a role="menuitem" href="@TrakHoundWebsite.Docs(TrakHoundWebsite.Topics.GettingStarted)" target="_blank" rel="noopener" @onclick="CloseHelpMenu"><span class="icon fa-solid fa-sharp fa-flag-checkered"></span>Getting Started</a>
+                        <a role="menuitem" href="@TrakHoundWebsite.FrameworkDocs" target="_blank" rel="noopener" @onclick="CloseHelpMenu"><span class="icon thi thi-book"></span>Documentation</a>
+                        <a role="menuitem" href="@TrakHoundWebsite.Docs(TrakHoundWebsite.Topics.GettingStarted)" target="_blank" rel="noopener" @onclick="CloseHelpMenu"><span class="icon thi thi-flag-checkered"></span>Getting Started</a>
                         <div class="help-menu-divider"></div>
-                        <a role="menuitem" href="@TrakHoundWebsite.Home" target="_blank" rel="noopener" @onclick="CloseHelpMenu"><span class="icon fa-solid fa-sharp fa-globe"></span>TrakHound Website</a>
-                        <a role="menuitem" href="@TrakHoundWebsite.Contact" target="_blank" rel="noopener" @onclick="CloseHelpMenu"><span class="icon fa-solid fa-sharp fa-envelope"></span>Contact Us</a>
-                        <a role="menuitem" href="@TrakHoundWebsite.GitHubUrl" target="_blank" rel="noopener" @onclick="CloseHelpMenu"><span class="icon fa-brands fa-github"></span>GitHub</a>
+                        <a role="menuitem" href="@TrakHoundWebsite.Home" target="_blank" rel="noopener" @onclick="CloseHelpMenu"><span class="icon thi thi-globe"></span>TrakHound Website</a>
+                        <a role="menuitem" href="@TrakHoundWebsite.Contact" target="_blank" rel="noopener" @onclick="CloseHelpMenu"><span class="icon thi thi-envelope"></span>Contact Us</a>
+                        <a role="menuitem" href="@TrakHoundWebsite.GitHubUrl" target="_blank" rel="noopener" @onclick="CloseHelpMenu"><span class="icon thi thi-code"></span>GitHub</a>
                     </div>
                 }
             </div>
             <button class="btn btn-notifications @(notificationsSidebarState.IsOpen ? "active" : "")" title="Notifications" aria-label="@($"Notifications ({unreadCount} unread)")" aria-expanded="@(notificationsSidebarState.IsOpen ? "true" : "false")" @onclick="notificationsSidebarState.Toggle">
-                <span class="icon fa-solid fa-sharp fa-bell"></span>
+                <span class="icon thi thi-bell"></span>
                 @if (unreadCount > 0)
                 {
                     <span class="notifications-badge">@(unreadCount > 99 ? "99+" : unreadCount.ToString())</span>
@@ -98,11 +98,11 @@
                 var account = adminAccess.Account;
                 if (account != null)
                 {
-                    <a class="btn btn-account" href="_admin/security/account" title="Your Account, its Roles and your Password" aria-label="@($"{account.DisplayName} : Your Account")"><span class="icon fa-solid fa-sharp fa-user"></span><span class="text">@account.DisplayName</span></a>
+                    <a class="btn btn-account" href="_admin/security/account" title="Your Account, its Roles and your Password" aria-label="@($"{account.DisplayName} : Your Account")"><span class="icon thi thi-user"></span><span class="text">@account.DisplayName</span></a>
                 }
 
                 @* The texts are hidden on a narrow window, so the buttons are named by their labels *@
-                <button class="btn btn-logout" title="Sign Out" aria-label="Sign Out" @onclick="Logout"><span class="text">Sign Out</span><span class="icon fa-solid fa-sharp fa-right-from-bracket"></span></button>
+                <button class="btn btn-logout" title="Sign Out" aria-label="Sign Out" @onclick="Logout"><span class="text">Sign Out</span><span class="icon thi thi-arrow-right-from-bracket"></span></button>
             }
 
         </div>

@@ -7,13 +7,13 @@
 @* The running Instance's details (a Workspace isn't an Instance) *@
 @if (configurationsService.Target.IsLive)
 {
-    <SettingsSection Title="Instance" Description="Identifies this Instance (read only)" Icon="fa-solid fa-sharp fa-server">
+    <SettingsSection Title="Instance" Description="Identifies this Instance (read only)" Icon="thi thi-server">
         <div class="info-grid">
             <span class="info-label">Instance ID</span>
             <span class="info-value">
                 <code>@instance.Id</code>
                 <button class="btn btn-link btn-copy" title="Copy Instance ID" @onclick="CopyInstanceId">
-                    <span class="icon fa-solid fa-sharp @(instanceIdCopied ? "fa-check" : "fa-copy")"></span>
+                    <span class="icon thi @(instanceIdCopied ? "thi-check" : "thi-copy")"></span>
                 </button>
             </span>
 
@@ -29,7 +29,7 @@
     </SettingsSection>
 }
 
-<SettingsSection Title="Details" Description="How this Instance is shown in the Explorer and to other Instances" Icon="fa-solid fa-sharp fa-pen">
+<SettingsSection Title="Details" Description="How this Instance is shown in the Explorer and to other Instances" Icon="thi thi-pencil">
     <SettingsField Label="Name" Description="A display name for this Instance" ReferencePath="name" References="@Model.References">
         <RadzenTextBox Immediate="true" @bind-Value="@Model.Name" @bind-Value:after="EditContext.Changed" Placeholder="@instance.Id" />
     </SettingsField>

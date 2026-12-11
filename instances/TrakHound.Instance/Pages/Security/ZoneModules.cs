@@ -282,15 +282,15 @@ namespace TrakHound.Instance.Pages.Security
         {
             switch (type)
             {
-                case TrakHoundZoneResources.ApiPrefix: return "fa-solid fa-sharp fa-plug";
-                case TrakHoundZoneResources.AppPrefix: return "fa-solid fa-sharp fa-browser";
-                case TrakHoundZoneResources.FunctionPrefix: return "fa-solid fa-sharp fa-function";
-                case TrakHoundZoneResources.WorkerPrefix: return "fa-solid fa-sharp fa-gears";
-                case TrakHoundZoneResources.ServicePrefix: return "fa-solid fa-sharp fa-server";
-                case TrakHoundZoneResources.VolumePrefix: return "fa-solid fa-sharp fa-hard-drive";
-                case TrakHoundZoneResources.ManagePrefix: return "fa-solid fa-sharp fa-screwdriver-wrench";
-                case TrakHoundZoneResources.GroupPrefix: return "fa-solid fa-sharp fa-layer-group";
-                default: return "fa-solid fa-sharp fa-cube";
+                case TrakHoundZoneResources.ApiPrefix: return "thi thi-plug";
+                case TrakHoundZoneResources.AppPrefix: return "thi thi-browser";
+                case TrakHoundZoneResources.FunctionPrefix: return "thi thi-function";
+                case TrakHoundZoneResources.WorkerPrefix: return "thi thi-gear";
+                case TrakHoundZoneResources.ServicePrefix: return "thi thi-server";
+                case TrakHoundZoneResources.VolumePrefix: return "thi thi-hard-drive";
+                case TrakHoundZoneResources.ManagePrefix: return "thi thi-tools";
+                case TrakHoundZoneResources.GroupPrefix: return "thi thi-layers";
+                default: return "thi thi-cube";
             }
         }
     }

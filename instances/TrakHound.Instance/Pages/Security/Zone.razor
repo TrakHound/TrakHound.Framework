@@ -16,7 +16,7 @@
     @if (zone == null)
     {
         <div class="empty-state">
-            <span class="empty-icon fa-regular fa-sharp fa-circle-question"></span>
+            <span class="empty-icon thi thi-circle-question"></span>
             <span class="empty-title">Zone "@ZoneId" Not Found</span>
             <a class="btn btn-light" href="@configurationsService.GetLink("_admin/configuration/zones")">Back to Zones</a>
         </div>
@@ -26,7 +26,7 @@
         <div class="zone-page">
 
             <div class="page-header">
-                <span class="page-icon fa-solid fa-sharp fa-object-group"></span>
+                <span class="page-icon thi thi-object-group"></span>
                 <div class="page-title">
                     <span class="title">@(string.IsNullOrEmpty(zone.Name) ? zone.Id : zone.Name)</span>
                     @if (!string.IsNullOrEmpty(zone.Description))
@@ -34,12 +34,12 @@
                         <span class="description">@zone.Description</span>
                     }
                 </div>
-                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeVisible = true"><span class="icon fa-regular fa-sharp fa-trash-can"></span> Remove Zone</button>
+                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeVisible = true"><span class="icon thi thi-trash"></span> Remove Zone</button>
             </div>
 
             <div class="section">
                 <div class="callout">
-                    <span class="icon fa-solid fa-sharp fa-circle-info"></span>
+                    <span class="icon thi thi-circle-info"></span>
                     <div>
                         <strong>Zones guard against mistakes, not deliberate attacks.</strong>
                         A Zone limits the calls its Members make through their Client, so a Module in development can't accidentally reach something it shouldn't. Code that sets out to get around it still can.
@@ -105,10 +105,10 @@
                     <div class="form-actions">
                         @if (saved)
                         {
-                            <span class="saved-message"><span class="icon fa-solid fa-sharp fa-check"></span>Saved</span>
+                            <span class="saved-message"><span class="icon thi thi-check"></span>Saved</span>
                         }
                         <button class="btn btn-light" disabled="@(!IsDirty)" @onclick="ResetSettings">Reset</button>
-                        <button class="admin-write btn btn-primary" disabled="@(!IsDirty)" @onclick="SaveSettings"><span class="icon fa-solid fa-sharp fa-floppy-disk"></span>Save</button>
+                        <button class="admin-write btn btn-primary" disabled="@(!IsDirty)" @onclick="SaveSettings"><span class="icon thi thi-floppy-disk"></span>Save</button>
                     </div>
                 </div>
             </div>
@@ -147,13 +147,13 @@
                         </select>
                         <span class="muted">or</span>
                         <input class="form-control" @bind="addMemberPattern" @bind:event="oninput" placeholder="Pattern, ex. worker:dev-*" spellcheck="false" />
-                        <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrEmpty(addMemberId) && string.IsNullOrWhiteSpace(addMemberPattern))" @onclick="AddMember"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Member</button>
+                        <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrEmpty(addMemberId) && string.IsNullOrWhiteSpace(addMemberPattern))" @onclick="AddMember"><span class="icon thi thi-plus"></span>Add Member</button>
                     </div>
 
                     @if (zone.Members.IsNullOrEmpty())
                     {
                         <div class="empty-state">
-                            <span class="empty-icon fa-solid fa-sharp fa-cubes"></span>
+                            <span class="empty-icon thi thi-cube"></span>
                             <span class="empty-title">No Members</span>
                             <span class="empty-description">Add the Modules this Zone should restrict.</span>
                         </div>
@@ -206,7 +206,7 @@
                                                                 <span class="zone-capabilities-label" title="The Package's code does these directly, not through its Client, so a Zone can't restrict them">Reaches outside its Client:</span>
                                                                 @foreach (var capability in capabilities)
                                                                 {
-                                                                    <span class="chip warning" title="@($"{capability.Description}. A Zone can't restrict this.\n{string.Join("\n", capability.Evidence)}")"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>@capability.Title</span>
+                                                                    <span class="chip warning" title="@($"{capability.Description}. A Zone can't restrict this.\n{string.Join("\n", capability.Evidence)}")"><span class="icon thi thi-triangle-alert"></span>@capability.Title</span>
                                                                 }
                                                             </div>
                                                         }
@@ -214,7 +214,7 @@
                                                 </div>
                                             </td>
                                             <td class="col-actions">
-                                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => RemoveMember(member)"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => RemoveMember(member)"><span class="icon thi thi-trash"></span>Remove</button>
                                             </td>
                                         </tr>
                                     }
@@ -229,14 +229,14 @@
             <div class="section">
                 <div class="section-header">
                     <span class="section-title">Rules<span class="section-description">What the Members can access. Anything a Rule doesn't allow is denied</span></span>
-                    <button class="admin-write btn btn-primary" @onclick="() => OpenRuleEditor(-1)"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Rule</button>
+                    <button class="admin-write btn btn-primary" @onclick="() => OpenRuleEditor(-1)"><span class="icon thi thi-plus"></span>Add Rule</button>
                 </div>
 
                 <div class="card table-card">
                     @if (zone.Rules.IsNullOrEmpty())
                     {
                         <div class="empty-state">
-                            <span class="empty-icon fa-solid fa-sharp fa-list-check"></span>
+                            <span class="empty-icon thi thi-list-check"></span>
                             <span class="empty-title">No Rules</span>
                             <span class="empty-description">The Members can't call anything outside the Zone. Add a Rule for each Api, Function, Worker, Service or Volume they need, or grant what they use from the Activity below.</span>
                         </div>
@@ -288,8 +288,8 @@
                                                 </div>
                                             </td>
                                             <td class="col-actions">
-                                                <button class="admin-write btn btn-sm btn-command" @onclick="() => OpenRuleEditor(index)"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</button>
-                                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => RemoveRule(index)"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                                <button class="admin-write btn btn-sm btn-command" @onclick="() => OpenRuleEditor(index)"><span class="icon thi thi-pen-square"></span>Edit</button>
+                                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => RemoveRule(index)"><span class="icon thi thi-trash"></span>Remove</button>
                                             </td>
                                         </tr>
                                     }
@@ -323,7 +323,7 @@
                                 <option value="@TrakHoundZoneResources.GetGroupReference(callerGroup.Id)">Every Module in the Group @ZoneModules.GetGroupName(callerGroup)</option>
                             }
                         </datalist>
-                        <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addCaller)" @onclick="AddCaller"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Caller</button>
+                        <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addCaller)" @onclick="AddCaller"><span class="icon thi thi-plus"></span>Add Caller</button>
                     </div>
 
                     @if (zone.AllowedCallers.IsNullOrEmpty())
@@ -337,7 +337,7 @@
                             {
                                 <span class="chip" title="@modules.Describe(caller)">
                                     @caller
-                                    <button class="chip-remove" title="Remove" @onclick="() => RemoveCaller(caller)"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                                    <button class="chip-remove" title="Remove" @onclick="() => RemoveCaller(caller)"><span class="thi thi-x"></span></button>
                                 </span>
                             }
                         </div>
@@ -351,7 +351,7 @@
                     <span class="section-title">Activity<span class="section-description">Calls by or to the Members that were denied (or would be, in Audit Mode). Grant what a Member needs</span></span>
                     @if (activity.Count > 0)
                     {
-                        <button class="btn btn-light" @onclick="ClearActivity"><span class="icon fa-solid fa-sharp fa-broom"></span>Clear</button>
+                        <button class="btn btn-light" @onclick="ClearActivity"><span class="icon thi thi-broom"></span>Clear</button>
                     }
                 </div>
 
@@ -359,7 +359,7 @@
                     @if (activity.Count == 0)
                     {
                         <div class="empty-state">
-                            <span class="empty-icon fa-solid fa-sharp fa-wave-pulse"></span>
+                            <span class="empty-icon thi thi-wave-pulse"></span>
                             <span class="empty-title">No Activity</span>
                             <span class="empty-description">Nothing has been denied since the Instance started. Calls appear here as soon as a Member makes one that the Rules don't allow.</span>
                         </div>
@@ -388,7 +388,7 @@
                                                     <div>
                                                         <span class="resource-title">@(modules.Describe(item.CallerId) ?? item.CallerName ?? item.CallerId)</span>
                                                         <span class="item-description">
-                                                            <span class="fa-solid fa-sharp fa-arrow-right"></span>
+                                                            <span class="thi thi-arrow-right"></span>
                                                             @(modules.DescribeResource(item.ResourceId) ?? item.ResourceId)
                                                             @if (!string.IsNullOrEmpty(item.Permission))
                                                             {
@@ -418,17 +418,17 @@
                                             <td class="col-actions">
                                                 @if (item.Direction == TrakHoundZoneDirection.Outbound)
                                                 {
-                                                    <button class="admin-write btn btn-sm btn-command" title="Add a Rule for exactly this Resource" @onclick="() => Grant(item, null)"><span class="icon fa-solid fa-sharp fa-check"></span>Grant</button>
+                                                    <button class="admin-write btn btn-sm btn-command" title="Add a Rule for exactly this Resource" @onclick="() => Grant(item, null)"><span class="icon thi thi-check"></span>Grant</button>
                                                     @if (broader != null)
                                                     {
-                                                        <button class="admin-write btn btn-sm btn-command" title="@($"Add a Rule for {broader}")" @onclick="() => Grant(item, broader)"><span class="icon fa-solid fa-sharp fa-check-double"></span>Grant All</button>
+                                                        <button class="admin-write btn btn-sm btn-command" title="@($"Add a Rule for {broader}")" @onclick="() => Grant(item, broader)"><span class="icon thi thi-check-double"></span>Grant All</button>
                                                     }
                                                 }
                                                 else
                                                 {
-                                                    <button class="admin-write btn btn-sm btn-command" title="Add the caller to the Allowed Callers" @onclick="() => Grant(item, null)"><span class="icon fa-solid fa-sharp fa-check"></span>Allow Caller</button>
+                                                    <button class="admin-write btn btn-sm btn-command" title="Add the caller to the Allowed Callers" @onclick="() => Grant(item, null)"><span class="icon thi thi-check"></span>Allow Caller</button>
                                                 }
-                                                <button class="admin-write btn btn-sm btn-command btn-remove" title="Remove from the list (it is recorded again if it happens again)" @onclick="() => Dismiss(item)"><span class="icon fa-solid fa-sharp fa-xmark"></span>Dismiss</button>
+                                                <button class="admin-write btn btn-sm btn-command btn-remove" title="Remove from the list (it is recorded again if it happens again)" @onclick="() => Dismiss(item)"><span class="icon thi thi-x"></span>Dismiss</button>
                                             </td>
                                         </tr>
                                     }
@@ -502,7 +502,7 @@
                     }
 
                     <div class="form-actions">
-                        <button class="btn btn-primary" disabled="@(string.IsNullOrEmpty(testCaller) || string.IsNullOrWhiteSpace(testResource))" @onclick="RunTest"><span class="icon fa-solid fa-sharp fa-play"></span>Check</button>
+                        <button class="btn btn-primary" disabled="@(string.IsNullOrEmpty(testCaller) || string.IsNullOrWhiteSpace(testResource))" @onclick="RunTest"><span class="icon thi thi-play"></span>Check</button>
                     </div>
                 </div>
             </div>
@@ -517,7 +517,7 @@
             @* Rule Editor *@
             <Modal Class="security-modal" Visible="@ruleEditorVisible">
                 <HeaderContent>
-                    <span class="modal-header-icon fa-solid fa-sharp fa-list-check"></span>
+                    <span class="modal-header-icon thi thi-list-check"></span>
                     <span class="modal-header-title">@(editRuleIndex < 0 ? "Add Rule" : "Edit Rule")</span>
                 </HeaderContent>
                 <BodyContent>
@@ -548,14 +548,14 @@
                     </div>
                 </BodyContent>
                 <FooterContent>
-                    <button class="btn btn-secondary" @onclick="() => ruleEditorVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-                    <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(editRuleResource)" @onclick="SaveRule"><span class="icon fa-solid fa-sharp fa-floppy-disk"></span>Save Rule</button>
+                    <button class="btn btn-secondary" @onclick="() => ruleEditorVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+                    <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(editRuleResource)" @onclick="SaveRule"><span class="icon thi thi-floppy-disk"></span>Save Rule</button>
                 </FooterContent>
             </Modal>
 
             <Modal Class="security-modal" Visible="@removeVisible">
                 <HeaderContent>
-                    <span class="modal-header-icon fa-solid fa-sharp fa-trash-can"></span>
+                    <span class="modal-header-icon thi thi-trash"></span>
                     <span class="modal-header-title">Remove Zone</span>
                 </HeaderContent>
                 <BodyContent>
@@ -563,8 +563,8 @@
                     <p class="muted">Its @(zone.Members?.Count() ?? 0) Member(s) will no longer be restricted.</p>
                 </BodyContent>
                 <FooterContent>
-                    <button class="btn btn-secondary" @onclick="() => removeVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-                    <button class="admin-write btn btn-danger" @onclick="RemoveZoneConfirmed"><span class="icon fa-solid fa-sharp fa-trash-can"></span>Remove</button>
+                    <button class="btn btn-secondary" @onclick="() => removeVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+                    <button class="admin-write btn btn-danger" @onclick="RemoveZoneConfirmed"><span class="icon thi thi-trash"></span>Remove</button>
                 </FooterContent>
             </Modal>
 

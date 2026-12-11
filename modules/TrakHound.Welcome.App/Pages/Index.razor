@@ -33,15 +33,15 @@
                 @if (catalog.Data?.Identity != null)
                 {
                     <span class="identity-chip" title="@($"{catalog.Data.Identity.ProviderId} : {catalog.Data.Identity.UserId}")">
-                        <span class="icon fa-solid fa-sharp fa-user-check"></span>@(catalog.Data.Identity.Name ?? catalog.Data.Identity.UserId)
+                        <span class="icon thi thi-user-check"></span>@(catalog.Data.Identity.Name ?? catalog.Data.Identity.UserId)
                     </span>
                 }
                 else if (catalog.IsLoaded)
                 {
-                    <span class="identity-chip anonymous"><span class="icon fa-solid fa-sharp fa-user-secret"></span>Not signed in</span>
+                    <span class="identity-chip anonymous"><span class="icon thi thi-user-magnifier"></span>Not signed in</span>
                     @foreach (var provider in catalog.Data.SignInProviders ?? Enumerable.Empty<WelcomeSignInProvider>())
                     {
-                        <a class="btn btn-light btn-sm" href="@GetSignInUrl(provider)"><span class="icon fa-solid fa-sharp fa-right-to-bracket"></span>Sign in (@provider.Name)</a>
+                        <a class="btn btn-light btn-sm" href="@GetSignInUrl(provider)"><span class="icon thi thi-arrow-right-to-bracket"></span>Sign in (@provider.Name)</a>
                     }
                 }
             </div>
@@ -63,7 +63,7 @@
 
         @* Development notice : this page is meant for development Instances only *@
         <div class="notice warning">
-            <span class="icon fa-solid fa-sharp fa-flask"></span>
+            <span class="icon thi thi-flask"></span>
             <span>
                 This page is for development Instances. It shows what is installed and how it is set up to visitors who can read the System API.
                 Remove the <code>TrakHound.Welcome.App</code> package (or its App) before using this Instance in production.
@@ -72,7 +72,7 @@
 
         @if (loading)
         {
-            <div class="loading"><span class="icon fa-solid fa-sharp fa-loader spin"></span>Loading..</div>
+            <div class="loading"><span class="icon thi thi-spinner spin"></span>Loading..</div>
         }
         else
         {
@@ -84,7 +84,7 @@
             <div class="section-title">Where things are</div>
             <div class="link-grid">
                 <a class="link-card" href="@systemApi.GetUrl("_admin")">
-                    <span class="link-icon fa-solid fa-sharp fa-gear"></span>
+                    <span class="link-icon thi thi-gear"></span>
                     <span class="link-text">
                         <span class="link-title">Admin Interface</span>
                         <span class="link-description">Install packages, configure Apps, Apis and Services, and monitor the Instance</span>
@@ -94,7 +94,7 @@
                 @if (apiExplorer != null)
                 {
                     <a class="link-card" href="@GetRouteUrl(apiExplorer.Route)">
-                        <span class="link-icon fa-solid fa-sharp fa-code"></span>
+                        <span class="link-icon thi thi-code"></span>
                         <span class="link-text">
                             <span class="link-title">API Explorer</span>
                             <span class="link-description">Browse the APIs you can use, try them out, and download their OpenAPI documents</span>
@@ -102,14 +102,14 @@
                     </a>
                 }
                 <a class="link-card" href="@systemApi.GetUrl("llms.txt")" target="_blank">
-                    <span class="link-icon fa-solid fa-sharp fa-robot"></span>
+                    <span class="link-icon thi thi-robot"></span>
                     <span class="link-text">
                         <span class="link-title">llms.txt</span>
                         <span class="link-description">An index of this Instance and its APIs for AI agents</span>
                     </span>
                 </a>
                 <button class="link-card" @onclick="() => Copy(systemApi.GetUrl(McpPath))">
-                    <span class="link-icon fa-solid fa-sharp fa-plug"></span>
+                    <span class="link-icon thi thi-plug"></span>
                     <span class="link-text">
                         <span class="link-title">MCP Server</span>
                         <span class="link-description"><code>@systemApi.GetUrl(McpPath)</code> (click to copy)</span>
@@ -123,21 +123,21 @@
             <div class="section-title">Learn more</div>
             <div class="link-grid">
                 <a class="link-card" href="@DocsUrl" target="_blank">
-                    <span class="link-icon fa-solid fa-sharp fa-book"></span>
+                    <span class="link-icon thi thi-book"></span>
                     <span class="link-text">
                         <span class="link-title">Documentation</span>
                         <span class="link-description">Guides for Instances, Packages, APIs, Apps, Functions, Services and Security</span>
                     </span>
                 </a>
                 <a class="link-card" href="@(DocsUrl + "/getting-started")" target="_blank">
-                    <span class="link-icon fa-solid fa-sharp fa-rocket"></span>
+                    <span class="link-icon thi thi-rocket"></span>
                     <span class="link-text">
                         <span class="link-title">Quick Start</span>
                         <span class="link-description">Create an API, install it on an Instance, and update it</span>
                     </span>
                 </a>
                 <a class="link-card" href="@FrameworkUrl" target="_blank">
-                    <span class="link-icon fa-solid fa-sharp fa-globe"></span>
+                    <span class="link-icon thi thi-globe"></span>
                     <span class="link-text">
                         <span class="link-title">TrakHound Website</span>
                         <span class="link-description">What the TrakHound Framework is for, downloads and other TrakHound products</span>
@@ -183,7 +183,7 @@
                         @foreach (var problem in problems)
                         {
                             <div class="notice @(problem.Status == TrakHoundHealthStatus.Unhealthy ? "error" : "warning")">
-                                <span class="icon fa-solid fa-sharp fa-heart-pulse"></span>
+                                <span class="icon thi thi-heart-pulse"></span>
                                 <span><b>@problem.Title</b> @problem.Description</span>
                             </div>
                         }
@@ -339,7 +339,7 @@
                                         {
                                             <div class="router-route">
                                                 <code>@string.Join(", ", route.Patterns ?? Enumerable.Empty<string>())</code>
-                                                <span class="icon fa-solid fa-sharp fa-arrow-right"></span>
+                                                <span class="icon thi thi-arrow-right"></span>
                                                 @string.Join(", ", (route.Targets ?? Enumerable.Empty<TrakHoundServiceTargetConfiguration>()).Select(o => GetServiceName(o.Source)))
                                             </div>
                                         }
@@ -407,7 +407,7 @@
             {
                 <div class="command-row">
                     <code>@command</code>
-                    <button class="btn btn-light btn-sm" title="Copy" @onclick="() => Copy(command)"><span class="icon fa-solid fa-sharp fa-copy"></span></button>
+                    <button class="btn btn-light btn-sm" title="Copy" @onclick="() => Copy(command)"><span class="icon thi thi-copy"></span></button>
                 </div>
             }
             <div class="section-description">
@@ -527,21 +527,21 @@
         if (statuses.All(o => o == WelcomeSectionStatus.Unavailable))
         {
             <div class="notice">
-                <span class="icon fa-solid fa-sharp fa-circle-info"></span>
+                <span class="icon thi thi-circle-info"></span>
                 <span>The System API isn't served at this address, so this page can't show what is installed. It is either turned off (Admin Interface : Settings > Interfaces > System API), or served only on the Instance's separate Admin Port.</span>
             </div>
         }
         else if (statuses.All(o => o == WelcomeSectionStatus.SignInRequired))
         {
             <div class="notice">
-                <span class="icon fa-solid fa-sharp fa-lock"></span>
+                <span class="icon thi thi-lock"></span>
                 <span>Sign in with an account that can read the System API to see what is installed on this Instance.</span>
             </div>
         }
         else if (statuses.All(o => o == WelcomeSectionStatus.Denied || o == WelcomeSectionStatus.SignInRequired))
         {
             <div class="notice">
-                <span class="icon fa-solid fa-sharp fa-lock"></span>
+                <span class="icon thi thi-lock"></span>
                 <span>You don't have access to the System API, so this page can't show what is installed. Ask an administrator for the "read" Permission on the System API Resources (ex. <code>system:modules</code>), or open this page on the Instance's own machine.</span>
             </div>
         }
@@ -552,23 +552,23 @@
         switch (status)
         {
             case WelcomeSectionStatus.Loading:
-                <div class="empty"><span class="icon fa-solid fa-sharp fa-loader spin"></span>Loading..</div>
+                <div class="empty"><span class="icon thi thi-spinner spin"></span>Loading..</div>
                 break;
 
             case WelcomeSectionStatus.SignInRequired:
-                <div class="empty"><span class="icon fa-solid fa-sharp fa-lock"></span>Sign in to see this.</div>
+                <div class="empty"><span class="icon thi thi-lock"></span>Sign in to see this.</div>
                 break;
 
             case WelcomeSectionStatus.Denied:
-                <div class="empty"><span class="icon fa-solid fa-sharp fa-lock"></span>You don't have read access to this part of the System API.</div>
+                <div class="empty"><span class="icon thi thi-lock"></span>You don't have read access to this part of the System API.</div>
                 break;
 
             case WelcomeSectionStatus.Unavailable:
-                <div class="empty"><span class="icon fa-solid fa-sharp fa-circle-info"></span>Not available (the System API may be disabled).</div>
+                <div class="empty"><span class="icon thi thi-circle-info"></span>Not available (the System API may be disabled).</div>
                 break;
 
             default:
-                <div class="empty"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>Could not be loaded@(error != null ? $" : {error}" : "")</div>
+                <div class="empty"><span class="icon thi thi-circle-exclamation"></span>Could not be loaded@(error != null ? $" : {error}" : "")</div>
                 break;
         }
     };
@@ -631,7 +631,7 @@
     {
         if (!string.IsNullOrEmpty(url))
         {
-            <a class="section-admin-link" href="@url" title="Open in the Admin Interface"><span class="icon fa-solid fa-sharp fa-arrow-up-right-from-square"></span>Admin</a>
+            <a class="section-admin-link" href="@url" title="Open in the Admin Interface"><span class="icon thi thi-arrow-up-right-from-square"></span>Admin</a>
         }
     };
 

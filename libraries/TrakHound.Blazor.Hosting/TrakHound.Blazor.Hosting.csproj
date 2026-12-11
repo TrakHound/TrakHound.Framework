@@ -50,6 +50,7 @@
 		<TrakHoundStylesheet Include="Styles\forms.css" />
 		<TrakHoundStylesheet Include="Styles\reconnection.css" />
 		<TrakHoundStylesheet Include="Styles\global.css" />
+		<TrakHoundStylesheet Include="Styles\icons.css" />
 	</ItemGroup>
 
 	<UsingTask TaskName="JoinTrakHoundStylesheet" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
@@ -77,46 +78,6 @@
 		<ItemGroup>
 			<Content Include="$(TrakHoundStylesheetOutput)" Exclude="@(Content)" />
 		</ItemGroup>
-	</Target>
-
-	<!-- Font Awesome Pro is licensed, so it's never packed. Official Instance builds supply it (the Builder copies it to wwwroot/css/font-awesome,
-	     which is ignored by git). Without it, TrakHoundIconAssets loads a placeholder for the icons.
-	     'dotnet pack' sets _IsPacking, and CheckFontAwesomeNotPacked catches a pack that still includes it (ex. a pack that skips the build, after a build with it) -->
-	<PropertyGroup Condition="'$(_IsPacking)'=='true'">
-		<DefaultItemExcludes>$(DefaultItemExcludes);wwwroot\css\font-awesome\**</DefaultItemExcludes>
-	</PropertyGroup>
-
-	<UsingTask TaskName="CheckTrakHoundPackageExcludes" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
-		<ParameterGroup>
-			<PackageFiles ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
-			<ExcludedPath ParameterType="System.String" Required="true" />
-		</ParameterGroup>
-		<Task>
-			<Using Namespace="System.IO.Compression" />
-			<Code Type="Fragment" Language="cs">
-				<![CDATA[
-				foreach (var PackageFile in PackageFiles.Select(o => o.GetMetadata("FullPath")).Where(o => o.EndsWith(".nupkg", StringComparison.OrdinalIgnoreCase) && File.Exists(o)))
-				{
-					bool found;
-					using (var zip = ZipFile.OpenRead(PackageFile))
-					{
-						found = zip.Entries.Any(o => o.FullName.Replace('\\', '/').IndexOf(ExcludedPath, StringComparison.OrdinalIgnoreCase) >= 0);
-					}
-
-					if (found)
-					{
-						// Deleted so it can't be published by mistake
-						File.Delete(PackageFile);
-						Log.LogError("'" + ExcludedPath + "' is licensed and must not be packed, so " + PackageFile + " was deleted. Pack again without --no-build");
-					}
-				}
-				]]>
-			</Code>
-		</Task>
-	</UsingTask>
-
-	<Target Name="CheckFontAwesomeNotPacked" AfterTargets="Pack">
-		<CheckTrakHoundPackageExcludes PackageFiles="@(NuGetPackOutput)" ExcludedPath="css/font-awesome/" />
 	</Target>
 
 	<ItemGroup>

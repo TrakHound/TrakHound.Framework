@@ -13,7 +13,7 @@
 <div class="access-page">
 
     <div class="page-header">
-        <span class="page-icon fa-solid fa-sharp fa-user-shield"></span>
+        <span class="page-icon thi thi-user-shield"></span>
         <div class="page-title">
             <span class="title">Access Check</span>
             <span class="description">Check whether an Identity can access a Resource using the current Profiles and Assignments (nothing is signed in or called)</span>
@@ -90,7 +90,7 @@
             </div>
 
             <div class="form-actions">
-                <button class="btn btn-primary" disabled="@string.IsNullOrEmpty(resourceId)" @onclick="Check"><span class="icon fa-solid fa-sharp fa-play"></span>Check Access</button>
+                <button class="btn btn-primary" disabled="@string.IsNullOrEmpty(resourceId)" @onclick="Check"><span class="icon thi thi-play"></span>Check Access</button>
             </div>
         </div>
     </div>
@@ -102,7 +102,7 @@
 
         <div class="section">
             <div class="result-card @GetResultClass(value)">
-                <span class="result-icon fa-solid fa-sharp @GetResultIcon(value)"></span>
+                <span class="result-icon thi @GetResultIcon(value)"></span>
                 <div class="result-text">
                     <span class="result-title">@GetResultTitle(value)</span>
                     <span class="result-subject">@checkedSubject · @description.Title@(description.Subtitle != null ? $" · {description.Subtitle}" : "")</span>
@@ -237,9 +237,9 @@
     {
         switch (value.Status)
         {
-            case TrakHoundAuthorizationStatus.Allowed: return "fa-circle-check";
-            case TrakHoundAuthorizationStatus.AuthenticationRequired: return "fa-right-to-bracket";
-            default: return "fa-circle-xmark";
+            case TrakHoundAuthorizationStatus.Allowed: return "thi-circle-check";
+            case TrakHoundAuthorizationStatus.AuthenticationRequired: return "thi-arrow-right-to-bracket";
+            default: return "thi-circle-x";
         }
     }
 

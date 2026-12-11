@@ -9,7 +9,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-key"></span>
+                <span class="icon thi thi-key"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">KeyValues</span>
@@ -22,11 +22,11 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
     </div>
@@ -42,7 +42,7 @@
                         <Columns>
                             <RadzenDataGridColumn TItem="TrakHoundServiceInformation" CssClass="buttons view-cell" Width="75px" Sortable="false">
                                 <Template Context="item">
-                                    <a href="@GetServiceLink(item)" class="btn btn-sm btn-link"><span class="icon fa-regular fa-sharp fa-circle-info"></span>View</a>
+                                    <a href="@GetServiceLink(item)" class="btn btn-sm btn-link"><span class="icon thi thi-circle-info"></span>View</a>
                                 </Template>
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="TrakHoundServiceInformation" Property="Name" Title="Name" MinWidth="180px">
@@ -65,7 +65,7 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-key"></span>
+                    <span class="icon thi thi-key"></span>
                     <span class="empty-title">No KeyValue Services</span>
                     <span class="empty-description">No Services that support KeyValues are configured in this Instance</span>
                 </div>

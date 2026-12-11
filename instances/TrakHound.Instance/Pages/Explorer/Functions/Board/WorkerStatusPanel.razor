@@ -13,17 +13,17 @@
         <div class="worker-strip">
             @if (workerStatus == null)
             {
-                <span class="worker-state unknown"><span class="icon fa-solid fa-sharp fa-circle-question"></span>Worker Status unavailable</span>
+                <span class="worker-state unknown"><span class="icon thi thi-circle-question"></span>Worker Status unavailable</span>
                 <span class="worker-detail">The Scheduled Tasks Worker hasn't reported (is it running, and are the TrakHound.ScheduledTasks packages up to date?)</span>
             }
             else if (workerStatus.Stale)
             {
-                <span class="worker-state stale"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Worker not reporting</span>
+                <span class="worker-state stale"><span class="icon thi thi-triangle-alert"></span>Worker not reporting</span>
                 <span class="worker-detail">Last report @FormatAgo(workerStatus.Received) : it may be stopped</span>
             }
             else
             {
-                <span class="worker-state ok"><span class="icon fa-solid fa-sharp fa-circle"></span>Worker running</span>
+                <span class="worker-state ok"><span class="icon thi thi-circle"></span>Worker running</span>
                 <span class="worker-detail" title="Runs in progress / Run Slots (maxConcurrentRuns)"><b>@workerStatus.RunningCount</b> / @workerStatus.MaxConcurrentRuns Run Slots busy</span>
                 <span class="worker-detail @(workerStatus.WaitingCount > 0 ? "warning" : null)" title="Runs waiting for a Run Slot or their previous Run"><b>@workerStatus.WaitingCount</b> waiting</span>
                 <span class="worker-detail" title="When a Task is due while its previous Run is in progress">Overlap : @workerStatus.OverlapPolicy</span>
@@ -31,7 +31,7 @@
             }
             @if (workerStatus != null)
             {
-                <button class="btn btn-sm btn-link btn-details" @onclick="() => workerDetailsVisible = !workerDetailsVisible">@(workerDetailsVisible ? "Hide Details" : "Details")<span class="icon fa-solid fa-sharp @(workerDetailsVisible ? "fa-chevron-up" : "fa-chevron-down")"></span></button>
+                <button class="btn btn-sm btn-link btn-details" @onclick="() => workerDetailsVisible = !workerDetailsVisible">@(workerDetailsVisible ? "Hide Details" : "Details")<span class="icon thi @(workerDetailsVisible ? "thi-chevron-up" : "thi-chevron-down")"></span></button>
             }
         </div>
         @if (workerDetailsVisible && workerStatus != null)
@@ -50,11 +50,11 @@
                             <span class="worker-row-name" title="@activeTask.Id">@GetTaskLabel(activeTask.FunctionId, activeTask.Description)</span>
                             @if (activeTask.Running > 0)
                             {
-                                <span class="live running"><span class="icon fa-regular fa-loader spin"></span>Running @FormatElapsed(activeTask.RunStarted)</span>
+                                <span class="live running"><span class="icon thi thi-spinner spin"></span>Running @FormatElapsed(activeTask.RunStarted)</span>
                             }
                             @if (activeTask.Waiting > 0)
                             {
-                                <span class="live waiting"><span class="icon fa-regular fa-hourglass-half"></span>@activeTask.Waiting waiting @FormatElapsed(activeTask.WaitingSince)</span>
+                                <span class="live waiting"><span class="icon thi thi-hourglass"></span>@activeTask.Waiting waiting @FormatElapsed(activeTask.WaitingSince)</span>
                             }
                         </div>
                     }

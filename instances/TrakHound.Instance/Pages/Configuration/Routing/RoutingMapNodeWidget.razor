@@ -23,7 +23,7 @@
         }
         @if (data.Problem != null)
         {
-            <span class="node-problem fa-solid fa-sharp fa-triangle-exclamation" title="@data.Problem"></span>
+            <span class="node-problem thi thi-triangle-alert" title="@data.Problem"></span>
         }
     </div>
 
@@ -38,11 +38,11 @@
                     @module.Name
                     @if (module.IsZoneRouter)
                     {
-                        <span class="node-zone fa-solid fa-sharp fa-shield-halved"></span>
+                        <span class="node-zone thi thi-shield"></span>
                     }
                     else if (module.IsGroupRouter)
                     {
-                        <span class="node-zone fa-solid fa-sharp fa-layer-group"></span>
+                        <span class="node-zone thi thi-layers"></span>
                     }
                 </span>
             }
@@ -95,9 +95,9 @@
         {
             case RoutingMapNodeKind.Modules: return node.Category?.Icon;
             case RoutingMapNodeKind.Router:
-            case RoutingMapNodeKind.MissingRouter: return "fa-regular fa-chart-network";
-            case RoutingMapNodeKind.Service: return "fa-solid fa-sharp fa-server";
-            case RoutingMapNodeKind.Lane: return "fa-solid fa-sharp fa-code-branch";
+            case RoutingMapNodeKind.MissingRouter: return "thi thi-nodes";
+            case RoutingMapNodeKind.Service: return "thi thi-server";
+            case RoutingMapNodeKind.Lane: return "thi thi-code-branch";
             default: return RoutingNodeWidget.GetIcon(node.Item);
         }
     }

@@ -13,7 +13,7 @@
 <div class="page">
 
     <div class="page-header">
-        <span class="page-icon fa-solid fa-sharp fa-clipboard-list"></span>
+        <span class="page-icon thi thi-clipboard-list"></span>
         <div class="page-title">
             <span class="title">Audit Log</span>
             <span class="description">Changes to Packages and Configurations. <strong>Detected</strong> changes were found on disk, so who made them isn't known</span>
@@ -23,9 +23,9 @@
     <div class="toolbar">
         <input class="form-control" @bind="search" @bind:event="oninput" @bind:after="Load" placeholder="Search Target or User" spellcheck="false" aria-label="Search Target or User" />
         <div class="toolbar-buttons">
-            <button class="btn btn-secondary" @onclick="Load"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
-            <button class="btn btn-secondary" disabled="@(records.Count == 0 && string.IsNullOrEmpty(search))" title="Download the whole Audit Log, with its Hash Chain" @onclick="Download"><span class="icon fa-solid fa-sharp fa-download"></span>Download</button>
-            <button class="btn btn-primary" @onclick="Verify"><span class="icon fa-solid fa-sharp fa-link"></span>Verify</button>
+            <button class="btn btn-secondary" @onclick="Load"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
+            <button class="btn btn-secondary" disabled="@(records.Count == 0 && string.IsNullOrEmpty(search))" title="Download the whole Audit Log, with its Hash Chain" @onclick="Download"><span class="icon thi thi-download"></span>Download</button>
+            <button class="btn btn-primary" @onclick="Verify"><span class="icon thi thi-link"></span>Verify</button>
         </div>
     </div>
 
@@ -38,7 +38,7 @@
     {
         <div class="section">
             <div class="callout @(verification.Valid ? "success" : "danger")">
-                <span class="icon fa-solid fa-sharp @(verification.Valid ? "fa-circle-check" : "fa-circle-exclamation")"></span>
+                <span class="icon thi @(verification.Valid ? "thi-circle-check" : "thi-circle-exclamation")"></span>
                 <div>@verification.Message</div>
             </div>
         </div>
@@ -48,7 +48,7 @@
         @if (records.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-clipboard-list"></span>
+                <span class="empty-icon thi thi-clipboard-list"></span>
                 <span class="empty-title">No Records</span>
             </div>
         }

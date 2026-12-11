@@ -20,7 +20,7 @@
         </label>
 
         <div class="search-input">
-            <span class="icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="icon thi thi-magnifier"></span>
             <input type="search" placeholder="Search Packages" @bind="searchText" @bind:event="oninput" />
         </div>
 
@@ -32,7 +32,7 @@
             }
         </select>
 
-        <button class="btn btn-light btn-refresh" title="Reload the Packages from the Server" @onclick="Reload" disabled="@loading"><span class="icon fa-solid fa-sharp fa-rotate @(loading ? "spin" : "")"></span>Refresh</button>
+        <button class="btn btn-light btn-refresh" title="Reload the Packages from the Server" @onclick="Reload" disabled="@loading"><span class="icon thi thi-arrows-rotate @(loading ? "spin" : "")"></span>Refresh</button>
 
         <div class="toolbar-buttons">
             @{
@@ -43,10 +43,10 @@
                 <span class="selection-summary">@checkedCount selected <button class="btn btn-link btn-clear-selection" @onclick="ClearSelection">Clear</button></span>
             }
             <button class="btn btn-light" @onclick="DownloadSelected" disabled="@(checkedCount == 0 || downloadingArchive)">
-                <span class="icon fa-solid fa-sharp @(downloadingArchive ? "fa-loader spin" : "fa-download")"></span>Download@(checkedCount > 1 ? $" {checkedCount} (zip)" : "")
+                <span class="icon thi @(downloadingArchive ? "thi-spinner spin" : "thi-download")"></span>Download@(checkedCount > 1 ? $" {checkedCount} (zip)" : "")
             </button>
             <button class="btn btn-primary" @onclick="() => OpenCopy(rows.Where(o => o.Checked))" disabled="@(checkedCount == 0)">
-                <span class="icon fa-solid fa-sharp fa-copy"></span>Copy@(checkedCount > 0 ? $" {checkedCount}" : "") to..
+                <span class="icon thi thi-copy"></span>Copy@(checkedCount > 0 ? $" {checkedCount}" : "") to..
             </button>
         </div>
     </div>
@@ -56,7 +56,7 @@
         @if (loading && rows.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-loader spin"></span>
+                <span class="empty-icon thi thi-spinner spin"></span>
                 <span class="empty-title">Loading Packages..</span>
                 <span class="empty-description">@server?.Description</span>
             </div>
@@ -64,11 +64,11 @@
         else if (loadError != null)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-signal-slash"></span>
+                <span class="empty-icon thi thi-signal-slash"></span>
                 <span class="empty-title">Could not load Packages from @server?.DisplayName</span>
                 <span class="empty-description">@loadError</span>
                 <div class="empty-actions">
-                    <button class="btn btn-light" @onclick="Reload"><span class="icon fa-solid fa-sharp fa-rotate"></span>Retry</button>
+                    <button class="btn btn-light" @onclick="Reload"><span class="icon thi thi-arrows-rotate"></span>Retry</button>
                 </div>
             </div>
         }
@@ -79,7 +79,7 @@
             if (visible.Count == 0)
             {
                 <div class="empty-state">
-                    <span class="empty-icon fa-solid fa-sharp fa-box-open"></span>
+                    <span class="empty-icon thi thi-box-open"></span>
                     <span class="empty-title">No Packages Found</span>
                     <span class="empty-description">@(rows.Count > 0 ? "No Packages match the search or category filter" : $"{server?.DisplayName} has no Packages in the {server?.Organization} Organization")</span>
                 </div>
@@ -120,7 +120,7 @@
                                         <button class="btn btn-version" title="Select a different Version" @onclick="() => LoadVersions(row)" disabled="@row.LoadingVersions">
                                             <span class="version-chip">v@(row.Version)</span>
                                             <span class="latest-tag">Latest</span>
-                                            <span class="fa-solid fa-sharp @(row.LoadingVersions ? "fa-loader spin" : "fa-chevron-down") version-caret"></span>
+                                            <span class="thi @(row.LoadingVersions ? "thi-spinner spin" : "thi-chevron-down") version-caret"></span>
                                         </button>
                                     }
                                     else
@@ -136,7 +136,7 @@
                                 <td class="col-built">
                                     @if (row.LoadingInfo)
                                     {
-                                        <span class="fa-solid fa-sharp fa-loader spin muted"></span>
+                                        <span class="thi thi-spinner spin muted"></span>
                                     }
                                     else
                                     {
@@ -145,10 +145,10 @@
                                 </td>
                                 <td class="col-actions">
                                     <button class="btn btn-sm btn-command" title="Download v@(row.Version)" @onclick="() => Download(row)" disabled="@row.Downloading">
-                                        <span class="icon fa-solid fa-sharp @(row.Downloading ? "fa-loader spin" : "fa-download")"></span>Download
+                                        <span class="icon thi @(row.Downloading ? "thi-spinner spin" : "thi-download")"></span>Download
                                     </button>
                                     <button class="btn btn-sm btn-command" title="Copy v@(row.Version) to another Server" @onclick="() => OpenCopy(new[] { row })">
-                                        <span class="icon fa-solid fa-sharp fa-copy"></span>Copy
+                                        <span class="icon thi thi-copy"></span>Copy
                                     </button>
                                 </td>
                             </tr>
@@ -162,7 +162,7 @@
     @* Copy Dialog *@
     <Modal Class="packages-modal copy-modal" Visible="@copyVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-copy"></span>
+            <span class="modal-header-icon thi thi-copy"></span>
             <span class="modal-header-title">Copy @(copyItems.Count == 1 ? copyItems[0].PackageId : $"{copyItems.Count} Packages")</span>
         </HeaderContent>
         <BodyContent>
@@ -177,7 +177,7 @@
                         <span class="field-hint">@server?.Description</span>
                     </div>
                 </div>
-                <span class="copy-arrow fa-solid fa-sharp fa-arrow-right"></span>
+                <span class="copy-arrow thi thi-arrow-right"></span>
                 <div class="form-field">
                     <label>To</label>
                     @if (targets.Count > 0)
@@ -222,16 +222,16 @@
         <FooterContent>
             @if (copying)
             {
-                <button class="btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Copying..</button>
+                <button class="btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>Copying..</button>
             }
             else if (copyFinished)
             {
-                <button class="btn btn-primary" @onclick="CloseCopy"><span class="icon fa-solid fa-sharp fa-check"></span>Done</button>
+                <button class="btn btn-primary" @onclick="CloseCopy"><span class="icon thi thi-check"></span>Done</button>
             }
             else
             {
-                <button class="btn btn-secondary" @onclick="CloseCopy"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-                <button class="btn btn-primary" @onclick="StartCopy" disabled="@(Context.GetServer(copyTargetId) == null)"><span class="icon fa-solid fa-sharp fa-copy"></span>Copy @copyItems.Count @(copyItems.Count == 1 ? "Package" : "Packages")</button>
+                <button class="btn btn-secondary" @onclick="CloseCopy"><span class="icon thi thi-x"></span>Cancel</button>
+                <button class="btn btn-primary" @onclick="StartCopy" disabled="@(Context.GetServer(copyTargetId) == null)"><span class="icon thi thi-copy"></span>Copy @copyItems.Count @(copyItems.Count == 1 ? "Package" : "Packages")</button>
             }
         </FooterContent>
     </Modal>

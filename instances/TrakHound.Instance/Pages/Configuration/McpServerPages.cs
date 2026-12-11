@@ -37,7 +37,7 @@ namespace TrakHound.Instance.Pages.Configuration
     public static class McpServerPages
     {
         public const string ListLink = "_admin/configuration/mcp";
-        public const string Icon = "fa-solid fa-sharp fa-plug-circle-bolt";
+        public const string Icon = "thi thi-plug-bolt";
 
 
         public static string GetLink(string mcpServerId) => $"{ListLink}/{Uri.EscapeDataString(mcpServerId ?? "")}";

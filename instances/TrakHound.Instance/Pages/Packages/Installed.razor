@@ -20,16 +20,16 @@
             }
         </div>
         <div class="toolbar-search">
-            <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="search-icon thi thi-magnifier"></span>
             <input class="form-control search-input" type="search" placeholder="Search by ID or description.." value="@search" @oninput="SearchChanged" spellcheck="false" />
         </div>
         <div class="toolbar-buttons">
             @{
                 var refreshing = loading || (UpdatesOnly && Packages.SourceStatus == PackageSourceStatus.Checking);
             }
-            <button class="btn btn-light" @onclick="Refresh" disabled="@refreshing" title="@(UpdatesOnly ? "Reload installed Packages and check the Source for updates" : "Reload installed Packages")"><span class="icon fa-solid fa-sharp fa-rotate-right @(refreshing ? "spin" : "")"></span>Refresh</button>
-            <button class="btn btn-light" @onclick="VerifyAll" disabled="@verifying" title="Check every Package's files against its Manifest and signature"><span class="icon fa-solid fa-sharp @(verifying ? "fa-loader spin" : "fa-shield-check")"></span>Verify All</button>
-            <button class="admin-write btn btn-light" @onclick="OpenClean" title="Remove Package versions not used by any Configuration"><span class="icon fa-solid fa-sharp fa-broom-wide"></span>Clean Unused</button>
+            <button class="btn btn-light" @onclick="Refresh" disabled="@refreshing" title="@(UpdatesOnly ? "Reload installed Packages and check the Source for updates" : "Reload installed Packages")"><span class="icon thi thi-rotate-right @(refreshing ? "spin" : "")"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="VerifyAll" disabled="@verifying" title="Check every Package's files against its Manifest and signature"><span class="icon thi @(verifying ? "thi-spinner spin" : "thi-shield-check")"></span>Verify All</button>
+            <button class="admin-write btn btn-light" @onclick="OpenClean" title="Remove Package versions not used by any Configuration"><span class="icon thi thi-broom"></span>Clean Unused</button>
         </div>
     </div>
 
@@ -42,12 +42,12 @@
         else if (rows.IsNullOrEmpty())
         {
             <div class="empty-state">
-                <span class="empty-icon fa-regular fa-sharp fa-box-open"></span>
+                <span class="empty-icon thi thi-box-open"></span>
                 <span class="empty-title">No Packages installed</span>
                 <span class="empty-description">Install Packages from a Package Source, or upload a package file.</span>
                 <div class="empty-actions">
-                    <a class="btn btn-primary" href="_admin/packages/browse"><span class="icon fa-solid fa-sharp fa-magnifying-glass"></span>Browse Packages</a>
-                    <a class="btn btn-light" href="_admin/packages/upload"><span class="icon fa-solid fa-sharp fa-upload"></span>Upload</a>
+                    <a class="btn btn-primary" href="_admin/packages/browse"><span class="icon thi thi-magnifier"></span>Browse Packages</a>
+                    <a class="btn btn-light" href="_admin/packages/upload"><span class="icon thi thi-upload"></span>Upload</a>
                 </div>
             </div>
         }
@@ -62,25 +62,25 @@
                         break;
 
                     case PackageSourceStatus.None:
-                        <span class="empty-icon fa-regular fa-sharp fa-signal-slash"></span>
+                        <span class="empty-icon thi thi-signal-slash"></span>
                         <span class="empty-title">No Package Source</span>
                         <span class="empty-description">Add a Package Source to check the installed Packages for updates.</span>
                         <div class="empty-actions">
-                            <a class="btn btn-light" href="_admin/packages/sources"><span class="icon fa-solid fa-sharp fa-signal"></span>Sources</a>
+                            <a class="btn btn-light" href="_admin/packages/sources"><span class="icon thi thi-signal"></span>Sources</a>
                         </div>
                         break;
 
                     case PackageSourceStatus.Offline:
-                        <span class="empty-icon fa-regular fa-sharp fa-cloud-slash"></span>
+                        <span class="empty-icon thi thi-cloud-slash"></span>
                         <span class="empty-title">Couldn't check for updates</span>
                         <span class="empty-description">@Packages.SelectedSource?.Name could not be reached@(!string.IsNullOrEmpty(Packages.SourceError) ? $" : {Packages.SourceError}" : "")</span>
                         <div class="empty-actions">
-                            <button class="btn btn-light" @onclick="Packages.RefreshSource"><span class="icon fa-solid fa-sharp fa-rotate-right"></span>Try Again</button>
+                            <button class="btn btn-light" @onclick="Packages.RefreshSource"><span class="icon thi thi-rotate-right"></span>Try Again</button>
                         </div>
                         break;
 
                     default:
-                        <span class="empty-icon fa-regular fa-sharp fa-circle-check"></span>
+                        <span class="empty-icon thi thi-circle-check"></span>
                         <span class="empty-title">All Packages are up to date</span>
                         <span class="empty-description">No newer versions of the installed Packages are available from @Packages.SelectedSource?.Name, or from the Organizations they were installed from.</span>
                         break;
@@ -94,7 +94,7 @@
             @if (filtered.Count == 0)
             {
                 <div class="empty-state">
-                    <span class="empty-icon fa-regular fa-sharp fa-file-magnifying-glass"></span>
+                    <span class="empty-icon thi thi-file-magnifier"></span>
                     <span class="empty-title">No Packages match the filter</span>
                     <button class="btn btn-light" @onclick="ClearFilter">Clear Filter</button>
                 </div>
@@ -123,7 +123,7 @@
                             var updating = updatingIds.Contains(row.Id);
 
                             <tr class="package-row @(expanded ? "expanded" : "")" @onclick="() => ToggleExpanded(row.Id)">
-                                <td class="col-expand"><span class="fa-solid fa-sharp @(expanded ? "fa-chevron-down" : "fa-chevron-right")"></span></td>
+                                <td class="col-expand"><span class="thi @(expanded ? "thi-chevron-down" : "thi-chevron-right")"></span></td>
                                 <td class="col-package">
                                     <div class="package-identity">
                                     <div class="package-icon">
@@ -133,14 +133,14 @@
                                     <span class="package-id">@row.Id</span>
                                     @if (row.UnmetDependencyCount > 0)
                                     {
-                                        <span class="unmet-dependencies" title="@string.Join(Environment.NewLine, row.Dependencies.Where(o => o.Issue != null).Select(o => $"{o.Text} : {o.Issue}"))"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>@row.UnmetDependencyCount unmet @(row.UnmetDependencyCount == 1 ? "dependency" : "dependencies")</span>
+                                        <span class="unmet-dependencies" title="@string.Join(Environment.NewLine, row.Dependencies.Where(o => o.Issue != null).Select(o => $"{o.Text} : {o.Issue}"))"><span class="icon thi thi-triangle-alert"></span>@row.UnmetDependencyCount unmet @(row.UnmetDependencyCount == 1 ? "dependency" : "dependencies")</span>
                                     }
                                     @{
                                         var rowVerification = GetWorstVerification(row);
                                     }
                                     @if (rowVerification != null)
                                     {
-                                        <span class="verification @GetVerificationClass(rowVerification)" title="@rowVerification.Description"><span class="icon fa-solid fa-sharp @GetVerificationIcon(rowVerification)"></span>@GetVerificationText(rowVerification)</span>
+                                        <span class="verification @GetVerificationClass(rowVerification)" title="@rowVerification.Description"><span class="icon thi @GetVerificationIcon(rowVerification)"></span>@GetVerificationText(rowVerification)</span>
                                     }
                                     @if (!string.IsNullOrEmpty(row.Description))
                                     {
@@ -183,18 +183,18 @@
                                     {
                                         @if (!updating)
                                         {
-                                            <button class="admin-write btn btn-sm btn-primary btn-update" title="Install v@(update.Version) from @GetUpdateSourceName(row.Id)" @onclick="() => Update(row.Id, update)"><span class="icon fa-solid fa-sharp fa-up-to-line"></span>Update</button>
+                                            <button class="admin-write btn btn-sm btn-primary btn-update" title="Install v@(update.Version) from @GetUpdateSourceName(row.Id)" @onclick="() => Update(row.Id, update)"><span class="icon thi thi-arrow-up-to-line"></span>Update</button>
                                             @* Under the button, since a Prerelease Version is too long for it *@
                                             <span class="update-version">to v@(update.Version)</span>
                                         }
                                         else
                                         {
-                                            <button class="admin-write btn btn-sm btn-primary btn-update disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Updating..</button>
+                                            <button class="admin-write btn btn-sm btn-primary btn-update disabled" disabled><span class="icon thi thi-spinner spin"></span>Updating..</button>
                                         }
                                     }
                                     else if (available != null)
                                     {
-                                        <span class="up-to-date" title="The installed version is the latest from @GetUpdateSourceName(row.Id)"><span class="icon fa-solid fa-sharp fa-check"></span>Latest</span>
+                                        <span class="up-to-date" title="The installed version is the latest from @GetUpdateSourceName(row.Id)"><span class="icon thi thi-check"></span>Latest</span>
                                     }
                                     else
                                     {
@@ -207,10 +207,10 @@
                                     {
                                         @* Wrapped so the reason shows on hover when disabled *@
                                         <span class="revert-action" title="@GetRevertTitle(row.Revert)">
-                                            <button class="admin-write btn btn-sm btn-command btn-revert" disabled="@(!row.Revert.CanRevert)" @onclick="() => OpenRevert(row)"><span class="icon fa-solid fa-sharp fa-clock-rotate-left"></span>Revert</button>
+                                            <button class="admin-write btn btn-sm btn-command btn-revert" disabled="@(!row.Revert.CanRevert)" @onclick="() => OpenRevert(row)"><span class="icon thi thi-clock-rotate-left"></span>Revert</button>
                                         </span>
                                     }
-                                    <button class="admin-write btn btn-sm btn-command btn-remove" title="Remove versions of @row.Id" @onclick="() => OpenRemove(row)"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                    <button class="admin-write btn btn-sm btn-command btn-remove" title="Remove versions of @row.Id" @onclick="() => OpenRemove(row)"><span class="icon thi thi-trash"></span>Remove</button>
                                 </td>
                             </tr>
 
@@ -278,8 +278,8 @@
                                                                 var verification = version.Verification;
                                                                 var commitLink = GetCommitLink(verification);
                                                             }
-                                                            <span class="verification @GetVerificationClass(verification)"><span class="icon fa-solid fa-sharp @GetVerificationIcon(verification)"></span>@GetVerificationText(verification)</span>
-                                                            <button class="btn btn-sm btn-command" disabled="@verifying" @onclick="() => Verify(row.Id, version.Version)" title="Check this version now"><span class="icon fa-solid fa-sharp fa-shield-check"></span>Verify</button>
+                                                            <span class="verification @GetVerificationClass(verification)"><span class="icon thi @GetVerificationIcon(verification)"></span>@GetVerificationText(verification)</span>
+                                                            <button class="btn btn-sm btn-command" disabled="@verifying" @onclick="() => Verify(row.Id, version.Version)" title="Check this version now"><span class="icon thi thi-shield-check"></span>Verify</button>
                                                             @* The signature only covers the Manifest, so a Modified Package isn't what the Publisher signed *@
                                                             @if (verification?.Publisher != null && verification.State != TrakHoundPackageVerificationState.Modified)
                                                             {
@@ -314,7 +314,7 @@
                                                             }
                                                             @if (verification?.HasSbom == true)
                                                             {
-                                                                <button class="btn btn-sm btn-command btn-sbom" @onclick="() => OpenSbom(row.Id, version.Version)" title="List the NuGet Packages in this version's SBOM"><span class="icon fa-solid fa-sharp fa-list"></span>SBOM</button>
+                                                                <button class="btn btn-sm btn-command btn-sbom" @onclick="() => OpenSbom(row.Id, version.Version)" title="List the NuGet Packages in this version's SBOM"><span class="icon thi thi-list"></span>SBOM</button>
                                                             }
                                                             @if (verification?.RepositoryCommit != null && verification.BuildConfiguration != null)
                                                             {
@@ -337,7 +337,7 @@
                                                 {
                                                     @if (dependency.Issue != null)
                                                     {
-                                                        <span class="version-chip unmet" title="@dependency.Issue"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>@dependency.Text · @dependency.Issue</span>
+                                                        <span class="version-chip unmet" title="@dependency.Issue"><span class="icon thi thi-triangle-alert"></span>@dependency.Text · @dependency.Issue</span>
                                                     }
                                                     else
                                                     {
@@ -359,7 +359,7 @@
     @* SBOM Dialog *@
     <Modal Class="packages-modal" Visible="@(sbomTitle != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-list"></span>
+            <span class="modal-header-icon thi thi-list"></span>
             <span class="modal-header-title">SBOM : @sbomTitle</span>
         </HeaderContent>
         <BodyContent>
@@ -382,14 +382,14 @@
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="CloseSbom"><span class="icon fa-solid fa-sharp fa-xmark"></span>Close</button>
+            <button class="btn btn-secondary" @onclick="CloseSbom"><span class="icon thi thi-x"></span>Close</button>
         </FooterContent>
     </Modal>
 
     @* Remove Dialog *@
     <Modal Class="packages-modal" Visible="@(removeRow != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-regular fa-sharp fa-trash-can"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Remove @removeRow?.Id</span>
         </HeaderContent>
         <BodyContent>
@@ -407,11 +407,11 @@
                             <span class="remove-detail">
                                 @if (blocked && removeRow.IsProfilePackage)
                                 {
-                                    <span><span class="icon fa-solid fa-sharp fa-lock"></span>Applied by the Configuration Profile</span>
+                                    <span><span class="icon thi thi-lock"></span>Applied by the Configuration Profile</span>
                                 }
                                 else if (blocked)
                                 {
-                                    <span><span class="icon fa-solid fa-sharp fa-lock"></span>Used by @string.Join(", ", version.Usages.Select(o => $"{o.ConfigurationCategory.ToTitleCase()} '{o.ConfigurationName ?? o.ConfigurationId}'"))</span>
+                                    <span><span class="icon thi thi-lock"></span>Used by @string.Join(", ", version.Usages.Select(o => $"{o.ConfigurationCategory.ToTitleCase()} '{o.ConfigurationName ?? o.ConfigurationId}'"))</span>
                                 }
                                 else
                                 {
@@ -424,14 +424,14 @@
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="CloseRemove" disabled="@removing"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+            <button class="btn btn-secondary" @onclick="CloseRemove" disabled="@removing"><span class="icon thi thi-x"></span>Cancel</button>
             @if (!removing)
             {
-                <button class="admin-write btn btn-danger @(removeSelection.Count == 0 ? "disabled" : "")" disabled="@(removeSelection.Count == 0)" @onclick="ConfirmRemove"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove @removeSelection.Count @(removeSelection.Count == 1 ? "Version" : "Versions")</button>
+                <button class="admin-write btn btn-danger @(removeSelection.Count == 0 ? "disabled" : "")" disabled="@(removeSelection.Count == 0)" @onclick="ConfirmRemove"><span class="icon thi thi-trash"></span>Remove @removeSelection.Count @(removeSelection.Count == 1 ? "Version" : "Versions")</button>
             }
             else
             {
-                <button class="admin-write btn btn-danger disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Removing..</button>
+                <button class="admin-write btn btn-danger disabled" disabled><span class="icon thi thi-spinner spin"></span>Removing..</button>
             }
         </FooterContent>
     </Modal>
@@ -439,7 +439,7 @@
     @* Revert Dialog *@
     <Modal Class="packages-modal" Visible="@(revertRow != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-clock-rotate-left"></span>
+            <span class="modal-header-icon thi thi-clock-rotate-left"></span>
             <span class="modal-header-title">Revert @revertRow?.Id</span>
         </HeaderContent>
         <BodyContent>
@@ -475,14 +475,14 @@
                     </p>
                     @if (!revert.CanRevert)
                     {
-                        <p class="modal-description revert-blocked"><span class="icon fa-solid fa-sharp fa-lock"></span>Can't revert to v@(revert.TargetVersion) : @revert.Message</p>
+                        <p class="modal-description revert-blocked"><span class="icon thi thi-lock"></span>Can't revert to v@(revert.TargetVersion) : @revert.Message</p>
                     }
                     <p class="modal-description">Removed versions can be installed again later from a Package Source. Data written by @(revert.RemovedVersions.Count == 1 ? $"v{revert.CurrentVersion}" : "them") is not changed, so v@(revert.TargetVersion) must be able to read it.</p>
                 }
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="CloseRevert" disabled="@reverting"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+            <button class="btn btn-secondary" @onclick="CloseRevert" disabled="@reverting"><span class="icon thi thi-x"></span>Cancel</button>
             @if (!revertOptions.IsNullOrEmpty())
             {
                 var selected = GetSelectedRevert();
@@ -494,11 +494,11 @@
                 </select>
                 @if (!reverting)
                 {
-                    <button class="admin-write btn btn-primary" @onclick="ConfirmRevert" disabled="@(selected?.CanRevert != true)"><span class="icon fa-solid fa-sharp fa-clock-rotate-left"></span>Revert to v@(selected?.TargetVersion)</button>
+                    <button class="admin-write btn btn-primary" @onclick="ConfirmRevert" disabled="@(selected?.CanRevert != true)"><span class="icon thi thi-clock-rotate-left"></span>Revert to v@(selected?.TargetVersion)</button>
                 }
                 else
                 {
-                    <button class="admin-write btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Reverting..</button>
+                    <button class="admin-write btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>Reverting..</button>
                 }
             }
         </FooterContent>
@@ -507,7 +507,7 @@
     @* Clean Dialog *@
     <Modal Class="packages-modal" Visible="@cleanVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-broom-wide"></span>
+            <span class="modal-header-icon thi thi-broom"></span>
             <span class="modal-header-title">Clean Unused Packages</span>
         </HeaderContent>
         <BodyContent>
@@ -517,7 +517,7 @@
             }
             else if (cleanItems.IsNullOrEmpty())
             {
-                <p class="modal-description"><span class="icon fa-solid fa-sharp fa-circle-check success-icon"></span>Every installed Package version is used by a Configuration (or kept for revert). Nothing to remove.</p>
+                <p class="modal-description"><span class="icon thi thi-circle-check success-icon"></span>Every installed Package version is used by a Configuration (or kept for revert). Nothing to remove.</p>
             }
             else
             {
@@ -536,16 +536,16 @@
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="CloseClean" disabled="@cleaning"><span class="icon fa-solid fa-sharp fa-xmark"></span>@(cleanItems.IsNullOrEmpty() ? "Close" : "Cancel")</button>
+            <button class="btn btn-secondary" @onclick="CloseClean" disabled="@cleaning"><span class="icon thi thi-x"></span>@(cleanItems.IsNullOrEmpty() ? "Close" : "Cancel")</button>
             @if (!cleanItems.IsNullOrEmpty())
             {
                 @if (!cleaning)
                 {
-                    <button class="admin-write btn btn-danger" @onclick="ConfirmClean"><span class="icon fa-solid fa-sharp fa-broom-wide"></span>Remove @cleanItems.Count @(cleanItems.Count == 1 ? "Version" : "Versions")</button>
+                    <button class="admin-write btn btn-danger" @onclick="ConfirmClean"><span class="icon thi thi-broom"></span>Remove @cleanItems.Count @(cleanItems.Count == 1 ? "Version" : "Versions")</button>
                 }
                 else
                 {
-                    <button class="admin-write btn btn-danger disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Removing..</button>
+                    <button class="admin-write btn btn-danger disabled" disabled><span class="icon thi thi-spinner spin"></span>Removing..</button>
                 }
             }
         </FooterContent>
@@ -830,9 +830,9 @@
     {
         switch (GetVerificationClass(verification))
         {
-            case "verified": return "fa-shield-check";
-            case "problem": return "fa-triangle-exclamation";
-            default: return "fa-shield";
+            case "verified": return "thi-shield-check";
+            case "problem": return "thi-triangle-alert";
+            default: return "thi-shield";
         }
     }
 

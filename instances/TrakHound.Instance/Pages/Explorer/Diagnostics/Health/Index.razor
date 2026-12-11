@@ -12,7 +12,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-heart-pulse"></span>
+                <span class="icon thi thi-heart-pulse"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Health</span>
@@ -25,15 +25,15 @@
 
         @if (!loading && !checking)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
             @if (IsLocal)
             {
-                <button class="btn btn-light" @onclick="CheckNowClicked" title="Evaluate all Health Checks now"><span class="icon fa-solid fa-sharp fa-stethoscope"></span>Check Now</button>
+                <button class="btn btn-light" @onclick="CheckNowClicked" title="Evaluate all Health Checks now"><span class="icon thi thi-stethoscope"></span>Check Now</button>
             }
         }
         else
         {
-            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>@(checking ? "Checking.." : "Loading..")</button>
+            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>@(checking ? "Checking.." : "Loading..")</button>
         }
 
     </div>
@@ -80,7 +80,7 @@
                                     <span class="check-description" title="@check.Description">@check.Description</span>
                                     @if (check.Link != null)
                                     {
-                                        <a class="check-link" href="@GetLink(check.Link)">View<span class="icon fa-solid fa-sharp fa-chevron-right"></span></a>
+                                        <a class="check-link" href="@GetLink(check.Link)">View<span class="icon thi thi-chevron-right"></span></a>
                                     }
                                 </div>
 
@@ -127,7 +127,7 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-heart-pulse"></span>
+                    <span class="icon thi thi-heart-pulse"></span>
                     <span class="empty-title">Health Not Available</span>
                     <span class="empty-description">The Health of this Instance could not be read (the System API may be disabled)</span>
                 </div>
@@ -281,10 +281,10 @@
     {
         switch (status)
         {
-            case TrakHoundHealthStatus.Healthy: return "fa-solid fa-sharp fa-circle-check";
-            case TrakHoundHealthStatus.Degraded: return "fa-solid fa-sharp fa-triangle-exclamation";
-            case TrakHoundHealthStatus.Unhealthy: return "fa-solid fa-sharp fa-circle-xmark";
-            default: return "fa-solid fa-sharp fa-circle-question";
+            case TrakHoundHealthStatus.Healthy: return "thi thi-circle-check";
+            case TrakHoundHealthStatus.Degraded: return "thi thi-triangle-alert";
+            case TrakHoundHealthStatus.Unhealthy: return "thi thi-circle-x";
+            default: return "thi thi-circle-question";
         }
     }
 

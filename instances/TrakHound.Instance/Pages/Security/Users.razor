@@ -16,7 +16,7 @@
 <div class="page">
 
     <div class="page-header">
-        <span class="page-icon fa-solid fa-sharp fa-users"></span>
+        <span class="page-icon thi thi-users"></span>
         <div class="page-title">
             <span class="title">Users</span>
             <span class="description">Usernames and Passwords for Apps that just need basic sign in. Each User's Roles are mapped to Permissions by Profiles that use the Users Identity Provider</span>
@@ -25,16 +25,16 @@
 
     <div class="toolbar">
         <div class="toolbar-search">
-            <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="search-icon thi thi-magnifier"></span>
             <input class="form-control" type="search" placeholder="Search users.." value="@search" @oninput="e => search = e.Value?.ToString()" spellcheck="false" />
         </div>
         <div class="toolbar-buttons">
-            <button class="admin-write btn btn-sm btn-command" title="Choose the page Users sign in on" disabled="@(state.UserStore == null)" @onclick="SignInPageClicked"><span class="icon fa-solid fa-sharp fa-palette"></span>Sign In Page</button>
+            <button class="admin-write btn btn-sm btn-command" title="Choose the page Users sign in on" disabled="@(state.UserStore == null)" @onclick="SignInPageClicked"><span class="icon thi thi-palette"></span>Sign In Page</button>
             @if (state.Users.Count > 0)
             {
-                <button class="admin-write btn btn-sm btn-command" title="Sign out every User, so they sign in again" @onclick="() => signOutAllVisible = true"><span class="icon fa-solid fa-sharp fa-right-from-bracket"></span>Sign Out All</button>
+                <button class="admin-write btn btn-sm btn-command" title="Sign out every User, so they sign in again" @onclick="() => signOutAllVisible = true"><span class="icon thi thi-arrow-right-from-bracket"></span>Sign Out All</button>
             }
-            <button class="admin-write btn btn-primary" disabled="@(state.UserStore == null)" @onclick="CreateClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add User</button>
+            <button class="admin-write btn btn-primary" disabled="@(state.UserStore == null)" @onclick="CreateClicked"><span class="icon thi thi-plus"></span>Add User</button>
         </div>
     </div>
 
@@ -44,14 +44,14 @@
             @if (!usedByProfile && state.Users.Count > 0)
             {
                 <div class="callout warning">
-                    <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                    <span class="icon thi thi-triangle-alert"></span>
                     <div>No Profile uses the Users Identity Provider, so these Users can't sign in to anything yet. <a href="_admin/configuration/security-profiles">Add a Profile</a> for <code>@TrakHoundUserIdentityProvider.ProviderId</code>.</div>
                 </div>
             }
             else
             {
                 <div class="callout">
-                    <span class="icon fa-solid fa-sharp fa-circle-info"></span>
+                    <span class="icon thi thi-circle-info"></span>
                     <div>Users are meant for small teams and low security needs. For single sign on, MFA, or many users, use an OpenID Connect or LDAP Identity Provider instead.</div>
                 </div>
             }
@@ -60,10 +60,10 @@
         @if (state.Users.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-users"></span>
+                <span class="empty-icon thi thi-users"></span>
                 <span class="empty-title">No Users</span>
                 <span class="empty-description">Add a User to let someone sign in to protected Apps with a Username and Password.</span>
-                <button class="admin-write btn btn-primary" disabled="@(state.UserStore == null)" @onclick="CreateClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add User</button>
+                <button class="admin-write btn btn-primary" disabled="@(state.UserStore == null)" @onclick="CreateClicked"><span class="icon thi thi-plus"></span>Add User</button>
             </div>
         }
         else
@@ -72,7 +72,7 @@
             @if (rows.Count == 0)
             {
                 <div class="empty-state">
-                    <span class="empty-icon fa-regular fa-sharp fa-file-magnifying-glass"></span>
+                    <span class="empty-icon thi thi-file-magnifier"></span>
                     <span class="empty-title">No Users match "@search"</span>
                     <button class="btn btn-light" @onclick="() => search = null">Clear Search</button>
                 </div>
@@ -130,9 +130,9 @@
                                 }
                                 <td class="col-narrow hide-narrow" title="@passwordChanged.ToLocalTime().ToString("g")">@passwordChanged.ToLocalTime().ToString("d")</td>
                                 <td class="col-actions">
-                                    <button class="admin-write btn btn-sm btn-command" @onclick="() => EditClicked(user)"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</button>
-                                    <button class="admin-write btn btn-sm btn-command" title="End the User's Sessions, so they sign in again" @onclick="() => SignOut(user)"><span class="icon fa-regular fa-sharp fa-right-from-bracket"></span>Sign Out</button>
-                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => deleteUser = user"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Delete</button>
+                                    <button class="admin-write btn btn-sm btn-command" @onclick="() => EditClicked(user)"><span class="icon thi thi-pen-square"></span>Edit</button>
+                                    <button class="admin-write btn btn-sm btn-command" title="End the User's Sessions, so they sign in again" @onclick="() => SignOut(user)"><span class="icon thi thi-arrow-right-from-bracket"></span>Sign Out</button>
+                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => deleteUser = user"><span class="icon thi thi-trash"></span>Delete</button>
                                 </td>
                             </tr>
                         }
@@ -144,7 +144,7 @@
 
     <Modal Class="security-modal" Visible="@createVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-user-plus"></span>
+            <span class="modal-header-icon thi thi-user-plus"></span>
             <span class="modal-header-title">Add User</span>
         </HeaderContent>
         <BodyContent>
@@ -176,20 +176,20 @@
             @if (!string.IsNullOrEmpty(errorMessage))
             {
                 <div class="callout danger user-error">
-                    <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                    <span class="icon thi thi-circle-exclamation"></span>
                     <div>@errorMessage</div>
                 </div>
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => createVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(createUsername) || string.IsNullOrEmpty(createPassword))" @onclick="CreateConfirmClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add User</button>
+            <button class="btn btn-secondary" @onclick="() => createVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(createUsername) || string.IsNullOrEmpty(createPassword))" @onclick="CreateConfirmClicked"><span class="icon thi thi-plus"></span>Add User</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@(editUser != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-user-pen"></span>
+            <span class="modal-header-icon thi thi-user-pen"></span>
             <span class="modal-header-title">Edit User</span>
         </HeaderContent>
         <BodyContent>
@@ -232,21 +232,21 @@
                 @if (!string.IsNullOrEmpty(errorMessage))
                 {
                     <div class="callout danger user-error">
-                        <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                        <span class="icon thi thi-circle-exclamation"></span>
                         <div>@errorMessage</div>
                     </div>
                 }
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => editUser = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" @onclick="EditConfirmClicked"><span class="icon fa-solid fa-sharp fa-check"></span>Save</button>
+            <button class="btn btn-secondary" @onclick="() => editUser = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" @onclick="EditConfirmClicked"><span class="icon thi thi-check"></span>Save</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@signInPageVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-palette"></span>
+            <span class="modal-header-icon thi thi-palette"></span>
             <span class="modal-header-title">Sign In Page</span>
         </HeaderContent>
         <BodyContent>
@@ -271,28 +271,28 @@
             @if (signInRouteWarning != null)
             {
                 <div class="callout warning user-error">
-                    <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                    <span class="icon thi thi-triangle-alert"></span>
                     <div>@signInRouteWarning</div>
                 </div>
             }
             @if (!string.IsNullOrEmpty(errorMessage))
             {
                 <div class="callout danger user-error">
-                    <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                    <span class="icon thi thi-circle-exclamation"></span>
                     <div>@errorMessage</div>
                 </div>
             }
         </BodyContent>
         <FooterContent>
-            <a class="btn btn-sm btn-command signin-preview" href="@($"{TrakHound.Instance.Security.TrakHoundIdentityHttp.SignInPrefix.TrimStart('/')}/{TrakHoundUserIdentityProvider.ProviderId}")" target="_blank" title="Open the saved sign in page in a new tab"><span class="icon fa-solid fa-sharp fa-arrow-up-right-from-square"></span>Preview</a>
-            <button class="btn btn-secondary" @onclick="() => signInPageVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" @onclick="SignInPageSaveClicked"><span class="icon fa-solid fa-sharp fa-check"></span>Save</button>
+            <a class="btn btn-sm btn-command signin-preview" href="@($"{TrakHound.Instance.Security.TrakHoundIdentityHttp.SignInPrefix.TrimStart('/')}/{TrakHoundUserIdentityProvider.ProviderId}")" target="_blank" title="Open the saved sign in page in a new tab"><span class="icon thi thi-arrow-up-right-from-square"></span>Preview</a>
+            <button class="btn btn-secondary" @onclick="() => signInPageVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" @onclick="SignInPageSaveClicked"><span class="icon thi thi-check"></span>Save</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@signOutAllVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-right-from-bracket"></span>
+            <span class="modal-header-icon thi thi-arrow-right-from-bracket"></span>
             <span class="modal-header-title">Sign Out All Users</span>
         </HeaderContent>
         <BodyContent>
@@ -300,14 +300,14 @@
             <p class="muted">Everyone signed in with the Users Identity Provider has to sign in again on their next request. Their Passwords and Roles don't change. API Keys, other Identity Providers and the Admin interface aren't affected.</p>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => signOutAllVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" @onclick="SignOutAllConfirmClicked"><span class="icon fa-solid fa-sharp fa-right-from-bracket"></span>Sign Out All</button>
+            <button class="btn btn-secondary" @onclick="() => signOutAllVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" @onclick="SignOutAllConfirmClicked"><span class="icon thi thi-arrow-right-from-bracket"></span>Sign Out All</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@(deleteUser != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-trash-can"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Delete User</span>
         </HeaderContent>
         <BodyContent>
@@ -318,8 +318,8 @@
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => deleteUser = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="DeleteConfirmClicked"><span class="icon fa-solid fa-sharp fa-trash-can"></span>Delete</button>
+            <button class="btn btn-secondary" @onclick="() => deleteUser = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="DeleteConfirmClicked"><span class="icon thi thi-trash"></span>Delete</button>
         </FooterContent>
     </Modal>
 

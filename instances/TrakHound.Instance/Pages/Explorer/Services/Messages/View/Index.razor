@@ -16,21 +16,21 @@
                     @if (_clientService.IsSubscribing)
                     {
                         <div class="client-status">
-                            <span class="icon fa-sharp fa-solid fa-loader spin"></span>
+                            <span class="icon thi thi-spinner spin"></span>
                             <span>Subscribing to "@_clientService.SubscribePath"..</span>
                         </div>
                     }
                     else if (!string.IsNullOrEmpty(_loadError ?? _clientService.SubscribeError))
                     {
                         <div class="client-status error">
-                            <span class="icon fa-sharp fa-solid fa-triangle-exclamation"></span>
+                            <span class="icon thi thi-triangle-alert"></span>
                             <span>@(_loadError ?? _clientService.SubscribeError)</span>
                         </div>
                     }
                     else if (_clientService.TopicLimitReached)
                     {
                         <div class="client-status warning">
-                            <span class="icon fa-sharp fa-solid fa-circle-info"></span>
+                            <span class="icon thi thi-circle-info"></span>
                             <span>Showing the first @ClientService.MaxTopics.ToString("N0") Topics. Subscribe to a narrower Topic to see others.</span>
                         </div>
                     }

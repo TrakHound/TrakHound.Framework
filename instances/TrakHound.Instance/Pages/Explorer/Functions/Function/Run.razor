@@ -21,15 +21,15 @@
 
         @if (!running)
         {
-            <button class="admin-write btn btn-primary btn-run" @onclick="RunRequest"><span class="icon fa-solid fa-play"></span>Run</button>
+            <button class="admin-write btn btn-primary btn-run" @onclick="RunRequest"><span class="icon thi thi-play"></span>Run</button>
         }
         else if (!cancelling)
         {
-            <button class="btn btn-light btn-run btn-cancel" @onclick="CancelRequest" title="Cancel the Function Run"><span class="icon fa-solid fa-stop"></span>Cancel</button>
+            <button class="btn btn-light btn-run btn-cancel" @onclick="CancelRequest" title="Cancel the Function Run"><span class="icon thi thi-stop"></span>Cancel</button>
         }
         else
         {
-            <button class="btn btn-light btn-run btn-cancel btn-loading" disabled><span class="icon fa-regular fa-loader spin"></span>Cancelling..</button>
+            <button class="btn btn-light btn-run btn-cancel btn-loading" disabled><span class="icon thi thi-spinner spin"></span>Cancelling..</button>
         }
 
         <div class="request-panel @statusClass">
@@ -69,7 +69,7 @@
                 {
                     if (runRecorded)
                     {
-                        <a href="@GetRunLink(requestRunId)" class="request-id" title="Open the Run (its Logs, Input and Output)">View Run<span class="icon fa-solid fa-sharp fa-arrow-right"></span></a>
+                        <a href="@GetRunLink(requestRunId)" class="request-id" title="Open the Run (its Logs, Input and Output)">View Run<span class="icon thi thi-arrow-right"></span></a>
                     }
                     else
                     {
@@ -123,7 +123,7 @@
         <div class="section-header">
             @if (inputCollapsed)
             {
-                <button class="btn btn-link btn-collapse" title="Show the Input" @onclick="() => SetInputCollapsed(false)"><span class="icon fa-solid fa-sharp fa-angles-left"></span></button>
+                <button class="btn btn-link btn-collapse" title="Show the Input" @onclick="() => SetInputCollapsed(false)"><span class="icon thi thi-chevrons-left"></span></button>
                 <span class="section-label" @onclick="() => SetInputCollapsed(false)">Input Parameters <span class="section-detail">(@ParameterEditor.ToDictionary(requestParameters).Count)</span></span>
             }
             else
@@ -132,13 +132,13 @@
                 <div class="section-tools">
                     @if (jobs != null)
                     {
-                        <button class="admin-write btn btn-link btn-tool" @onclick="SaveJobClicked" disabled="@running" title="Save the Input Parameters as a Job (to run again or schedule)"><span class="icon fa-regular fa-sharp fa-floppy-disk"></span>Save as Job</button>
+                        <button class="admin-write btn btn-link btn-tool" @onclick="SaveJobClicked" disabled="@running" title="Save the Input Parameters as a Job (to run again or schedule)"><span class="icon thi thi-floppy-disk"></span>Save as Job</button>
                     }
                     @if (ParameterEditor.ToDictionary(requestParameters).Count > 0 || selectedJobId != null)
                     {
-                        <button class="btn btn-link btn-tool" @onclick="ClearInput" disabled="@running" title="Clear the Job and the Parameter values"><span class="icon fa-regular fa-sharp fa-eraser"></span>Clear</button>
+                        <button class="btn btn-link btn-tool" @onclick="ClearInput" disabled="@running" title="Clear the Job and the Parameter values"><span class="icon thi thi-eraser"></span>Clear</button>
                     }
-                    <button class="btn btn-link btn-collapse" title="Hide the Input" @onclick="() => SetInputCollapsed(true)"><span class="icon fa-solid fa-sharp fa-angles-right"></span></button>
+                    <button class="btn btn-link btn-collapse" title="Hide the Input" @onclick="() => SetInputCollapsed(true)"><span class="icon thi thi-chevrons-right"></span></button>
                 </div>
             }
         </div>
@@ -158,7 +158,7 @@
                 @if (!string.IsNullOrEmpty(inputNote))
                 {
                     <div class="input-note @(inputNoteWarning ? "warning" : null)">
-                        <span class="icon fa-regular fa-sharp @(inputNoteWarning ? "fa-triangle-exclamation" : "fa-rotate-right")"></span>
+                        <span class="icon ms @(inputNoteWarning ? "thi-triangle-alert" : "thi-rotate-right")"></span>
                         <span>@inputNote</span>
                     </div>
                 }
@@ -166,7 +166,7 @@
                 @if (SelectedJob != null)
                 {
                     <div class="job-note">
-                        <span class="icon fa-regular fa-sharp fa-list-check"></span>
+                        <span class="icon thi thi-list-check"></span>
                         <span>The <b>@SelectedJob.Name</b> Job's current Parameters. Changes here override them for this Run only</span>
                     </div>
                 }
@@ -204,7 +204,7 @@
 
     <Modal Class="save-job-modal" Visible="@saveJobModalVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-regular fa-sharp fa-floppy-disk"></span>
+            <span class="modal-header-icon thi thi-floppy-disk"></span>
             <span class="modal-header-title">Save as Job</span>
         </HeaderContent>
         <BodyContent>
@@ -243,8 +243,8 @@
             </div>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => saveJobModalVisible = false" disabled="@savingJob"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" @onclick="SaveJob" disabled="@savingJob"><span class="icon fa-solid fa-sharp @(savingJob ? "fa-loader spin" : "fa-check")"></span>Save</button>
+            <button class="btn btn-secondary" @onclick="() => saveJobModalVisible = false" disabled="@savingJob"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" @onclick="SaveJob" disabled="@savingJob"><span class="icon thi @(savingJob ? "thi-spinner spin" : "thi-check")"></span>Save</button>
         </FooterContent>
     </Modal>
 
@@ -759,17 +759,17 @@
 
     private string GetStatusIcon()
     {
-        if (running) return "fa-regular fa-sharp fa-loader spin";
+        if (running) return "thi thi-spinner spin";
 
         switch (requestStatus?.ConvertEnum<TrakHoundFunctionStatusType>())
         {
-            case null: return "fa-regular fa-sharp fa-circle";
-            case TrakHoundFunctionStatusType.Completed: return "fa-sharp fa-solid fa-circle-check";
+            case null: return "thi thi-circle";
+            case TrakHoundFunctionStatusType.Completed: return "thi thi-circle-check";
             case TrakHoundFunctionStatusType.Started:
-            case TrakHoundFunctionStatusType.Running: return "fa-sharp fa-solid fa-play";
-            case TrakHoundFunctionStatusType.Wait: return "fa-sharp fa-solid fa-timer";
-            case TrakHoundFunctionStatusType.Stopped: return "fa-sharp fa-solid fa-stop";
-            default: return "fa-sharp fa-solid fa-triangle-exclamation";
+            case TrakHoundFunctionStatusType.Running: return "thi thi-play";
+            case TrakHoundFunctionStatusType.Wait: return "thi thi-stopwatch";
+            case TrakHoundFunctionStatusType.Stopped: return "thi thi-stop";
+            default: return "thi thi-triangle-alert";
         }
     }
 

@@ -9,7 +9,7 @@
 <div class="information-panel">
 
 	<div class="header-panel">
-		<span class="icon fa-regular fa-sharp fa-calendar-clock"></span>
+		<span class="icon thi thi-calendar-clock"></span>
 		<span class="title">Scheduled Tasks</span>
 		<span class="subtitle">Designate Functions to run at a specified schedule</span>
 	</div>
@@ -20,29 +20,29 @@
 		{
 			if (!addLoading)
 			{
-				<button class="admin-write btn btn-primary btn-add" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Task</button>
+				<button class="admin-write btn btn-primary btn-add" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add Task</button>
 			}
 			else
 			{
-				<button class="admin-write btn btn-primary btn-add disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Add Task</button>
+				<button class="admin-write btn btn-primary btn-add disabled" disabled><span class="icon thi thi-spinner spin"></span>Add Task</button>
 			}
 		}
 		else
 		{
-			<button class="admin-write btn btn-primary btn-add disabled" disabled><span class="icon fa-solid fa-sharp fa-plus"></span>Add Task</button>
+			<button class="admin-write btn btn-primary btn-add disabled" disabled><span class="icon thi thi-plus"></span>Add Task</button>
 		}
 
 		@if (!_loading)
 		{
-			<button class="btn btn-light btn-refresh" title="Refresh" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span></button>
+			<button class="btn btn-light btn-refresh" title="Refresh" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span></button>
 		}
 		else
 		{
-			<button class="btn btn-light btn-refresh disabled" disabled title="Refreshing"><span class="icon fa-solid fa-sharp fa-rotate spin"></span></button>
+			<button class="btn btn-light btn-refresh disabled" disabled title="Refreshing"><span class="icon thi thi-arrows-rotate spin"></span></button>
 		}
 
-		<button class="btn btn-light btn-transfer" @onclick="() => schedulesTransfer.Export()" disabled="@_loading" title="Download this Function's Jobs and Scheduled Tasks (to import on another Instance)"><span class="icon fa-solid fa-sharp fa-file-export"></span>Export</button>
-		<button class="admin-write btn btn-light btn-transfer" @onclick="() => schedulesTransfer.ShowImport()" disabled="@_loading" title="Import Jobs and Scheduled Tasks from an Export"><span class="icon fa-solid fa-sharp fa-file-import"></span>Import</button>
+		<button class="btn btn-light btn-transfer" @onclick="() => schedulesTransfer.Export()" disabled="@_loading" title="Download this Function's Jobs and Scheduled Tasks (to import on another Instance)"><span class="icon thi thi-file-export"></span>Export</button>
+		<button class="admin-write btn btn-light btn-transfer" @onclick="() => schedulesTransfer.ShowImport()" disabled="@_loading" title="Import Jobs and Scheduled Tasks from an Export"><span class="icon thi thi-file-import"></span>Import</button>
 
 	</div>
 
@@ -65,7 +65,7 @@
 							}
 							@if (context.RunMissed)
 							{
-								<span class="schedule-run-missed fa-solid fa-sharp fa-clock-rotate-left" title="Runs a missed occurrence when the Scheduled Tasks Worker starts"></span>
+								<span class="schedule-run-missed thi thi-clock-rotate-left" title="Runs a missed occurrence when the Scheduled Tasks Worker starts"></span>
 							}
 						</Template>
 					</RadzenDataGridColumn>
@@ -159,7 +159,7 @@
 
 	<Modal Class="add-function-modal" Visible="@addModalVisible">
 		<HeaderContent>
-			<span class="modal-header-icon fa-solid fa-sharp @(editTaskId == null ? "fa-square-plus" : "fa-pen-to-square")"></span>
+			<span class="modal-header-icon thi @(editTaskId == null ? "thi-square-plus" : "thi-pen-square")"></span>
 			<span class="modal-header-title">@(editTaskId == null ? "Create New Scheduled Task" : "Edit Scheduled Task")</span>
 		</HeaderContent>
 		<BodyContent>
@@ -198,12 +198,12 @@
 
 			@if (!addLoading)
 			{
-				<button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-				<button class="admin-write btn btn-primary" @onclick="ModalAddClicked"><span class="icon fa-solid fa-sharp @(editTaskId == null ? "fa-plus" : "fa-check")"></span>@(editTaskId == null ? "Add" : "Save")</button>
+				<button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon thi thi-x"></span>Cancel</button>
+				<button class="admin-write btn btn-primary" @onclick="ModalAddClicked"><span class="icon thi @(editTaskId == null ? "thi-plus" : "thi-check")"></span>@(editTaskId == null ? "Add" : "Save")</button>
 			}
 			else
 			{
-				<button class="btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>@(editTaskId == null ? "Adding.." : "Saving..")</button>
+				<button class="btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>@(editTaskId == null ? "Adding.." : "Saving..")</button>
 			}
 
 		</FooterContent>
@@ -211,7 +211,7 @@
 
 	<Modal Class="delete-function-modal" Visible="@deleteModalVisible">
 		<HeaderContent>
-			<span class="modal-header-icon fa-solid fa-sharp fa-memo"><span class="icon fa-solid fa-sharp fa-delete-right"></span></span>
+			<span class="modal-header-icon thi thi-memo"><span class="icon thi thi-backspace"></span></span>
 			<span class="modal-header-title">Confirm Delete</span>
 		</HeaderContent>
 		<BodyContent>
@@ -225,7 +225,7 @@
 				}
 				@if (!string.IsNullOrEmpty(deleteSchedule))
 				{
-					<span class="delete-item-schedule"><span class="icon fa-regular fa-sharp fa-calendar-clock"></span>@deleteSchedule</span>
+					<span class="delete-item-schedule"><span class="icon thi thi-calendar-clock"></span>@deleteSchedule</span>
 				}
 				<span class="delete-item-id">@deleteId</span>
 			</div>
@@ -235,12 +235,12 @@
 
 			@if (!deleteLoading)
 			{
-				<button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-				<button class="admin-write btn btn-danger" @onclick="ModalDeleteClicked"><span class="icon fa-solid fa-sharp fa-trash"></span>Delete</button>
+				<button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon thi thi-x"></span>Cancel</button>
+				<button class="admin-write btn btn-danger" @onclick="ModalDeleteClicked"><span class="icon thi thi-trash"></span>Delete</button>
 			}
 			else
 			{
-				<button class="admin-write btn btn-danger disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Deleting..</button>
+				<button class="admin-write btn btn-danger disabled" disabled><span class="icon thi thi-spinner spin"></span>Deleting..</button>
 			}
 
 		</FooterContent>

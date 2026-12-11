@@ -9,7 +9,7 @@
         <div class="header-panel-content">
             <div class="header-panel-icon">
                 <div class="header-icon-outline">
-                    <span class="icon fa-solid fa-sharp fa-boxes-packing"></span>
+                    <span class="icon thi thi-boxes"></span>
                 </div>
             </div>
             <div class="header-panel-text">
@@ -41,18 +41,18 @@
         @if (!context.IsLoaded)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-loader spin"></span>
+                <span class="empty-icon thi thi-spinner spin"></span>
                 <span class="empty-title">Loading Servers..</span>
             </div>
         }
         else if (selectedTab != "servers" && context.Servers.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-server"></span>
+                <span class="empty-icon thi thi-server"></span>
                 <span class="empty-title">No Package Servers</span>
                 <span class="empty-description">Add a Package Server (an Instance running the Packages API, or a TrakHound Package Manager) to upload, download and copy Packages.</span>
                 <div class="empty-actions">
-                    <button class="btn btn-primary" @onclick="@(() => selectedTab = "servers")"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Server</button>
+                    <button class="btn btn-primary" @onclick="@(() => selectedTab = "servers")"><span class="icon thi thi-plus"></span>Add Server</button>
                 </div>
             </div>
         }
@@ -83,7 +83,7 @@
     }
     <Modal Class="packages-modal" Visible="@(overwrite != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+            <span class="modal-header-icon thi thi-triangle-alert"></span>
             <span class="modal-header-title">Overwrite @overwrite?.PackageId v@(overwrite?.PackageVersion)?</span>
         </HeaderContent>
         <BodyContent>
@@ -120,10 +120,10 @@
         <FooterContent>
             @if (overwrite?.HasRemaining == true)
             {
-                <button class="btn btn-light btn-cancel-all" @onclick="() => Resolve(OverwriteDecision.Cancel)"><span class="icon fa-solid fa-sharp fa-ban"></span>Cancel Remaining</button>
+                <button class="btn btn-light btn-cancel-all" @onclick="() => Resolve(OverwriteDecision.Cancel)"><span class="icon thi thi-ban"></span>Cancel Remaining</button>
             }
-            <button class="btn btn-secondary" @onclick="() => Resolve(OverwriteDecision.Skip)"><span class="icon fa-solid fa-sharp fa-forward"></span>Skip</button>
-            <button class="btn btn-danger" @onclick="() => Resolve(OverwriteDecision.Overwrite)"><span class="icon fa-solid fa-sharp fa-file-import"></span>Overwrite</button>
+            <button class="btn btn-secondary" @onclick="() => Resolve(OverwriteDecision.Skip)"><span class="icon thi thi-forward"></span>Skip</button>
+            <button class="btn btn-danger" @onclick="() => Resolve(OverwriteDecision.Overwrite)"><span class="icon thi thi-file-import"></span>Overwrite</button>
         </FooterContent>
     </Modal>
 
@@ -135,13 +135,13 @@
             {
                 var icon = notification.Type switch
                 {
-                    PackageNotificationType.Success => "fa-circle-check",
-                    PackageNotificationType.Warning => "fa-triangle-exclamation",
-                    _ => "fa-circle-exclamation"
+                    PackageNotificationType.Success => "thi-circle-check",
+                    PackageNotificationType.Warning => "thi-triangle-alert",
+                    _ => "thi-circle-exclamation"
                 };
 
                 <div class="notification @notification.Type.ToString().ToLower()">
-                    <span class="notification-icon fa-solid fa-sharp @icon"></span>
+                    <span class="notification-icon thi @icon"></span>
                     <div class="notification-text">
                         <span class="notification-title">@notification.Title</span>
                         @if (!string.IsNullOrEmpty(notification.Message))
@@ -149,7 +149,7 @@
                             <span class="notification-message">@notification.Message</span>
                         }
                     </div>
-                    <button class="btn btn-link notification-close" title="Close" @onclick="() => context.Dismiss(notification.Id)"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                    <button class="btn btn-link notification-close" title="Close" @onclick="() => context.Dismiss(notification.Id)"><span class="thi thi-x"></span></button>
                 </div>
             }
         </div>
@@ -163,9 +163,9 @@
 
     private static readonly PackagesTab[] _tabs = new[]
     {
-        new PackagesTab("packages", "Packages", "fa-solid fa-sharp fa-boxes-stacked"),
-        new PackagesTab("upload", "Upload", "fa-solid fa-sharp fa-upload"),
-        new PackagesTab("servers", "Servers", "fa-solid fa-sharp fa-server")
+        new PackagesTab("packages", "Packages", "thi thi-boxes"),
+        new PackagesTab("upload", "Upload", "thi thi-upload"),
+        new PackagesTab("servers", "Servers", "thi thi-server")
     };
 
     private readonly PackagesAppContext context = new PackagesAppContext();

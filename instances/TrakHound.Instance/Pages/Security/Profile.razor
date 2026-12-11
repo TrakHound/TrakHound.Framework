@@ -14,7 +14,7 @@
     @if (profile == null)
     {
         <div class="empty-state">
-            <span class="empty-icon fa-regular fa-sharp fa-circle-question"></span>
+            <span class="empty-icon thi thi-circle-question"></span>
             <span class="empty-title">Profile "@ProfileId" Not Found</span>
             <a class="btn btn-light" href="_admin/configuration/security-profiles">Back to Profiles</a>
         </div>
@@ -26,7 +26,7 @@
         <div class="profile-page">
 
             <div class="page-header">
-                <span class="page-icon fa-solid fa-sharp fa-shield-halved"></span>
+                <span class="page-icon thi thi-shield"></span>
                 <div class="page-title">
                     <span class="title">@profile.Id</span>
                     @if (!string.IsNullOrEmpty(profile.Description))
@@ -34,7 +34,7 @@
                         <span class="description">@profile.Description</span>
                     }
                 </div>
-                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeVisible = true"><span class="icon fa-regular fa-sharp fa-trash-can"></span> Remove Profile</button>
+                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeVisible = true"><span class="icon thi thi-trash"></span> Remove Profile</button>
             </div>
 
             @* Settings *@
@@ -94,10 +94,10 @@
                     <div class="form-actions">
                         @if (saved)
                         {
-                            <span class="saved-message"><span class="icon fa-solid fa-sharp fa-check"></span>Saved</span>
+                            <span class="saved-message"><span class="icon thi thi-check"></span>Saved</span>
                         }
                         <button class="btn btn-light" disabled="@(!IsDirty)" @onclick="ResetSettings">Reset</button>
-                        <button class="admin-write btn btn-primary" disabled="@(!IsDirty)" @onclick="SaveSettings"><span class="icon fa-solid fa-sharp fa-floppy-disk"></span>Save</button>
+                        <button class="admin-write btn btn-primary" disabled="@(!IsDirty)" @onclick="SaveSettings"><span class="icon thi thi-floppy-disk"></span>Save</button>
                     </div>
                 </div>
             </div>
@@ -106,17 +106,17 @@
             <div class="section">
                 <div class="section-header">
                     <span class="section-title">Assignments<span class="section-description">Identities with a matching Role get these Permissions on the Resource</span></span>
-                    <button class="admin-write btn btn-primary" @onclick="() => OpenEditor(null)"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Assignment</button>
+                    <button class="admin-write btn btn-primary" @onclick="() => OpenEditor(null)"><span class="icon thi thi-plus"></span>Add Assignment</button>
                 </div>
 
                 <div class="card table-card">
                     @if (profile.Assignments.IsNullOrEmpty())
                     {
                         <div class="empty-state">
-                            <span class="empty-icon fa-solid fa-sharp fa-list-check"></span>
+                            <span class="empty-icon thi thi-list-check"></span>
                             <span class="empty-title">No Assignments</span>
                             <span class="empty-description">This Profile doesn't protect anything yet. Add an Assignment to choose the Resources it covers and who can access them.</span>
-                            <button class="admin-write btn btn-primary" @onclick="() => OpenEditor(null)"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Assignment</button>
+                            <button class="admin-write btn btn-primary" @onclick="() => OpenEditor(null)"><span class="icon thi thi-plus"></span>Add Assignment</button>
                         </div>
                     }
                     else
@@ -184,8 +184,8 @@
                                                 </div>
                                             </td>
                                             <td class="col-actions">
-                                                <button class="admin-write btn btn-sm btn-command" @onclick="() => OpenEditor(assignment)"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</button>
-                                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeAssignment = assignment"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                                <button class="admin-write btn btn-sm btn-command" @onclick="() => OpenEditor(assignment)"><span class="icon thi thi-pen-square"></span>Edit</button>
+                                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeAssignment = assignment"><span class="icon thi thi-trash"></span>Remove</button>
                                             </td>
                                         </tr>
                                     }
@@ -206,7 +206,7 @@
 
             <Modal Class="security-modal" Visible="@(removeAssignment != null)">
                 <HeaderContent>
-                    <span class="modal-header-icon fa-solid fa-sharp fa-trash-can"></span>
+                    <span class="modal-header-icon thi thi-trash"></span>
                     <span class="modal-header-title">Remove Assignment</span>
                 </HeaderContent>
                 <BodyContent>
@@ -217,14 +217,14 @@
                     }
                 </BodyContent>
                 <FooterContent>
-                    <button class="btn btn-secondary" @onclick="() => removeAssignment = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-                    <button class="admin-write btn btn-danger" @onclick="RemoveAssignmentConfirmed"><span class="icon fa-solid fa-sharp fa-trash-can"></span>Remove</button>
+                    <button class="btn btn-secondary" @onclick="() => removeAssignment = null"><span class="icon thi thi-x"></span>Cancel</button>
+                    <button class="admin-write btn btn-danger" @onclick="RemoveAssignmentConfirmed"><span class="icon thi thi-trash"></span>Remove</button>
                 </FooterContent>
             </Modal>
 
             <Modal Class="security-modal" Visible="@removeVisible">
                 <HeaderContent>
-                    <span class="modal-header-icon fa-solid fa-sharp fa-trash-can"></span>
+                    <span class="modal-header-icon thi thi-trash"></span>
                     <span class="modal-header-title">Remove Profile</span>
                 </HeaderContent>
                 <BodyContent>
@@ -232,8 +232,8 @@
                     <p class="muted">Resources that are only covered by this Profile will be accessible without signing in.</p>
                 </BodyContent>
                 <FooterContent>
-                    <button class="btn btn-secondary" @onclick="() => removeVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-                    <button class="admin-write btn btn-danger" @onclick="RemoveProfileConfirmed"><span class="icon fa-solid fa-sharp fa-trash-can"></span>Remove</button>
+                    <button class="btn btn-secondary" @onclick="() => removeVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+                    <button class="admin-write btn btn-danger" @onclick="RemoveProfileConfirmed"><span class="icon thi thi-trash"></span>Remove</button>
                 </FooterContent>
             </Modal>
 

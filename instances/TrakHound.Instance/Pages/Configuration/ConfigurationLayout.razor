@@ -11,7 +11,7 @@
 
 <div class="configuration-page">
 
-    <AreaLayout Icon="fa-regular fa-sharp fa-sliders" Title="Configuration" Subtitle="Manage the Applications, Services, Access and Instance configurations" Link="@configurationsService.GetLink("_admin/configuration")">
+    <AreaLayout Icon="thi thi-sliders" Title="Configuration" Subtitle="Manage the Applications, Services, Access and Instance configurations" Link="@configurationsService.GetLink("_admin/configuration")">
         <Tools>
             <PackageSourcePicker Context="configurationsService.Packages" />
         </Tools>
@@ -19,7 +19,7 @@
             @* The items read the target : not shown for a missing Workspace *@
             @if (!workspaceMissing)
             {
-                <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration")" Icon="fa-solid fa-sharp fa-grid-2" Label="Overview" Match="NavLinkMatch.All" />
+                <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration")" Icon="thi thi-grid" Label="Overview" Match="NavLinkMatch.All" />
 
                 @foreach (var group in ConfigurationCategories.All.GroupBy(o => o.Group))
                 {
@@ -44,7 +44,7 @@
                     @* Groups organize the Applications *@
                     @if (canViewGroups)
                     {
-                        <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/groups")" Icon="fa-solid fa-sharp fa-layer-group" Label="Groups" Count="@GetGroupCount()" />
+                        <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/groups")" Icon="thi thi-layers" Label="Groups" Count="@GetGroupCount()" />
                     }
 
                     @* MCP Servers serve the Tools of chosen Apis to AI clients *@
@@ -56,21 +56,21 @@
                     @* Routers belong with Services *@
                     @if (canViewRouters)
                     {
-                        <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/routing")" Icon="fa-regular fa-chart-network" Label="Routers" Count="@GetRouterCount()" />
+                        <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/routing")" Icon="thi thi-nodes" Label="Routers" Count="@GetRouterCount()" />
                     }
 
                     @* Who can call what, and what Modules can reach (Identity Providers are above) *@
                     @if (canViewProfiles)
                     {
                         @* Edited through the running Instance's Security Manager (not in a Workspace yet) *@
-                        <AreaNavItem Href="_admin/configuration/security-profiles" Icon="fa-solid fa-sharp fa-shield-halved" Label="Security Profiles" Count="@GetSecurityProfileCount()" />
+                        <AreaNavItem Href="_admin/configuration/security-profiles" Icon="thi thi-shield" Label="Security Profiles" Count="@GetSecurityProfileCount()" />
                     }
                     @if (canViewZones)
                     {
                         var denied = GetZoneDeniedCount();
 
-                        <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/zones")" Icon="fa-solid fa-sharp fa-object-group" Label="Zones" Count="@GetZoneCount()" Issues="@denied" IssuesTitle="@($"{denied} call(s) denied by a Zone")" />
-                        <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/zone-map")" Icon="fa-solid fa-sharp fa-diagram-project" Label="Zone Map" />
+                        <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/zones")" Icon="thi thi-object-group" Label="Zones" Count="@GetZoneCount()" Issues="@denied" IssuesTitle="@($"{denied} call(s) denied by a Zone")" />
+                        <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/zone-map")" Icon="thi thi-sitemap" Label="Zone Map" />
                     }
                 }
 
@@ -80,11 +80,11 @@
                 }
                 @if (CanView(TrakHoundAdminSecurity.Settings))
                 {
-                    <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/settings")" Icon="fa-solid fa-sharp fa-wrench" Label="Settings" />
+                    <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/settings")" Icon="thi thi-wrench" Label="Settings" />
                 }
                 @if (CanView(TrakHoundAdminSecurity.Variables))
                 {
-                    <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/variables")" Icon="fa-solid fa-sharp fa-brackets-curly" Label="Variables" Count="@GetVariableCount()" />
+                    <AreaNavItem Href="@configurationsService.GetLink("_admin/configuration/variables")" Icon="thi thi-braces" Label="Variables" Count="@GetVariableCount()" />
                 }
             }
         </Nav>

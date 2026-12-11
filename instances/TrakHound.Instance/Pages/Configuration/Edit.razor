@@ -20,7 +20,7 @@
 {
     <div class="edit-page">
         <div class="empty-state">
-            <span class="empty-icon fa-regular fa-sharp fa-circle-question"></span>
+            <span class="empty-icon thi thi-circle-question"></span>
             <span class="empty-title">@(category == null ? $"Unknown Configuration Category '{CategoryKey}'" : $"{category.SingularTitle} '{ConfigurationId}' was not found")</span>
             <span class="empty-description">It may have been removed.</span>
             <a class="btn btn-light" href="@configurationsService.GetLink(category != null ? $"_admin/configuration/{category.Key}" : "_admin/configuration")">Back to the list</a>
@@ -44,16 +44,16 @@ else if (model != null)
                 {
                     <span class="save-status"><span class="status-dot"></span>Unsaved changes</span>
                 }
-                <button class="btn btn-light" @onclick="Cancel" disabled="@saving"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+                <button class="btn btn-light" @onclick="Cancel" disabled="@saving"><span class="icon thi thi-x"></span>Cancel</button>
                 @if (!choosingPackage)
                 {
                     @if (!saving)
                     {
-                        <button class="admin-write btn btn-primary" @onclick="Save"><span class="icon fa-solid fa-sharp @(isNew ? "fa-plus" : "fa-floppy-disk")"></span>@(isNew ? $"Add {category.SingularTitle}" : "Save")</button>
+                        <button class="admin-write btn btn-primary" @onclick="Save"><span class="icon thi @(isNew ? "thi-plus" : "thi-floppy-disk")"></span>@(isNew ? $"Add {category.SingularTitle}" : "Save")</button>
                     }
                     else
                     {
-                        <button class="btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>@savingMessage</button>
+                        <button class="btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>@savingMessage</button>
                     }
                 }
             </div>
@@ -76,7 +76,7 @@ else if (model != null)
                             <button class="chip @(packageMode == PackageMode.Installed ? "active" : "")" @onclick="() => packageMode = PackageMode.Installed">Installed</button>
                         </div>
                         <button class="btn btn-primary btn-continue @(selectedPackage == null ? "disabled" : "")" disabled="@(selectedPackage == null)" @onclick="ContinueWithPackage">
-                            @(selectedPackage != null ? $"Continue with {selectedPackage.Id}" : "Select a Package")<span class="icon right fa-solid fa-sharp fa-chevron-right"></span>
+                            @(selectedPackage != null ? $"Continue with {selectedPackage.Id}" : "Select a Package")<span class="icon right thi thi-chevron-right"></span>
                         </button>
                         </div>
                     </div>
@@ -110,7 +110,7 @@ else if (model != null)
                     @if (errors.Count > 0)
                     {
                         <div class="form-errors" role="alert">
-                            <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                            <span class="icon thi thi-circle-exclamation"></span>
                             <div>
                                 <span class="errors-title">@(errors.Count == 1 ? "Fix this before saving" : "Fix these before saving")</span>
                                 <ul>
@@ -124,11 +124,11 @@ else if (model != null)
                     }
 
                     @* Package *@
-                    <SettingsSection Title="Package" Description="The Package this configuration runs" Icon="fa-solid fa-sharp fa-box">
+                    <SettingsSection Title="Package" Description="The Package this configuration runs" Icon="thi thi-box">
                         <HeaderContent>
                             @if (isNew)
                             {
-                                <button class="btn btn-light btn-sm" @onclick="ChangePackage"><span class="icon fa-solid fa-sharp fa-arrows-rotate"></span>Change Package</button>
+                                <button class="btn btn-light btn-sm" @onclick="ChangePackage"><span class="icon thi thi-arrows-rotate"></span>Change Package</button>
                             }
                         </HeaderContent>
                         <ChildContent>
@@ -173,7 +173,7 @@ else if (model != null)
                                 <SettingsField Label="Version" Description="Versions that aren't installed are installed from the selected Package Source when saved">
                                     @if (versionsLoading)
                                     {
-                                        <span class="muted"><span class="icon fa-solid fa-sharp fa-loader spin"></span> Loading versions..</span>
+                                        <span class="muted"><span class="icon thi thi-spinner spin"></span> Loading versions..</span>
                                     }
                                     else
                                     {
@@ -185,7 +185,7 @@ else if (model != null)
                     </SettingsSection>
 
                     @* General *@
-                    <SettingsSection Title="General" Icon="fa-solid fa-sharp fa-sliders">
+                    <SettingsSection Title="General" Icon="thi thi-sliders">
                         @if (category.HasName)
                         {
                             <SettingsField Label="Name" Description="A display name for this configuration">
@@ -282,7 +282,7 @@ else if (model != null)
                     </SettingsSection>
 
                     @* Parameters *@
-                    <SettingsSection Title="Parameters" Description="Values passed to the Package" Icon="fa-solid fa-sharp fa-list">
+                    <SettingsSection Title="Parameters" Description="Values passed to the Package" Icon="thi thi-list">
                         @if (templateParameters.Count == 0 && model.Parameters.Count == 0)
                         {
                             <p class="muted no-parameters">This Package doesn't define any parameters. Add one below if needed.</p>
@@ -311,11 +311,11 @@ else if (model != null)
                                             <input class="rz-textbox" type="@(isSecret && (isEncrypted || !shown) ? "password" : "text")" value="@(isEncrypted ? "" : value)" placeholder="@(isEncrypted ? GetEncryptedPlaceholder(value) : null)" @oninput="e => SetParameter(name, e.Value?.ToString())" autocomplete="@(isSecret ? "new-password" : "off")" spellcheck="false" />
                                             @if (isEncrypted)
                                             {
-                                                <button class="admin-write btn btn-link btn-icon" type="button" title="Clear the saved value" @onclick="() => ClearSecret(name)"><span class="fa-solid fa-sharp fa-eraser"></span></button>
+                                                <button class="admin-write btn btn-link btn-icon" type="button" title="Clear the saved value" @onclick="() => ClearSecret(name)"><span class="thi thi-eraser"></span></button>
                                             }
                                             else if (isSecret)
                                             {
-                                                <button class="btn btn-link btn-icon" type="button" title="@(shown ? "Hide" : "Show")" @onclick="() => ToggleSecret(name)"><span class="fa-solid fa-sharp @(shown ? "fa-eye-slash" : "fa-eye")"></span></button>
+                                                <button class="btn btn-link btn-icon" type="button" title="@(shown ? "Hide" : "Show")" @onclick="() => ToggleSecret(name)"><span class="thi @(shown ? "thi-eye-slash" : "thi-eye")"></span></button>
                                             }
                                             @if (isTemplate)
                                             {
@@ -323,7 +323,7 @@ else if (model != null)
                                             }
                                             else
                                             {
-                                                <button class="admin-write btn btn-link btn-icon btn-remove-parameter" type="button" title="Remove @name" @onclick="() => model.Parameters.Remove(name)"><span class="fa-regular fa-sharp fa-trash-can"></span></button>
+                                                <button class="admin-write btn btn-link btn-icon btn-remove-parameter" type="button" title="Remove @name" @onclick="() => model.Parameters.Remove(name)"><span class="thi thi-trash"></span></button>
                                             }
                                         </div>
                                     </div>
@@ -336,18 +336,18 @@ else if (model != null)
                             </div>
                             <div class="parameter-value">
                                 <input class="rz-textbox" type="@(IsSecret(newParameterName) ? "password" : "text")" placeholder="Value" @bind="newParameterValue" @bind:event="oninput" autocomplete="@(IsSecret(newParameterName) ? "new-password" : "off")" spellcheck="false" />
-                                <button class="admin-write btn btn-light btn-add" type="button" @onclick="AddParameter" disabled="@string.IsNullOrWhiteSpace(newParameterName)"><span class="icon fa-solid fa-sharp fa-plus"></span>Add</button>
+                                <button class="admin-write btn btn-light btn-add" type="button" @onclick="AddParameter" disabled="@string.IsNullOrWhiteSpace(newParameterName)"><span class="icon thi thi-plus"></span>Add</button>
                             </div>
                         </div>
                     </SettingsSection>
 
                     @if (!isNew)
                     {
-                        <SettingsSection Title="Details" Icon="fa-solid fa-sharp fa-circle-info">
+                        <SettingsSection Title="Details" Icon="thi thi-circle-info">
                             <SettingsField Label="Configuration ID" Description="Identifies this configuration (read only)">
                                 <span class="id-value">
                                     <code>@model.Id</code>
-                                    <button class="btn btn-link btn-copy" title="Copy" @onclick="CopyId"><span class="fa-solid fa-sharp @(idCopied ? "fa-check" : "fa-copy")"></span></button>
+                                    <button class="btn btn-link btn-copy" title="Copy" @onclick="CopyId"><span class="thi @(idCopied ? "thi-check" : "thi-copy")"></span></button>
                                 </span>
                             </SettingsField>
                         </SettingsSection>
@@ -361,15 +361,15 @@ else if (model != null)
     @* Unsaved changes *@
     <Modal Class="packages-modal" Visible="@(leaveTarget != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+            <span class="modal-header-icon thi thi-triangle-alert"></span>
             <span class="modal-header-title">Discard unsaved changes?</span>
         </HeaderContent>
         <BodyContent>
             <p class="modal-description">This @category.SingularTitle has changes that haven't been saved. Leave and discard them?</p>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => leaveTarget = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Keep Editing</button>
-            <button class="btn btn-danger" @onclick="ConfirmLeave"><span class="icon fa-solid fa-sharp fa-right-from-bracket"></span>Discard Changes</button>
+            <button class="btn btn-secondary" @onclick="() => leaveTarget = null"><span class="icon thi thi-x"></span>Keep Editing</button>
+            <button class="btn btn-danger" @onclick="ConfirmLeave"><span class="icon thi thi-arrow-right-from-bracket"></span>Discard Changes</button>
         </FooterContent>
     </Modal>
 }

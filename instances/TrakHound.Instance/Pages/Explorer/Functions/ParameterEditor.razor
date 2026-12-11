@@ -84,7 +84,7 @@
                                 <TextBox Value="@item.Value" ValueChanged="(o) => item.Value = o" Submitted="SubmitAsync" SpellCheck="false" PlaceHolder="Value" InputType="text" />
                             </td>
                             <td class="buttons-cell">
-                                <button class="admin-write btn-remove" title="Remove Parameter" @onclick="() => Items.Remove(item)"><span class="fa-regular fa-sharp fa-trash"></span></button>
+                                <button class="admin-write btn-remove" title="Remove Parameter" @onclick="() => Items.Remove(item)"><span class="thi thi-trash"></span></button>
                             </td>
                         </tr>
                     }
@@ -98,16 +98,16 @@
         <span class="parameter-empty">No Parameters</span>
     }
 
-    <button class="admin-write btn btn-link btn-add-parameter" @onclick="() => Items.Add(new ParameterItem())" title="Add a Parameter the Function doesn't describe"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Parameter</button>
+    <button class="admin-write btn btn-link btn-add-parameter" @onclick="() => Items.Add(new ParameterItem())" title="Add a Parameter the Function doesn't describe"><span class="icon thi thi-plus"></span>Add Parameter</button>
 
     @foreach (var error in errors)
     {
-        <span class="parameter-warning error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@error</span>
+        <span class="parameter-warning error"><span class="icon thi thi-circle-exclamation"></span>@error</span>
     }
 
     @if (HasDuplicateNames)
     {
-        <span class="parameter-warning"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Parameter names must be unique (the last value is used)</span>
+        <span class="parameter-warning"><span class="icon thi thi-triangle-alert"></span>Parameter names must be unique (the last value is used)</span>
     }
 </div>
 

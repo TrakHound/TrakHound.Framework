@@ -7,7 +7,7 @@
         <div class="drop-zone @(dragging ? "dragging" : "") @(reading ? "reading" : "")">
             <InputFile OnChange="FilesSelected" multiple accept="@TrakHoundPackage.FileExtension" title="" class="drop-input"
                        @ondragenter="() => dragging = true" @ondragleave="() => dragging = false" @ondrop="() => dragging = false" />
-            <span class="drop-icon fa-solid fa-sharp @(reading ? "fa-loader spin" : "fa-cloud-arrow-up")"></span>
+            <span class="drop-icon thi @(reading ? "thi-spinner spin" : "thi-cloud-arrow-up")"></span>
             <span class="drop-title">@(reading ? "Reading packages.." : "Drop package files here, or click to select")</span>
             <span class="drop-description">TrakHound package files (@TrakHoundPackage.FileExtension), up to @PackagesContext.FormatSize(_maxFileSize) each. Dependencies are downloaded from the selected Package Source.</span>
         </div>
@@ -19,14 +19,14 @@
             <div class="upload-toolbar">
                 <span class="upload-summary">@items.Count @(items.Count == 1 ? "file" : "files") · @readyCount ready to install</span>
                 <div class="upload-buttons">
-                    <button class="btn btn-light" @onclick="Clear" disabled="@installing"><span class="icon fa-solid fa-sharp fa-xmark"></span>Clear</button>
+                    <button class="btn btn-light" @onclick="Clear" disabled="@installing"><span class="icon thi thi-x"></span>Clear</button>
                     @if (!installing)
                     {
-                        <button class="admin-write btn btn-primary @(readyCount == 0 ? "disabled" : "")" disabled="@(readyCount == 0)" @onclick="InstallAll"><span class="icon fa-solid fa-sharp fa-down-to-bracket"></span>Install @readyCount @(readyCount == 1 ? "Package" : "Packages")</button>
+                        <button class="admin-write btn btn-primary @(readyCount == 0 ? "disabled" : "")" disabled="@(readyCount == 0)" @onclick="InstallAll"><span class="icon thi thi-download"></span>Install @readyCount @(readyCount == 1 ? "Package" : "Packages")</button>
                     }
                     else
                     {
-                        <button class="admin-write btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Installing..</button>
+                        <button class="admin-write btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>Installing..</button>
                     }
                 </div>
             </div>
@@ -35,7 +35,7 @@
                 @foreach (var item in items)
                 {
                     <div class="upload-item status-@item.Status.ToString().ToLower()">
-                        <span class="upload-status-icon fa-solid fa-sharp @GetStatusIcon(item.Status)"></span>
+                        <span class="upload-status-icon thi @GetStatusIcon(item.Status)"></span>
 
                         <div class="upload-info">
                             @if (item.Package != null)
@@ -68,7 +68,7 @@
 
                         <span class="upload-state">@GetStatusText(item)</span>
 
-                        <button class="admin-write btn btn-link btn-remove-item" title="Remove from the list" @onclick="() => items.Remove(item)" disabled="@(installing)"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                        <button class="admin-write btn btn-link btn-remove-item" title="Remove from the list" @onclick="() => items.Remove(item)" disabled="@(installing)"><span class="thi thi-x"></span></button>
                     </div>
                 }
             </div>
@@ -248,10 +248,10 @@
         switch (status)
         {
             case UploadStatus.Invalid:
-            case UploadStatus.Failed: return "fa-circle-exclamation";
-            case UploadStatus.Installing: return "fa-loader spin";
-            case UploadStatus.Installed: return "fa-circle-check";
-            default: return "fa-box";
+            case UploadStatus.Failed: return "thi-circle-exclamation";
+            case UploadStatus.Installing: return "thi-spinner spin";
+            case UploadStatus.Installed: return "thi-circle-check";
+            default: return "thi-box";
         }
     }
 

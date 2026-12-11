@@ -14,7 +14,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-chart-line"></span>
+                <span class="icon thi thi-chart-line"></span>
             </div>
             <div class="header-text">
                 <span class="header-name" title="@Measurement">@Measurement</span>
@@ -27,14 +27,14 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="Query"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="Query"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
-        <button class="admin-write btn @(showWrite ? "btn-secondary" : "btn-light")" @onclick="() => showWrite = !showWrite"><span class="icon fa-solid fa-sharp fa-plus"></span>Write</button>
+        <button class="admin-write btn @(showWrite ? "btn-secondary" : "btn-light")" @onclick="() => showWrite = !showWrite"><span class="icon thi thi-plus"></span>Write</button>
 
     </div>
 
@@ -129,7 +129,7 @@
         else if (errorMessage != null)
         {
             <div class="empty-panel error">
-                <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                <span class="icon thi thi-triangle-alert"></span>
                 <span class="empty-title">Points could not be Loaded</span>
                 <span class="empty-description">@errorMessage</span>
             </div>
@@ -137,7 +137,7 @@
         else if (result == null || result.Rows.IsNullOrEmpty())
         {
             <div class="empty-panel">
-                <span class="icon fa-solid fa-sharp fa-chart-line"></span>
+                <span class="icon thi thi-chart-line"></span>
                 <span class="empty-title">No Points</span>
                 <span class="empty-description">@(GetEmptyText())</span>
             </div>

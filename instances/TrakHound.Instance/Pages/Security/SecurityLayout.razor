@@ -8,11 +8,11 @@
 @using TrakHound.Instance.Security
 @using TrakHound.Security
 
-<AreaLayout Icon="fa-solid fa-sharp fa-lock-keyhole" Title="Security" Subtitle="Control who can access Apis, Apps, Services, and the System API, and what Modules can reach" Link="_admin/security">
+<AreaLayout Icon="thi thi-lock" Title="Security" Subtitle="Control who can access Apis, Apps, Services, and the System API, and what Modules can reach" Link="_admin/security">
     <Nav>
         @if (adminAccess.CanRead(TrakHoundAdminSecurity.SecurityProfiles))
         {
-            <AreaNavItem Href="_admin/security" Icon="fa-solid fa-sharp fa-grid-2" Label="Overview" Match="NavLinkMatch.All" />
+            <AreaNavItem Href="_admin/security" Icon="thi thi-grid" Label="Overview" Match="NavLinkMatch.All" />
         }
 
         @* Who can sign in and call this Instance (Security Profiles and Zones are in Configuration > Access, since deployments carry them) *@
@@ -23,26 +23,26 @@
         }
         @if (adminAccess.CanRead(TrakHoundAdminSecurity.IdentityProviders))
         {
-            <AreaNavItem Href="_admin/security/providers" Icon="fa-solid fa-sharp fa-id-badge" Label="Providers" Count="@ProviderCount" Issues="@ProviderIssueCount" IssuesTitle="@($"{ProviderIssueCount} Identity Provider(s) not loaded")" />
+            <AreaNavItem Href="_admin/security/providers" Icon="thi thi-id-badge" Label="Providers" Count="@ProviderCount" Issues="@ProviderIssueCount" IssuesTitle="@($"{ProviderIssueCount} Identity Provider(s) not loaded")" />
         }
         @if (adminAccess.CanRead(TrakHoundAdminSecurity.Users))
         {
-            <AreaNavItem Href="_admin/security/users" Icon="fa-solid fa-sharp fa-users" Label="Users" Count="@UserCount" Issues="@DisabledUserCount" IssuesTitle="@($"{DisabledUserCount} disabled User(s)")" />
+            <AreaNavItem Href="_admin/security/users" Icon="thi thi-users" Label="Users" Count="@UserCount" Issues="@DisabledUserCount" IssuesTitle="@($"{DisabledUserCount} disabled User(s)")" />
         }
         @if (adminAccess.CanRead(TrakHoundAdminSecurity.ApiKeys))
         {
-            <AreaNavItem Href="_admin/security/api-keys" Icon="fa-solid fa-sharp fa-key" Label="API Keys" Count="@KeyCount" Issues="@ExpiredKeyCount" IssuesTitle="@($"{ExpiredKeyCount} expired API Key(s)")" />
+            <AreaNavItem Href="_admin/security/api-keys" Icon="thi thi-key" Label="API Keys" Count="@KeyCount" Issues="@ExpiredKeyCount" IssuesTitle="@($"{ExpiredKeyCount} expired API Key(s)")" />
         }
         @if (adminAccess.CanRead(TrakHoundAdminSecurity.Admins))
         {
-            <AreaNavItem Href="_admin/security/admins" Icon="fa-solid fa-sharp fa-user-gear" Label="Admin Accounts" Count="@adminAccounts.GetAccounts().Count()" />
-            <AreaNavItem Href="_admin/security/admin-roles" Icon="fa-solid fa-sharp fa-list-check" Label="Admin Roles" Count="@TrakHoundAdminSecurity.AllRoles.Count" />
+            <AreaNavItem Href="_admin/security/admins" Icon="thi thi-user-gear" Label="Admin Accounts" Count="@adminAccounts.GetAccounts().Count()" />
+            <AreaNavItem Href="_admin/security/admin-roles" Icon="thi thi-list-check" Label="Admin Roles" Count="@TrakHoundAdminSecurity.AllRoles.Count" />
         }
 
         @if (adminAccess.CanRead(TrakHoundAdminSecurity.TrustedPublishers))
         {
             <AreaNavGroup Title="Packages" />
-            <AreaNavItem Href="_admin/security/trusted-publishers" Icon="fa-solid fa-sharp fa-signature" Label="Trusted Publishers" Issues="@RefusedPackageCount" IssuesTitle="@($"{RefusedPackageCount} Package version(s) refused")" />
+            <AreaNavItem Href="_admin/security/trusted-publishers" Icon="thi thi-signature" Label="Trusted Publishers" Issues="@RefusedPackageCount" IssuesTitle="@($"{RefusedPackageCount} Package version(s) refused")" />
         }
 
         @if (adminAccess.CanReadAny(TrakHoundAdminSecurity.SecurityProfiles, TrakHoundAdminSecurity.Audit))
@@ -51,12 +51,12 @@
         }
         @if (adminAccess.CanRead(TrakHoundAdminSecurity.SecurityProfiles))
         {
-            <AreaNavItem Href="_admin/security/public" Icon="fa-solid fa-sharp fa-globe" Label="What is Public?" />
-            <AreaNavItem Href="_admin/security/access-check" Icon="fa-solid fa-sharp fa-user-shield" Label="Access Check" />
+            <AreaNavItem Href="_admin/security/public" Icon="thi thi-globe" Label="What is Public?" />
+            <AreaNavItem Href="_admin/security/access-check" Icon="thi thi-user-shield" Label="Access Check" />
         }
         @if (adminAccess.CanRead(TrakHoundAdminSecurity.Audit))
         {
-            <AreaNavItem Href="_admin/security/audit" Icon="fa-solid fa-sharp fa-clipboard-list" Label="Audit Log" />
+            <AreaNavItem Href="_admin/security/audit" Icon="thi thi-clipboard-list" Label="Audit Log" />
         }
     </Nav>
     <ChildContent>

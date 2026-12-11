@@ -13,7 +13,7 @@
     <div class="information-panel">
 
         <div class="group">
-            <div class="group-title"><span class="icon fa-solid fa-sharp fa-id-card"></span>Identity</div>
+            <div class="group-title"><span class="icon thi thi-id-card"></span>Identity</div>
             <table class="table table-sm">
                 <tbody>
                     <tr><td class="label">Instance ID</td><td class="value">@InstanceInformation.Id<CopyButton Value="@InstanceInformation.Id" Title="Copy Instance ID" /></td></tr>
@@ -25,7 +25,7 @@
         </div>
 
         <div class="group">
-            <div class="group-title"><span class="icon fa-solid fa-sharp fa-network-wired"></span>Network</div>
+            <div class="group-title"><span class="icon thi thi-network"></span>Network</div>
             <table class="table table-sm">
                 <tbody>
                     <tr>
@@ -57,7 +57,7 @@
             var previousRun = TrakHound.Instance.TrakHoundInstanceLifetimeMonitor.PreviousRun;
 
             <div class="group">
-                <div class="group-title"><span class="icon fa-solid fa-sharp fa-microchip"></span>Runtime</div>
+                <div class="group-title"><span class="icon thi thi-microchip"></span>Runtime</div>
                 <table class="table table-sm">
                     <tbody>
                         <tr><td class="label">Status</td><td class="value">@localInstance.Status since @FormatTimestamp(localInstance.LastUpdated)</td></tr>
@@ -132,7 +132,7 @@
             </div>
 
             <div class="group">
-                <div class="group-title"><span class="icon fa-solid fa-sharp fa-shield-halved"></span>Security</div>
+                <div class="group-title"><span class="icon thi thi-shield"></span>Security</div>
                 <table class="table table-sm">
                     <tbody>
                         <tr><td class="label">Admin Interface</td><td class="value">@EnabledText(localInstance.Configuration?.AdminInterfaceEnabled)</td></tr>
@@ -149,7 +149,7 @@
         @if (InstanceInformation.Environment != null)
         {
             <div class="group">
-                <div class="group-title"><span class="icon fa-solid fa-sharp fa-desktop"></span>Environment</div>
+                <div class="group-title"><span class="icon thi thi-desktop"></span>Environment</div>
                 <table class="table table-sm">
                     <tbody>
                         <tr><td class="label">Host</td><td class="value">@Value(InstanceInformation.Environment.Sender)</td></tr>
@@ -171,7 +171,7 @@
         @if (IsLocal)
         {
             <div class="group wide">
-                <div class="group-title"><span class="icon fa-solid fa-sharp fa-folder-open"></span>Directories</div>
+                <div class="group-title"><span class="icon thi thi-folder-open"></span>Directories</div>
                 <table class="table table-sm">
                     <tbody>
                         @foreach (var (name, path) in GetDirectories())

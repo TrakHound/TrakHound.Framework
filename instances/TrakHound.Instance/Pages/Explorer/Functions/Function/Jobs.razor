@@ -9,14 +9,14 @@
 <div class="information-panel">
 
 	<div class="header-panel">
-		<span class="icon fa-regular fa-sharp fa-list-check"></span>
+		<span class="icon thi thi-list-check"></span>
 		<span class="title">Jobs</span>
 		<span class="subtitle">Named sets of Parameters to run the Function with (Scheduled Tasks run a Job)</span>
 	</div>
 
 	<div class="toolbar-panel">
-		<button class="admin-write btn btn-primary btn-add" @onclick="AddClicked" disabled="@(_loading || _saving)"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Job</button>
-		<button class="btn btn-light btn-refresh" @onclick="RefreshClicked" disabled="@_loading"><span class="icon fa-solid fa-sharp fa-rotate @(_loading ? "spin" : null)"></span></button>
+		<button class="admin-write btn btn-primary btn-add" @onclick="AddClicked" disabled="@(_loading || _saving)"><span class="icon thi thi-plus"></span>Add Job</button>
+		<button class="btn btn-light btn-refresh" @onclick="RefreshClicked" disabled="@_loading"><span class="icon thi thi-arrows-rotate @(_loading ? "spin" : null)"></span></button>
 	</div>
 
 	@if (!_loading)
@@ -41,7 +41,7 @@
 							<Template Context="job">
 								@if (job.Parameters?.Count > 0)
 								{
-									<span class="job-parameters" title="@job.ParametersText"><span class="icon fa-solid fa-sharp fa-sliders"></span>@job.Parameters.Count</span>
+									<span class="job-parameters" title="@job.ParametersText"><span class="icon thi thi-sliders"></span>@job.Parameters.Count</span>
 								}
 								else
 								{
@@ -80,7 +80,7 @@
 
 	<Modal Class="job-modal" Visible="@_editModalVisible">
 		<HeaderContent>
-			<span class="modal-header-icon fa-regular fa-sharp fa-list-check"></span>
+			<span class="modal-header-icon thi thi-list-check"></span>
 			<span class="modal-header-title">@(_editJobId == null ? "Add Job" : "Edit Job")</span>
 		</HeaderContent>
 		<BodyContent>
@@ -116,14 +116,14 @@
 			</div>
 		</BodyContent>
 		<FooterContent>
-			<button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@_saving"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-			<button class="admin-write btn btn-primary" @onclick="SaveClicked" disabled="@_saving"><span class="icon fa-solid fa-sharp @(_saving ? "fa-loader spin" : "fa-check")"></span>@(_editJobId == null ? "Add" : "Save")</button>
+			<button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@_saving"><span class="icon thi thi-x"></span>Cancel</button>
+			<button class="admin-write btn btn-primary" @onclick="SaveClicked" disabled="@_saving"><span class="icon thi @(_saving ? "thi-spinner spin" : "thi-check")"></span>@(_editJobId == null ? "Add" : "Save")</button>
 		</FooterContent>
 	</Modal>
 
 	<Modal Class="delete-job-modal" Visible="@_deleteModalVisible">
 		<HeaderContent>
-			<span class="modal-header-icon fa-solid fa-sharp fa-trash"></span>
+			<span class="modal-header-icon thi thi-trash"></span>
 			<span class="modal-header-title">Confirm Delete</span>
 		</HeaderContent>
 		<BodyContent>
@@ -146,8 +146,8 @@
 			</div>
 		</BodyContent>
 		<FooterContent>
-			<button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@_saving"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-			<button class="admin-write btn btn-danger" @onclick="ConfirmDeleteClicked" disabled="@(_saving || GetScheduleCount(_deleteJob) > 0)"><span class="icon fa-solid fa-sharp fa-trash"></span>Delete</button>
+			<button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@_saving"><span class="icon thi thi-x"></span>Cancel</button>
+			<button class="admin-write btn btn-danger" @onclick="ConfirmDeleteClicked" disabled="@(_saving || GetScheduleCount(_deleteJob) > 0)"><span class="icon thi thi-trash"></span>Delete</button>
 		</FooterContent>
 	</Modal>
 

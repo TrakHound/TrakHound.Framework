@@ -11,7 +11,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-sharp fa-solid fa-signal-stream"></span>
+                <span class="icon thi thi-signal-stream"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">API Streams</span>
@@ -26,24 +26,24 @@
             <div class="btn-group">
                 @if (!loading)
                 {
-                    <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+                    <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
                 }
                 else
                 {
-                    <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+                    <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
                 }
 
                 @if (_paused)
                 {
-                    <button class="btn btn-light btn-paused" @onclick="PauseClicked" title="Resume updating every second"><span class="icon fa-solid fa-sharp fa-play"></span>Resume</button>
+                    <button class="btn btn-light btn-paused" @onclick="PauseClicked" title="Resume updating every second"><span class="icon thi thi-play"></span>Resume</button>
                 }
                 else
                 {
-                    <button class="btn btn-light" @onclick="PauseClicked" title="Stop updating so the rows stay where they are"><span class="icon fa-solid fa-sharp fa-pause"></span>Pause</button>
+                    <button class="btn btn-light" @onclick="PauseClicked" title="Stop updating so the rows stay where they are"><span class="icon thi thi-pause"></span>Pause</button>
                 }
             </div>
 
-            <a class="btn btn-light" href="@GetStreamMetricsLink()" title="The HTTP side of these Streams (WebSocket and Server-Sent Events connections), and the System API Streams"><span class="icon fa-solid fa-sharp fa-chart-simple"></span>Stream Metrics</a>
+            <a class="btn btn-light" href="@GetStreamMetricsLink()" title="The HTTP side of these Streams (WebSocket and Server-Sent Events connections), and the System API Streams"><span class="icon thi thi-chart-bar"></span>Stream Metrics</a>
 
             <span class="update-status">@GetUpdateStatus()</span>
         </div>
@@ -79,7 +79,7 @@
             @if (!_received)
             {
                 <div class="empty-panel">
-                    <span class="icon fa-sharp fa-solid fa-signal-stream"></span>
+                    <span class="icon thi thi-signal-stream"></span>
                     <span class="empty-title">No API Streams</span>
                     <span class="empty-description">The API Streams are not available for this Instance</span>
                 </div>
@@ -87,7 +87,7 @@
             else if (_showClosed && _closedCapacity == 0)
             {
                 <div class="empty-panel">
-                    <span class="icon fa-sharp fa-solid fa-signal-stream"></span>
+                    <span class="icon thi thi-signal-stream"></span>
                     <span class="empty-title">Closed Streams are not kept</span>
                     <span class="empty-description">Set the Closed API Streams to Keep in Settings > Metrics > Recent Requests (applied when the Instance is restarted)</span>
                 </div>
@@ -176,7 +176,7 @@
                     {
                         <span class="details-status @GetReasonClass(stream.CloseReason)">@stream.CloseReason</span>
                     }
-                    <button class="btn btn-link btn-close-details" @onclick="CloseDetailsClicked" title="Close the details (and resume updating)"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                    <button class="btn btn-link btn-close-details" @onclick="CloseDetailsClicked" title="Close the details (and resume updating)"><span class="thi thi-x"></span></button>
                 </div>
 
                 <div class="details-content">
@@ -226,15 +226,15 @@
                         }
 
                         <div class="details-links">
-                            <a class="btn btn-light" href="@GetMetricsLink(stream.ApiId)"><span class="icon fa-solid fa-sharp fa-chart-simple"></span>API Metrics</a>
+                            <a class="btn btn-light" href="@GetMetricsLink(stream.ApiId)"><span class="icon thi thi-chart-bar"></span>API Metrics</a>
                             @if (!string.IsNullOrEmpty(stream.ControllerId) && !string.IsNullOrEmpty(stream.EndpointId))
                             {
-                                <a class="btn btn-light" href="@GetEndpointLink(stream)"><span class="icon fa-solid fa-sharp fa-play"></span>Endpoint</a>
+                                <a class="btn btn-light" href="@GetEndpointLink(stream)"><span class="icon thi thi-play"></span>Endpoint</a>
                             }
                             @if (stream.IsOpen)
                             {
                                 var confirming = _confirmCloseId == stream.StreamId && DateTime.UtcNow < _confirmExpires;
-                                <button class="btn btn-light btn-close-stream @(confirming ? "btn-confirm" : null)" disabled="@_closing" @onclick="() => CloseStreamClicked(stream)" title="@(confirming ? "Click again to close the Stream now" : "Close the Stream (its Source sees the Stream end)")"><span class="icon fa-solid fa-sharp @(confirming ? "fa-check" : "fa-ban")"></span>@(confirming ? "Confirm Close?" : "Close Stream")</button>
+                                <button class="btn btn-light btn-close-stream @(confirming ? "btn-confirm" : null)" disabled="@_closing" @onclick="() => CloseStreamClicked(stream)" title="@(confirming ? "Click again to close the Stream now" : "Close the Stream (its Source sees the Stream end)")"><span class="icon thi @(confirming ? "thi-check" : "thi-ban")"></span>@(confirming ? "Confirm Close?" : "Close Stream")</button>
                             }
                         </div>
 

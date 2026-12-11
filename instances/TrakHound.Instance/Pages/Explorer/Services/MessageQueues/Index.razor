@@ -16,7 +16,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-inbox"></span>
+                <span class="icon thi thi-inbox"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">@GetServiceName()</span>
@@ -27,14 +27,14 @@
 
     <div class="view-tabs" role="tablist">
         <button class="view-tab @(view == MessagesView ? "active" : "")" role="tab" aria-selected="@(view == MessagesView)" @onclick="() => SetView(MessagesView)">
-            <span class="icon fa-solid fa-sharp fa-envelope"></span>Messages
+            <span class="icon thi thi-envelope"></span>Messages
             @if (stream != null)
             {
                 <span class="tab-badge subscribed" title="Subscribed to @subscribedQueue"></span>
             }
         </button>
         <button class="view-tab @(view == MetricsView ? "active" : "")" role="tab" aria-selected="@(view == MetricsView)" @onclick="() => SetView(MetricsView)">
-            <span class="icon fa-solid fa-sharp fa-chart-line"></span>Metrics
+            <span class="icon thi thi-chart-line"></span>Metrics
         </button>
     </div>
 
@@ -51,7 +51,7 @@
     <div class="toolbar-panel">
 
         <div class="queue-input">
-            <span class="queue-icon fa-solid fa-sharp fa-inbox"></span>
+            <span class="queue-icon thi thi-inbox"></span>
             <input type="text" placeholder="Queue" aria-label="Queue" list="@queueListId" value="@queue" @oninput="QueueChanged" @onkeydown="QueueKeyDown" disabled="@(stream != null)" />
             <datalist id="@queueListId">
                 @foreach (var recentQueue in recentQueues)
@@ -73,34 +73,34 @@
 
         @if (!pulling)
         {
-            <button class="btn btn-light" @onclick="Pull" disabled="@(!HasQueue)" title="Read up to @pullCount Messages from the Queue"><span class="icon fa-solid fa-sharp fa-download"></span>Pull</button>
+            <button class="btn btn-light" @onclick="Pull" disabled="@(!HasQueue)" title="Read up to @pullCount Messages from the Queue"><span class="icon thi thi-download"></span>Pull</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Pulling..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Pulling..</button>
         }
 
         @if (subscribing)
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Subscribing..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Subscribing..</button>
         }
         else if (stream != null)
         {
-            <button class="btn btn-secondary" @onclick="Unsubscribe" title="Stop the Subscription"><span class="icon fa-solid fa-sharp fa-stop"></span>Unsubscribe</button>
+            <button class="btn btn-secondary" @onclick="Unsubscribe" title="Stop the Subscription"><span class="icon thi thi-stop"></span>Unsubscribe</button>
         }
         else
         {
-            <button class="btn btn-light" @onclick="Subscribe" disabled="@(!HasQueue)" title="Receive Messages from the Queue as they are Published"><span class="icon fa-solid fa-sharp fa-satellite-dish"></span>Subscribe</button>
+            <button class="btn btn-light" @onclick="Subscribe" disabled="@(!HasQueue)" title="Receive Messages from the Queue as they are Published"><span class="icon thi thi-satellite-dish"></span>Subscribe</button>
         }
 
-        <button class="admin-write btn @(showPublish ? "btn-secondary" : "btn-light")" @onclick="TogglePublish"><span class="icon fa-solid fa-sharp fa-plus"></span>Publish</button>
+        <button class="admin-write btn @(showPublish ? "btn-secondary" : "btn-light")" @onclick="TogglePublish"><span class="icon thi thi-plus"></span>Publish</button>
 
         <div class="filter">
-            <span class="filter-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="filter-icon thi thi-magnifier"></span>
             <input type="text" placeholder="Filter by queue or content" aria-label="Filter Messages" value="@filter" @oninput="FilterChanged" @onkeydown="FilterKeyDown" />
             @if (!string.IsNullOrWhiteSpace(filter))
             {
-                <button class="btn-clear-filter" title="Clear Filter" @onclick="ClearFilter"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                <button class="btn-clear-filter" title="Clear Filter" @onclick="ClearFilter"><span class="thi thi-x"></span></button>
             }
         </div>
 
@@ -132,8 +132,8 @@
             @if (pendingCount > 0)
             {
                 <span class="status-pending">@(pendingCount == 1 ? "1 Pending" : $"{pendingCount:N0} Pending")</span>
-                <button class="admin-write btn btn-sm btn-light" @onclick="AcknowledgeAll" disabled="@(processing)"><span class="icon fa-solid fa-sharp fa-check"></span>Acknowledge All</button>
-                <button class="admin-write btn btn-sm btn-light" @onclick="RejectAll" disabled="@(processing)"><span class="icon fa-solid fa-sharp fa-rotate-left"></span>Reject All</button>
+                <button class="admin-write btn btn-sm btn-light" @onclick="AcknowledgeAll" disabled="@(processing)"><span class="icon thi thi-check"></span>Acknowledge All</button>
+                <button class="admin-write btn btn-sm btn-light" @onclick="RejectAll" disabled="@(processing)"><span class="icon thi thi-rotate-left"></span>Reject All</button>
             }
 
             <div class="format-buttons" role="group" aria-label="Format">
@@ -143,7 +143,7 @@
                 }
             </div>
 
-            <button class="btn btn-sm btn-light btn-clear" @onclick="ClearMessages" disabled="@(processing)" title="Remove the Messages from this list (Pending Messages are Rejected and returned to the Queue)"><span class="icon fa-solid fa-sharp fa-eraser"></span>Clear</button>
+            <button class="btn btn-sm btn-light btn-clear" @onclick="ClearMessages" disabled="@(processing)" title="Remove the Messages from this list (Pending Messages are Rejected and returned to the Queue)"><span class="icon thi thi-eraser"></span>Clear</button>
         }
     </div>
 
@@ -169,10 +169,10 @@
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="QueueMessage" Property="Source" Title="Source" Width="95px">
                                 <Template Context="item">
-                                    <span class="source"><span class="icon fa-solid fa-sharp @(item.Source == "Pull" ? "fa-download" : "fa-satellite-dish")"></span>@item.Source</span>
+                                    <span class="source"><span class="icon thi @(item.Source == "Pull" ? "thi-download" : "thi-satellite-dish")"></span>@item.Source</span>
                                     @if (item.Redelivered)
                                     {
-                                        <span class="redelivered" title="Redelivered (it was delivered before and was Rejected or not Acknowledged)"><span class="icon fa-solid fa-sharp fa-repeat"></span></span>
+                                        <span class="redelivered" title="Redelivered (it was delivered before and was Rejected or not Acknowledged)"><span class="icon thi thi-repeat"></span></span>
                                     }
                                 </Template>
                             </RadzenDataGridColumn>
@@ -185,7 +185,7 @@
                                     else if (expandedIds.Contains(item.Id))
                                     {
                                         <div class="value-expanded">
-                                            <button class="btn-expand" title="Collapse" @onclick="() => ToggleExpanded(item)"><span class="fa-solid fa-sharp fa-chevron-down"></span></button>
+                                            <button class="btn-expand" title="Collapse" @onclick="() => ToggleExpanded(item)"><span class="thi thi-chevron-down"></span></button>
                                             <pre>@item.Format(selectedFormat)</pre>
                                         </div>
                                     }
@@ -194,7 +194,7 @@
                                         <div class="value-collapsed">
                                             @if (item.IsExpandable || selectedFormat == QueueMessageFormat.Bytes)
                                             {
-                                                <button class="btn-expand" title="Expand" @onclick="() => ToggleExpanded(item)"><span class="fa-solid fa-sharp fa-chevron-right"></span></button>
+                                                <button class="btn-expand" title="Expand" @onclick="() => ToggleExpanded(item)"><span class="thi thi-chevron-right"></span></button>
                                             }
                                             <span class="value">@item.Preview</span>
                                         </div>
@@ -215,23 +215,23 @@
                                 <Template Context="item">
                                     @if (processingIds.TryGetValue(item.Id, out var processingText))
                                     {
-                                        <span class="processing"><span class="icon fa-regular fa-sharp fa-loader spin"></span>@processingText</span>
+                                        <span class="processing"><span class="icon thi thi-spinner spin"></span>@processingText</span>
                                     }
                                     else
                                     {
                                         @if (item.IsPending)
                                         {
-                                            <button class="admin-write btn btn-sm btn-link" title="Acknowledge (remove from the Queue)" @onclick="() => Acknowledge(new[] { item })"><span class="icon fa-solid fa-sharp fa-check"></span>Ack</button>
-                                            <button class="admin-write btn btn-sm btn-link" title="Reject (return to the Queue)" @onclick="() => Reject(new[] { item })"><span class="icon fa-solid fa-sharp fa-rotate-left"></span>Reject</button>
+                                            <button class="admin-write btn btn-sm btn-link" title="Acknowledge (remove from the Queue)" @onclick="() => Acknowledge(new[] { item })"><span class="icon thi thi-check"></span>Ack</button>
+                                            <button class="admin-write btn btn-sm btn-link" title="Reject (return to the Queue)" @onclick="() => Reject(new[] { item })"><span class="icon thi thi-rotate-left"></span>Reject</button>
                                         }
                                         <button class="btn btn-sm btn-link" title="Copy Content" @onclick="() => CopyContent(item)">
                                             @if (copiedId == item.Id)
                                             {
-                                                <span class="icon fa-solid fa-sharp fa-check copied"></span><span>Copied</span>
+                                                <span class="icon thi thi-check copied"></span><span>Copied</span>
                                             }
                                             else
                                             {
-                                                <span class="icon fa-regular fa-sharp fa-copy"></span><span>Copy</span>
+                                                <span class="icon thi thi-copy"></span><span>Copy</span>
                                             }
                                         </button>
                                     }
@@ -252,7 +252,7 @@
         else if (stream != null)
         {
             <div class="empty-panel">
-                <span class="icon fa-solid fa-sharp fa-satellite-dish"></span>
+                <span class="icon thi thi-satellite-dish"></span>
                 <span class="empty-title">Waiting for Messages</span>
                 <span class="empty-description">Messages Published to @subscribedQueue are shown here as they are received</span>
             </div>
@@ -260,7 +260,7 @@
         else if (lastPullQueue != null)
         {
             <div class="empty-panel">
-                <span class="icon fa-solid fa-sharp fa-inbox"></span>
+                <span class="icon thi thi-inbox"></span>
                 <span class="empty-title">No Messages</span>
                 <span class="empty-description">The @lastPullQueue Queue is empty</span>
             </div>
@@ -268,12 +268,12 @@
         else
         {
             <div class="empty-panel">
-                <span class="icon fa-solid fa-sharp fa-inbox"></span>
+                <span class="icon thi thi-inbox"></span>
                 <span class="empty-title">Select a Queue</span>
                 <span class="empty-description">Enter a Queue, then Pull its Messages or Subscribe to receive them as they are Published</span>
                 @if (!showPublish)
                 {
-                    <button class="admin-write btn btn-light btn-empty-action" @onclick="() => showPublish = true"><span class="icon fa-solid fa-sharp fa-plus"></span>Publish</button>
+                    <button class="admin-write btn btn-light btn-empty-action" @onclick="() => showPublish = true"><span class="icon thi thi-plus"></span>Publish</button>
                 }
             </div>
         }

@@ -20,32 +20,32 @@
         switch (statusType)
         {
             case TrakHoundFunctionStatusType.Completed:
-                statusIcon = "fa-sharp fa-solid fa-circle-check";
+                statusIcon = "thi thi-circle-check";
                 statusDescription = "Function Completed Successfully";
                 break;
 
             case TrakHoundFunctionStatusType.Running:
-                statusIcon = "fa-sharp fa-solid fa-play";
+                statusIcon = "thi thi-play";
                 statusDescription = "Function is Currently Running";
                 break;
 
             case TrakHoundFunctionStatusType.Started:
-                statusIcon = "fa-sharp fa-solid fa-play";
+                statusIcon = "thi thi-play";
                 statusDescription = "Function has been Started";
                 break;
 
             case TrakHoundFunctionStatusType.Wait:
-                statusIcon = "fa-sharp fa-solid fa-timer";
+                statusIcon = "thi thi-stopwatch";
                 statusDescription = "Function is Waiting for a signal";
                 break;
 
             case TrakHoundFunctionStatusType.Stopped:
-                statusIcon = "fa-sharp fa-solid fa-stop";
+                statusIcon = "thi thi-stop";
                 statusDescription = "Function was Stopped or Cancelled";
                 break;
 
             case TrakHoundFunctionStatusType.Error:
-                statusIcon = "fa-sharp fa-solid fa-triangle-exclamation";
+                statusIcon = "thi thi-triangle-alert";
                 statusDescription = "Function Returned an Error";
                 break;
         }
@@ -78,7 +78,7 @@
                         }
                     </div>
                     <div class="status-actions-container">
-                        <a href="@GetRunAgainLink()" class="admin-write btn btn-light btn-run-again" title="Open the Run tab with this Run's Job and Input Parameters"><span class="icon fa-solid fa-rotate-right"></span>Run Again</a>
+                        <a href="@GetRunAgainLink()" class="admin-write btn btn-light btn-run-again" title="Open the Run tab with this Run's Job and Input Parameters"><span class="icon thi thi-rotate-right"></span>Run Again</a>
                     </div>
                 </div>
 
@@ -148,7 +148,7 @@
                         <span class="fact-label">Run ID</span>
                         <span class="fact-value run-id">
                             @runInformation.Id
-                            <button class="btn btn-link btn-copy" title="@(runIdCopied ? "Copied" : "Copy the Run ID")" @onclick="CopyRunId"><span class="icon fa-solid fa-sharp @(runIdCopied ? "fa-check" : "fa-copy")"></span></button>
+                            <button class="btn btn-link btn-copy" title="@(runIdCopied ? "Copied" : "Copy the Run ID")" @onclick="CopyRunId"><span class="icon thi @(runIdCopied ? "thi-check" : "thi-copy")"></span></button>
                         </span>
                     </div>
                 </div>
@@ -192,7 +192,7 @@
     {
         <div class="not-found-panel">
             <div class="not-found-container">
-                <span class="icon fa-solid fa-sharp fa-ban"></span>
+                <span class="icon thi thi-ban"></span>
                 <span class="title">@(functionInformation == null ? "Function Not Found" : "Function Run Not Found")</span>
                 <span class="subtitle">@(functionInformation == null ? FunctionId : RunId)</span>
                 @if (!string.IsNullOrEmpty(errorMessage))

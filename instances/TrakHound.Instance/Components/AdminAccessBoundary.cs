@@ -36,7 +36,7 @@ namespace TrakHound.Instance.Components
             builder.AddAttribute(3, "role", "alert");
 
             builder.OpenElement(4, "span");
-            builder.AddAttribute(5, "class", "icon fa-solid fa-sharp fa-lock-keyhole");
+            builder.AddAttribute(5, "class", "icon thi thi-lock");
             builder.AddAttribute(6, "aria-hidden", "true");
             builder.CloseElement();
 

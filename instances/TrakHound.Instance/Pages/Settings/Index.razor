@@ -17,7 +17,7 @@
 
     @* Header : Title and Save *@
     <div class="header-panel">
-        <span class="header-panel-icon fa-solid fa-sharp fa-wrench"></span>
+        <span class="header-panel-icon thi thi-wrench"></span>
         <div class="header-panel-text">
             <span class="title">Settings</span>
             <span class="description">View & Manage Instance related settings</span>
@@ -25,7 +25,7 @@
         <div class="header-panel-actions">
             @if (saveError != null)
             {
-                <span class="save-status error" title="@saveError"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@saveError</span>
+                <span class="save-status error" title="@saveError"><span class="icon thi thi-circle-exclamation"></span>@saveError</span>
             }
             else if (IsDirty)
             {
@@ -33,18 +33,18 @@
             }
             else if (savedTime.HasValue)
             {
-                <span class="save-status saved"><span class="icon fa-solid fa-sharp fa-check"></span>Saved @savedTime.Value.ToString("T")</span>
+                <span class="save-status saved"><span class="icon thi thi-check"></span>Saved @savedTime.Value.ToString("T")</span>
             }
 
-            <button class="btn btn-light btn-discard @(IsDirty && !saving ? "" : "disabled")" disabled="@(!IsDirty || saving)" @onclick="Discard"><span class="icon fa-solid fa-sharp fa-rotate-left"></span>Discard</button>
+            <button class="btn btn-light btn-discard @(IsDirty && !saving ? "" : "disabled")" disabled="@(!IsDirty || saving)" @onclick="Discard"><span class="icon thi thi-rotate-left"></span>Discard</button>
 
             @if (!saving)
             {
-                <button class="admin-write btn btn-primary btn-save @(IsDirty ? "" : "disabled")" disabled="@(!IsDirty)" @onclick="Save"><span class="icon fa-solid fa-sharp fa-floppy-disk"></span>Save Changes</button>
+                <button class="admin-write btn btn-primary btn-save @(IsDirty ? "" : "disabled")" disabled="@(!IsDirty)" @onclick="Save"><span class="icon thi thi-floppy-disk"></span>Save Changes</button>
             }
             else
             {
-                <button class="admin-write btn btn-primary btn-save disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Saving..</button>
+                <button class="admin-write btn btn-primary btn-save disabled" disabled><span class="icon thi thi-spinner spin"></span>Saving..</button>
             }
         </div>
     </div>
@@ -119,13 +119,13 @@
 
     private static readonly NavItem[] _navItems = new[]
     {
-        new NavItem("general", "General", "Instance name and description", "fa-solid fa-sharp fa-sliders"),
-        new NavItem("interfaces", "Interfaces", "HTTP, Apps, APIs and System API", "fa-solid fa-sharp fa-network-wired"),
-        new NavItem("packages", "Packages", "Verification, Updates and Package Manager reporting", "fa-solid fa-sharp fa-box"),
-        new NavItem("rate-limits", "Rate Limits", "API, System API and MCP Tool limits", "fa-solid fa-sharp fa-gauge-high"),
-        new NavItem("logs", "Logs", "Log History storage and retention", "fa-solid fa-sharp fa-file-lines"),
-        new NavItem("metrics", "Metrics", "Collected Metrics and CPU monitoring", "fa-solid fa-sharp fa-chart-simple"),
-        new NavItem("health", "Health", "Critical and Ignored Health items", "fa-solid fa-sharp fa-heart-pulse")
+        new NavItem("general", "General", "Instance name and description", "thi thi-sliders"),
+        new NavItem("interfaces", "Interfaces", "HTTP, Apps, APIs and System API", "thi thi-network"),
+        new NavItem("packages", "Packages", "Verification, Updates and Package Manager reporting", "thi thi-box"),
+        new NavItem("rate-limits", "Rate Limits", "API, System API and MCP Tool limits", "thi thi-gauge"),
+        new NavItem("logs", "Logs", "Log History storage and retention", "thi thi-file-lines"),
+        new NavItem("metrics", "Metrics", "Collected Metrics and CPU monitoring", "thi thi-chart-bar"),
+        new NavItem("health", "Health", "Critical and Ignored Health items", "thi thi-heart-pulse")
     };
 
     private SettingsEditContext editContext;

@@ -13,7 +13,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-chart-line"></span>
+                <span class="icon thi thi-chart-line"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">@GetServiceName()</span>
@@ -26,21 +26,21 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="Load"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="Load"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
-        <button class="admin-write btn @(showWrite ? "btn-secondary" : "btn-light")" @onclick="() => showWrite = !showWrite"><span class="icon fa-solid fa-sharp fa-plus"></span>Write</button>
+        <button class="admin-write btn @(showWrite ? "btn-secondary" : "btn-light")" @onclick="() => showWrite = !showWrite"><span class="icon thi thi-plus"></span>Write</button>
 
         <div class="filter">
-            <span class="filter-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="filter-icon thi thi-magnifier"></span>
             <input type="text" placeholder="Filter Measurements" aria-label="Filter Measurements" @bind="@filter" @bind:event="oninput" />
             @if (!string.IsNullOrWhiteSpace(filter))
             {
-                <button class="btn-clear-filter" title="Clear Filter" @onclick="() => filter = null"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                <button class="btn-clear-filter" title="Clear Filter" @onclick="() => filter = null"><span class="thi thi-x"></span></button>
             }
         </div>
 
@@ -60,7 +60,7 @@
             @if (errorMessage != null)
             {
                 <div class="empty-panel error">
-                    <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                    <span class="icon thi thi-triangle-alert"></span>
                     <span class="empty-title">Measurements could not be Loaded</span>
                     <span class="empty-description">@errorMessage</span>
                 </div>
@@ -75,7 +75,7 @@
                             <Columns>
                                 <RadzenDataGridColumn TItem="string" CssClass="buttons view-cell" Width="75px" Sortable="false">
                                     <Template Context="item">
-                                        <a href="@GetMeasurementLink(item)" class="btn btn-sm btn-link"><span class="icon fa-regular fa-sharp fa-chart-line"></span>View</a>
+                                        <a href="@GetMeasurementLink(item)" class="btn btn-sm btn-link"><span class="icon thi thi-chart-line"></span>View</a>
                                     </Template>
                                 </RadzenDataGridColumn>
                                 <RadzenDataGridColumn TItem="string" Title="Measurement" MinWidth="200px">
@@ -98,12 +98,12 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-chart-line"></span>
+                    <span class="icon thi thi-chart-line"></span>
                     <span class="empty-title">No Measurements</span>
                     <span class="empty-description">Write a Point to create a Measurement</span>
                     @if (!showWrite)
                     {
-                        <button class="admin-write btn btn-light btn-empty-action" @onclick="() => showWrite = true"><span class="icon fa-solid fa-sharp fa-plus"></span>Write</button>
+                        <button class="admin-write btn btn-light btn-empty-action" @onclick="() => showWrite = true"><span class="icon thi thi-plus"></span>Write</button>
                     }
                 </div>
             }

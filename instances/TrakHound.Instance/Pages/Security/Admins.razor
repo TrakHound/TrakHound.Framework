@@ -18,7 +18,7 @@
 <div class="page">
 
     <div class="page-header">
-        <span class="page-icon fa-solid fa-sharp fa-user-gear"></span>
+        <span class="page-icon thi thi-user-gear"></span>
         <div class="page-title">
             <span class="title">Admin Accounts</span>
             <span class="description">The accounts that sign in to this Admin interface. Each Account's Roles decide what it can view and change</span>
@@ -27,14 +27,14 @@
 
     <div class="toolbar">
         <div class="toolbar-search">
-            <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="search-icon thi thi-magnifier"></span>
             <input class="form-control" type="search" placeholder="Search accounts.." value="@search" @oninput="e => search = e.Value?.ToString()" spellcheck="false" />
         </div>
         <div class="toolbar-buttons">
-            <a class="btn btn-sm btn-command" href="_admin/security/admin-roles" title="What each Role can view and change, and the Roles you add"><span class="icon fa-solid fa-sharp fa-list-check"></span>Roles</a>
+            <a class="btn btn-sm btn-command" href="_admin/security/admin-roles" title="What each Role can view and change, and the Roles you add"><span class="icon thi thi-list-check"></span>Roles</a>
             @if (canWrite)
             {
-                <button class="admin-write btn btn-primary" @onclick="CreateClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Account</button>
+                <button class="admin-write btn btn-primary" @onclick="CreateClicked"><span class="icon thi thi-plus"></span>Add Account</button>
             }
         </div>
     </div>
@@ -45,14 +45,14 @@
             @if (!adminAccess.IsAuthenticationEnabled)
             {
                 <div class="callout warning">
-                    <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                    <span class="icon thi thi-triangle-alert"></span>
                     <div>Admin Authentication is disabled (<code>adminAuthenticationEnabled</code> in the Instance Settings file), so nobody signs in and everyone who can reach the Admin interface is an Owner. These Accounts apply when it is enabled.</div>
                 </div>
             }
             else
             {
                 <div class="callout">
-                    <span class="icon fa-solid fa-sharp fa-circle-info"></span>
+                    <span class="icon thi thi-circle-info"></span>
                     <div>These Accounts are only for this Admin interface. Roles limit what an Account does here by accident or without being asked : they aren't a barrier against someone who can install Packages, since a Package is code that runs in the Instance. To get back in when no Owner can sign in, run <code>set-admin</code> on the machine the Instance runs on.</div>
                 </div>
             }
@@ -64,7 +64,7 @@
         @if (rows.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-regular fa-sharp fa-file-magnifying-glass"></span>
+                <span class="empty-icon thi thi-file-magnifier"></span>
                 @if (accounts.Count == 0)
                 {
                     <span class="empty-title">No Admin Accounts</span>
@@ -130,9 +130,9 @@
                             <td class="col-actions">
                                 @if (canWrite)
                                 {
-                                    <button class="admin-write btn btn-sm btn-command" @onclick="() => EditClicked(account)"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</button>
-                                    <button class="admin-write btn btn-sm btn-command" title="End the Account's Sessions, so it signs in again" @onclick="() => SignOut(account)"><span class="icon fa-regular fa-sharp fa-right-from-bracket"></span>Sign Out</button>
-                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => deleteAccount = account"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Delete</button>
+                                    <button class="admin-write btn btn-sm btn-command" @onclick="() => EditClicked(account)"><span class="icon thi thi-pen-square"></span>Edit</button>
+                                    <button class="admin-write btn btn-sm btn-command" title="End the Account's Sessions, so it signs in again" @onclick="() => SignOut(account)"><span class="icon thi thi-arrow-right-from-bracket"></span>Sign Out</button>
+                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => deleteAccount = account"><span class="icon thi thi-trash"></span>Delete</button>
                                 }
                             </td>
                         </tr>
@@ -144,7 +144,7 @@
 
     <Modal Class="security-modal" Visible="@createVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-user-plus"></span>
+            <span class="modal-header-icon thi thi-user-plus"></span>
             <span class="modal-header-title">Add Admin Account</span>
         </HeaderContent>
         <BodyContent>
@@ -175,14 +175,14 @@
             @ErrorCallout()
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => createVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(createUsername) || string.IsNullOrEmpty(createPassword) || createRoles.Count == 0)" @onclick="CreateConfirmClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Account</button>
+            <button class="btn btn-secondary" @onclick="() => createVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(createUsername) || string.IsNullOrEmpty(createPassword) || createRoles.Count == 0)" @onclick="CreateConfirmClicked"><span class="icon thi thi-plus"></span>Add Account</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@(editAccount != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-user-pen"></span>
+            <span class="modal-header-icon thi thi-user-pen"></span>
             <span class="modal-header-title">Edit Admin Account</span>
         </HeaderContent>
         <BodyContent>
@@ -225,14 +225,14 @@
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => editAccount = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" disabled="@(editRoles.Count == 0)" @onclick="EditConfirmClicked"><span class="icon fa-solid fa-sharp fa-check"></span>Save</button>
+            <button class="btn btn-secondary" @onclick="() => editAccount = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" disabled="@(editRoles.Count == 0)" @onclick="EditConfirmClicked"><span class="icon thi thi-check"></span>Save</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@(deleteAccount != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-trash-can"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Delete Admin Account</span>
         </HeaderContent>
         <BodyContent>
@@ -244,8 +244,8 @@
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => deleteAccount = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="DeleteConfirmClicked"><span class="icon fa-solid fa-sharp fa-trash-can"></span>Delete</button>
+            <button class="btn btn-secondary" @onclick="() => deleteAccount = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="DeleteConfirmClicked"><span class="icon thi thi-trash"></span>Delete</button>
         </FooterContent>
     </Modal>
 
@@ -381,7 +381,7 @@
         @if (!string.IsNullOrEmpty(errorMessage))
         {
             <div class="callout danger admin-error">
-                <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                <span class="icon thi thi-circle-exclamation"></span>
                 <div>@errorMessage</div>
             </div>
         }

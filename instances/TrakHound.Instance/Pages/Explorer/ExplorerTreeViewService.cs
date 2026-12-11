@@ -143,7 +143,7 @@ namespace TrakHound.Instance.Pages.Explorer
 
         public static string GetFolderIcon(bool expanded)
         {
-            return expanded ? "fa-sharp fa-solid fa-folder-open" : "fa-sharp fa-solid fa-folder";
+            return expanded ? "thi thi-folder-open" : "thi thi-folder";
         }
 
 

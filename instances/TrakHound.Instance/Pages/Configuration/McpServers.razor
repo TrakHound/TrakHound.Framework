@@ -24,11 +24,11 @@
 
     <div class="toolbar">
         <div class="toolbar-search">
-            <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="search-icon thi thi-magnifier"></span>
             <input class="form-control" type="search" placeholder="Search MCP servers.." value="@search" @oninput="e => search = e.Value?.ToString()" spellcheck="false" />
         </div>
         <div class="toolbar-buttons">
-            <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add MCP Server</button>
+            <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add MCP Server</button>
         </div>
     </div>
 
@@ -39,7 +39,7 @@
                 <span class="empty-icon @McpServerPages.Icon"></span>
                 <span class="empty-title">No MCP Servers</span>
                 <span class="empty-description">Add an MCP Server to give AI clients the Tools of a few Apis (ex. the Apis of one application) at their own address, instead of every Tool of the Instance at /_mcp. Packages can also add one when they are installed.</span>
-                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add MCP Server</button>
+                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add MCP Server</button>
             </div>
         }
         else
@@ -48,7 +48,7 @@
             @if (rows.Count == 0)
             {
                 <div class="empty-state">
-                    <span class="empty-icon fa-regular fa-sharp fa-file-magnifying-glass"></span>
+                    <span class="empty-icon thi thi-file-magnifier"></span>
                     <span class="empty-title">No MCP Servers match "@search"</span>
                     <button class="btn btn-light" @onclick="() => search = null">Clear Search</button>
                 </div>
@@ -99,8 +99,8 @@
                                     }
                                 </td>
                                 <td class="col-actions">
-                                    <a class="btn btn-sm btn-command" href="@link"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</a>
-                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeServer = server"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                    <a class="btn btn-sm btn-command" href="@link"><span class="icon thi thi-pen-square"></span>Edit</a>
+                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeServer = server"><span class="icon thi thi-trash"></span>Remove</button>
                                 </td>
                             </tr>
                         }
@@ -138,15 +138,15 @@
         }
     </BodyContent>
     <FooterContent>
-        <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-        <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addId)" @onclick="AddConfirmClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add MCP Server</button>
+        <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+        <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addId)" @onclick="AddConfirmClicked"><span class="icon thi thi-plus"></span>Add MCP Server</button>
     </FooterContent>
 </Modal>
 
 @* Remove Dialog *@
 <Modal Class="packages-modal" Visible="@(removeServer != null)">
     <HeaderContent>
-        <span class="modal-header-icon fa-regular fa-sharp fa-trash-can"></span>
+        <span class="modal-header-icon thi thi-trash"></span>
         <span class="modal-header-title">Remove MCP Server</span>
     </HeaderContent>
     <BodyContent>
@@ -157,8 +157,8 @@
         }
     </BodyContent>
     <FooterContent>
-        <button class="btn btn-secondary" @onclick="() => removeServer = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-        <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+        <button class="btn btn-secondary" @onclick="() => removeServer = null"><span class="icon thi thi-x"></span>Cancel</button>
+        <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon thi thi-trash"></span>Remove</button>
     </FooterContent>
 </Modal>
 

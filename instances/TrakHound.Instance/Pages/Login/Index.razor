@@ -38,7 +38,7 @@
                         @if (!string.IsNullOrEmpty(message))
                         {
                             <div class="login-message" role="alert">
-                                <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                                <span class="icon thi thi-circle-exclamation"></span>
                                 <span class="text">@message</span>
                             </div>
                         }
@@ -50,7 +50,7 @@
 
                             <div class="password-field">
                                 <TextBox RootClass="password-box" InputElementId="@passwordInputId" Class="password-input" @bind-Value="@password" Title="Password" InputType="@(showPassword ? "text" : "password")" InputName="trakhound-instance-admin-password" SpellCheck="false" AutoComplete="current-password" Size="Size.Large" />
-                                <button type="button" class="btn-show-password" @onclick="ToggleShowPassword" title="@(showPassword ? "Hide Password" : "Show Password")" aria-label="Show Password" aria-pressed="@(showPassword ? "true" : "false")"><span class="icon fa-solid fa-sharp @(showPassword ? "fa-eye-slash" : "fa-eye")" aria-hidden="true"></span></button>
+                                <button type="button" class="btn-show-password" @onclick="ToggleShowPassword" title="@(showPassword ? "Hide Password" : "Show Password")" aria-label="Show Password" aria-pressed="@(showPassword ? "true" : "false")"><span class="icon thi @(showPassword ? "thi-eye-slash" : "thi-eye")" aria-hidden="true"></span></button>
                             </div>
 
                             <button type="submit" class="btn-login btn btn-primary @(loading ? "loading" : "")" aria-busy="@(loading ? "true" : "false")">
@@ -62,7 +62,7 @@
                                 else
                                 {
                                     <span>Sign In</span>
-                                    <span class="icon fa-solid fa-sharp fa-right-to-bracket" aria-hidden="true"></span>
+                                    <span class="icon thi thi-arrow-right-to-bracket" aria-hidden="true"></span>
                                 }
                             </button>
 

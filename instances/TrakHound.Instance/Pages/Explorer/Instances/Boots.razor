@@ -30,7 +30,7 @@
         <span class="boots-actions">
             <BootDownloadButton Boots="@boots" Label="JSON" Title="Download the Boots with everything recorded (steps, Runtime Starts, Log entries and Exceptions)" />
             <BootDownloadButton Boots="@boots" Csv="true" Label="CSV" Title="Download a summary of the Boots, one row per Boot" />
-            <button class="btn btn-sm btn-light" @onclick="Load" disabled="@loading"><span class="icon fa-solid fa-sharp fa-rotate @(loading ? "spin" : null)"></span>Refresh</button>
+            <button class="btn btn-sm btn-light" @onclick="Load" disabled="@loading"><span class="icon thi thi-arrows-rotate @(loading ? "spin" : null)"></span>Refresh</button>
         </span>
     </div>
 
@@ -70,7 +70,7 @@
                     var failedStarts = boot.Starts?.Count(o => !o.Success) ?? 0;
 
                     <tr class="boot-row @(expanded ? "expanded" : null)" @onclick="() => Toggle(boot.Id)">
-                        <td class="col-expand"><span class="icon fa-solid fa-sharp @(expanded ? "fa-chevron-down" : "fa-chevron-right")"></span></td>
+                        <td class="col-expand"><span class="icon thi @(expanded ? "thi-chevron-down" : "thi-chevron-right")"></span></td>
                         <td class="col-status">
                             <span class="boot-status status-@boot.Status.ToString().ToLower()"><span class="boot-status-dot"></span>@boot.Status</span>
                             @if (isCurrent)

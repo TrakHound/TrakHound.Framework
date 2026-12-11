@@ -21,7 +21,7 @@
             <button type="button" class="role-chip @(selected ? "selected" : "") @(role.ReachesInstance ? "instance" : "")" disabled="@disabled" title="@title" aria-pressed="@(selected ? "true" : "false")" @onclick="() => Toggle(role.Role)">
                 @if (role.ReachesInstance)
                 {
-                    <span class="icon fa-solid fa-sharp fa-shield-halved" aria-hidden="true"></span>
+                    <span class="icon thi thi-shield" aria-hidden="true"></span>
                 }
                 @role.Role
             </button>

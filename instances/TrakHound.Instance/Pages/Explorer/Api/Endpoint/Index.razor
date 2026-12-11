@@ -18,10 +18,10 @@
 else if (apiInformation == null || controllerInformation == null || endPointInformation == null)
 {
     <div class="endpoint-not-found">
-        <span class="icon fa-solid fa-sharp fa-circle-location-arrow"></span>
+        <span class="icon thi thi-location-arrow"></span>
         <span class="empty-title">Endpoint Not Found</span>
         <span class="empty-description">@GetNotFoundMessage()</span>
-        <a class="btn btn-light" href="@(apiInformation != null ? GetApiLink() : GetApiListLink())"><span class="icon fa-solid fa-sharp fa-arrow-left"></span>@(apiInformation != null ? "Back to Api" : "Back to Apis")</a>
+        <a class="btn btn-light" href="@(apiInformation != null ? GetApiLink() : GetApiListLink())"><span class="icon thi thi-arrow-left"></span>@(apiInformation != null ? "Back to Api" : "Back to Apis")</a>
     </div>
 }
 else
@@ -43,11 +43,11 @@ else
                         <span class="header-route-copy">
                             @if (!routeCopied)
                             {
-                                <button class="btn btn-link btn-copy" title="Copy Route" @onclick="CopyRoute"><span class="icon fa-regular fa-sharp fa-copy"></span></button>
+                                <button class="btn btn-link btn-copy" title="Copy Route" @onclick="CopyRoute"><span class="icon thi thi-copy"></span></button>
                             }
                             else
                             {
-                                <button class="btn btn-link btn-copy clipboard" title="Copied" @onclick="CopyRoute"><span class="icon fa-solid fa-sharp fa-check"></span></button>
+                                <button class="btn btn-link btn-copy clipboard" title="Copied" @onclick="CopyRoute"><span class="icon thi thi-check"></span></button>
                             }
                         </span>
                     </span>
@@ -91,7 +91,7 @@ else
                     <span class="metric-label">Last Request</span>
                     <span class="metric-value">@FormatLastRequested(endpointMetrics?.LastRequested)</span>
                 </div>
-                <a class="metrics-link" href="@GetApiLink()">Api @(!string.IsNullOrEmpty(apiInformation.Route) ? apiInformation.Route : "/")<span class="icon fa-solid fa-sharp fa-arrow-right"></span></a>
+                <a class="metrics-link" href="@GetApiLink()">Api @(!string.IsNullOrEmpty(apiInformation.Route) ? apiInformation.Route : "/")<span class="icon thi thi-arrow-right"></span></a>
             </div>
         </div>
 

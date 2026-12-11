@@ -10,7 +10,7 @@
         <div class="header-panel-content">
             <div class="header-panel-icon">
                 <div class="header-icon-outline">
-                    <span class="icon fa-solid fa-sharp fa-code"></span>
+                    <span class="icon thi thi-code"></span>
                 </div>
             </div>
             <div class="header-panel-text">
@@ -24,18 +24,18 @@
             @if (catalog?.Identity != null)
             {
                 <span class="identity-chip" title="@($"{catalog.Identity.ProviderId} : {catalog.Identity.UserId}")">
-                    <span class="icon fa-solid fa-sharp fa-user-check"></span>@catalog.Identity.DisplayName
+                    <span class="icon thi thi-user-check"></span>@catalog.Identity.DisplayName
                 </span>
             }
             else if (catalog != null)
             {
-                <span class="identity-chip anonymous"><span class="icon fa-solid fa-sharp fa-user-secret"></span>Anonymous</span>
+                <span class="identity-chip anonymous"><span class="icon thi thi-user-magnifier"></span>Anonymous</span>
             }
 
             @if (!string.IsNullOrEmpty(apiKey))
             {
                 <span class="api-key-status">API Key set</span>
-                <button class="btn btn-light btn-sm" @onclick="ClearApiKey"><span class="icon fa-solid fa-sharp fa-xmark"></span>Clear Key</button>
+                <button class="btn btn-light btn-sm" @onclick="ClearApiKey"><span class="icon thi thi-x"></span>Clear Key</button>
             }
             else if (showApiKeyInput)
             {
@@ -45,14 +45,14 @@
             }
             else
             {
-                <button class="btn btn-light btn-sm" @onclick="() => showApiKeyInput = true"><span class="icon fa-solid fa-sharp fa-key"></span>Use an API Key</button>
+                <button class="btn btn-light btn-sm" @onclick="() => showApiKeyInput = true"><span class="icon thi thi-key"></span>Use an API Key</button>
             }
 
             @if (catalog?.Identity == null && string.IsNullOrEmpty(apiKey))
             {
                 @foreach (var provider in catalog?.SignInProviders ?? Enumerable.Empty<ApiCatalogSignInProvider>())
                 {
-                    <a class="btn btn-light btn-sm" href="@GetSignInUrl(provider)"><span class="icon fa-solid fa-sharp fa-right-to-bracket"></span>Sign in (@provider.Name)</a>
+                    <a class="btn btn-light btn-sm" href="@GetSignInUrl(provider)"><span class="icon thi thi-arrow-right-to-bracket"></span>Sign in (@provider.Name)</a>
                 }
             }
         </div>
@@ -61,7 +61,7 @@
     @if (keyRejected)
     {
         <div class="notice warning">
-            <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+            <span class="icon thi thi-triangle-alert"></span>
             <span>The API Key was not accepted (it may be invalid or expired). Only the Endpoints that don't require Authentication are shown.</span>
         </div>
     }
@@ -71,25 +71,25 @@
         @if (loading && catalog == null)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-loader spin"></span>
+                <span class="empty-icon thi thi-spinner spin"></span>
                 <span class="empty-title">Loading APIs..</span>
             </div>
         }
         else if (loadError != null)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                <span class="empty-icon thi thi-circle-exclamation"></span>
                 <span class="empty-title">The APIs could not be loaded</span>
                 <span class="empty-description">@loadError</span>
                 <div class="empty-actions">
-                    <button class="btn btn-primary" @onclick="Load"><span class="icon fa-solid fa-sharp fa-rotate"></span>Retry</button>
+                    <button class="btn btn-primary" @onclick="Load"><span class="icon thi thi-arrows-rotate"></span>Retry</button>
                 </div>
             </div>
         }
         else if (catalog != null && catalog.Apis.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-plug-circle-xmark"></span>
+                <span class="empty-icon thi thi-plug-slash"></span>
                 <span class="empty-title">No APIs Available</span>
                 <span class="empty-description">
                     @if (catalog.Identity == null)
@@ -110,7 +110,7 @@
                 @* API List *@
                 <div class="api-list">
                     <div class="api-list-search">
-                        <span class="icon fa-solid fa-sharp fa-magnifying-glass"></span>
+                        <span class="icon thi thi-magnifier"></span>
                         <input type="search" placeholder="Search Endpoints" @bind="search" @bind:event="oninput" />
                     </div>
                     <div class="api-list-items">
@@ -160,10 +160,10 @@
                                 </div>
                                 <div class="api-summary-actions">
                                     <button class="btn btn-light btn-sm" disabled="@openApiDownloading" @onclick="() => DownloadOpenApi(selectedApi)">
-                                        <span class="icon fa-solid fa-sharp @(openApiDownloading ? "fa-loader spin" : "fa-file-arrow-down")"></span>OpenAPI Document
+                                        <span class="icon thi @(openApiDownloading ? "thi-spinner spin" : "thi-file-arrow-down")"></span>OpenAPI Document
                                     </button>
                                     <button class="btn btn-light btn-sm" title="Copy the OpenAPI Document URL (send your Credentials when requesting it)" @onclick="() => Copy(GetInstanceUrl(ApiCatalog.OpenApiPath + '/' + selectedApi.Id))">
-                                        <span class="icon fa-solid fa-sharp fa-link"></span>Copy OpenAPI URL
+                                        <span class="icon thi thi-link"></span>Copy OpenAPI URL
                                     </button>
                                 </div>
                             </div>
@@ -171,7 +171,7 @@
 
                         @if (openApiError != null)
                         {
-                            <div class="notice warning"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span><span>@openApiError</span></div>
+                            <div class="notice warning"><span class="icon thi thi-triangle-alert"></span><span>@openApiError</span></div>
                         }
 
                         var apis = selectedApi != null ? new[] { selectedApi } : catalog.Apis.ToArray();
@@ -208,7 +208,7 @@
                                                 <span class="endpoint-description">@endpoint.Description</span>
                                                 @if (endpoint.AuthenticationRequired)
                                                 {
-                                                    <span class="endpoint-lock" title="Requires Authentication"><span class="fa-solid fa-sharp fa-lock"></span></span>
+                                                    <span class="endpoint-lock" title="Requires Authentication"><span class="thi thi-lock"></span></span>
                                                 }
                                             </button>
                                         }
@@ -220,7 +220,7 @@
                         @if (!anyShown)
                         {
                             <div class="empty-state">
-                                <span class="empty-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+                                <span class="empty-icon thi thi-magnifier"></span>
                                 <span class="empty-title">No Matching Endpoints</span>
                                 <span class="empty-description">No Endpoints match "@search".</span>
                             </div>

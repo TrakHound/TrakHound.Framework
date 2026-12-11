@@ -4,7 +4,7 @@
 
 <div class="settings-health">
 
-    <SettingsSection Title="Critical and Ignored" HelpLink="@TrakHoundWebsite.Docs(TrakHoundWebsite.Topics.Instances, "health-checks")" Description="By default any problem makes the Instance Degraded. Mark the items that matter most as Critical (Unhealthy, /_health returns 503) and the ones that are expected as Ignored (shown but not counted). Applied on the next evaluation." Icon="fa-solid fa-sharp fa-heart-pulse">
+    <SettingsSection Title="Critical and Ignored" HelpLink="@TrakHoundWebsite.Docs(TrakHoundWebsite.Topics.Instances, "health-checks")" Description="By default any problem makes the Instance Degraded. Mark the items that matter most as Critical (Unhealthy, /_health returns 503) and the ones that are expected as Ignored (shown but not counted). Applied on the next evaluation." Icon="thi thi-heart-pulse">
         <SettingsField Label="Critical" Description="One per line : a Check (ex. services) or Check/Item (ex. services/sqlserver-main). * matches any characters.">
             <RadzenTextArea Value="@Model.HealthCritical" ValueChanged="@(o => { Model.HealthCritical = o; EditContext.Changed(); })" Rows="5" Placeholder="services/sqlserver-main" class="list-input" />
         </SettingsField>
@@ -15,7 +15,7 @@
 
     @if (!keys.IsNullOrEmpty())
     {
-        <SettingsSection Title="Current Checks and Items" Description="From the latest Health evaluation. Add one to a list, then Save." Icon="fa-solid fa-sharp fa-list-check">
+        <SettingsSection Title="Current Checks and Items" Description="From the latest Health evaluation. Add one to a list, then Save." Icon="thi thi-list-check">
             <div class="keys-table">
                 @foreach (var key in keys)
                 {

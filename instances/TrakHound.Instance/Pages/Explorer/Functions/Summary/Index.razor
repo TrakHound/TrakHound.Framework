@@ -14,7 +14,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-regular fa-sharp fa-calendar-clock"></span>
+                <span class="icon thi thi-calendar-clock"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Functions Summary</span>
@@ -27,11 +27,11 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
         <div class="btn-group window-buttons">
@@ -50,7 +50,7 @@
             @if (summaries == null)
             {
                 <div class="empty-panel">
-                    <span class="icon fa-regular fa-sharp fa-calendar-clock"></span>
+                    <span class="icon thi thi-calendar-clock"></span>
                     <span class="empty-title">Function Runs Unavailable</span>
                     <span class="empty-description">Install the TrakHound.Functions.Api package to record Function Runs (and TrakHound.ScheduledTasks for Scheduled Tasks)</span>
                 </div>
@@ -58,7 +58,7 @@
             else if (summaries.Count == 0)
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-code"></span>
+                    <span class="icon thi thi-code"></span>
                     <span class="empty-title">No Functions</span>
                     <span class="empty-description">No Functions are configured in this Instance</span>
                 </div>
@@ -195,7 +195,7 @@
                             {
                                 <span class="detail-type">@selected.PackageId @selected.PackageVersion</span>
                             }
-                            <span class="detail-state"><span class="icon fa-regular fa-sharp fa-clock"></span>@(selected.LastRun != null ? $"Last run {FormatTimestamp(selected.LastRun)}" : $"Not run in the {selectedWindow.Title.ToLower()}")</span>
+                            <span class="detail-state"><span class="icon thi thi-clock"></span>@(selected.LastRun != null ? $"Last run {FormatTimestamp(selected.LastRun)}" : $"Not run in the {selectedWindow.Title.ToLower()}")</span>
                         </div>
 
                         <div class="stat-tiles">
@@ -270,7 +270,7 @@
                                                 <span class="schedule">@task.Schedule</span>
                                                 @if (!string.IsNullOrEmpty(task.ScheduleError))
                                                 {
-                                                    <span class="icon schedule-error fa-solid fa-sharp fa-circle-exclamation" title="@task.ScheduleError"></span>
+                                                    <span class="icon schedule-error thi thi-circle-exclamation" title="@task.ScheduleError"></span>
                                                 }
                                             </Template>
                                         </RadzenDataGridColumn>

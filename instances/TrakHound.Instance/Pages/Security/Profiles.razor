@@ -14,7 +14,7 @@
     <div class="page">
 
         <div class="page-header">
-            <span class="page-icon fa-solid fa-sharp fa-shield-halved"></span>
+            <span class="page-icon thi thi-shield"></span>
             <div class="page-title">
                 <span class="title">Security Profiles</span>
                 <span class="description">A Profile chooses the Identity Provider for a set of Resources. Its Assignments map the Provider's Roles to Permissions</span>
@@ -23,11 +23,11 @@
 
         <div class="toolbar">
             <div class="toolbar-search">
-                <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+                <span class="search-icon thi thi-magnifier"></span>
                 <input class="form-control" type="search" placeholder="Search profiles.." value="@search" @oninput="e => search = e.Value?.ToString()" spellcheck="false" />
             </div>
             <div class="toolbar-buttons">
-                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Profile</button>
+                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add Profile</button>
             </div>
         </div>
 
@@ -35,10 +35,10 @@
             @if (state.Profiles.Count == 0)
             {
                 <div class="empty-state">
-                    <span class="empty-icon fa-solid fa-sharp fa-shield-halved"></span>
+                    <span class="empty-icon thi thi-shield"></span>
                     <span class="empty-title">No Profiles</span>
                     <span class="empty-description">Everything on this Instance can be accessed without signing in. Add a Profile to require an Identity for Apis, Apps, or Services.</span>
-                    <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Profile</button>
+                    <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add Profile</button>
                 </div>
             }
             else
@@ -47,7 +47,7 @@
                 @if (rows.Count == 0)
                 {
                     <div class="empty-state">
-                        <span class="empty-icon fa-regular fa-sharp fa-file-magnifying-glass"></span>
+                        <span class="empty-icon thi thi-file-magnifier"></span>
                         <span class="empty-title">No Profiles match "@search"</span>
                         <button class="btn btn-light" @onclick="() => search = null">Clear Search</button>
                     </div>
@@ -59,7 +59,7 @@
                             <tr>
                                 <th>Profile</th>
                                 <th>Identity Provider</th>
-                                <th class="col-narrow" title="Chooses which Identity Provider's sign in page is shown when several Profiles cover a Resource (highest first). It isn't a rule order: every matching Profile applies">Priority <span class="icon fa-regular fa-sharp fa-circle-info priority-info" aria-hidden="true"></span></th>
+                                <th class="col-narrow" title="Chooses which Identity Provider's sign in page is shown when several Profiles cover a Resource (highest first). It isn't a rule order: every matching Profile applies">Priority <span class="icon thi thi-circle-info priority-info" aria-hidden="true"></span></th>
                                 <th class="col-narrow hide-narrow">Assignments</th>
                                 <th class="col-actions"></th>
                             </tr>
@@ -95,8 +95,8 @@
                                     <td class="col-narrow">@profile.Priority</td>
                                     <td class="col-narrow hide-narrow">@(profile.Assignments?.Count() ?? 0)</td>
                                     <td class="col-actions">
-                                        <a class="btn btn-sm btn-command" href="@link"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</a>
-                                        <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeProfile = profile"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                        <a class="btn btn-sm btn-command" href="@link"><span class="icon thi thi-pen-square"></span>Edit</a>
+                                        <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeProfile = profile"><span class="icon thi thi-trash"></span>Remove</button>
                                     </td>
                                 </tr>
                             }
@@ -108,7 +108,7 @@
 
         <Modal Class="security-modal" Visible="@addVisible">
             <HeaderContent>
-                <span class="modal-header-icon fa-solid fa-sharp fa-shield-halved"></span>
+                <span class="modal-header-icon thi thi-shield"></span>
                 <span class="modal-header-title">Add Profile</span>
             </HeaderContent>
             <BodyContent>
@@ -141,24 +141,24 @@
                 @if (string.IsNullOrEmpty(addProviderId))
                 {
                     <div class="callout warning provider-none">
-                        <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                        <span class="icon thi thi-triangle-alert"></span>
                         <div>Resources covered by this Profile can be accessed without signing in, whatever other Profiles require. Use it to make a few Resources public (ex. an App's sign in Page), and avoid wildcards in its Assignments. Check the result on <a href="_admin/security/public">What is Public?</a></div>
                     </div>
                 }
                 @if (addError != null)
                 {
-                    <div class="modal-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@addError</div>
+                    <div class="modal-error"><span class="icon thi thi-circle-exclamation"></span>@addError</div>
                 }
             </BodyContent>
             <FooterContent>
-                <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-                <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addId)" @onclick="AddConfirmClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Profile</button>
+                <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+                <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addId)" @onclick="AddConfirmClicked"><span class="icon thi thi-plus"></span>Add Profile</button>
             </FooterContent>
         </Modal>
 
         <Modal Class="security-modal" Visible="@(removeProfile != null)">
             <HeaderContent>
-                <span class="modal-header-icon fa-solid fa-sharp fa-trash-can"></span>
+                <span class="modal-header-icon thi thi-trash"></span>
                 <span class="modal-header-title">Remove Profile</span>
             </HeaderContent>
             <BodyContent>
@@ -169,8 +169,8 @@
                 }
             </BodyContent>
             <FooterContent>
-                <button class="btn btn-secondary" @onclick="() => removeProfile = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-                <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon fa-solid fa-sharp fa-trash-can"></span>Remove</button>
+                <button class="btn btn-secondary" @onclick="() => removeProfile = null"><span class="icon thi thi-x"></span>Cancel</button>
+                <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon thi thi-trash"></span>Remove</button>
             </FooterContent>
         </Modal>
 

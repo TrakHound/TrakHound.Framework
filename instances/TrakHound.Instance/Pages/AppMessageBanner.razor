@@ -10,12 +10,12 @@
         @foreach (var message in messages)
         {
             <div @key="message" class="app-message @(message.Severity == TrakHoundAppMessageSeverity.Warning ? "warning" : null)" role="@(message.Severity == TrakHoundAppMessageSeverity.Warning ? "alert" : "status")">
-                <span class="app-message-icon fa-solid fa-sharp @(message.Severity == TrakHoundAppMessageSeverity.Warning ? "fa-triangle-exclamation" : "fa-message")"></span>
+                <span class="app-message-icon thi @(message.Severity == TrakHoundAppMessageSeverity.Warning ? "thi-triangle-alert" : "thi-message")"></span>
                 <span class="app-message-body">
                     <span class="app-message-title">Message from @message.From <span class="app-message-time">@message.Received.ToLocalTime().ToString("t")</span></span>
                     <span class="app-message-text">@message.Message</span>
                 </span>
-                <button class="app-message-close" title="Dismiss" aria-label="Dismiss" @onclick="() => Remove(message)"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                <button class="app-message-close" title="Dismiss" aria-label="Dismiss" @onclick="() => Remove(message)"><span class="thi thi-x"></span></button>
             </div>
         }
     </div>

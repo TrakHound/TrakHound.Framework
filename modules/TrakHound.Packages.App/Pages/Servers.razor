@@ -3,8 +3,8 @@
     <div class="toolbar-panel">
         <span class="toolbar-description">Package Servers are Instances running the Packages API (or a TrakHound Package Manager) that Packages are uploaded to, downloaded from, and copied between. They are saved to this App's Volume.</span>
         <div class="toolbar-buttons">
-            <button class="btn btn-light" @onclick="TestAll" disabled="@(Context.Servers.Count == 0)"><span class="icon fa-solid fa-sharp fa-plug-circle-check"></span>Test All</button>
-            <button class="btn btn-primary" @onclick="OpenAdd"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Server</button>
+            <button class="btn btn-light" @onclick="TestAll" disabled="@(Context.Servers.Count == 0)"><span class="icon thi thi-plug"></span>Test All</button>
+            <button class="btn btn-primary" @onclick="OpenAdd"><span class="icon thi thi-plus"></span>Add Server</button>
         </div>
     </div>
 
@@ -12,11 +12,11 @@
         @if (Context.Servers.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-server"></span>
+                <span class="empty-icon thi thi-server"></span>
                 <span class="empty-title">No Package Servers</span>
                 <span class="empty-description">Add a Package Server to upload, download and copy Packages.</span>
                 <div class="empty-actions">
-                    <button class="btn btn-primary" @onclick="OpenAdd"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Server</button>
+                    <button class="btn btn-primary" @onclick="OpenAdd"><span class="icon thi thi-plus"></span>Add Server</button>
                 </div>
             </div>
         }
@@ -45,7 +45,7 @@
                             <td class="col-token">
                                 @if (!string.IsNullOrEmpty(server.AccessToken))
                                 {
-                                    <span><span class="icon fa-solid fa-sharp fa-key"></span>Set</span>
+                                    <span><span class="icon thi thi-key"></span>Set</span>
                                 }
                                 else
                                 {
@@ -59,7 +59,7 @@
                                 }
                                 else if (test.Testing)
                                 {
-                                    <span class="test-status"><span class="icon fa-solid fa-sharp fa-loader spin"></span>Testing..</span>
+                                    <span class="test-status"><span class="icon thi thi-spinner spin"></span>Testing..</span>
                                 }
                                 else if (test.Success)
                                 {
@@ -71,9 +71,9 @@
                                 }
                             </td>
                             <td class="col-actions">
-                                <button class="btn btn-sm btn-command" title="Test the connection" @onclick="() => Test(server)" disabled="@(test?.Testing == true)"><span class="icon fa-solid fa-sharp fa-plug-circle-check"></span>Test</button>
-                                <button class="btn btn-sm btn-command" title="Edit" @onclick="() => OpenEdit(server)"><span class="icon fa-solid fa-sharp fa-pen-to-square"></span>Edit</button>
-                                <button class="btn btn-sm btn-command" title="Remove" @onclick="() => removeServer = server"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                <button class="btn btn-sm btn-command" title="Test the connection" @onclick="() => Test(server)" disabled="@(test?.Testing == true)"><span class="icon thi thi-plug"></span>Test</button>
+                                <button class="btn btn-sm btn-command" title="Edit" @onclick="() => OpenEdit(server)"><span class="icon thi thi-pen-square"></span>Edit</button>
+                                <button class="btn btn-sm btn-command" title="Remove" @onclick="() => removeServer = server"><span class="icon thi thi-trash"></span>Remove</button>
                             </td>
                         </tr>
                     }
@@ -85,7 +85,7 @@
     @* Add / Edit Dialog *@
     <Modal Class="packages-modal" Visible="@editVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-server"></span>
+            <span class="modal-header-icon thi thi-server"></span>
             <span class="modal-header-title">@(editOriginalId == null ? "Add Package Server" : $"Edit {editName}")</span>
         </HeaderContent>
         <BodyContent>
@@ -126,7 +126,7 @@
                     <label>Access Token <span class="optional">(optional)</span></label>
                     <div class="secret-input">
                         <input class="form-control" type="@(showToken ? "text" : "password")" @bind="editToken" autocomplete="off" spellcheck="false" placeholder="Required for private Organizations" />
-                        <button class="btn btn-link" type="button" title="@(showToken ? "Hide" : "Show")" @onclick="() => showToken = !showToken"><span class="fa-solid fa-sharp @(showToken ? "fa-eye-slash" : "fa-eye")"></span></button>
+                        <button class="btn btn-link" type="button" title="@(showToken ? "Hide" : "Show")" @onclick="() => showToken = !showToken"><span class="thi @(showToken ? "thi-eye-slash" : "thi-eye")"></span></button>
                     </div>
                     <span class="field-hint">Saved in plain text in the App's Volume</span>
                 </div>
@@ -135,11 +135,11 @@
             <div class="test-panel">
                 @if (!editTesting)
                 {
-                    <button class="btn btn-light" @onclick="TestForm" disabled="@(GetUrlError() != null || string.IsNullOrWhiteSpace(editOrganization))"><span class="icon fa-solid fa-sharp fa-plug-circle-check"></span>Test Connection</button>
+                    <button class="btn btn-light" @onclick="TestForm" disabled="@(GetUrlError() != null || string.IsNullOrWhiteSpace(editOrganization))"><span class="icon thi thi-plug"></span>Test Connection</button>
                 }
                 else
                 {
-                    <button class="btn btn-light disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Testing..</button>
+                    <button class="btn btn-light disabled" disabled><span class="icon thi thi-spinner spin"></span>Testing..</button>
                 }
 
                 @if (editTest != null && !editTesting)
@@ -156,14 +156,14 @@
             </div>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="CloseEdit" disabled="@saving"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+            <button class="btn btn-secondary" @onclick="CloseEdit" disabled="@saving"><span class="icon thi thi-x"></span>Cancel</button>
             @if (!saving)
             {
-                <button class="btn btn-primary" @onclick="SaveEdit"><span class="icon fa-solid fa-sharp @(editOriginalId == null ? "fa-plus" : "fa-floppy-disk")"></span>@(editOriginalId == null ? "Add Server" : "Save")</button>
+                <button class="btn btn-primary" @onclick="SaveEdit"><span class="icon thi @(editOriginalId == null ? "thi-plus" : "thi-floppy-disk")"></span>@(editOriginalId == null ? "Add Server" : "Save")</button>
             }
             else
             {
-                <button class="btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Saving..</button>
+                <button class="btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>Saving..</button>
             }
         </FooterContent>
     </Modal>
@@ -171,21 +171,21 @@
     @* Remove Dialog *@
     <Modal Class="packages-modal" Visible="@(removeServer != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-regular fa-sharp fa-trash-can"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Remove @removeServer?.DisplayName</span>
         </HeaderContent>
         <BodyContent>
             <p class="modal-description">Remove the Package Server <strong>@removeServer?.DisplayName</strong> (@removeServer?.BaseUrl)? Packages on the Server are not affected.</p>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => removeServer = null" disabled="@saving"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+            <button class="btn btn-secondary" @onclick="() => removeServer = null" disabled="@saving"><span class="icon thi thi-x"></span>Cancel</button>
             @if (!saving)
             {
-                <button class="btn btn-danger" @onclick="ConfirmRemove"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove Server</button>
+                <button class="btn btn-danger" @onclick="ConfirmRemove"><span class="icon thi thi-trash"></span>Remove Server</button>
             }
             else
             {
-                <button class="btn btn-danger disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Removing..</button>
+                <button class="btn btn-danger disabled" disabled><span class="icon thi thi-spinner spin"></span>Removing..</button>
             }
         </FooterContent>
     </Modal>

@@ -12,12 +12,12 @@
     @if (IsLive && logHistoryService.RequiresRestart(Configuration))
     {
         <div class="settings-notice">
-            <span class="icon fa-solid fa-sharp fa-rotate"></span>
+            <span class="icon thi thi-arrows-rotate"></span>
             <span>Storage changes are applied after the Instance is restarted. Currently running : <strong>@logHistoryService.RunningConfiguration.ProviderType</strong> at @logHistoryService.RunningConfiguration.GetDirectory()</span>
         </div>
     }
 
-    <SettingsSection Title="Storage" HelpLink="@TrakHoundWebsite.Docs(TrakHoundWebsite.Topics.Instances, "logs")" Description="Where Log History (Explorer > Diagnostics > Logs and the Logs API) is stored" Icon="fa-solid fa-sharp fa-database">
+    <SettingsSection Title="Storage" HelpLink="@TrakHoundWebsite.Docs(TrakHoundWebsite.Topics.Instances, "logs")" Description="Where Log History (Explorer > Diagnostics > Logs and the Logs API) is stored" Icon="thi thi-database">
         <SettingsField Label="Provider" Description="@GetProviderDescription(Configuration.ProviderType)" RequiresRestart="true">
             <RadzenDropDown TValue="string" Data="@providers" Value="@Configuration.ProviderType.ToString()" ValueChanged="@((string value) => SetValue(() => Configuration.Provider = value))" />
         </SettingsField>
@@ -35,7 +35,7 @@
         </SettingsField>
     </SettingsSection>
 
-    <SettingsSection Title="Retention" Description="Applied at each maintenance run using the saved settings (no restart needed)" Icon="fa-solid fa-sharp fa-clock-rotate-left">
+    <SettingsSection Title="Retention" Description="Applied at each maintenance run using the saved settings (no restart needed)" Icon="thi thi-clock-rotate-left">
         <SettingsField Label="Retention" Description="Days that logs are kept as active storage. 0 = no limit">
             <div class="numeric-control">
                 <RadzenNumeric TValue="int" @bind-Value="@Configuration.RetentionDays" @bind-Value:after="EditContext.Changed" Min="0" />
@@ -74,17 +74,17 @@
     @* The running Log History (a Workspace has none) *@
     @if (IsLive)
     {
-        <SettingsSection Title="Status" Description="The running Log History" Icon="fa-solid fa-sharp fa-heart-pulse">
+        <SettingsSection Title="Status" Description="The running Log History" Icon="thi thi-heart-pulse">
             <HeaderContent>
                 @if (logHistoryService.Store != null)
                 {
                     @if (!maintenanceRunning)
                     {
-                        <button class="admin-write btn btn-light btn-sm" @onclick="RunMaintenance" title="Apply Retention and Archiving now using the saved settings"><span class="icon fa-solid fa-sharp fa-broom-wide"></span>Run Maintenance</button>
+                        <button class="admin-write btn btn-light btn-sm" @onclick="RunMaintenance" title="Apply Retention and Archiving now using the saved settings"><span class="icon thi thi-broom"></span>Run Maintenance</button>
                     }
                     else
                     {
-                        <button class="admin-write btn btn-light btn-sm disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Running..</button>
+                        <button class="admin-write btn btn-light btn-sm disabled" disabled><span class="icon thi thi-spinner spin"></span>Running..</button>
                     }
                 }
             </HeaderContent>
@@ -141,7 +141,7 @@
                 else
                 {
                     <div class="settings-notice error">
-                        <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                        <span class="icon thi thi-circle-exclamation"></span>
                         <span>Log History is not available. See the Instance log for the error.</span>
                     </div>
                 }

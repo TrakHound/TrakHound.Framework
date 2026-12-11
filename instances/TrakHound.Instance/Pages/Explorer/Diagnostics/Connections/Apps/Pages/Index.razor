@@ -15,7 +15,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-plug"></span>
+                <span class="icon thi thi-plug"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">App Connections</span>
@@ -28,20 +28,20 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
-        <a class="btn btn-light" href="@TrakHoundAppAccessLog.GetLink(explorerService.SelectedInstanceId)" title="Access Log : the page views of every App (client, page and time on page)"><span class="icon fa-solid fa-sharp fa-file-lines"></span>Access Log</a>
+        <a class="btn btn-light" href="@TrakHoundAppAccessLog.GetLink(explorerService.SelectedInstanceId)" title="Access Log : the page views of every App (client, page and time on page)"><span class="icon thi thi-file-lines"></span>Access Log</a>
 
         @if (AppFilter != null)
         {
             <span class="app-filter" title="Only the connections to this App">
-                <span class="icon fa-solid fa-sharp fa-filter"></span>App : <span class="app-filter-name">@GetAppFilterName()</span>
-                <a class="app-filter-clear" href="@TrakHoundAppConnectionManager.GetLink(explorerService.SelectedInstanceId)" title="Show the connections to every App" aria-label="Show every App"><span class="fa-solid fa-sharp fa-xmark"></span></a>
+                <span class="icon thi thi-filter"></span>App : <span class="app-filter-name">@GetAppFilterName()</span>
+                <a class="app-filter-clear" href="@TrakHoundAppConnectionManager.GetLink(explorerService.SelectedInstanceId)" title="Show the connections to every App" aria-label="Show every App"><span class="thi thi-x"></span></a>
             </span>
         }
         else
@@ -54,7 +54,7 @@
 
         @if (!string.IsNullOrEmpty(actionMessage))
         {
-            <span class="action-message @(actionPrompt ? "prompt" : null)" role="status"><span class="icon fa-solid fa-sharp @(actionPrompt ? "fa-circle-question" : "fa-circle-check")"></span>@actionMessage</span>
+            <span class="action-message @(actionPrompt ? "prompt" : null)" role="status"><span class="icon thi @(actionPrompt ? "thi-circle-question" : "thi-circle-check")"></span>@actionMessage</span>
         }
 
     </div>
@@ -66,34 +66,34 @@
             @if (IsRemoteInstanceSelected)
             {
                 <div class="remote-notice">
-                    <span class="icon fa-solid fa-sharp fa-circle-info"></span>
+                    <span class="icon thi thi-circle-info"></span>
                     Connections are only available for this Instance (@instance.Id), not the selected Instance (@explorerService.SelectedInstanceId).
                 </div>
             }
 
             <div class="summary-tiles">
                 <button class="summary-tile connections @(statusFilter == null ? "selected" : null)" title="Show all Connections" @onclick="() => SetStatusFilter(null)">
-                    <span class="tile-label"><span class="icon fa-solid fa-sharp fa-plug"></span>Connections</span>
+                    <span class="tile-label"><span class="icon thi thi-plug"></span>Connections</span>
                     <span class="tile-value">@_appItems.Count().ToString("N0")</span>
                     <span class="tile-detail">@Plural(_appItems.Select(o => o.ClientDisplay).Distinct().Count(), "Client")</span>
                 </button>
                 <div class="summary-tile static">
-                    <span class="tile-label"><span class="icon fa-solid fa-sharp fa-grid-2"></span>Apps</span>
+                    <span class="tile-label"><span class="icon thi thi-grid"></span>Apps</span>
                     <span class="tile-value">@_appItems.Select(o => o.AppId).Distinct().Count().ToString("N0")</span>
                     <span class="tile-detail">with open connections</span>
                 </div>
                 <button class="summary-tile current @(statusFilter == CurrentStatus ? "selected" : null)" title="Show Connections running the current Version" @onclick="() => SetStatusFilter(CurrentStatus)">
-                    <span class="tile-label"><span class="icon fa-solid fa-sharp fa-circle-check"></span>Current</span>
+                    <span class="tile-label"><span class="icon thi thi-circle-check"></span>Current</span>
                     <span class="tile-value">@CurrentCount.ToString("N0")</span>
                     <span class="tile-detail">Running the current Version</span>
                 </button>
                 <button class="summary-tile retired @(RetiredCount > 0 ? null : "zero") @(statusFilter == RetiredStatus ? "selected" : null)" title="Show Connections running a Retired Version" @onclick="() => SetStatusFilter(RetiredStatus)">
-                    <span class="tile-label"><span class="icon fa-solid fa-sharp fa-clock-rotate-left"></span>Retired</span>
+                    <span class="tile-label"><span class="icon thi thi-clock-rotate-left"></span>Retired</span>
                     <span class="tile-value">@RetiredCount.ToString("N0")</span>
                     <span class="tile-detail">@(RetiredCount > 0 ? "Update pending" : "None")</span>
                 </button>
                 <button class="summary-tile safe @(SafeCount > 0 ? null : "zero") @(statusFilter == SafeFilter ? "selected" : null)" title="Show Connections that are safe to reload (idle for @_idleText, or in a Background tab, without unsaved changes)" @onclick="() => SetStatusFilter(SafeFilter)">
-                    <span class="tile-label"><span class="icon fa-solid fa-sharp fa-moon"></span>Safe to Reload</span>
+                    <span class="tile-label"><span class="icon thi thi-moon"></span>Safe to Reload</span>
                     <span class="tile-value">@SafeCount.ToString("N0")</span>
                     <span class="tile-detail">@(InUseCount > 0 ? $"{InUseCount:N0} in use" : "None in use")</span>
                 </button>
@@ -103,7 +103,7 @@
             {
                 <div class="retired-panel">
                     <div class="retired-header">
-                        <span class="icon fa-solid fa-sharp fa-clock-rotate-left"></span>
+                        <span class="icon thi thi-clock-rotate-left"></span>
                         <span class="retired-title">Retired Versions in use</span>
                         <span class="retired-description">Kept loaded until the connections using them reload (on their next page change, after a few minutes of inactivity, or with Notify / Reload)</span>
                     </div>
@@ -114,7 +114,7 @@
                             <div class="retired-item">
                                 <span class="retired-name" title="@retiredVersion.PackageId">@retiredVersion.Name</span>
                                 <span class="retired-version">v@(retiredVersion.PackageVersion)</span>
-                                <span class="retired-arrow fa-solid fa-sharp fa-arrow-right"></span>
+                                <span class="retired-arrow thi thi-arrow-right"></span>
                                 <span class="retired-version">@(retiredVersion.CurrentVersion != null ? $"v{retiredVersion.CurrentVersion}" : "Removed")</span>
                                 <span class="retired-count">@Plural(retiredVersion.SessionCount, "connection")</span>
                                 @if (!retiredVersion.ConnectionIds.IsNullOrEmpty())
@@ -160,12 +160,12 @@
                                 <span class="actions">
                                     @if (context.AppId != null)
                                     {
-                                        <button class="btn-action" title="Identify : show this connection's Code (@context.Code) in the lower right corner of its page for @TrakHoundAppIdentifyRequest.DefaultSeconds seconds" aria-label="Identify" @onclick="() => IdentifyConnectionClicked(context)"><span class="icon fa-solid fa-sharp fa-location-crosshairs"></span></button>
-                                        <a class="btn-action" href="@GetAccessLogLink(context)" title="Access Log : the page views of this connection (@context.Code) in every App" aria-label="Access Log"><span class="icon fa-solid fa-sharp fa-file-lines"></span></a>
-                                        <button class="btn-action" title="Notify : show a banner on the page, which reloads on its next page change or when idle (nothing is lost)" aria-label="Notify" @onclick="() => NotifyConnectionClicked(context)"><span class="icon fa-solid fa-sharp fa-bell"></span></button>
-                                        <button class="btn-action" title="Send Message : show a Message on this page until dismissed (it is lost if the page reloads)" aria-label="Send Message" @onclick="() => messageItem = context"><span class="icon fa-solid fa-sharp fa-message"></span></button>
+                                        <button class="btn-action" title="Identify : show this connection's Code (@context.Code) in the lower right corner of its page for @TrakHoundAppIdentifyRequest.DefaultSeconds seconds" aria-label="Identify" @onclick="() => IdentifyConnectionClicked(context)"><span class="icon thi thi-crosshairs"></span></button>
+                                        <a class="btn-action" href="@GetAccessLogLink(context)" title="Access Log : the page views of this connection (@context.Code) in every App" aria-label="Access Log"><span class="icon thi thi-file-lines"></span></a>
+                                        <button class="btn-action" title="Notify : show a banner on the page, which reloads on its next page change or when idle (nothing is lost)" aria-label="Notify" @onclick="() => NotifyConnectionClicked(context)"><span class="icon thi thi-bell"></span></button>
+                                        <button class="btn-action" title="Send Message : show a Message on this page until dismissed (it is lost if the page reloads)" aria-label="Send Message" @onclick="() => messageItem = context"><span class="icon thi thi-message"></span></button>
                                     }
-                                    <button class="btn-action @(confirming ? "btn-confirm" : null)" title="@(confirming ? "Click again to reload the page now" : "Reload : reload the page now (unsaved changes on the page are lost)")" aria-label="@(confirming ? "Confirm Reload" : "Reload")" @onclick="() => ReloadConnectionClicked(context, reloadKey)"><span class="icon fa-solid fa-sharp @(confirming ? "fa-check" : "fa-arrows-rotate")"></span></button>
+                                    <button class="btn-action @(confirming ? "btn-confirm" : null)" title="@(confirming ? "Click again to reload the page now" : "Reload : reload the page now (unsaved changes on the page are lost)")" aria-label="@(confirming ? "Confirm Reload" : "Reload")" @onclick="() => ReloadConnectionClicked(context, reloadKey)"><span class="icon thi @(confirming ? "thi-check" : "thi-arrows-rotate")"></span></button>
                                 </span>
                             </Template>
                         </RadzenDataGridColumn>

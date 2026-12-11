@@ -35,17 +35,17 @@
     <div class="buttons">
         @if (!publishing)
         {
-            <button class="admin-write btn btn-primary btn-publish" disabled="@string.IsNullOrWhiteSpace(topic)" @onclick="PublishClicked"><span class="icon fa-solid fa-sharp fa-paper-plane"></span>Publish</button>
+            <button class="admin-write btn btn-primary btn-publish" disabled="@string.IsNullOrWhiteSpace(topic)" @onclick="PublishClicked"><span class="icon thi thi-paper-plane"></span>Publish</button>
         }
         else
         {
-            <button class="admin-write btn btn-primary btn-publish" disabled><span class="icon fa-regular fa-sharp fa-loader spin"></span>Publishing..</button>
+            <button class="admin-write btn btn-primary btn-publish" disabled><span class="icon thi thi-spinner spin"></span>Publishing..</button>
         }
 
         @if (!string.IsNullOrEmpty(status))
         {
             <span class="publish-status @(statusError ? "error" : "success")">
-                <span class="icon fa-solid fa-sharp @(statusError ? "fa-triangle-exclamation" : "fa-check")"></span>@status
+                <span class="icon thi @(statusError ? "thi-triangle-alert" : "thi-check")"></span>@status
             </span>
         }
     </div>

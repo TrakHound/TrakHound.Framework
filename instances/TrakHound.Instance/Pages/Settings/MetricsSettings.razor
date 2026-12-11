@@ -6,12 +6,12 @@
     @if (PendingRestart)
     {
         <div class="restart-notice">
-            <span class="icon fa-solid fa-sharp fa-rotate"></span>
+            <span class="icon thi thi-arrows-rotate"></span>
             <span>The saved Metrics settings are different from the ones the Instance is running with. They are applied when the Instance is restarted.</span>
         </div>
     }
 
-    <SettingsSection Title="Metrics" Description="Diagnostics shown in the Explorer under Diagnostics > Metrics. Totals are kept in memory since the Instance started." Icon="fa-solid fa-sharp fa-chart-simple">
+    <SettingsSection Title="Metrics" Description="Diagnostics shown in the Explorer under Diagnostics > Metrics. Totals are kept in memory since the Instance started." Icon="thi thi-chart-bar">
         <SettingsField Label="Collect Metrics" Description="When disabled, no Metrics are collected (regardless of the settings below)" RequiresRestart="true">
             <div class="switch-control">
                 <RadzenSwitch @bind-Value="@Model.MetricsEnabled" @bind-Value:after="EditContext.Changed" />
@@ -20,7 +20,7 @@
         </SettingsField>
     </SettingsSection>
 
-    <SettingsSection Title="Collected Metrics" Description="API and Service Metrics are recorded on every request; the others only when something happens (a Run, a Status change, a Page view)" Icon="fa-solid fa-sharp fa-list-check" Class="@(Model.MetricsEnabled ? "" : "disabled")">
+    <SettingsSection Title="Collected Metrics" Description="API and Service Metrics are recorded on every request; the others only when something happens (a Run, a Status change, a Page view)" Icon="thi thi-list-check" Class="@(Model.MetricsEnabled ? "" : "disabled")">
         <SettingsField Label="API" Description="Request rate, errors, response time, endpoints and sources for each API" RequiresRestart="true">
             <div class="switch-control">
                 <RadzenSwitch @bind-Value="@Model.MetricsApi" @bind-Value:after="EditContext.Changed" Disabled="@(!Model.MetricsEnabled)" />
@@ -71,7 +71,7 @@
         </SettingsField>
     </SettingsSection>
 
-    <SettingsSection Title="Recent Requests" Description="Shown in the Explorer under Diagnostics > Connections. Kept in memory (even when Metrics are not collected). Sensitive Query parameter values (ex. token, apiKey) are replaced with ***." Icon="fa-solid fa-sharp fa-arrow-right-arrow-left">
+    <SettingsSection Title="Recent Requests" Description="Shown in the Explorer under Diagnostics > Connections. Kept in memory (even when Metrics are not collected). Sensitive Query parameter values (ex. token, apiKey) are replaced with ***." Icon="thi thi-arrows-swap">
         <SettingsField Label="HTTP Requests to Keep" Description="The most recent HTTP Requests to keep, up to 10,000 (0 keeps none)" RequiresRestart="true">
             <RadzenNumeric TValue="int" @bind-Value="@Model.HttpRequestHistory" @bind-Value:after="EditContext.Changed" Min="0" Max="@TrakHound.Http.TrakHoundHttpRequestHistory.MaxCapacity" Step="100" />
         </SettingsField>
@@ -83,7 +83,7 @@
         </SettingsField>
     </SettingsSection>
 
-    <SettingsSection Title="CPU Monitoring" Description="Measures the CPU used by each Worker, Function Run, API, App and the Admin Interface (the time is read on every async context switch in their code)" Icon="fa-solid fa-sharp fa-microchip" Class="@(Model.MetricsEnabled ? "" : "disabled")">
+    <SettingsSection Title="CPU Monitoring" Description="Measures the CPU used by each Worker, Function Run, API, App and the Admin Interface (the time is read on every async context switch in their code)" Icon="thi thi-microchip" Class="@(Model.MetricsEnabled ? "" : "disabled")">
         <SettingsField Label="Measure CPU Usage" Description="Shown on the Workers pages, in Worker, Function, API and App Metrics, and as CPU by Module on the Instance Monitor tab. Disable to remove the overhead from code that awaits frequently." RequiresRestart="true">
             <div class="switch-control">
                 <RadzenSwitch @bind-Value="@Model.MetricsCpu" @bind-Value:after="EditContext.Changed" Disabled="@(!Model.MetricsEnabled)" />

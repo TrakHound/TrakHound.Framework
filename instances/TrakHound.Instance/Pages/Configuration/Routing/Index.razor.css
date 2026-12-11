@@ -6,7 +6,7 @@
 }
 
 .spin {
-    animation: fa-spin 1s linear infinite;
+    animation: spin 1s linear infinite;
 }
 
 /* Header */
@@ -453,7 +453,7 @@
         border-color: var(--statusError);
     }
 
-        .inspector-issue.error .fa-solid {
+        .inspector-issue.error .thi {
             color: var(--statusError);
         }
 
@@ -461,7 +461,7 @@
         border-color: var(--bs-warning, #ffc107);
     }
 
-        .inspector-issue.warning .fa-solid {
+        .inspector-issue.warning .thi {
             color: var(--bs-warning, #ffc107);
         }
 

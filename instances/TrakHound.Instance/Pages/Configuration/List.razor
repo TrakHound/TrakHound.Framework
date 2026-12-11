@@ -12,7 +12,7 @@
 {
     <div class="list-page">
         <div class="empty-state">
-            <span class="empty-icon fa-regular fa-sharp fa-circle-question"></span>
+            <span class="empty-icon thi thi-circle-question"></span>
             <span class="empty-title">Unknown Configuration Category '@CategoryKey'</span>
             <a class="btn btn-light" href="@configurationsService.GetLink("_admin/configuration")">Back to Overview</a>
         </div>
@@ -35,13 +35,13 @@ else
 
         <div class="toolbar">
             <div class="toolbar-search">
-                <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+                <span class="search-icon thi thi-magnifier"></span>
                 <input class="form-control" type="search" placeholder="@($"Search {category.Title.ToLower()}..")" value="@search" @oninput="e => search = e.Value?.ToString()" spellcheck="false" />
             </div>
             <div class="toolbar-buttons">
-                <button class="btn btn-light" @onclick="Refresh" title="Reload the configurations and their status"><span class="icon fa-solid fa-sharp fa-rotate-right @(statusLoading ? "spin" : "")"></span>Refresh</button>
-                <button class="admin-write btn btn-light" @onclick="OpenPrereleases" title="Include prereleases (or use stable versions only) for several configurations at once"><span class="icon fa-solid fa-sharp fa-flask"></span>Prereleases</button>
-                <a class="admin-write btn btn-primary" href="@configurationsService.GetLink($"_admin/configuration/{category.Key}/new")"><span class="icon fa-solid fa-sharp fa-plus"></span>Add @category.SingularTitle</a>
+                <button class="btn btn-light" @onclick="Refresh" title="Reload the configurations and their status"><span class="icon thi thi-rotate-right @(statusLoading ? "spin" : "")"></span>Refresh</button>
+                <button class="admin-write btn btn-light" @onclick="OpenPrereleases" title="Include prereleases (or use stable versions only) for several configurations at once"><span class="icon thi thi-flask"></span>Prereleases</button>
+                <a class="admin-write btn btn-primary" href="@configurationsService.GetLink($"_admin/configuration/{category.Key}/new")"><span class="icon thi thi-plus"></span>Add @category.SingularTitle</a>
             </div>
         </div>
 
@@ -52,7 +52,7 @@ else
                     <span class="empty-icon @category.Icon"></span>
                     <span class="empty-title">No @category.Title configured</span>
                     <span class="empty-description">@category.Description. Add a configuration to choose a Package and its settings.</span>
-                    <a class="admin-write btn btn-primary" href="@configurationsService.GetLink($"_admin/configuration/{category.Key}/new")"><span class="icon fa-solid fa-sharp fa-plus"></span>Add @category.SingularTitle</a>
+                    <a class="admin-write btn btn-primary" href="@configurationsService.GetLink($"_admin/configuration/{category.Key}/new")"><span class="icon thi thi-plus"></span>Add @category.SingularTitle</a>
                 </div>
             }
             else
@@ -62,7 +62,7 @@ else
                 @if (rows.Count == 0)
                 {
                     <div class="empty-state">
-                        <span class="empty-icon fa-regular fa-sharp fa-file-magnifying-glass"></span>
+                        <span class="empty-icon thi thi-file-magnifier"></span>
                         <span class="empty-title">No @category.Title match "@search"</span>
                         <button class="btn btn-light" @onclick="() => search = null">Clear Search</button>
                     </div>
@@ -139,16 +139,16 @@ else
                                             {
                                                 @if (!updating)
                                                 {
-                                                    <button class="admin-write btn btn-sm btn-link btn-update" title="Install v@(update.Version) from @configurationsService.Packages.SelectedSource?.Name (used automatically)" @onclick="() => InstallUpdate(configuration.PackageId, update)"><span class="icon fa-solid fa-sharp fa-up-to-line"></span>Update to v@(update.Version)</button>
+                                                    <button class="admin-write btn btn-sm btn-link btn-update" title="Install v@(update.Version) from @configurationsService.Packages.SelectedSource?.Name (used automatically)" @onclick="() => InstallUpdate(configuration.PackageId, update)"><span class="icon thi thi-arrow-up-to-line"></span>Update to v@(update.Version)</button>
                                                 }
                                                 else
                                                 {
-                                                    <span class="updating"><span class="icon fa-solid fa-sharp fa-loader spin"></span>Updating..</span>
+                                                    <span class="updating"><span class="icon thi thi-spinner spin"></span>Updating..</span>
                                                 }
                                             }
                                             else
                                             {
-                                                <a class="btn btn-sm btn-link btn-update" href="@editLink" title="This configuration uses a specific version. Edit it to change the version."><span class="icon fa-solid fa-sharp fa-up-to-line"></span>v@(update.Version) available</a>
+                                                <a class="btn btn-sm btn-link btn-update" href="@editLink" title="This configuration uses a specific version. Edit it to change the version."><span class="icon thi thi-arrow-up-to-line"></span>v@(update.Version) available</a>
                                             }
                                         }
                                     </td>
@@ -173,7 +173,7 @@ else
                                             var logLink = configurationsService.GetLogLink(category, configuration);
                                             if (logLink != null)
                                             {
-                                                <a class="log-link" href="@logLink" title="View the log for @configuration.PackageId"><span class="fa-solid fa-sharp fa-file-lines"></span></a>
+                                                <a class="log-link" href="@logLink" title="View the log for @configuration.PackageId"><span class="thi thi-file-lines"></span></a>
                                             }
                                         }
                                     </td>
@@ -192,8 +192,8 @@ else
                                         </td>
                                     }
                                     <td class="col-actions">
-                                        <a class="btn btn-sm btn-command" href="@editLink"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</a>
-                                        <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => OpenRemove(configuration)"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                        <a class="btn btn-sm btn-command" href="@editLink"><span class="icon thi thi-pen-square"></span>Edit</a>
+                                        <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => OpenRemove(configuration)"><span class="icon thi thi-trash"></span>Remove</button>
                                     </td>
                                 </tr>
                             }
@@ -208,7 +208,7 @@ else
     @* Remove Dialog *@
     <Modal Class="packages-modal" Visible="@(removeConfiguration != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-regular fa-sharp fa-trash-can"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Remove @category.SingularTitle</span>
         </HeaderContent>
         <BodyContent>
@@ -245,14 +245,14 @@ else
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="CloseRemove" disabled="@removing"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+            <button class="btn btn-secondary" @onclick="CloseRemove" disabled="@removing"><span class="icon thi thi-x"></span>Cancel</button>
             @if (!removing)
             {
-                <button class="admin-write btn btn-danger" @onclick="ConfirmRemove"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                <button class="admin-write btn btn-danger" @onclick="ConfirmRemove"><span class="icon thi thi-trash"></span>Remove</button>
             }
             else
             {
-                <button class="admin-write btn btn-danger disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Removing..</button>
+                <button class="admin-write btn btn-danger disabled" disabled><span class="icon thi thi-spinner spin"></span>Removing..</button>
             }
         </FooterContent>
     </Modal>
@@ -260,7 +260,7 @@ else
     @* Prereleases Dialog *@
     <Modal Class="packages-modal" Visible="@prereleasesVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-flask"></span>
+            <span class="modal-header-icon thi thi-flask"></span>
             <span class="modal-header-title">Prereleases</span>
         </HeaderContent>
         <BodyContent>
@@ -291,9 +291,9 @@ else
             </div>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="ClosePrereleases" disabled="@prereleasesSaving"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-light" @onclick="() => SetPrereleases(false)" disabled="@prereleasesSaving"><span class="icon fa-solid fa-sharp fa-shield-check"></span>Stable Only</button>
-            <button class="admin-write btn btn-primary" @onclick="() => SetPrereleases(true)" disabled="@prereleasesSaving"><span class="icon fa-solid fa-sharp @(prereleasesSaving ? "fa-loader spin" : "fa-flask")"></span>Include Prereleases</button>
+            <button class="btn btn-secondary" @onclick="ClosePrereleases" disabled="@prereleasesSaving"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-light" @onclick="() => SetPrereleases(false)" disabled="@prereleasesSaving"><span class="icon thi thi-shield-check"></span>Stable Only</button>
+            <button class="admin-write btn btn-primary" @onclick="() => SetPrereleases(true)" disabled="@prereleasesSaving"><span class="icon thi @(prereleasesSaving ? "thi-spinner spin" : "thi-flask")"></span>Include Prereleases</button>
         </FooterContent>
     </Modal>
 }

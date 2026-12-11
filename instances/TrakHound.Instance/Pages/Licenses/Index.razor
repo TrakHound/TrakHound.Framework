@@ -14,7 +14,7 @@
 <TrakHoundPageTitle Text="@(IsAssignments ? "Assignments - Licenses" : "Licenses")" />
 <AreaBreadcrumbs Items="@GetBreadcrumbs()" />
 
-<AreaLayout Icon="fa-solid fa-sharp fa-key" Title="Licenses" Subtitle="Manage Licenses" Link="_admin/licenses">
+<AreaLayout Icon="thi thi-key" Title="Licenses" Subtitle="Manage Licenses" Link="_admin/licenses">
     <Tools>
         @* Publisher, Device ID and Refresh (for both sections) *@
         <div class="device-panel">
@@ -25,35 +25,35 @@
             }
             <label>Device ID</label>
             <div class="device-id-output" title="@GetDeviceIdSourceText()">@deviceId</div>
-            <button class="btn btn-light btn-icon" title="Copy Device ID" disabled="@string.IsNullOrEmpty(deviceId)" @onclick="CopyDeviceId"><span class="icon fa-solid fa-sharp fa-copy"></span></button>
+            <button class="btn btn-light btn-icon" title="Copy Device ID" disabled="@string.IsNullOrEmpty(deviceId)" @onclick="CopyDeviceId"><span class="icon thi thi-copy"></span></button>
         </div>
 
         @if (!loading)
         {
-            <button class="btn btn-light btn-icon" title="Refresh" aria-label="Refresh the Licenses" @onclick="Load"><span class="icon fa-solid fa-sharp fa-rotate-right"></span></button>
+            <button class="btn btn-light btn-icon" title="Refresh" aria-label="Refresh the Licenses" @onclick="Load"><span class="icon thi thi-rotate-right"></span></button>
         }
         else
         {
-            <button class="btn btn-light btn-icon disabled" title="Loading.." disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span></button>
+            <button class="btn btn-light btn-icon disabled" title="Loading.." disabled><span class="icon thi thi-spinner spin"></span></button>
         }
     </Tools>
     <Nav>
-        <AreaNavItem Href="_admin/licenses" Icon="fa-solid fa-sharp fa-key" Label="Licenses" Count="@licenseTableItems?.Count()" Match="NavLinkMatch.All" />
-        <AreaNavItem Href="_admin/licenses/assignments" Icon="fa-solid fa-sharp fa-link" Label="Assignments" Count="@assignmentTableItems?.Count()" />
+        <AreaNavItem Href="_admin/licenses" Icon="thi thi-key" Label="Licenses" Count="@licenseTableItems?.Count()" Match="NavLinkMatch.All" />
+        <AreaNavItem Href="_admin/licenses/assignments" Icon="thi thi-link" Label="Assignments" Count="@assignmentTableItems?.Count()" />
     </Nav>
     <ChildContent>
 <div class="licenses-page">
 
     @if (deviceIdWarning != null)
     {
-        <div class="device-id-warning"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>@deviceIdWarning</div>
+        <div class="device-id-warning"><span class="icon thi thi-triangle-alert"></span>@deviceIdWarning</div>
     }
 
     @if (loadError != null)
     {
         <div class="content-panel">
             <div class="empty-state">
-                <span class="empty-state-icon error fa-solid fa-sharp fa-circle-exclamation"></span>
+                <span class="empty-state-icon error thi thi-circle-exclamation"></span>
                 <span class="empty-state-title">Unable to load Licenses</span>
                 <span class="empty-state-description">@loadError</span>
             </div>
@@ -68,7 +68,7 @@
                 @foreach (var tile in GetSummaryTiles())
                 {
                     <button class="summary-tile @tile.StatusClass @(tile.Selected ? "selected" : null) @(tile.Value > 0 ? null : "zero")" title="@tile.Title" @onclick="tile.Clicked">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp @tile.Icon"></span>@tile.Label</span>
+                        <span class="tile-label"><span class="icon thi @tile.Icon"></span>@tile.Label</span>
                         <span class="tile-value">@tile.Value</span>
                         <span class="tile-detail">@tile.Detail</span>
                     </button>
@@ -80,16 +80,16 @@
                 {
                         <div class="licenses-panel">
                             <div class="tab-toolbar">
-                                <button class="admin-write btn btn-primary" @onclick="AddLicenseClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add License</button>
-                                <button class="admin-write btn btn-light" title="Paste or open a License File to add multiple Licenses" @onclick="ImportClicked"><span class="icon fa-solid fa-sharp fa-file-import"></span>Import</button>
+                                <button class="admin-write btn btn-primary" @onclick="AddLicenseClicked"><span class="icon thi thi-plus"></span>Add License</button>
+                                <button class="admin-write btn btn-light" title="Paste or open a License File to add multiple Licenses" @onclick="ImportClicked"><span class="icon thi thi-file-import"></span>Import</button>
                                 @* On the TrakHound website : where a License Code comes from *@
-                                <a class="btn btn-light" href="@TrakHoundWebsite.LicenseRequestUrl" target="_blank" rel="noopener" title="Request a trial or subscription License from TrakHound"><span class="icon fa-solid fa-sharp fa-arrow-up-right-from-square"></span>Request a License</a>
+                                <a class="btn btn-light" href="@TrakHoundWebsite.LicenseRequestUrl" target="_blank" rel="noopener" title="Request a trial or subscription License from TrakHound"><span class="icon thi thi-arrow-up-right-from-square"></span>Request a License</a>
 
                                 @if (licenseFilter != null)
                                 {
                                     <span class="filter-chip">
                                         Showing @GetLicenseFilterText() Licenses
-                                        <button class="btn-chip-clear" title="Show all Licenses" @onclick="() => licenseFilter = null"><span class="icon fa-solid fa-sharp fa-xmark"></span></button>
+                                        <button class="btn-chip-clear" title="Show all Licenses" @onclick="() => licenseFilter = null"><span class="icon thi thi-x"></span></button>
                                     </span>
                                 }
                             </div>
@@ -110,7 +110,7 @@
                                                 <Template Context="context">
                                                     <div class="value-with-actions">
                                                         <span class="value" title="@context.ProductId">@context.ProductId</span>
-                                                        <button class="btn btn-light btn-cell" title="Copy Product ID" @onclick="() => CopyClipboard(context.ProductId)"><span class="icon fa-solid fa-sharp fa-copy"></span></button>
+                                                        <button class="btn btn-light btn-cell" title="Copy Product ID" @onclick="() => CopyClipboard(context.ProductId)"><span class="icon thi thi-copy"></span></button>
                                                     </div>
                                                     @if (context.Description != null)
                                                     {
@@ -125,8 +125,8 @@
                                                     }
                                                     <div class="value-with-actions">
                                                         <span class="value code">@(revealed ? context.LicenseCode : MaskLicenseCode(context.LicenseCode))</span>
-                                                        <button class="btn btn-light btn-cell" title="@(revealed ? "Hide License Code" : "Show License Code")" @onclick="() => ToggleReveal(context.LicenseCode)"><span class="icon fa-solid fa-sharp @(revealed ? "fa-eye-slash" : "fa-eye")"></span></button>
-                                                        <button class="btn btn-light btn-cell" title="Copy License Code" @onclick="() => CopyClipboard(context.LicenseCode)"><span class="icon fa-solid fa-sharp fa-copy"></span></button>
+                                                        <button class="btn btn-light btn-cell" title="@(revealed ? "Hide License Code" : "Show License Code")" @onclick="() => ToggleReveal(context.LicenseCode)"><span class="icon thi @(revealed ? "thi-eye-slash" : "thi-eye")"></span></button>
+                                                        <button class="btn btn-light btn-cell" title="Copy License Code" @onclick="() => CopyClipboard(context.LicenseCode)"><span class="icon thi thi-copy"></span></button>
                                                     </div>
                                                 </Template>
                                             </RadzenDataGridColumn>
@@ -153,10 +153,10 @@
                                             <RadzenDataGridColumn TItem="LicenseTableItem" Title="Actions" Width="150px" Sortable="false">
                                                 <Template Context="context">
                                                     <div class="table-buttons-container">
-                                                        <button class="admin-write btn btn-sm btn-light btn-action" title="Edit Description" @onclick="() => EditDescriptionClicked(context)"><span class="icon fa-solid fa-sharp fa-pen"></span></button>
-                                                        <button class="admin-write btn btn-sm btn-light btn-action" title="Renew License" @onclick="() => RenewLicenseClicked(context)"><span class="icon fa-solid fa-sharp fa-rotate"></span></button>
-                                                        <button class="admin-write btn btn-sm btn-light btn-action" title="Unassign All" disabled="@(context.AssignmentCount == 0)" @onclick="() => UnassignAllClicked(context)"><span class="icon fa-solid fa-sharp fa-link-slash"></span></button>
-                                                        <button class="admin-write btn btn-sm btn-light btn-action btn-danger-icon" title="Remove License" @onclick="() => RemoveLicenseClicked(context)"><span class="icon fa-solid fa-sharp fa-trash"></span></button>
+                                                        <button class="admin-write btn btn-sm btn-light btn-action" title="Edit Description" @onclick="() => EditDescriptionClicked(context)"><span class="icon thi thi-pencil"></span></button>
+                                                        <button class="admin-write btn btn-sm btn-light btn-action" title="Renew License" @onclick="() => RenewLicenseClicked(context)"><span class="icon thi thi-arrows-rotate"></span></button>
+                                                        <button class="admin-write btn btn-sm btn-light btn-action" title="Unassign All" disabled="@(context.AssignmentCount == 0)" @onclick="() => UnassignAllClicked(context)"><span class="icon thi thi-link-slash"></span></button>
+                                                        <button class="admin-write btn btn-sm btn-light btn-action btn-danger-icon" title="Remove License" @onclick="() => RemoveLicenseClicked(context)"><span class="icon thi thi-trash"></span></button>
                                                     </div>
                                                 </Template>
                                             </RadzenDataGridColumn>
@@ -166,7 +166,7 @@
                                 else
                                 {
                                     <div class="empty-state">
-                                        <span class="empty-state-icon fa-solid fa-sharp fa-key"></span>
+                                        <span class="empty-state-icon thi thi-key"></span>
                                         <span class="empty-state-title">No Licenses</span>
                                         <span class="empty-state-description">Add a License using its Product ID and License Code, or Import a License File</span>
                                         <span class="empty-state-links">
@@ -188,7 +188,7 @@
                                 <div class="tab-toolbar">
                                     <span class="filter-chip">
                                         Showing Unlicensed Assignments
-                                        <button class="btn-chip-clear" title="Show all Assignments" @onclick="() => unlicensedOnly = false"><span class="icon fa-solid fa-sharp fa-xmark"></span></button>
+                                        <button class="btn-chip-clear" title="Show all Assignments" @onclick="() => unlicensedOnly = false"><span class="icon thi thi-x"></span></button>
                                     </span>
                                 </div>
                             }
@@ -216,7 +216,7 @@
                                                 <Template Context="context">
                                                     <div class="value-with-actions">
                                                         <span class="value" title="@context.ProductId">@context.ProductId</span>
-                                                        <button class="btn btn-light btn-cell" title="Copy Product ID" @onclick="() => CopyClipboard(context.ProductId)"><span class="icon fa-solid fa-sharp fa-copy"></span></button>
+                                                        <button class="btn btn-light btn-cell" title="Copy Product ID" @onclick="() => CopyClipboard(context.ProductId)"><span class="icon thi thi-copy"></span></button>
                                                     </div>
                                                 </Template>
                                             </RadzenDataGridColumn>
@@ -229,7 +229,7 @@
                                             <RadzenDataGridColumn TItem="AssignmentTableItem" Title="Actions" Width="80px" Sortable="false">
                                                 <Template Context="context">
                                                     <div class="table-buttons-container">
-                                                        <button class="admin-write btn btn-sm btn-light btn-action btn-danger-icon" title="Unassign License" disabled="@string.IsNullOrEmpty(context.LicenseCode)" @onclick="() => UnassignClicked(context)"><span class="icon fa-solid fa-sharp fa-link-slash"></span></button>
+                                                        <button class="admin-write btn btn-sm btn-light btn-action btn-danger-icon" title="Unassign License" disabled="@string.IsNullOrEmpty(context.LicenseCode)" @onclick="() => UnassignClicked(context)"><span class="icon thi thi-link-slash"></span></button>
                                                     </div>
                                                 </Template>
                                             </RadzenDataGridColumn>
@@ -239,7 +239,7 @@
                                 else
                                 {
                                     <div class="empty-state">
-                                        <span class="empty-state-icon fa-solid fa-sharp fa-link"></span>
+                                        <span class="empty-state-icon thi thi-link"></span>
                                         <span class="empty-state-title">No Assignments</span>
                                         <span class="empty-state-description">Assignments appear here when licensed Workers, APIs, or Services request a License</span>
                                     </div>
@@ -266,7 +266,7 @@
 
 <Modal Class="renew-license-modal" Visible="@renewModalVisible">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-rotate"></span>
+        <span class="modal-header-icon thi thi-arrows-rotate"></span>
         <span class="modal-header-title">Renew License</span>
     </HeaderContent>
     <BodyContent>
@@ -307,7 +307,7 @@
 
             @if (renewError != null)
             {
-                <div class="modal-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@renewError</div>
+                <div class="modal-error"><span class="icon thi thi-circle-exclamation"></span>@renewError</div>
             }
         </div>
     </BodyContent>
@@ -315,12 +315,12 @@
 
         @if (!renewLoading)
         {
-            <button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(renewLicenseCode)" @onclick="ModalRenewLicenseClicked"><span class="icon fa-solid fa-sharp fa-check"></span>Renew</button>
+            <button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(renewLicenseCode)" @onclick="ModalRenewLicenseClicked"><span class="icon thi thi-check"></span>Renew</button>
         }
         else
         {
-            <button class="admin-write btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Renewing..</button>
+            <button class="admin-write btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>Renewing..</button>
         }
 
     </FooterContent>
@@ -328,7 +328,7 @@
 
 <Modal Class="description-modal" Visible="@descriptionVisible">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-pen"></span>
+        <span class="modal-header-icon thi thi-pencil"></span>
         <span class="modal-header-title">Edit Description</span>
     </HeaderContent>
     <BodyContent>
@@ -359,19 +359,19 @@
 
             @if (descriptionError != null)
             {
-                <div class="modal-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@descriptionError</div>
+                <div class="modal-error"><span class="icon thi thi-circle-exclamation"></span>@descriptionError</div>
             }
         </div>
     </BodyContent>
     <FooterContent>
-        <button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-        <button class="admin-write btn btn-primary" @onclick="ModalSaveDescriptionClicked"><span class="icon fa-solid fa-sharp fa-check"></span>Save</button>
+        <button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon thi thi-x"></span>Cancel</button>
+        <button class="admin-write btn btn-primary" @onclick="ModalSaveDescriptionClicked"><span class="icon thi thi-check"></span>Save</button>
     </FooterContent>
 </Modal>
 
 <Modal Class="add-license-modal" Visible="@addVisible">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-plus"></span>
+        <span class="modal-header-icon thi thi-plus"></span>
         <span class="modal-header-title">Add License</span>
     </HeaderContent>
     <BodyContent>
@@ -407,7 +407,7 @@
 
             @if (addError != null)
             {
-                <div class="modal-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@addError</div>
+                <div class="modal-error"><span class="icon thi thi-circle-exclamation"></span>@addError</div>
             }
         </div>
     </BodyContent>
@@ -415,12 +415,12 @@
 
         @if (!addLoading)
         {
-            <button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(addPublisherId) || string.IsNullOrWhiteSpace(addProductId) || string.IsNullOrWhiteSpace(addLicenseCode))" @onclick="ModalAddLicenseClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add License</button>
+            <button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(addPublisherId) || string.IsNullOrWhiteSpace(addProductId) || string.IsNullOrWhiteSpace(addLicenseCode))" @onclick="ModalAddLicenseClicked"><span class="icon thi thi-plus"></span>Add License</button>
         }
         else
         {
-            <button class="admin-write btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Adding..</button>
+            <button class="admin-write btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>Adding..</button>
         }
 
     </FooterContent>
@@ -428,7 +428,7 @@
 
 <Modal Class="import-license-modal" Visible="@importVisible">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-file-import"></span>
+        <span class="modal-header-icon thi thi-file-import"></span>
         <span class="modal-header-title">Import Licenses</span>
     </HeaderContent>
     <BodyContent>
@@ -444,7 +444,7 @@
 
                 <div class="import-toolbar">
                     <div class="import-file-button btn btn-light @(importLoading ? "disabled" : "")">
-                        <span class="icon fa-solid fa-sharp fa-folder-open"></span>Open File
+                        <span class="icon thi thi-folder-open"></span>Open File
                         <InputFile OnChange="ImportFileSelected" accept="@($"{TrakHoundLicenseFile.FileExtension},.txt")" title="" class="import-file-input" />
                     </div>
                     <span class="import-summary">@GetImportSummary()</span>
@@ -456,7 +456,7 @@
                 <div class="import-errors">
                     @foreach (var error in importErrors)
                     {
-                        <div class="modal-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@error</div>
+                        <div class="modal-error"><span class="icon thi thi-circle-exclamation"></span>@error</div>
                     }
                 </div>
             }
@@ -508,18 +508,18 @@
 
         @if (importComplete)
         {
-            <button class="btn btn-primary" @onclick="ImportCloseClicked"><span class="icon fa-solid fa-sharp fa-check"></span>Done</button>
+            <button class="btn btn-primary" @onclick="ImportCloseClicked"><span class="icon thi thi-check"></span>Done</button>
         }
         else if (!importLoading)
         {
             var readyCount = importRows.Count(o => o.Status == ImportStatus.Ready);
 
-            <button class="btn btn-secondary" @onclick="ImportCloseClicked"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" disabled="@(readyCount == 0)" @onclick="ModalImportClicked"><span class="icon fa-solid fa-sharp fa-file-import"></span>Import@(readyCount > 0 ? $" ({readyCount})" : "")</button>
+            <button class="btn btn-secondary" @onclick="ImportCloseClicked"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" disabled="@(readyCount == 0)" @onclick="ModalImportClicked"><span class="icon thi thi-file-import"></span>Import@(readyCount > 0 ? $" ({readyCount})" : "")</button>
         }
         else
         {
-            <button class="admin-write btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Importing..</button>
+            <button class="admin-write btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>Importing..</button>
         }
 
     </FooterContent>
@@ -527,7 +527,7 @@
 
 <Modal Class="confirm-modal" Visible="@(confirmAction != null)">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+        <span class="modal-header-icon thi thi-triangle-alert"></span>
         <span class="modal-header-title">@confirmTitle</span>
     </HeaderContent>
     <BodyContent>
@@ -560,12 +560,12 @@
 
         @if (!confirmLoading)
         {
-            <button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="ModalConfirmClicked"><span class="icon fa-solid fa-sharp @confirmIcon"></span>@confirmLabel</button>
+            <button class="btn btn-secondary" @onclick="ModalCancelClicked"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="ModalConfirmClicked"><span class="icon thi @confirmIcon"></span>@confirmLabel</button>
         }
         else
         {
-            <button class="btn btn-danger disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>@(confirmLabel)..</button>
+            <button class="btn btn-danger disabled" disabled><span class="icon thi thi-spinner spin"></span>@(confirmLabel)..</button>
         }
 
     </FooterContent>
@@ -871,13 +871,13 @@
         var expired = licenses.Count(o => o.StatusClass == "expired" || o.StatusClass == "inactive");
         var unlicensed = assignments.Count(o => !o.IsValid);
 
-        yield return LicenseTile("active", "Active", "fa-circle-check", active, $"of {Plural(total, "License")}");
-        yield return LicenseTile("expiring", "Expiring", "fa-clock", expiring, $"within {_expiringSoon.TotalDays} days");
-        yield return LicenseTile("expired", "Expired", "fa-circle-xmark", expired, expired > 0 ? "Renew or Remove" : "None");
+        yield return LicenseTile("active", "Active", "thi-circle-check", active, $"of {Plural(total, "License")}");
+        yield return LicenseTile("expiring", "Expiring", "thi-clock", expiring, $"within {_expiringSoon.TotalDays} days");
+        yield return LicenseTile("expired", "Expired", "thi-circle-x", expired, expired > 0 ? "Renew or Remove" : "None");
         yield return new SummaryTile
         {
             Label = "Unlicensed",
-            Icon = "fa-link-slash",
+            Icon = "thi-link-slash",
             Value = unlicensed,
             Detail = $"of {Plural(assignments.Count(), "Assignment")}",
             Title = "Show Assignments without a valid License",
@@ -1267,7 +1267,7 @@
 
     private void RemoveLicenseClicked(LicenseTableItem item)
     {
-        ShowConfirm("Remove License", "Remove this License? Anything assigned to it will stop being licensed.", "Remove", "fa-trash",
+        ShowConfirm("Remove License", "Remove this License? Anything assigned to it will stop being licensed.", "Remove", "thi-trash",
             new Dictionary<string, string>
             {
                 { "Description", item.Description },
@@ -1281,7 +1281,7 @@
 
     private void UnassignAllClicked(LicenseTableItem item)
     {
-        ShowConfirm("Unassign All", $"Unassign all {item.AssignmentCount} assignments from this License?", "Unassign All", "fa-link-slash",
+        ShowConfirm("Unassign All", $"Unassign all {item.AssignmentCount} assignments from this License?", "Unassign All", "thi-link-slash",
             new Dictionary<string, string>
             {
                 { "Product ID", item.ProductId },
@@ -1292,7 +1292,7 @@
 
     private void UnassignClicked(AssignmentTableItem item)
     {
-        ShowConfirm("Unassign License", "Unassign the License from this assignment? It will stop being licensed.", "Unassign", "fa-link-slash",
+        ShowConfirm("Unassign License", "Unassign the License from this assignment? It will stop being licensed.", "Unassign", "thi-link-slash",
             new Dictionary<string, string>
             {
                 { "Description", item.Description },

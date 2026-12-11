@@ -27,8 +27,8 @@
             {
                 <span class="save-status"><span class="status-dot"></span>Unsaved changes</span>
             }
-            <button class="btn btn-light" @onclick="Load" disabled="@(saving || restarting || !IsDirty)"><span class="icon fa-solid fa-sharp fa-xmark"></span>Discard</button>
-            <button class="admin-write btn btn-primary" @onclick="Save" disabled="@(saving || restarting || !IsDirty)"><span class="icon fa-solid fa-sharp @(saving ? "fa-loader spin" : "fa-floppy-disk")"></span>Save</button>
+            <button class="btn btn-light" @onclick="Load" disabled="@(saving || restarting || !IsDirty)"><span class="icon thi thi-x"></span>Discard</button>
+            <button class="admin-write btn btn-primary" @onclick="Save" disabled="@(saving || restarting || !IsDirty)"><span class="icon thi @(saving ? "thi-spinner spin" : "thi-floppy-disk")"></span>Save</button>
         </div>
     </div>
 
@@ -38,7 +38,7 @@
             @if (errors.Count > 0)
             {
                 <div class="form-errors">
-                    <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                    <span class="icon thi thi-circle-exclamation"></span>
                     <div>
                         <span class="errors-title">The variables can't be saved</span>
                         <ul>
@@ -54,15 +54,15 @@
             @if (restartRequired)
             {
                 <div class="restart-notice">
-                    <span class="icon fa-solid fa-sharp fa-circle-info"></span>
+                    <span class="icon thi thi-circle-info"></span>
                     <span class="notice-text">The saved variables are different from the ones the Instance is running with. They are applied when the Instance restarts.</span>
                     <button class="admin-write btn btn-light" @onclick="() => restartModalVisible = true" disabled="@(restarting || IsDirty)" title="@(IsDirty ? "Save or discard the changes first" : "Stop and Start the Instance")">
-                        <span class="icon fa-solid fa-sharp @(restarting ? "fa-loader spin" : "fa-rotate")"></span>@(restarting ? "Restarting.." : "Restart Instance")
+                        <span class="icon thi @(restarting ? "thi-spinner spin" : "thi-arrows-rotate")"></span>@(restarting ? "Restarting.." : "Restart Instance")
                     </button>
                 </div>
             }
 
-            <SettingsSection Title="Variables" Description="@($"Stored in '{TrakHoundConfigurationVariables.Filename}' in the Profile directory (included in Deployments)")" Icon="fa-solid fa-sharp fa-brackets-curly">
+            <SettingsSection Title="Variables" Description="@($"Stored in '{TrakHoundConfigurationVariables.Filename}' in the Profile directory (included in Deployments)")" Icon="thi thi-braces">
                 @if (rows.Count == 0)
                 {
                     <p class="muted no-variables">No variables are defined. Add one below.</p>
@@ -96,16 +96,16 @@
                                             <input class="form-control" type="@(isSecret && (isEncrypted || !shown) ? "password" : "text")" value="@(isEncrypted ? "" : row.Value)" placeholder="@(isEncrypted ? GetEncryptedPlaceholder(row.Value) : null)" @oninput="e => SetValue(row, e.Value?.ToString())" autocomplete="@(isSecret ? "new-password" : "off")" spellcheck="false" />
                                             @if (isEncrypted)
                                             {
-                                                <button class="admin-write btn btn-link" type="button" title="Clear the saved value" @onclick="() => ClearSecret(row)"><span class="fa-solid fa-sharp fa-eraser"></span></button>
+                                                <button class="admin-write btn btn-link" type="button" title="Clear the saved value" @onclick="() => ClearSecret(row)"><span class="thi thi-eraser"></span></button>
                                             }
                                             else if (isSecret)
                                             {
-                                                <button class="btn btn-link" type="button" title="@(shown ? "Hide" : "Show")" @onclick="() => ToggleSecret(row.Name)"><span class="fa-solid fa-sharp @(shown ? "fa-eye-slash" : "fa-eye")"></span></button>
+                                                <button class="btn btn-link" type="button" title="@(shown ? "Hide" : "Show")" @onclick="() => ToggleSecret(row.Name)"><span class="thi @(shown ? "thi-eye-slash" : "thi-eye")"></span></button>
                                             }
                                         </div>
                                     </td>
                                     <td class="variable-actions">
-                                        <button class="admin-write btn btn-sm btn-command btn-remove" title="Remove @row.Name" @onclick="() => rows.Remove(row)"><span class="fa-regular fa-sharp fa-trash-can"></span></button>
+                                        <button class="admin-write btn btn-sm btn-command btn-remove" title="Remove @row.Name" @onclick="() => rows.Remove(row)"><span class="thi thi-trash"></span></button>
                                     </td>
                                 </tr>
                             }
@@ -115,7 +115,7 @@
                 <div class="variable-add">
                     <input class="form-control" placeholder="Name" @bind="newName" @bind:event="oninput" spellcheck="false" />
                     <input class="form-control" type="@(TrakHoundSecrets.IsSecretKey(newName) ? "password" : "text")" placeholder="Value" @bind="newValue" @bind:event="oninput" autocomplete="@(TrakHoundSecrets.IsSecretKey(newName) ? "new-password" : "off")" spellcheck="false" />
-                    <button class="admin-write btn btn-light" @onclick="Add" disabled="@string.IsNullOrWhiteSpace(newName)"><span class="icon fa-solid fa-sharp fa-plus"></span>Add</button>
+                    <button class="admin-write btn btn-light" @onclick="Add" disabled="@string.IsNullOrWhiteSpace(newName)"><span class="icon thi thi-plus"></span>Add</button>
                 </div>
                 @if (!string.IsNullOrEmpty(addError))
                 {
@@ -125,7 +125,7 @@
 
             @if (undefinedReferences.Count > 0)
             {
-                <SettingsSection Title="Undefined References" Description="Parameters that reference a variable that isn't defined (the text is used as it is)" Icon="fa-solid fa-sharp fa-triangle-exclamation">
+                <SettingsSection Title="Undefined References" Description="Parameters that reference a variable that isn't defined (the text is used as it is)" Icon="thi thi-triangle-alert">
                     <table class="variables-table">
                         <tbody>
                             @foreach (var reference in undefinedReferences.OrderBy(o => o.Key, StringComparer.OrdinalIgnoreCase))
@@ -134,7 +134,7 @@
                                     <td class="variable-name"><code>${@reference.Key}</code></td>
                                     <td class="variable-usages">@string.Join(", ", reference.Value)</td>
                                     <td class="variable-actions">
-                                        <button class="admin-write btn btn-sm btn-light" title="Add a variable named @reference.Key" @onclick="() => { newName = reference.Key; newValue = null; }"><span class="fa-solid fa-sharp fa-plus"></span></button>
+                                        <button class="admin-write btn btn-sm btn-light" title="Add a variable named @reference.Key" @onclick="() => { newName = reference.Key; newValue = null; }"><span class="thi thi-plus"></span></button>
                                     </td>
                                 </tr>
                             }
@@ -143,7 +143,7 @@
                 </SettingsSection>
             }
 
-            <SettingsSection Title="Usage" Icon="fa-solid fa-sharp fa-circle-info">
+            <SettingsSection Title="Usage" Icon="thi thi-circle-info">
                 <ul class="usage-list">
                     <li><code>${name}</code> is replaced with the variable's value when a module reads the Parameter (ex. <code>directory: ${dataPath}/files</code>).</li>
                     <li><code>${env:NAME}</code> is replaced with an Environment Variable of the Instance process. It can also be used in a variable's value, so the value can be different on each host.</li>
@@ -160,30 +160,30 @@
 @* Restart *@
 <Modal Class="packages-modal" Visible="@restartModalVisible">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-rotate"></span>
+        <span class="modal-header-icon thi thi-arrows-rotate"></span>
         <span class="modal-header-title">Restart Instance</span>
     </HeaderContent>
     <BodyContent>
         <p class="modal-description">The Instance is stopped and started again so the modules use the saved variables. While it restarts, API requests return 503 (Service Unavailable).</p>
     </BodyContent>
     <FooterContent>
-        <button class="btn btn-secondary" @onclick="() => restartModalVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-        <button class="admin-write btn btn-primary" @onclick="Restart"><span class="icon fa-solid fa-sharp fa-rotate"></span>Restart Instance</button>
+        <button class="btn btn-secondary" @onclick="() => restartModalVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+        <button class="admin-write btn btn-primary" @onclick="Restart"><span class="icon thi thi-arrows-rotate"></span>Restart Instance</button>
     </FooterContent>
 </Modal>
 
 @* Unsaved changes *@
 <Modal Class="packages-modal" Visible="@(leaveTarget != null)">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+        <span class="modal-header-icon thi thi-triangle-alert"></span>
         <span class="modal-header-title">Discard unsaved changes?</span>
     </HeaderContent>
     <BodyContent>
         <p class="modal-description">The variables have changes that haven't been saved. Leave and discard them?</p>
     </BodyContent>
     <FooterContent>
-        <button class="btn btn-secondary" @onclick="() => leaveTarget = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Keep Editing</button>
-        <button class="btn btn-danger" @onclick="ConfirmLeave"><span class="icon fa-solid fa-sharp fa-right-from-bracket"></span>Discard Changes</button>
+        <button class="btn btn-secondary" @onclick="() => leaveTarget = null"><span class="icon thi thi-x"></span>Keep Editing</button>
+        <button class="btn btn-danger" @onclick="ConfirmLeave"><span class="icon thi thi-arrow-right-from-bracket"></span>Discard Changes</button>
     </FooterContent>
 </Modal>
 

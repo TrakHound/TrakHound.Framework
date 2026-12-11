@@ -9,11 +9,11 @@
 
                     @if (!loading)
                     {
-                        <button class="btn-search btn-command btn" @onclick="SearchClicked"><span class="icon fas fa-magnifying-glass"></span>Search</button>
+                        <button class="btn-search btn-command btn" @onclick="SearchClicked"><span class="icon fas thi-magnifier"></span>Search</button>
                     }
                     else
                     {
-                        <button class="btn btn-primary btn-search btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Searching..</button>
+                        <button class="btn btn-primary btn-search btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Searching..</button>
                     }
 
                 </div>
@@ -26,10 +26,10 @@
         {
             @* Unreachable Source : spans both columns, since there are no Packages to select *@
             <div class="load-error">
-                <span class="load-error-icon fa-regular fa-sharp fa-cloud-slash"></span>
+                <span class="load-error-icon thi thi-cloud-slash"></span>
                 <span class="load-error-title">Unable to load Packages from @PackageClient.BaseUrl</span>
                 <span class="load-error-description">@loadError</span>
-                <button class="btn btn-light" @onclick="SearchClicked"><span class="icon fa-solid fa-sharp fa-rotate-right"></span>Try Again</button>
+                <button class="btn btn-light" @onclick="SearchClicked"><span class="icon thi thi-rotate-right"></span>Try Again</button>
             </div>
         }
         else
@@ -40,7 +40,7 @@
                 {
                     <div class="not-found">
                         <div class="not-found-container">
-                            <span class="icon fa-solid fa-sharp fa-signal-slash"></span>
+                            <span class="icon thi thi-signal-slash"></span>
                             <span class="label">No Package Source selected</span>
                         </div>
                     </div>
@@ -54,7 +54,7 @@
                         if (installError != null)
                         {
                             <div class="install-error">
-                                <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                                <span class="icon thi thi-triangle-alert"></span>
                                 <span class="install-error-message">@installError</span>
                                 <button class="btn btn-sm btn-light" @onclick="() => installError = null">Dismiss</button>
                             </div>
@@ -87,7 +87,7 @@
                     {
                         <div class="not-found">
                             <div class="not-found-container">
-                                <span class="icon fas fa-ban"></span>
+                                <span class="icon fas thi-ban"></span>
 
                                 @{
                                     var where = AllOrganizations ? "any Organization" : PackageClient.Organization;
@@ -127,14 +127,14 @@
                 {
                     @* Only shown when the Browser is too narrow for both columns (the details replace the list) *@
                     <div class="information-back">
-                        <button class="btn btn-light" @onclick="ClearSelection"><span class="icon fa-solid fa-sharp fa-arrow-left"></span>Back to Packages</button>
+                        <button class="btn btn-light" @onclick="ClearSelection"><span class="icon thi thi-arrow-left"></span>Back to Packages</button>
                     </div>
                     <PackageInformation Package="@selectedPackage" PackageClient="@GetClient(selectedPackage)" PackageManager="@PackageManager" ManifestCheck="@manifestChecks?.GetValueOrDefault(selectedPackage.Uuid)" />
                 }
                 else
                 {
                     <div class="information-placeholder">
-                        <span class="icon fa-regular fa-sharp fa-hand-pointer"></span>
+                        <span class="icon thi thi-hand-pointer"></span>
                         <span class="label">Select a Package to see its details</span>
                         <span class="sublabel">Versions, dependencies, source and license requirements</span>
                     </div>

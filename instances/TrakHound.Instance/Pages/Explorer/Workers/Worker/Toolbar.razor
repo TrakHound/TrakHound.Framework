@@ -9,11 +9,11 @@
 {
     var startDisabled = !WorkerActions.CanStart(WorkerInformation.Status);
     var startLabel = WorkerInformation.Status == TrakHoundWorkerStatusType.Starting ? "Starting.." : "Start";
-    var startIcon = WorkerInformation.Status == TrakHoundWorkerStatusType.Starting ? "fa-solid fa-sharp fa-loader spin" : "fa-solid fa-sharp fa-play";
+    var startIcon = WorkerInformation.Status == TrakHoundWorkerStatusType.Starting ? "thi thi-spinner spin" : "thi thi-play";
 
     var stopDisabled = !WorkerActions.CanStop(WorkerInformation.Status);
     var stopLabel = WorkerInformation.Status == TrakHoundWorkerStatusType.Stopping ? "Stopping.." : "Stop";
-    var stopIcon = WorkerInformation.Status == TrakHoundWorkerStatusType.Stopping ? "fa-solid fa-sharp fa-loader spin" : "fa-solid fa-sharp fa-stop";
+    var stopIcon = WorkerInformation.Status == TrakHoundWorkerStatusType.Stopping ? "thi thi-spinner spin" : "thi thi-stop";
 
     var lastUpdatedAgo = GetLastUpdatedAgo();
     renderedLastUpdatedAgo = lastUpdatedAgo;
@@ -27,7 +27,7 @@
         {
             @* Configurations can only be edited on this Instance *@
             <div class="toolbar-group" role="group" aria-label="Links">
-                <a class="btn btn-light" href="@ConfigurationCategories.GetLink(TrakHoundWorkerConfiguration.ConfigurationCategory, WorkerInformation.ConfigurationId)" title="Edit the Worker Configuration"><span class="icon fa-solid fa-sharp fa-gear"></span>Configuration</a>
+                <a class="btn btn-light" href="@ConfigurationCategories.GetLink(TrakHoundWorkerConfiguration.ConfigurationCategory, WorkerInformation.ConfigurationId)" title="Edit the Worker Configuration"><span class="icon thi thi-gear"></span>Configuration</a>
             </div>
         }
         <div class="toolbar-status status-@WorkerInformation.Status.ToString().ToLower()" role="status">

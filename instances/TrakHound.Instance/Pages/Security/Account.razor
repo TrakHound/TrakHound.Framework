@@ -14,7 +14,7 @@
 <div class="page">
 
     <div class="page-header">
-        <span class="page-icon fa-solid fa-sharp fa-user"></span>
+        <span class="page-icon thi thi-user"></span>
         <div class="page-title">
             <span class="title">Your Account</span>
             <span class="description">The Admin Account you are signed in with, what its Roles let you do, and your Password</span>
@@ -27,7 +27,7 @@
         {
             <div class="section callout-section">
                 <div class="callout">
-                    <span class="icon fa-solid fa-sharp fa-circle-info"></span>
+                    <span class="icon thi thi-circle-info"></span>
                     <div>Admin Authentication is disabled, so nobody is signed in and everyone who can reach the Admin interface is an Owner.</div>
                 </div>
             </div>
@@ -75,14 +75,14 @@
                         <input id="account-new-password-confirm" class="form-control" type="password" @bind="newPasswordConfirm" @bind:event="oninput" autocomplete="new-password" />
                     </div>
                     <div class="form-field wide">
-                        <button type="submit" class="btn btn-primary" disabled="@(saving || string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword))"><span class="icon fa-solid fa-sharp fa-check"></span>Change Password</button>
+                        <button type="submit" class="btn btn-primary" disabled="@(saving || string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword))"><span class="icon thi thi-check"></span>Change Password</button>
                     </div>
                 </form>
 
                 @if (!string.IsNullOrEmpty(errorMessage))
                 {
                     <div class="callout danger account-error">
-                        <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                        <span class="icon thi thi-circle-exclamation"></span>
                         <div>@errorMessage</div>
                     </div>
                 }

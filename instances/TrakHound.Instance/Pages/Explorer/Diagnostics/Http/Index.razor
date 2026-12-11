@@ -15,7 +15,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-globe"></span>
+                <span class="icon thi thi-globe"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">HTTP Metrics</span>
@@ -28,14 +28,14 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
-        <a class="btn btn-light" href="@GetRequestsLink()"><span class="icon fa-solid fa-sharp fa-list"></span>Recent Requests</a>
+        <a class="btn btn-light" href="@GetRequestsLink()"><span class="icon thi thi-list"></span>Recent Requests</a>
 
         <MetricsDisabledNotice Area="Http" />
 
@@ -130,7 +130,7 @@
                 <div class="section-title" id="endpoints">Endpoints <span class="section-subtitle">by Method and Route</span>
                     @if (!string.IsNullOrEmpty(Route))
                     {
-                        <a class="endpoint-filter" href="@GetMetricsLink()" title="Show all Endpoints"><span class="endpoint-filter-text">@Method @Route</span><span class="icon fa-solid fa-sharp fa-xmark"></span></a>
+                        <a class="endpoint-filter" href="@GetMetricsLink()" title="Show all Endpoints"><span class="endpoint-filter-text">@Method @Route</span><span class="icon thi thi-x"></span></a>
                     }
                 </div>
                 <div class="table-panel endpoints-panel">
@@ -145,7 +145,7 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-globe"></span>
+                    <span class="icon thi thi-globe"></span>
                     <span class="empty-title">No HTTP Metrics</span>
                     <span class="empty-description">HTTP Metrics are not available for this Instance</span>
                 </div>

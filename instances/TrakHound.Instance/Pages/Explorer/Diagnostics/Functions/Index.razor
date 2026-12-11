@@ -11,7 +11,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-code"></span>
+                <span class="icon thi thi-code"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Function Metrics</span>
@@ -24,11 +24,11 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
         <MetricsDisabledNotice Area="Functions" />
@@ -128,7 +128,7 @@
                             {
                                 <span class="detail-type">@selected.PackageId @selected.PackageVersion</span>
                             }
-                            <span class="detail-state"><span class="icon fa-regular fa-sharp fa-clock"></span>@(selected.LastStarted != null ? $"Last run {FormatTimestamp(selected.LastStarted)}" : "Not run yet")</span>
+                            <span class="detail-state"><span class="icon thi thi-clock"></span>@(selected.LastStarted != null ? $"Last run {FormatTimestamp(selected.LastStarted)}" : "Not run yet")</span>
                         </div>
 
                         <div class="stat-tiles">
@@ -177,7 +177,7 @@
                         @if (!string.IsNullOrEmpty(selected.LastErrorMessage))
                         {
                             <div class="last-error">
-                                <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                                <span class="icon thi thi-circle-exclamation"></span>
                                 <span class="last-error-text">Last Error (@FormatTimestamp(selected.LastError)) : @selected.LastErrorMessage</span>
                             </div>
                         }
@@ -201,7 +201,7 @@
                                             <Template Context="run">
                                                 @if (run.Completed == null)
                                                 {
-                                                    <span class="result running"><span class="icon fa-regular fa-loader spin"></span>Running</span>
+                                                    <span class="result running"><span class="icon thi thi-spinner spin"></span>Running</span>
                                                 }
                                                 else
                                                 {
@@ -251,7 +251,7 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-code"></span>
+                    <span class="icon thi thi-code"></span>
                     <span class="empty-title">No Functions</span>
                     <span class="empty-description">No Functions are configured in this Instance</span>
                 </div>

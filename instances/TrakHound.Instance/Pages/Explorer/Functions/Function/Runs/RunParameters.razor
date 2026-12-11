@@ -35,7 +35,7 @@
                         <div class="value-container">
                             <pre class="value-text @(isJson ? "json" : null) @(isLong && !expanded ? "collapsed" : null)">@value</pre>
                             <div class="value-actions">
-                                <button class="btn btn-link btn-copy" title="@(copiedKey == key ? "Copied" : "Copy the value")" @onclick="() => Copy(key, parameter.Value)"><span class="icon fa-solid fa-sharp @(copiedKey == key ? "fa-check" : "fa-copy")"></span></button>
+                                <button class="btn btn-link btn-copy" title="@(copiedKey == key ? "Copied" : "Copy the value")" @onclick="() => Copy(key, parameter.Value)"><span class="icon thi @(copiedKey == key ? "thi-check" : "thi-copy")"></span></button>
                                 @if (isLong)
                                 {
                                     <button class="btn btn-link btn-expand" @onclick="() => ToggleExpanded(key)">@(expanded ? "Show less" : "Show all")</button>

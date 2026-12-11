@@ -23,12 +23,12 @@
     <div class="publish-buttons">
         @if (!publishing)
         {
-            <button class="admin-write btn btn-primary" @onclick="Publish" disabled="@(!CanPublish())"><span class="icon fa-solid fa-sharp fa-paper-plane"></span>Publish</button>
+            <button class="admin-write btn btn-primary" @onclick="Publish" disabled="@(!CanPublish())"><span class="icon thi thi-paper-plane"></span>Publish</button>
             <button class="btn btn-light" @onclick="Cancel">Cancel</button>
         }
         else
         {
-            <button class="admin-write btn btn-primary btn-loading" disabled><span class="icon fa-regular fa-sharp fa-loader spin"></span>Publishing..</button>
+            <button class="admin-write btn btn-primary btn-loading" disabled><span class="icon thi thi-spinner spin"></span>Publishing..</button>
         }
 
         @if (string.IsNullOrWhiteSpace(collection))

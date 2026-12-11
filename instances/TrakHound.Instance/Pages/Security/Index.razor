@@ -14,7 +14,7 @@
 <div class="overview-page">
 
     <div class="callout">
-        <span class="icon fa-solid fa-sharp fa-circle-info"></span>
+        <span class="icon thi thi-circle-info"></span>
         <div>
             <strong>Access is allowed by default.</strong>
             Apis, Apps, Services, and the System API that are not covered by a Profile can be used without signing in.
@@ -28,7 +28,7 @@
             @foreach (var issue in issues)
             {
                 <div class="callout @(issue.Severity)">
-                    <span class="icon fa-solid fa-sharp @(issue.Severity == "danger" ? "fa-circle-exclamation" : "fa-triangle-exclamation")"></span>
+                    <span class="icon thi @(issue.Severity == "danger" ? "thi-circle-exclamation" : "thi-triangle-alert")"></span>
                     <div class="issue-text">
                         <span>@issue.Message</span>
                         @if (issue.Link != null)
@@ -47,7 +47,7 @@
         {
             <a class="overview-card" href="_admin/configuration/security-profiles">
                 <div class="card-header">
-                    <span class="card-icon fa-solid fa-sharp fa-shield-halved"></span>
+                    <span class="card-icon thi thi-shield"></span>
                     <div class="card-title">
                         <span class="title">Security Profiles</span>
                         <span class="description">Choose an Identity Provider for Resources and map its Roles to Permissions</span>
@@ -70,7 +70,7 @@
         {
             <a class="overview-card" href="_admin/security/providers">
                 <div class="card-header">
-                    <span class="card-icon fa-solid fa-sharp fa-id-badge"></span>
+                    <span class="card-icon thi thi-id-badge"></span>
                     <div class="card-title">
                         <span class="title">Identity Providers</span>
                         <span class="description">Verify who is making a Request (API Keys, Users, OpenID Connect, LDAP, ..)</span>
@@ -90,7 +90,7 @@
                 {
                     var count = state.Providers.Count(o => !o.IsLoaded);
                     <div class="card-alerts">
-                        <span class="chip danger"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@count not loaded</span>
+                        <span class="chip danger"><span class="icon thi thi-circle-exclamation"></span>@count not loaded</span>
                     </div>
                 }
             </a>
@@ -100,7 +100,7 @@
         {
             <a class="overview-card" href="_admin/security/api-keys">
                 <div class="card-header">
-                    <span class="card-icon fa-solid fa-sharp fa-key"></span>
+                    <span class="card-icon thi thi-key"></span>
                     <div class="card-title">
                         <span class="title">API Keys</span>
                         <span class="description">Keys issued by this Instance for scripts, integrations, and other Instances</span>
@@ -121,11 +121,11 @@
                     <div class="card-alerts">
                         @if (expired > 0)
                         {
-                            <span class="chip danger"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@expired expired</span>
+                            <span class="chip danger"><span class="icon thi thi-circle-exclamation"></span>@expired expired</span>
                         }
                         @if (expiring > 0)
                         {
-                            <span class="chip warning"><span class="icon fa-solid fa-sharp fa-clock"></span>@expiring expiring within 30 days</span>
+                            <span class="chip warning"><span class="icon thi thi-clock"></span>@expiring expiring within 30 days</span>
                         }
                     </div>
                 }
@@ -136,7 +136,7 @@
         {
             <a class="overview-card" href="_admin/security/users">
                 <div class="card-header">
-                    <span class="card-icon fa-solid fa-sharp fa-users"></span>
+                    <span class="card-icon thi thi-users"></span>
                     <div class="card-title">
                         <span class="title">Users</span>
                         <span class="description">Usernames and Passwords managed on this Instance, for Apps that just need basic sign in</span>
@@ -152,7 +152,7 @@
                 {
                     var disabled = state.Users.Count(o => !o.Enabled);
                     <div class="card-alerts">
-                        <span class="chip warning"><span class="icon fa-solid fa-sharp fa-user-slash"></span>@disabled disabled</span>
+                        <span class="chip warning"><span class="icon thi thi-user-slash"></span>@disabled disabled</span>
                     </div>
                 }
             </a>
@@ -162,7 +162,7 @@
         {
             <a class="overview-card" href="_admin/security/public">
                 <div class="card-header">
-                    <span class="card-icon fa-solid fa-sharp fa-globe"></span>
+                    <span class="card-icon thi thi-globe"></span>
                     <div class="card-title">
                         <span class="title">What is Public?</span>
                         <span class="description">Every endpoint served over HTTP that can be used without signing in</span>
@@ -185,7 +185,7 @@
         {
             <a class="overview-card" href="_admin/security/access-check">
                 <div class="card-header">
-                    <span class="card-icon fa-solid fa-sharp fa-user-shield"></span>
+                    <span class="card-icon thi thi-user-shield"></span>
                     <div class="card-title">
                         <span class="title">Access Check</span>
                         <span class="description">Check whether an Identity can reach an Api Endpoint, App Page, or Service operation, and why</span>

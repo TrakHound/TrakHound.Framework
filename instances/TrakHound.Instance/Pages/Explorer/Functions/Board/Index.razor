@@ -13,7 +13,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-table-columns"></span>
+                <span class="icon thi thi-table-columns"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Schedule Board</span>
@@ -24,25 +24,25 @@
 
     <div class="toolbar-panel">
 
-        <button class="admin-write btn btn-primary" @onclick="AddColumnClicked" disabled="@(loading || items == null)"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Column</button>
+        <button class="admin-write btn btn-primary" @onclick="AddColumnClicked" disabled="@(loading || items == null)"><span class="icon thi thi-plus"></span>Add Column</button>
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
         <div class="btn-group">
-            <button class="btn btn-light" @onclick="() => schedulesTransfer.Export()" disabled="@(loading || items == null)" title="Download the Jobs and Scheduled Tasks of every Function (to import on another Instance)"><span class="icon fa-solid fa-sharp fa-file-export"></span>Export</button>
-            <button class="admin-write btn btn-light" @onclick="() => schedulesTransfer.ShowImport()" disabled="@(loading || items == null)" title="Import Jobs and Scheduled Tasks from an Export"><span class="icon fa-solid fa-sharp fa-file-import"></span>Import</button>
+            <button class="btn btn-light" @onclick="() => schedulesTransfer.Export()" disabled="@(loading || items == null)" title="Download the Jobs and Scheduled Tasks of every Function (to import on another Instance)"><span class="icon thi thi-file-export"></span>Export</button>
+            <button class="admin-write btn btn-light" @onclick="() => schedulesTransfer.ShowImport()" disabled="@(loading || items == null)" title="Import Jobs and Scheduled Tasks from an Export"><span class="icon thi thi-file-import"></span>Import</button>
         </div>
 
         @if (busy)
         {
-            <span class="busy-message"><span class="icon fa-regular fa-loader spin"></span>Saving..</span>
+            <span class="busy-message"><span class="icon thi thi-spinner spin"></span>Saving..</span>
         }
 
         @if (undoAction != null)
@@ -50,7 +50,7 @@
             <div class="undo-panel">
                 <span class="undo-message">@undoAction.Message</span>
                 <button class="admin-write btn btn-sm btn-link" @onclick="UndoClicked" disabled="@busy">Undo</button>
-                <button class="admin-write btn btn-sm btn-link btn-dismiss" @onclick="() => undoAction = null" title="Dismiss"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                <button class="admin-write btn btn-sm btn-link btn-dismiss" @onclick="() => undoAction = null" title="Dismiss"><span class="thi thi-x"></span></button>
             </div>
         }
 
@@ -67,7 +67,7 @@
         if (items == null)
         {
             <div class="empty-panel">
-                <span class="icon fa-regular fa-sharp fa-calendar-clock"></span>
+                <span class="icon thi thi-calendar-clock"></span>
                 <span class="empty-title">Scheduled Tasks Unavailable</span>
                 <span class="empty-description">Install the TrakHound.Functions.Api and TrakHound.ScheduledTasks packages to schedule Functions</span>
             </div>
@@ -85,7 +85,7 @@
                         @if (item.Task == null && item.Job != null)
                         {
                             <div class="palette-card palette-job" title="@($"Drag onto a column to schedule this Job\n{item.Job.ParametersText}")">
-                                <span class="icon fa-regular fa-sharp fa-list-check"></span>
+                                <span class="icon thi thi-list-check"></span>
                                 <span class="palette-name">@item.Job.Name</span>
                                 @if (item.Job.Parameters?.Count > 0)
                                 {
@@ -96,7 +96,7 @@
                         else if (item.Task == null)
                         {
                             <div class="palette-card" title="@($"{item.FunctionId}\nDrag onto a column to schedule (without Parameters)")">
-                                <span class="icon fa-solid fa-sharp fa-code"></span>
+                                <span class="icon thi thi-code"></span>
                                 <span class="palette-name">@FormatFunctionId(item.FunctionId)</span>
                                 @if (item.TaskCount > 0)
                                 {
@@ -111,8 +111,8 @@
                             <div class="task-card @(task.Enabled ? null : "paused") @(overlap ? "overlap" : null)">
                                 <div class="task-card-header">
                                     <a class="task-function" href="@GetFunctionLink(item.FunctionId, "scheduled-tasks")" title="@item.FunctionId" draggable="false">@FormatFunctionId(item.FunctionId)</a>
-                                    <button class="admin-write btn-card" title="@(task.Enabled ? "Pause (disable) this Scheduled Task" : "Resume (enable) this Scheduled Task")" disabled="@busy" @onclick="() => ToggleEnabledClicked(item)" @onclick:stopPropagation="true"><span class="fa-solid fa-sharp @(task.Enabled ? "fa-pause" : "fa-play")"></span></button>
-                                    <button class="admin-write btn-card btn-delete" title="Delete Scheduled Task" disabled="@busy" @onclick="() => DeleteClicked(item)" @onclick:stopPropagation="true"><span class="fa-regular fa-sharp fa-trash"></span></button>
+                                    <button class="admin-write btn-card" title="@(task.Enabled ? "Pause (disable) this Scheduled Task" : "Resume (enable) this Scheduled Task")" disabled="@busy" @onclick="() => ToggleEnabledClicked(item)" @onclick:stopPropagation="true"><span class="thi @(task.Enabled ? "thi-pause" : "thi-play")"></span></button>
+                                    <button class="admin-write btn-card btn-delete" title="Delete Scheduled Task" disabled="@busy" @onclick="() => DeleteClicked(item)" @onclick:stopPropagation="true"><span class="thi thi-trash"></span></button>
                                 </div>
                                 @if (!string.IsNullOrEmpty(task.Description))
                                 {
@@ -120,20 +120,20 @@
                                 }
                                 @if (!string.IsNullOrEmpty(task.TimeZone))
                                 {
-                                    <span class="task-timezone" title="Time Zone"><span class="icon fa-regular fa-sharp fa-globe"></span>@task.TimeZone</span>
+                                    <span class="task-timezone" title="Time Zone"><span class="icon thi thi-globe"></span>@task.TimeZone</span>
                                 }
                                 @if (!string.IsNullOrEmpty(task.ScheduleError))
                                 {
-                                    <span class="task-warning"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>Invalid schedule</span>
+                                    <span class="task-warning"><span class="icon thi thi-circle-exclamation"></span>Invalid schedule</span>
                                 }
                                 <div class="task-metrics">
                                     @if (task.Enabled)
                                     {
-                                        <span title="@FormatTimestamp(task.NextRun)"><span class="icon fa-regular fa-sharp fa-clock"></span>@FormatRelative(task.NextRun)</span>
+                                        <span title="@FormatTimestamp(task.NextRun)"><span class="icon thi thi-clock"></span>@FormatRelative(task.NextRun)</span>
                                     }
                                     else
                                     {
-                                        <span class="paused-label"><span class="icon fa-solid fa-sharp fa-pause"></span>Paused</span>
+                                        <span class="paused-label"><span class="icon thi thi-pause"></span>Paused</span>
                                     }
                                     @if (task.LastStatusCode != null)
                                     {
@@ -151,11 +151,11 @@
                                     <div class="task-live">
                                         @if (live.Running > 0)
                                         {
-                                            <span class="live running" title="Started @FormatTimestamp(live.RunStarted)"><span class="icon fa-regular fa-loader spin"></span>Running @FormatElapsed(live.RunStarted)</span>
+                                            <span class="live running" title="Started @FormatTimestamp(live.RunStarted)"><span class="icon thi thi-spinner spin"></span>Running @FormatElapsed(live.RunStarted)</span>
                                         }
                                         else if (live.Waiting > 0)
                                         {
-                                            <span class="live waiting" title="Waiting for a Run Slot or the previous Run"><span class="icon fa-regular fa-hourglass-half"></span>Waiting @FormatElapsed(live.WaitingSince)</span>
+                                            <span class="live waiting" title="Waiting for a Run Slot or the previous Run"><span class="icon thi thi-hourglass"></span>Waiting @FormatElapsed(live.WaitingSince)</span>
                                         }
                                         @if (live.SkippedCount + live.DroppedCount > 0)
                                         {
@@ -165,22 +165,22 @@
                                 }
                                 @if (overlap)
                                 {
-                                    <span class="task-warning" title="Runs take longer than the schedule interval, so occurrences are skipped while the previous Run is in progress"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Avg run @FormatDuration(item.AverageDuration) is longer than the interval</span>
+                                    <span class="task-warning" title="Runs take longer than the schedule interval, so occurrences are skipped while the previous Run is in progress"><span class="icon thi thi-triangle-alert"></span>Avg run @FormatDuration(item.AverageDuration) is longer than the interval</span>
                                 }
                                 else if (task.Enabled && task.MissedRunCount > 0)
                                 {
-                                    <span class="task-warning" title="Scheduled occurrences without a Run in the last 24 hours"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>@task.MissedRunCount.Value.ToString("N0") missed</span>
+                                    <span class="task-warning" title="Scheduled occurrences without a Run in the last 24 hours"><span class="icon thi thi-triangle-alert"></span>@task.MissedRunCount.Value.ToString("N0") missed</span>
                                 }
                                 @if (!string.IsNullOrEmpty(task.JobId))
                                 {
                                     var job = GetJob(item.FunctionId, task.JobId);
                                     if (job != null)
                                     {
-                                        <span class="task-job" title="@job.ParametersText"><span class="icon fa-regular fa-sharp fa-list-check"></span>@job.Name</span>
+                                        <span class="task-job" title="@job.ParametersText"><span class="icon thi thi-list-check"></span>@job.Name</span>
                                     }
                                     else
                                     {
-                                        <span class="task-warning" title="@task.JobId"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>Job Not Found</span>
+                                        <span class="task-warning" title="@task.JobId"><span class="icon thi thi-circle-exclamation"></span>Job Not Found</span>
                                     }
                                 }
                             </div>
@@ -193,11 +193,11 @@
                                 <span class="column-subtitle">drag to schedule</span>
                             </div>
                             <div class="palette-filter">
-                                <span class="filter-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+                                <span class="filter-icon thi thi-magnifier"></span>
                                 <input type="text" placeholder="Filter by function, job, or package" aria-label="Filter Functions" value="@filter" @oninput="FilterChanged" @onkeydown="FilterKeyDown" />
                                 @if (!string.IsNullOrWhiteSpace(filter))
                                 {
-                                    <button class="btn-clear-filter" title="Clear Filter" @onclick="ClearFilter"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                                    <button class="btn-clear-filter" title="Clear Filter" @onclick="ClearFilter"><span class="thi thi-x"></span></button>
                                 }
                             </div>
                             @if (!string.IsNullOrWhiteSpace(filter) && !items.Any(o => o.Task == null && MatchesFilter(o)))
@@ -214,7 +214,7 @@
                                 <div class="column-header">
                                     <span class="column-title" title="@column.Schedule">@column.Title</span>
                                     <span class="column-count">@tasks.Count</span>
-                                    <button class="admin-write btn-column-remove" title="@GetRemoveColumnTitle(column, tasks.Count)" disabled="@(busy || !CanRemoveColumn(column, tasks.Count))" @onclick="() => RemoveColumnClicked(column)"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                                    <button class="admin-write btn-column-remove" title="@GetRemoveColumnTitle(column, tasks.Count)" disabled="@(busy || !CanRemoveColumn(column, tasks.Count))" @onclick="() => RemoveColumnClicked(column)"><span class="thi thi-x"></span></button>
                                     <span class="column-subtitle">@GetColumnSubtitle(column, enabledCount)</span>
                                 </div>
                                 @if (tasks.Count == 0)
@@ -238,7 +238,7 @@
     @* Create a Scheduled Task (dropped from the Functions palette) *@
     <Modal Class="board-modal" Visible="@createModalVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-regular fa-sharp fa-calendar-clock"></span>
+            <span class="modal-header-icon thi thi-calendar-clock"></span>
             <span class="modal-header-title">Schedule Function</span>
         </HeaderContent>
         <BodyContent>
@@ -277,7 +277,7 @@
                     <span class="form-value">@createColumn?.Title <span class="form-schedule">@createColumn?.Schedule</span></span>
                     @if (createColumn?.IntervalSeconds < 60)
                     {
-                        <span class="fast-warning"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Runs more than once a minute (@((3600 / createColumn.IntervalSeconds.Value).ToString("N0")) runs per hour)</span>
+                        <span class="fast-warning"><span class="icon thi thi-triangle-alert"></span>Runs more than once a minute (@((3600 / createColumn.IntervalSeconds.Value).ToString("N0")) runs per hour)</span>
                     }
                 </div>
                 <div class="form-field">
@@ -287,15 +287,15 @@
             </div>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@busy"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" @onclick="CreateSaveClicked" disabled="@busy"><span class="icon fa-solid fa-sharp fa-check"></span>Schedule</button>
+            <button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@busy"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" @onclick="CreateSaveClicked" disabled="@busy"><span class="icon thi thi-check"></span>Schedule</button>
         </FooterContent>
     </Modal>
 
     @* Add a Schedule column *@
     <Modal Class="board-modal" Visible="@columnModalVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-table-columns"></span>
+            <span class="modal-header-icon thi thi-table-columns"></span>
             <span class="modal-header-title">Add Column</span>
         </HeaderContent>
         <BodyContent>
@@ -318,37 +318,37 @@
             </div>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@busy"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" @onclick="ColumnSaveClicked" disabled="@busy"><span class="icon fa-solid fa-sharp fa-plus"></span>Add</button>
+            <button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@busy"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" @onclick="ColumnSaveClicked" disabled="@busy"><span class="icon thi thi-plus"></span>Add</button>
         </FooterContent>
     </Modal>
 
     @* Confirm moving an existing Task to a schedule that runs more than once a minute *@
     <Modal Class="board-modal" Visible="@confirmModalVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+            <span class="modal-header-icon thi thi-triangle-alert"></span>
             <span class="modal-header-title">Confirm Schedule</span>
         </HeaderContent>
         <BodyContent>
             <span class="confirm-message">Run <b>@pendingMove?.Item.FunctionId</b> on <b>@pendingMove?.Column.Title</b>? That's @(pendingMove?.Column.IntervalSeconds > 0 ? (3600 / pendingMove.Column.IntervalSeconds.Value).ToString("N0") : "0") runs per hour.</span>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@busy"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" @onclick="ConfirmMoveClicked" disabled="@busy"><span class="icon fa-solid fa-sharp fa-check"></span>Schedule</button>
+            <button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@busy"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" @onclick="ConfirmMoveClicked" disabled="@busy"><span class="icon thi thi-check"></span>Schedule</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="board-modal" Visible="@deleteModalVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-trash"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Confirm Delete</span>
         </HeaderContent>
         <BodyContent>
             <span class="confirm-message">Delete the Scheduled Task for <b>@deleteItem?.FunctionId</b> (@deleteItem?.Task?.Schedule)?</span>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@busy"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="ConfirmDeleteClicked" disabled="@busy"><span class="icon fa-solid fa-sharp fa-trash"></span>Delete</button>
+            <button class="btn btn-secondary" @onclick="ModalCancelClicked" disabled="@busy"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="ConfirmDeleteClicked" disabled="@busy"><span class="icon thi thi-trash"></span>Delete</button>
         </FooterContent>
     </Modal>
 

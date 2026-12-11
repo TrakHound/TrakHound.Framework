@@ -15,7 +15,7 @@
         {
             <div class="operation-card @(operation.Running ? "running" : operation.Result?.Success == true && operation.Result.Restarted ? "success" : "error")">
                 <div class="operation-header">
-                    <span class="operation-icon fa-solid fa-sharp @(operation.Running ? "fa-loader spin" : operation.Result?.Success == true && operation.Result.Restarted ? "fa-circle-check" : "fa-circle-exclamation")"></span>
+                    <span class="operation-icon thi @(operation.Running ? "thi-spinner spin" : operation.Result?.Success == true && operation.Result.Restarted ? "thi-circle-check" : "thi-circle-exclamation")"></span>
                     <span class="operation-title">@operation.Title</span>
                 </div>
                 <ol class="operation-steps">
@@ -28,9 +28,9 @@
                 {
                     @foreach (var error in operation.Result.Errors)
                     {
-                        <div class="operation-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@error</div>
+                        <div class="operation-error"><span class="icon thi thi-circle-exclamation"></span>@error</div>
                     }
-                    <button class="btn btn-light btn-done" @onclick="() => operation = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Done</button>
+                    <button class="btn btn-light btn-done" @onclick="() => operation = null"><span class="icon thi thi-x"></span>Done</button>
                 }
             </div>
         }
@@ -38,7 +38,7 @@
         @if (backups.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-regular fa-sharp fa-clock-rotate-left"></span>
+                <span class="empty-icon thi thi-clock-rotate-left"></span>
                 <span class="empty-title">No backups</span>
                 <span class="empty-description">Backups appear here after a deployment is installed with "Back up first" selected.</span>
             </div>
@@ -67,8 +67,8 @@
                                 <span class="muted"> · @backup.Packages.Count package versions · removes @backup.AddedPackages.Count added@(backup.VolumeFiles.Count + backup.AddedVolumeFiles.Count > 0 ? $" · {backup.VolumeFiles.Count + backup.AddedVolumeFiles.Count} volume files" : "")@(backup.Variables.Count + backup.AddedVariables.Count > 0 ? $" · {backup.Variables.Count + backup.AddedVariables.Count} variable collections" : "")</span>
                             </td>
                             <td class="col-actions">
-                                <button class="admin-write btn btn-sm btn-command" @onclick="() => restoreBackup = backup" disabled="@(deploymentsService.IsBusy || operation?.Running == true)"><span class="icon fa-solid fa-sharp fa-clock-rotate-left"></span>Restore</button>
-                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => deleteBackup = backup" disabled="@(operation?.Running == true)"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Delete</button>
+                                <button class="admin-write btn btn-sm btn-command" @onclick="() => restoreBackup = backup" disabled="@(deploymentsService.IsBusy || operation?.Running == true)"><span class="icon thi thi-clock-rotate-left"></span>Restore</button>
+                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => deleteBackup = backup" disabled="@(operation?.Running == true)"><span class="icon thi thi-trash"></span>Delete</button>
                             </td>
                         </tr>
                     }
@@ -81,7 +81,7 @@
     @* Restore *@
     <Modal Class="packages-modal" Visible="@(restoreBackup != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-clock-rotate-left"></span>
+            <span class="modal-header-icon thi thi-clock-rotate-left"></span>
             <span class="modal-header-title">Restore Backup from @restoreBackup?.Created.ToLocalTime().ToString("g")?</span>
         </HeaderContent>
         <BodyContent>
@@ -100,23 +100,23 @@
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => restoreBackup = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="RunRestore"><span class="icon fa-solid fa-sharp fa-clock-rotate-left"></span>Stop Instance and Restore</button>
+            <button class="btn btn-secondary" @onclick="() => restoreBackup = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="RunRestore"><span class="icon thi thi-clock-rotate-left"></span>Stop Instance and Restore</button>
         </FooterContent>
     </Modal>
 
     @* Delete *@
     <Modal Class="packages-modal" Visible="@(deleteBackup != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-regular fa-sharp fa-trash-can"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Delete Backup?</span>
         </HeaderContent>
         <BodyContent>
             <p class="modal-description">Permanently delete the backup from @deleteBackup?.Created.ToLocalTime().ToString("g")? It can no longer be restored.</p>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => deleteBackup = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="ConfirmDelete"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Delete Backup</button>
+            <button class="btn btn-secondary" @onclick="() => deleteBackup = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="ConfirmDelete"><span class="icon thi thi-trash"></span>Delete Backup</button>
         </FooterContent>
     </Modal>
 

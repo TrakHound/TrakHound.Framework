@@ -24,7 +24,7 @@
             <div class="drop-zone @(dragging ? "dragging" : "") @(reading ? "reading" : "")">
                 <InputFile OnChange="FilesSelected" multiple accept="@TrakHoundPackage.FileExtension" title="" class="drop-input"
                            @ondragenter="() => dragging = true" @ondragleave="() => dragging = false" @ondrop="() => dragging = false" />
-                <span class="drop-icon fa-solid fa-sharp @(reading ? "fa-loader spin" : "fa-cloud-arrow-up")"></span>
+                <span class="drop-icon thi @(reading ? "thi-spinner spin" : "thi-cloud-arrow-up")"></span>
                 <span class="drop-title">@(reading ? "Reading packages.." : "Drop package files here, or click to select")</span>
                 <span class="drop-description">TrakHound package files (@TrakHoundPackage.FileExtension), up to @PackagesAppContext.FormatSize(_maxFileSize) each. If a Version already exists on the Server, you will be asked whether to overwrite it.</span>
             </div>
@@ -36,14 +36,14 @@
                 <div class="upload-toolbar">
                     <span class="upload-summary">@items.Count @(items.Count == 1 ? "file" : "files") · @readyCount ready to upload</span>
                     <div class="upload-buttons">
-                        <button class="btn btn-light" @onclick="Clear" disabled="@uploading"><span class="icon fa-solid fa-sharp fa-xmark"></span>Clear</button>
+                        <button class="btn btn-light" @onclick="Clear" disabled="@uploading"><span class="icon thi thi-x"></span>Clear</button>
                         @if (!uploading)
                         {
-                            <button class="btn btn-primary" disabled="@(readyCount == 0 || target == null)" @onclick="UploadAll"><span class="icon fa-solid fa-sharp fa-upload"></span>Upload @readyCount @(readyCount == 1 ? "Package" : "Packages")</button>
+                            <button class="btn btn-primary" disabled="@(readyCount == 0 || target == null)" @onclick="UploadAll"><span class="icon thi thi-upload"></span>Upload @readyCount @(readyCount == 1 ? "Package" : "Packages")</button>
                         }
                         else
                         {
-                            <button class="btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Uploading..</button>
+                            <button class="btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>Uploading..</button>
                         }
                     </div>
                 </div>
@@ -52,7 +52,7 @@
                     @foreach (var item in items)
                     {
                         <div class="upload-item @(item.Package == null ? "invalid" : "")">
-                            <span class="upload-icon fa-solid fa-sharp @(item.Package == null ? "fa-circle-exclamation" : "fa-box")"></span>
+                            <span class="upload-icon thi @(item.Package == null ? "thi-circle-exclamation" : "thi-box")"></span>
 
                             <div class="upload-info">
                                 @if (item.Package != null)
@@ -81,21 +81,21 @@
 
                             @if (item.Package == null)
                             {
-                                <span class="transfer-state failed"><span class="fa-solid fa-sharp fa-circle-exclamation"></span><span>Invalid</span></span>
+                                <span class="transfer-state failed"><span class="thi thi-circle-exclamation"></span><span>Invalid</span></span>
                             }
                             else if (item.Status == TransferStatus.Pending)
                             {
                                 @if (item.CheckingTarget)
                                 {
-                                    <span class="transfer-state"><span class="fa-solid fa-sharp fa-loader spin"></span><span>Checking..</span></span>
+                                    <span class="transfer-state"><span class="thi thi-spinner spin"></span><span>Checking..</span></span>
                                 }
                                 else if (item.ExistsOnTarget == true)
                                 {
-                                    <span class="transfer-state exists" title="This Version already exists on @target?.DisplayName. You will be asked whether to overwrite it."><span class="fa-solid fa-sharp fa-triangle-exclamation"></span><span>Exists on Server</span></span>
+                                    <span class="transfer-state exists" title="This Version already exists on @target?.DisplayName. You will be asked whether to overwrite it."><span class="thi thi-triangle-alert"></span><span>Exists on Server</span></span>
                                 }
                                 else if (item.ExistsOnTarget == false)
                                 {
-                                    <span class="transfer-state"><span class="fa-solid fa-sharp fa-sparkles"></span><span>New</span></span>
+                                    <span class="transfer-state"><span class="thi thi-sparkles"></span><span>New</span></span>
                                 }
                                 else
                                 {
@@ -107,7 +107,7 @@
                                 <TransferState Status="item.Status" Text="@(item.Status == TransferStatus.Completed ? "Uploaded" : null)" />
                             }
 
-                            <button class="btn btn-link btn-remove-item" title="Remove from the list" @onclick="() => items.Remove(item)" disabled="@uploading"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                            <button class="btn btn-link btn-remove-item" title="Remove from the list" @onclick="() => items.Remove(item)" disabled="@uploading"><span class="thi thi-x"></span></button>
                         </div>
                     }
                 </div>

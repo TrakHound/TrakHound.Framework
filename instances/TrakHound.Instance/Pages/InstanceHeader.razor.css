@@ -125,7 +125,7 @@
         }
 
         .instance-header .instance-header-status-container .instance-header-status-icon.spin {
-            animation: fa-spin 1s linear infinite;
+            animation: spin 1s linear infinite;
         }
 
     .instance-header .instance-header-health-container {

@@ -13,7 +13,7 @@
 <div class="page">
 
     <div class="page-header">
-        <span class="page-icon fa-solid fa-sharp fa-id-badge"></span>
+        <span class="page-icon thi thi-id-badge"></span>
         <div class="page-title">
             <span class="title">Identity Providers</span>
             <span class="description">Identity Providers verify who is making a Request. Profiles choose which Provider protects their Resources</span>
@@ -22,8 +22,8 @@
 
     <div class="toolbar">
         <div class="toolbar-buttons">
-            <a class="btn btn-sm btn-command" href="_admin/configuration/identity"><span class="icon fa-solid fa-sharp fa-sliders"></span>Manage Configurations</a>
-            <a class="admin-write btn btn-primary" href="_admin/configuration/identity/new"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Identity Provider</a>
+            <a class="btn btn-sm btn-command" href="_admin/configuration/identity"><span class="icon thi thi-sliders"></span>Manage Configurations</a>
+            <a class="admin-write btn btn-primary" href="_admin/configuration/identity/new"><span class="icon thi thi-plus"></span>Add Identity Provider</a>
         </div>
     </div>
 
@@ -68,15 +68,15 @@
                                 }
                                 @if (provider.Features.HasFlag(TrakHoundIdentityProviderFeatures.Redirect))
                                 {
-                                    <span class="chip" title="Browsers are redirected to an external sign in page (ex. OpenID Connect)"><span class="icon fa-solid fa-sharp fa-arrow-up-right-from-square"></span>External Sign In</span>
+                                    <span class="chip" title="Browsers are redirected to an external sign in page (ex. OpenID Connect)"><span class="icon thi thi-arrow-up-right-from-square"></span>External Sign In</span>
                                 }
                                 @if (provider.Features.HasFlag(TrakHoundIdentityProviderFeatures.Credentials))
                                 {
-                                    <span class="chip" title="Browsers sign in with a Username and Password on this Instance"><span class="icon fa-solid fa-sharp fa-user-lock"></span>Username &amp; Password</span>
+                                    <span class="chip" title="Browsers sign in with a Username and Password on this Instance"><span class="icon thi thi-user-lock"></span>Username &amp; Password</span>
                                 }
                                 @if (provider.Features.HasFlag(TrakHoundIdentityProviderFeatures.Token))
                                 {
-                                    <span class="chip" title="Scripts and Api clients send credentials with each Request"><span class="icon fa-solid fa-sharp fa-ticket"></span>Request Token</span>
+                                    <span class="chip" title="Scripts and Api clients send credentials with each Request"><span class="icon thi thi-ticket"></span>Request Token</span>
                                 }
                             </div>
                             @if (provider.Features.HasFlag(TrakHoundIdentityProviderFeatures.Redirect))
@@ -116,11 +116,11 @@
                         <td class="col-actions">
                             @if (provider.CanSignIn && provider.IsLoaded)
                             {
-                                <a class="btn btn-sm btn-command" href="@GetSignInLink(provider)" target="_blank" title="Open the sign in page in a new tab"><span class="icon fa-solid fa-sharp fa-right-to-bracket"></span>Test Sign In</a>
+                                <a class="btn btn-sm btn-command" href="@GetSignInLink(provider)" target="_blank" title="Open the sign in page in a new tab"><span class="icon thi thi-arrow-right-to-bracket"></span>Test Sign In</a>
                             }
                             @if (provider.ConfigurationLink != null)
                             {
-                                <a class="btn btn-sm btn-command" href="@provider.ConfigurationLink"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Configure</a>
+                                <a class="btn btn-sm btn-command" href="@provider.ConfigurationLink"><span class="icon thi thi-pen-square"></span>Configure</a>
                             }
                         </td>
                     </tr>
@@ -132,7 +132,7 @@
         {
             <div class="section">
                 <div class="callout">
-                    <span class="icon fa-solid fa-sharp fa-circle-info"></span>
+                    <span class="icon thi thi-circle-info"></span>
                     <div>
                         No Identity Provider supports signing in from a browser, so protected App Pages can't be opened.
                         Add an <strong>OpenID Connect</strong> (TrakHound.Oidc.Identity) or <strong>LDAP</strong> (TrakHound.Ldap.Identity) Identity Provider to let users sign in.

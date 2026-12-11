@@ -11,7 +11,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-cubes"></span>
+                <span class="icon thi thi-cube"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Modules</span>
@@ -24,15 +24,15 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
         <div class="filter-input">
-            <span class="icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="icon thi thi-magnifier"></span>
             <input type="text" class="form-control" placeholder="Filter by Package or Type" spellcheck="false" autocomplete="off" @bind="filterText" @bind:event="oninput" />
         </div>
 
@@ -50,7 +50,7 @@
             @if (loadError != null)
             {
                 <div class="empty-panel">
-                    <span class="icon error fa-solid fa-sharp fa-circle-exclamation"></span>
+                    <span class="icon error thi thi-circle-exclamation"></span>
                     <span class="empty-title">Unable to load Modules</span>
                     <span class="empty-description">@loadError</span>
                 </div>
@@ -64,22 +64,22 @@
                 @* Summary : Loaded and Failed filter the table *@
                 <div class="summary-tiles">
                     <button class="summary-tile loaded @(statusFilter == StatusFilter.Loaded ? "selected" : null)" title="Show Loaded Modules" @onclick="() => ToggleStatusFilter(StatusFilter.Loaded)">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-circle-check"></span>Loaded</span>
+                        <span class="tile-label"><span class="icon thi thi-circle-check"></span>Loaded</span>
                         <span class="tile-value">@loadedCount.ToString("N0")</span>
                         <span class="tile-detail">@Plural(items.Where(o => o.IsLoaded).Select(o => o.PackageId).Distinct().Count(), "Package")</span>
                     </button>
                     <div class="summary-tile static">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-code"></span>Types</span>
+                        <span class="tile-label"><span class="icon thi thi-code"></span>Types</span>
                         <span class="tile-value">@items.Sum(o => o.TypeCount).ToString("N0")</span>
                         <span class="tile-detail">across @Plural(items.Select(o => o.ModuleType).Distinct().Count(), "Module Type")</span>
                     </div>
                     <button class="summary-tile warning @(warningCount > 0 ? null : "zero") @(statusFilter == StatusFilter.Warnings ? "selected" : null)" title="Show Modules with Warnings" @onclick="() => ToggleStatusFilter(StatusFilter.Warnings)">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Warnings</span>
+                        <span class="tile-label"><span class="icon thi thi-triangle-alert"></span>Warnings</span>
                         <span class="tile-value">@warningCount.ToString("N0")</span>
                         <span class="tile-detail">Some Types not loaded</span>
                     </button>
                     <button class="summary-tile failed @(failedCount > 0 ? null : "zero") @(statusFilter == StatusFilter.Failed ? "selected" : null)" title="Show Modules that failed to load" @onclick="() => ToggleStatusFilter(StatusFilter.Failed)">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-circle-xmark"></span>Failed</span>
+                        <span class="tile-label"><span class="icon thi thi-circle-x"></span>Failed</span>
                         <span class="tile-value">@failedCount.ToString("N0")</span>
                         <span class="tile-detail">@(failedCount > 0 ? "Failed to load" : "None")</span>
                     </button>
@@ -188,7 +188,7 @@
                         @if (!string.IsNullOrEmpty(selected.Error))
                         {
                             <div class="detail-section-title">Error</div>
-                            <div class="message-block error"><span class="icon fa-solid fa-sharp fa-circle-xmark"></span>@selected.Error</div>
+                            <div class="message-block error"><span class="icon thi thi-circle-x"></span>@selected.Error</div>
                         }
 
                         @if (!selected.Warnings.IsNullOrEmpty())
@@ -196,7 +196,7 @@
                             <div class="detail-section-title">Warnings</div>
                             @foreach (var warning in selected.Warnings)
                             {
-                                <div class="message-block warning"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>@warning</div>
+                                <div class="message-block warning"><span class="icon thi thi-triangle-alert"></span>@warning</div>
                             }
                         }
 
@@ -208,7 +208,7 @@
                                 {
                                     var (typeNamespace, typeName) = SplitTypeName(type);
                                     <div class="type-item" title="@type">
-                                        <span class="icon fa-solid fa-sharp fa-code"></span>
+                                        <span class="icon thi thi-code"></span>
                                         <span class="type-name">@typeName</span>
                                         @if (typeNamespace != null)
                                         {
@@ -228,7 +228,7 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-cubes"></span>
+                    <span class="icon thi thi-cube"></span>
                     <span class="empty-title">No Modules</span>
                     <span class="empty-description">No Modules have been loaded by this Instance yet</span>
                 </div>

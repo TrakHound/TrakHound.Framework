@@ -10,7 +10,7 @@
 <div class="log-view-page">
     <div class="header-container">
         <div class="header-icon">
-            <span class="icon fa-solid fa-sharp fa-file-lines"></span>
+            <span class="icon thi thi-file-lines"></span>
         </div>
         <div class="header-text">
             @if (!Patterns.IsNullOrEmpty())
@@ -178,16 +178,16 @@
         switch (segments[0].ToLowerInvariant())
         {
             case "instance":
-                return ("Open Instance", "Open the Instance", "fa-solid fa-sharp fa-server", instanceLink);
+                return ("Open Instance", "Open the Instance", "thi thi-server", instanceLink);
 
             case "api" when segments.Length > 1:
                 var api = explorerService.GetApiRoutes(instanceId)?.FirstOrDefault(o => string.Equals(o.PackageId, segments[1], StringComparison.OrdinalIgnoreCase));
-                if (api != null) return ("Open Api", $"Open the {api.PackageId} Api", "fa-solid fa-sharp fa-circle-location-arrow", Url.Combine(instanceLink, "api", api.Id));
+                if (api != null) return ("Open Api", $"Open the {api.PackageId} Api", "thi thi-location-arrow", Url.Combine(instanceLink, "api", api.Id));
                 break;
 
             case "workers" when segments.Length > 2:
                 var worker = explorerService.GetWorkers(instanceId)?.FirstOrDefault(o => string.Equals(o.Id, segments[2], StringComparison.OrdinalIgnoreCase));
-                if (worker != null) return ("Open Worker", $"Open the {worker.Id} Worker", "fa-solid fa-sharp fa-gear", Url.Combine(instanceLink, "workers", worker.Id));
+                if (worker != null) return ("Open Worker", $"Open the {worker.Id} Worker", "thi thi-gear", Url.Combine(instanceLink, "workers", worker.Id));
                 break;
         }
 

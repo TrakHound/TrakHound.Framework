@@ -39,14 +39,14 @@
                      title="@GetMemberTooltip(member)"
                      @onpointerdown="() => Context?.StartDrag(pattern, zone.Id)"
                      @onpointerdown:stopPropagation="true">
-                    <span class="member-grip fa-solid fa-sharp fa-grip-dots-vertical"></span>
+                    <span class="member-grip thi thi-grip"></span>
                     <span class="member-icon @member.Icon"></span>
                     <span class="member-title">@member.Title</span>
                     @if (member.Capabilities.Count > 0)
                     {
-                        <span class="member-warning fa-solid fa-sharp fa-triangle-exclamation" title="@($"Reaches outside its Client: {string.Join(", ", member.Capabilities)}")"></span>
+                        <span class="member-warning thi thi-triangle-alert" title="@($"Reaches outside its Client: {string.Join(", ", member.Capabilities)}")"></span>
                     }
-                    <button class="admin-write member-remove" title="Remove from the Zone" @onpointerdown:stopPropagation="true" @onclick="() => Remove(pattern, zone.Id)" @onclick:stopPropagation="true"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                    <button class="admin-write member-remove" title="Remove from the Zone" @onpointerdown:stopPropagation="true" @onclick="() => Remove(pattern, zone.Id)" @onclick:stopPropagation="true"><span class="thi thi-x"></span></button>
                 </div>
             }
         </div>

@@ -11,7 +11,7 @@
             @* Install in progress / finished *@
             <div class="operation-card @(operation.Running ? "running" : operation.Result?.Success == true && operation.Result.Restarted ? "success" : "error")">
                 <div class="operation-header">
-                    <span class="operation-icon fa-solid fa-sharp @(operation.Running ? "fa-loader spin" : operation.Result?.Success == true && operation.Result.Restarted ? "fa-circle-check" : "fa-circle-exclamation")"></span>
+                    <span class="operation-icon thi @(operation.Running ? "thi-spinner spin" : operation.Result?.Success == true && operation.Result.Restarted ? "thi-circle-check" : "thi-circle-exclamation")"></span>
                     <span class="operation-title">@GetOperationTitle()</span>
                 </div>
                 <ol class="operation-steps">
@@ -24,15 +24,15 @@
                 {
                     @foreach (var error in operation.Result.Errors)
                     {
-                        <div class="operation-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@error</div>
+                        <div class="operation-error"><span class="icon thi thi-circle-exclamation"></span>@error</div>
                     }
                     <div class="operation-actions">
                         @if (!string.IsNullOrEmpty(operation.Result.BackupPath))
                         {
                             <span class="muted">Backup : @operation.Result.BackupPath</span>
-                            <a class="btn btn-light" href="_admin/deployments/backups"><span class="icon fa-solid fa-sharp fa-clock-rotate-left"></span>Restore from Backup..</a>
+                            <a class="btn btn-light" href="_admin/deployments/backups"><span class="icon thi thi-clock-rotate-left"></span>Restore from Backup..</a>
                         }
-                        <button class="btn btn-light" @onclick="Clear"><span class="icon fa-solid fa-sharp fa-xmark"></span>Done</button>
+                        <button class="btn btn-light" @onclick="Clear"><span class="icon thi thi-x"></span>Done</button>
                     </div>
                 }
             </div>
@@ -43,13 +43,13 @@
             <div class="drop-zone @(dragging ? "dragging" : "") @(reading ? "reading" : "")">
                 <InputFile OnChange="FileSelected" accept="@TrakHoundDeployment.FileExtension" class="drop-input" title=""
                            @ondragenter="() => dragging = true" @ondragleave="() => dragging = false" @ondrop="() => dragging = false" />
-                <span class="drop-icon fa-solid fa-sharp @(reading ? "fa-loader spin" : "fa-cloud-arrow-up")"></span>
+                <span class="drop-icon thi @(reading ? "thi-spinner spin" : "thi-cloud-arrow-up")"></span>
                 <span class="drop-title">@(reading ? readingMessage : "Drop a deployment file here, or click to select")</span>
                 <span class="drop-description">TrakHound deployment files (@TrakHoundDeployment.FileExtension). Nothing is changed until you review the changes and select Install.</span>
             </div>
             @if (readError != null)
             {
-                <div class="read-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@readError</div>
+                <div class="read-error"><span class="icon thi thi-circle-exclamation"></span>@readError</div>
             }
 
             @* Startup Deployments *@
@@ -70,7 +70,7 @@
                         @foreach (var record in startupRecords.Take(10))
                         {
                             <li class="@(record.Success ? "" : "startup-failed")">
-                                <span class="icon fa-solid fa-sharp @(record.Success ? "fa-circle-check" : "fa-circle-exclamation")"></span>
+                                <span class="icon thi @(record.Success ? "thi-circle-check" : "thi-circle-exclamation")"></span>
                                 @record.Timestamp.ToLocalTime().ToString("g") · <code>@record.Filename</code>
                                 @if (!string.IsNullOrEmpty(record.ProfileId))
                                 {
@@ -110,16 +110,16 @@
                         <span class="plan-details">For Device ID : <code>@info.TargetDeviceId</code></span>
                     }
                 </div>
-                <button class="btn btn-light" @onclick="Clear"><span class="icon fa-solid fa-sharp fa-xmark"></span>Choose Another File</button>
+                <button class="btn btn-light" @onclick="Clear"><span class="icon thi thi-x"></span>Choose Another File</button>
             </div>
 
             @foreach (var error in plan.Errors)
             {
-                <div class="plan-alert error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@error</div>
+                <div class="plan-alert error"><span class="icon thi thi-circle-exclamation"></span>@error</div>
             }
             @foreach (var warning in plan.Warnings)
             {
-                <div class="plan-alert warning"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>@warning</div>
+                <div class="plan-alert warning"><span class="icon thi thi-triangle-alert"></span>@warning</div>
             }
 
             @if (plan.IsValid)
@@ -154,7 +154,7 @@
                     <div class="change-list">
                         <div class="change-list-header">
                             <span>@GetActionLabel(expanded.Value.Action) @GetKindTitle(expanded.Value.Kind).ToLower() (@items.Count.ToString("N0"))</span>
-                            <button class="btn btn-link" @onclick="() => expanded = null"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                            <button class="btn btn-link" @onclick="() => expanded = null"><span class="thi thi-x"></span></button>
                         </div>
                         <ul>
                             @foreach (var item in items.Take(500))
@@ -177,7 +177,7 @@
                             <span class="muted">Copies the affected configuration profiles, package versions, volume files and package variables so the install can be undone from Backups</span>
                         </span>
                     </label>
-                    <button class="admin-write btn btn-primary btn-install" @onclick="() => confirmVisible = true" disabled="@deploymentsService.IsBusy"><span class="icon fa-solid fa-sharp fa-down-to-bracket"></span>Install..</button>
+                    <button class="admin-write btn btn-primary btn-install" @onclick="() => confirmVisible = true" disabled="@deploymentsService.IsBusy"><span class="icon thi thi-download"></span>Install..</button>
                 </div>
 
                 <div class="paths muted">
@@ -195,7 +195,7 @@
     @* Confirm *@
     <Modal Class="packages-modal" Visible="@confirmVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+            <span class="modal-header-icon thi thi-triangle-alert"></span>
             <span class="modal-header-title">Install @plan?.Information?.ProfileId v@(plan?.Information?.Version)?</span>
         </HeaderContent>
         <BodyContent>
@@ -222,13 +222,13 @@
                 </ul>
                 @if (plan.Warnings.Count > 0)
                 {
-                    <p class="confirm-warning"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>@plan.Warnings.Count @(plan.Warnings.Count == 1 ? "warning" : "warnings") above. Review them before installing.</p>
+                    <p class="confirm-warning"><span class="icon thi thi-triangle-alert"></span>@plan.Warnings.Count @(plan.Warnings.Count == 1 ? "warning" : "warnings") above. Review them before installing.</p>
                 }
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => confirmVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="RunInstall"><span class="icon fa-solid fa-sharp fa-down-to-bracket"></span>Stop Instance and Install</button>
+            <button class="btn btn-secondary" @onclick="() => confirmVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="RunInstall"><span class="icon thi thi-download"></span>Stop Instance and Install</button>
         </FooterContent>
     </Modal>
 

@@ -14,7 +14,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-circle-location-arrow"></span>
+                <span class="icon thi thi-location-arrow"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Api</span>
@@ -27,21 +27,21 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
-        <a class="btn btn-light" href="@GetMetricsLink()"><span class="icon fa-solid fa-sharp fa-gauge-high"></span>Metrics</a>
+        <a class="btn btn-light" href="@GetMetricsLink()"><span class="icon thi thi-gauge"></span>Metrics</a>
 
         <div class="filter">
-            <span class="filter-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="filter-icon thi thi-magnifier"></span>
             <input type="text" placeholder="Filter by route, package, or ID" aria-label="Filter Apis" value="@filter" @oninput="FilterChanged" @onkeydown="FilterKeyDown" />
             @if (!string.IsNullOrWhiteSpace(filter))
             {
-                <button class="btn-clear-filter" title="Clear Filter" @onclick="ClearFilter"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                <button class="btn-clear-filter" title="Clear Filter" @onclick="ClearFilter"><span class="thi thi-x"></span></button>
             }
         </div>
 
@@ -59,18 +59,18 @@
                         <Columns>
                             <RadzenDataGridColumn TItem="ApiItem" CssClass="buttons view-cell" Width="135px" Sortable="false">
                                 <Template Context="item">
-                                    <a href="@item.Link" class="btn btn-sm btn-link"><span class="icon fa-regular fa-sharp fa-circle-info"></span>View</a>
+                                    <a href="@item.Link" class="btn btn-sm btn-link"><span class="icon thi thi-circle-info"></span>View</a>
                                     @{
                                         var informationLink = ApiLinks.GetInformationLink(localInstance, explorerService, item.Id);
                                         var openApiLink = ApiLinks.GetOpenApiLink(localInstance, explorerService, item.Id);
                                     }
                                     @if (informationLink != null)
                                     {
-                                        <a href="@informationLink" class="btn btn-sm btn-link btn-document" target="_blank" rel="noopener" title="Api Information : the Api's Controllers, Endpoints and Parameters (JSON, from the System API)@(SystemApiDisabledNote)" aria-label="Api Information"><span class="icon fa-solid fa-sharp fa-brackets-curly"></span></a>
+                                        <a href="@informationLink" class="btn btn-sm btn-link btn-document" target="_blank" rel="noopener" title="Api Information : the Api's Controllers, Endpoints and Parameters (JSON, from the System API)@(SystemApiDisabledNote)" aria-label="Api Information"><span class="icon thi thi-braces"></span></a>
                                     }
                                     @if (openApiLink != null)
                                     {
-                                        <a href="@openApiLink" class="btn btn-sm btn-link btn-document" target="_blank" rel="noopener" title="OpenAPI : OpenAPI 3.1 document describing the Api's Endpoints (JSON, from the System API)@(SystemApiDisabledNote)" aria-label="OpenAPI"><span class="icon fa-solid fa-sharp fa-file-code"></span></a>
+                                        <a href="@openApiLink" class="btn btn-sm btn-link btn-document" target="_blank" rel="noopener" title="OpenAPI : OpenAPI 3.1 document describing the Api's Endpoints (JSON, from the System API)@(SystemApiDisabledNote)" aria-label="OpenAPI"><span class="icon thi thi-file-code"></span></a>
                                     }
                                 </Template>
                             </RadzenDataGridColumn>
@@ -131,7 +131,7 @@
                 else
                 {
                     <div class="empty-panel">
-                        <span class="icon fa-solid fa-sharp fa-circle-location-arrow"></span>
+                        <span class="icon thi thi-location-arrow"></span>
                         <span class="empty-title">No Apis</span>
                         <span class="empty-description">No Apis are configured in this Instance</span>
                     </div>

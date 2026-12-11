@@ -12,8 +12,8 @@
     <div class="toolbar-panel">
         <span class="toolbar-description">Package Sources are TrakHound Package Servers that Packages are browsed, installed and updated from.</span>
         <div class="toolbar-buttons">
-            <button class="btn btn-light" @onclick="TestAll" disabled="@(!remotesConfiguration.Remotes.Any())"><span class="icon fa-solid fa-sharp fa-plug-circle-check"></span>Test All</button>
-            <button class="admin-write btn btn-primary" @onclick="OpenAdd"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Source</button>
+            <button class="btn btn-light" @onclick="TestAll" disabled="@(!remotesConfiguration.Remotes.Any())"><span class="icon thi thi-plug"></span>Test All</button>
+            <button class="admin-write btn btn-primary" @onclick="OpenAdd"><span class="icon thi thi-plus"></span>Add Source</button>
         </div>
     </div>
 
@@ -21,12 +21,12 @@
         @if (remotesConfiguration.Remotes == null || !remotesConfiguration.Remotes.Any())
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-signal-slash"></span>
+                <span class="empty-icon thi thi-signal-slash"></span>
                 <span class="empty-title">No Package Sources</span>
                 <span class="empty-description">Add a Package Source to browse and install Packages, or to check installed Packages for updates.</span>
                 <div class="empty-actions">
-                    <button class="admin-write btn btn-light" @onclick="AddPublic" disabled="@saving" title="@($"Add {PublicSource.BaseUrl} ({PublicSource.Organization} Organization)")"><span class="icon fa-solid fa-sharp fa-globe"></span>Add @PublicSource.Name</button>
-                    <button class="admin-write btn btn-primary" @onclick="OpenAdd"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Source</button>
+                    <button class="admin-write btn btn-light" @onclick="AddPublic" disabled="@saving" title="@($"Add {PublicSource.BaseUrl} ({PublicSource.Organization} Organization)")"><span class="icon thi thi-globe"></span>Add @PublicSource.Name</button>
+                    <button class="admin-write btn btn-primary" @onclick="OpenAdd"><span class="icon thi thi-plus"></span>Add Source</button>
                 </div>
             </div>
         }
@@ -67,7 +67,7 @@
                             <td class="col-token">
                                 @if (!string.IsNullOrEmpty(source.AccessTokenCode))
                                 {
-                                    <span title="@source.AccessTokenName"><span class="icon fa-solid fa-sharp fa-key"></span>@(string.IsNullOrEmpty(source.AccessTokenName) ? "Set" : source.AccessTokenName)</span>
+                                    <span title="@source.AccessTokenName"><span class="icon thi thi-key"></span>@(string.IsNullOrEmpty(source.AccessTokenName) ? "Set" : source.AccessTokenName)</span>
                                 }
                                 else
                                 {
@@ -81,7 +81,7 @@
                                 }
                                 else if (test.Testing)
                                 {
-                                    <span class="test-status"><span class="icon fa-solid fa-sharp fa-loader spin"></span>Testing..</span>
+                                    <span class="test-status"><span class="icon thi thi-spinner spin"></span>Testing..</span>
                                 }
                                 else if (test.Success)
                                 {
@@ -93,10 +93,10 @@
                                 }
                             </td>
                             <td class="col-actions">
-                                <button class="btn btn-sm btn-command" title="Test the connection" @onclick="() => Test(source)" disabled="@(test?.Testing == true)"><span class="icon fa-solid fa-sharp fa-plug-circle-check"></span>Test</button>
-                                <button class="admin-write btn btn-sm btn-command" title="Edit" @onclick="() => OpenEdit(source)"><span class="icon fa-solid fa-sharp fa-pen-to-square"></span>Edit</button>
-                                <button class="btn btn-sm btn-command" title="Add a new Source with the same settings" @onclick="() => OpenCopy(source)"><span class="icon fa-regular fa-sharp fa-copy"></span>Copy</button>
-                                <button class="admin-write btn btn-sm btn-command btn-remove" title="Remove" @onclick="() => removeSource = source"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                <button class="btn btn-sm btn-command" title="Test the connection" @onclick="() => Test(source)" disabled="@(test?.Testing == true)"><span class="icon thi thi-plug"></span>Test</button>
+                                <button class="admin-write btn btn-sm btn-command" title="Edit" @onclick="() => OpenEdit(source)"><span class="icon thi thi-pen-square"></span>Edit</button>
+                                <button class="btn btn-sm btn-command" title="Add a new Source with the same settings" @onclick="() => OpenCopy(source)"><span class="icon thi thi-copy"></span>Copy</button>
+                                <button class="admin-write btn btn-sm btn-command btn-remove" title="Remove" @onclick="() => removeSource = source"><span class="icon thi thi-trash"></span>Remove</button>
                             </td>
                         </tr>
                     }
@@ -108,7 +108,7 @@
     @* Add / Edit Dialog *@
     <Modal Class="packages-modal" Visible="@editVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-signal"></span>
+            <span class="modal-header-icon thi thi-signal"></span>
             <span class="modal-header-title">@(editOriginalId != null ? $"Edit {editOriginalId}" : copyFromId != null ? $"Copy {copyFromId}" : "Add Package Source")</span>
         </HeaderContent>
         <BodyContent>
@@ -116,7 +116,7 @@
             {
                 <div class="preset-panel">
                     <span class="field-hint">Adding the TrakHound public Package Server?</span>
-                    <button class="btn btn-link" type="button" @onclick="FillPublic"><span class="icon fa-solid fa-sharp fa-globe"></span>Use @PublicSource.Name</button>
+                    <button class="btn btn-link" type="button" @onclick="FillPublic"><span class="icon thi thi-globe"></span>Use @PublicSource.Name</button>
                 </div>
             }
             <div class="form-row">
@@ -174,7 +174,7 @@
                     <label>Access Token <span class="optional">(optional)</span></label>
                     <div class="secret-input">
                         <input class="form-control" type="@(showToken ? "text" : "password")" @bind="editTokenCode" autocomplete="off" spellcheck="false" placeholder="Required for private Organizations" />
-                        <button class="btn btn-link" type="button" title="@(showToken ? "Hide" : "Show")" @onclick="() => showToken = !showToken"><span class="fa-solid fa-sharp @(showToken ? "fa-eye-slash" : "fa-eye")"></span></button>
+                        <button class="btn btn-link" type="button" title="@(showToken ? "Hide" : "Show")" @onclick="() => showToken = !showToken"><span class="thi @(showToken ? "thi-eye-slash" : "thi-eye")"></span></button>
                     </div>
                 </div>
             </div>
@@ -190,11 +190,11 @@
             <div class="test-panel">
                 @if (!editTesting)
                 {
-                    <button class="btn btn-light" @onclick="TestForm" disabled="@(GetUrlError() != null || string.IsNullOrWhiteSpace(editOrganization))"><span class="icon fa-solid fa-sharp fa-plug-circle-check"></span>Test Connection</button>
+                    <button class="btn btn-light" @onclick="TestForm" disabled="@(GetUrlError() != null || string.IsNullOrWhiteSpace(editOrganization))"><span class="icon thi thi-plug"></span>Test Connection</button>
                 }
                 else
                 {
-                    <button class="btn btn-light disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Testing..</button>
+                    <button class="btn btn-light disabled" disabled><span class="icon thi thi-spinner spin"></span>Testing..</button>
                 }
 
                 @if (editTest != null && !editTesting)
@@ -211,14 +211,14 @@
             </div>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="CloseEdit" disabled="@saving"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+            <button class="btn btn-secondary" @onclick="CloseEdit" disabled="@saving"><span class="icon thi thi-x"></span>Cancel</button>
             @if (!saving)
             {
-                <button class="admin-write btn btn-primary" @onclick="SaveEdit"><span class="icon fa-solid fa-sharp @(editOriginalId == null ? "fa-plus" : "fa-floppy-disk")"></span>@(editOriginalId == null ? "Add Source" : "Save")</button>
+                <button class="admin-write btn btn-primary" @onclick="SaveEdit"><span class="icon thi @(editOriginalId == null ? "thi-plus" : "thi-floppy-disk")"></span>@(editOriginalId == null ? "Add Source" : "Save")</button>
             }
             else
             {
-                <button class="admin-write btn btn-primary disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Saving..</button>
+                <button class="admin-write btn btn-primary disabled" disabled><span class="icon thi thi-spinner spin"></span>Saving..</button>
             }
         </FooterContent>
     </Modal>
@@ -226,21 +226,21 @@
     @* Remove Dialog *@
     <Modal Class="packages-modal" Visible="@(removeSource != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-regular fa-sharp fa-trash-can"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Remove @removeSource?.Name</span>
         </HeaderContent>
         <BodyContent>
             <p class="modal-description">Remove the Package Source <strong>@removeSource?.Name</strong> (@removeSource?.BaseUrl)? Installed Packages are not affected.</p>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => removeSource = null" disabled="@saving"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
+            <button class="btn btn-secondary" @onclick="() => removeSource = null" disabled="@saving"><span class="icon thi thi-x"></span>Cancel</button>
             @if (!saving)
             {
-                <button class="admin-write btn btn-danger" @onclick="ConfirmRemove"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove Source</button>
+                <button class="admin-write btn btn-danger" @onclick="ConfirmRemove"><span class="icon thi thi-trash"></span>Remove Source</button>
             }
             else
             {
-                <button class="admin-write btn btn-danger disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>Removing..</button>
+                <button class="admin-write btn btn-danger disabled" disabled><span class="icon thi thi-spinner spin"></span>Removing..</button>
             }
         </FooterContent>
     </Modal>

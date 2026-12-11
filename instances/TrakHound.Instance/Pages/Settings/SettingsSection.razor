@@ -20,7 +20,7 @@
 
                 @if (!string.IsNullOrEmpty(HelpLink))
                 {
-                    <a class="settings-section-help" href="@HelpLink" target="_blank" rel="noopener" title="@($"About {Title} (opens the TrakHound docs)")" aria-label="@($"About {Title}")"><span class="icon fa-solid fa-sharp fa-circle-question"></span></a>
+                    <a class="settings-section-help" href="@HelpLink" target="_blank" rel="noopener" title="@($"About {Title} (opens the TrakHound docs)")" aria-label="@($"About {Title}")"><span class="icon thi thi-circle-question"></span></a>
                 }
             </div>
         }
@@ -39,7 +39,7 @@
     public string Description { get; set; }
 
     /// <summary>
-    /// Font Awesome classes (ex. "fa-solid fa-sharp fa-database")
+    /// The icon classes (ex. "thi thi-database")
     /// </summary>
     [Parameter]
     public string Icon { get; set; }

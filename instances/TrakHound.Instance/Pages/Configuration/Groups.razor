@@ -15,7 +15,7 @@
 <div class="list-page">
 
     <div class="list-header">
-        <span class="list-icon fa-solid fa-sharp fa-layer-group"></span>
+        <span class="list-icon thi thi-layers"></span>
         <div class="list-title">
             <span class="title">Groups</span>
             <span class="description">Organize Apis, Apps, Functions and Workers, and set the Router their Service calls use. A Zone can list a Group to restrict every Module in it</span>
@@ -24,11 +24,11 @@
 
     <div class="toolbar">
         <div class="toolbar-search">
-            <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="search-icon thi thi-magnifier"></span>
             <input class="form-control" type="search" placeholder="Search groups.." value="@search" @oninput="e => search = e.Value?.ToString()" spellcheck="false" />
         </div>
         <div class="toolbar-buttons">
-            <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Group</button>
+            <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add Group</button>
         </div>
     </div>
 
@@ -36,10 +36,10 @@
         @if (groups.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-layer-group"></span>
+                <span class="empty-icon thi thi-layers"></span>
                 <span class="empty-title">No Groups</span>
                 <span class="empty-description">Add a Group to keep related Modules together (ex. the Api, App, Functions and Workers of one line), and to give them a Router in one place.</span>
-                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Group</button>
+                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add Group</button>
             </div>
         }
         else
@@ -48,7 +48,7 @@
             @if (rows.Count == 0)
             {
                 <div class="empty-state">
-                    <span class="empty-icon fa-regular fa-sharp fa-file-magnifying-glass"></span>
+                    <span class="empty-icon thi thi-file-magnifier"></span>
                     <span class="empty-title">No Groups match "@search"</span>
                     <button class="btn btn-light" @onclick="() => search = null">Clear Search</button>
                 </div>
@@ -84,8 +84,8 @@
                                 <td class="col-count">@GetMembers(group).Count</td>
                                 <td class="col-router">@(string.IsNullOrEmpty(group.RouterId) ? "default" : group.RouterId)</td>
                                 <td class="col-actions">
-                                    <a class="btn btn-sm btn-command" href="@link"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</a>
-                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeGroup = group"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                    <a class="btn btn-sm btn-command" href="@link"><span class="icon thi thi-pen-square"></span>Edit</a>
+                                    <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeGroup = group"><span class="icon thi thi-trash"></span>Remove</button>
                                 </td>
                             </tr>
                         }
@@ -100,7 +100,7 @@
 @* Add Dialog *@
 <Modal Class="packages-modal" Visible="@addVisible">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-layer-group"></span>
+        <span class="modal-header-icon thi thi-layers"></span>
         <span class="modal-header-title">Add Group</span>
     </HeaderContent>
     <BodyContent>
@@ -123,15 +123,15 @@
         }
     </BodyContent>
     <FooterContent>
-        <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-        <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addId)" @onclick="AddConfirmClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Group</button>
+        <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+        <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addId)" @onclick="AddConfirmClicked"><span class="icon thi thi-plus"></span>Add Group</button>
     </FooterContent>
 </Modal>
 
 @* Remove Dialog *@
 <Modal Class="packages-modal" Visible="@(removeGroup != null)">
     <HeaderContent>
-        <span class="modal-header-icon fa-regular fa-sharp fa-trash-can"></span>
+        <span class="modal-header-icon thi thi-trash"></span>
         <span class="modal-header-title">Remove Group</span>
     </HeaderContent>
     <BodyContent>
@@ -152,8 +152,8 @@
         }
     </BodyContent>
     <FooterContent>
-        <button class="btn btn-secondary" @onclick="() => removeGroup = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-        <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+        <button class="btn btn-secondary" @onclick="() => removeGroup = null"><span class="icon thi thi-x"></span>Cancel</button>
+        <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon thi thi-trash"></span>Remove</button>
     </FooterContent>
 </Modal>
 

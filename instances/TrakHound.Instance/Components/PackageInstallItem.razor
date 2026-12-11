@@ -25,7 +25,7 @@
                 }
                 @if (!string.IsNullOrEmpty(Organization))
                 {
-                    <span class="organization" title="Organization"><span class="icon fa-solid fa-sharp fa-building"></span>@Organization</span>
+                    <span class="organization" title="Organization"><span class="icon thi thi-building"></span>@Organization</span>
                 }
             </span>
             <span class="description">@description</span>
@@ -43,12 +43,12 @@
                 <div class="labels">
                     @if (licenseRequired)
                     {
-                        <span class="license-label"><span class="icon fa-solid fa-sharp fa-key"></span>License Required</span>
+                        <span class="license-label"><span class="icon thi thi-key"></span>License Required</span>
                     }
                     @if (ManifestCheck != null)
                     {
                         @* The icon tells the states apart without relying on their color *@
-                        <span class="signature-state @GetSignatureClass()" title="@GetSignatureTitle()"><span class="icon fa-solid fa-sharp @GetSignatureIcon()"></span>@GetSignatureText()</span>
+                        <span class="signature-state @GetSignatureClass()" title="@GetSignatureTitle()"><span class="icon thi @GetSignatureIcon()"></span>@GetSignatureText()</span>
                         @if (WouldRefuse)
                         {
                             <span class="signature-refused">This Instance would refuse it</span>
@@ -62,19 +62,19 @@
 
             @if (IsInstalling)
             {
-                <div class="installing"><span class="loader fa-solid fa-sharp fa-loader spin"></span></div>
+                <div class="installing"><span class="loader thi thi-spinner spin"></span></div>
             }
             else if (!IsInstalled)
             {
-                <button class="admin-write btn-install btn-command btn" @onclick="Select" @onclick:stopPropagation="true"><span class="icon fa-solid fa-sharp fa-down-to-bracket"></span>Install</button>
+                <button class="admin-write btn-install btn-command btn" @onclick="Select" @onclick:stopPropagation="true"><span class="icon thi thi-download"></span>Install</button>
             }
             else if (!IsUpdated)
             {
-                <button class="admin-write btn-install btn-command btn" @onclick="Select" @onclick:stopPropagation="true" title="Update from v@(InstalledVersion) to v@(Package.Version)"><span class="icon fa-solid fa-sharp fa-up-to-line"></span>Update</button>
+                <button class="admin-write btn-install btn-command btn" @onclick="Select" @onclick:stopPropagation="true" title="Update from v@(InstalledVersion) to v@(Package.Version)"><span class="icon thi thi-arrow-up-to-line"></span>Update</button>
             }
             else
             {
-                <span class="installed"><span class="icon fa-solid fa-sharp fa-check"></span>Installed</span>
+                <span class="installed"><span class="icon thi thi-check"></span>Installed</span>
             }
 
         </div>
@@ -154,9 +154,9 @@
     {
         switch (ManifestCheck.State)
         {
-            case TrakHoundPackageManifestState.Trusted: return "fa-shield-check";
-            case TrakHoundPackageManifestState.Invalid: return "fa-triangle-exclamation";
-            default: return "fa-shield";
+            case TrakHoundPackageManifestState.Trusted: return "thi-shield-check";
+            case TrakHoundPackageManifestState.Invalid: return "thi-triangle-alert";
+            default: return "thi-shield";
         }
     }
 

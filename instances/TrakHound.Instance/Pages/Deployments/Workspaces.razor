@@ -20,17 +20,17 @@
         @* New *@
         <div class="workspace-new">
             <input class="rz-textbox" placeholder="Workspace ID (ex. site-b)" @bind="newId" @bind:event="oninput" spellcheck="false" @onkeydown="NewKeyDown" />
-            <button class="admin-write btn btn-primary" @onclick="Create" disabled="@string.IsNullOrWhiteSpace(newId)"><span class="icon fa-solid fa-sharp fa-plus"></span>New Workspace</button>
+            <button class="admin-write btn btn-primary" @onclick="Create" disabled="@string.IsNullOrWhiteSpace(newId)"><span class="icon thi thi-plus"></span>New Workspace</button>
         </div>
         @if (createError != null)
         {
-            <div class="workspace-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@createError</div>
+            <div class="workspace-error"><span class="icon thi thi-circle-exclamation"></span>@createError</div>
         }
 
         @if (ids.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-regular fa-sharp fa-layer-group"></span>
+                <span class="empty-icon thi thi-layers"></span>
                 <span class="empty-title">No workspaces</span>
                 <span class="empty-description">Create a workspace to put together the configurations for another Instance.</span>
             </div>
@@ -56,10 +56,10 @@
                                 <a href="@ConfigurationsService.GetLink("_admin/configuration/settings", id)">Settings</a>
                             </td>
                             <td class="col-actions">
-                                <button class="btn btn-sm btn-command" @onclick="() => OpenDevices(id)"><span class="icon fa-solid fa-sharp fa-microchip"></span>Devices</button>
-                                <button class="btn btn-sm btn-command" @onclick="() => OpenLicenses(id)"><span class="icon fa-solid fa-sharp fa-key"></span>Licenses</button>
-                                <button class="admin-write btn btn-sm btn-command" @onclick="() => OpenExport(id)"><span class="icon fa-solid fa-sharp fa-box-archive"></span>Export</button>
-                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => deleteId = id"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Delete</button>
+                                <button class="btn btn-sm btn-command" @onclick="() => OpenDevices(id)"><span class="icon thi thi-microchip"></span>Devices</button>
+                                <button class="btn btn-sm btn-command" @onclick="() => OpenLicenses(id)"><span class="icon thi thi-key"></span>Licenses</button>
+                                <button class="admin-write btn btn-sm btn-command" @onclick="() => OpenExport(id)"><span class="icon thi thi-box-archive"></span>Export</button>
+                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => deleteId = id"><span class="icon thi thi-trash"></span>Delete</button>
                             </td>
                         </tr>
                     }
@@ -72,14 +72,14 @@
     @* Export *@
     <Modal Class="packages-modal export-modal" Visible="@(exportId != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-box-archive"></span>
+            <span class="modal-header-icon thi thi-box-archive"></span>
             <span class="modal-header-title">Export @exportId</span>
         </HeaderContent>
         <BodyContent>
             @if (exportDeviceResults != null)
             {
                 <div class="export-done">
-                    <span class="icon fa-solid fa-sharp fa-circle-check"></span>
+                    <span class="icon thi thi-circle-check"></span>
                     <span>Created <strong>@exportDeviceResults.Count</strong> deployments of <strong>@exportDeploymentId v@(exportVersion)</strong>, one for each device, in one file (@PackagesContext.FormatSize(exportDeviceZipSize)). The download works for 1 hour.</span>
                 </div>
                 <ul class="export-package-list">
@@ -92,15 +92,15 @@
                         </li>
                     }
                 </ul>
-                <a class="btn btn-primary btn-download" href="@($"_download/{downloadKey}")" download="@downloadFilename"><span class="icon fa-solid fa-sharp fa-download"></span>Download @downloadFilename</a>
+                <a class="btn btn-primary btn-download" href="@($"_download/{downloadKey}")" download="@downloadFilename"><span class="icon thi thi-download"></span>Download @downloadFilename</a>
             }
             else if (exportResult?.Success == true)
             {
                 <div class="export-done">
-                    <span class="icon fa-solid fa-sharp fa-circle-check"></span>
+                    <span class="icon thi thi-circle-check"></span>
                     <span>Created <strong>@exportDeploymentId v@(exportVersion)</strong> (@PackagesContext.FormatSize(exportResult.FileSize)) : @exportResult.Contents.ConfigurationFileCount.ToString("N0") configuration files, @exportResult.Contents.PackageCount.ToString("N0") package versions and @exportResult.Contents.LicenseCount.ToString("N0") licenses. The download works for 1 hour.</span>
                 </div>
-                <a class="btn btn-primary btn-download" href="@($"_download/{downloadKey}")" download="@downloadFilename"><span class="icon fa-solid fa-sharp fa-download"></span>Download @downloadFilename</a>
+                <a class="btn btn-primary btn-download" href="@($"_download/{downloadKey}")" download="@downloadFilename"><span class="icon thi thi-download"></span>Download @downloadFilename</a>
             }
             else
             {
@@ -221,7 +221,7 @@
                     <span class="export-section-title">Packages</span>
                     @if (exportPackages == null)
                     {
-                        <span class="muted"><span class="icon fa-solid fa-sharp fa-loader spin"></span> Finding packages..</span>
+                        <span class="muted"><span class="icon thi thi-spinner spin"></span> Finding packages..</span>
                     }
                     else if (exportPackages.Count == 0)
                     {
@@ -248,7 +248,7 @@
                     <ul class="export-errors">
                         @foreach (var error in exportErrors)
                         {
-                            <li><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@error</li>
+                            <li><span class="icon thi thi-circle-exclamation"></span>@error</li>
                         }
                     </ul>
                 }
@@ -257,16 +257,16 @@
         <FooterContent>
             @if (exportResult?.Success == true || exportDeviceResults != null)
             {
-                <button class="btn btn-secondary" @onclick="CloseExport"><span class="icon fa-solid fa-sharp fa-xmark"></span>Close</button>
+                <button class="btn btn-secondary" @onclick="CloseExport"><span class="icon thi thi-x"></span>Close</button>
             }
             else
             {
                 @if (exporting)
                 {
-                    <span class="export-progress muted"><span class="icon fa-solid fa-sharp fa-loader spin"></span>@exportProgress</span>
+                    <span class="export-progress muted"><span class="icon thi thi-spinner spin"></span>@exportProgress</span>
                 }
-                <button class="btn btn-secondary" @onclick="CloseExport" disabled="@exporting"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-                <button class="admin-write btn btn-primary" @onclick="Export" disabled="@(!CanExport)" title="@GetExportHint()"><span class="icon fa-solid fa-sharp fa-box-archive"></span>Export</button>
+                <button class="btn btn-secondary" @onclick="CloseExport" disabled="@exporting"><span class="icon thi thi-x"></span>Cancel</button>
+                <button class="admin-write btn btn-primary" @onclick="Export" disabled="@(!CanExport)" title="@GetExportHint()"><span class="icon thi thi-box-archive"></span>Export</button>
             }
         </FooterContent>
     </Modal>
@@ -274,7 +274,7 @@
     @* Devices *@
     <Modal Class="packages-modal export-modal" Visible="@(devicesId != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-microchip"></span>
+            <span class="modal-header-icon thi thi-microchip"></span>
             <span class="modal-header-title">Devices for @devicesId</span>
         </HeaderContent>
         <BodyContent>
@@ -295,7 +295,7 @@
                             <label>Device ID</label>
                             <input class="form-control" @bind="device.DeviceId" @bind:event="oninput" spellcheck="false" />
                         </div>
-                        <button class="admin-write btn btn-link btn-icon btn-remove-device" title="Remove the device" @onclick="() => editDevices.Remove(device)"><span class="fa-regular fa-sharp fa-trash-can"></span></button>
+                        <button class="admin-write btn btn-link btn-icon btn-remove-device" title="Remove the device" @onclick="() => editDevices.Remove(device)"><span class="thi thi-trash"></span></button>
                     </div>
 
                     @if (workspaceVariables.Count > 0 || device.Variables.Count > 0)
@@ -312,35 +312,35 @@
                                 <input class="form-control" type="@(isSecret ? "password" : "text")" value="@(isEncrypted ? "" : value)"
                                        placeholder="@(isEncrypted ? "Saved (encrypted). Type to replace it." : isSecret ? "The workspace's value" : workspaceVariables.GetValueOrDefault(name))"
                                        @oninput="e => SetDeviceVariable(device, name, e.Value?.ToString())" autocomplete="@(isSecret ? "new-password" : "off")" spellcheck="false" />
-                                <button class="btn btn-link btn-icon" title="Use the workspace's value" disabled="@(value == null)" @onclick="() => device.Variables.Remove(name)"><span class="fa-solid fa-sharp fa-rotate-left"></span></button>
+                                <button class="btn btn-link btn-icon" title="Use the workspace's value" disabled="@(value == null)" @onclick="() => device.Variables.Remove(name)"><span class="thi thi-rotate-left"></span></button>
                             }
                         </div>
                     }
                 </div>
             }
 
-            <button class="admin-write btn btn-light btn-sm" @onclick="AddDevice"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Device</button>
+            <button class="admin-write btn btn-light btn-sm" @onclick="AddDevice"><span class="icon thi thi-plus"></span>Add Device</button>
 
             @if (devicesErrors.Count > 0)
             {
                 <ul class="export-errors">
                     @foreach (var error in devicesErrors)
                     {
-                        <li><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@error</li>
+                        <li><span class="icon thi thi-circle-exclamation"></span>@error</li>
                     }
                 </ul>
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => devicesId = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" @onclick="SaveDevices"><span class="icon fa-solid fa-sharp fa-floppy-disk"></span>Save</button>
+            <button class="btn btn-secondary" @onclick="() => devicesId = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" @onclick="SaveDevices"><span class="icon thi thi-floppy-disk"></span>Save</button>
         </FooterContent>
     </Modal>
 
     @* Licenses *@
     <Modal Class="packages-modal export-modal" Visible="@(licensesId != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-key"></span>
+            <span class="modal-header-icon thi thi-key"></span>
             <span class="modal-header-title">Licenses for @licensesId</span>
         </HeaderContent>
         <BodyContent>
@@ -365,7 +365,7 @@
                             <span class="package-id">@license.ProductId</span>
                             <span class="package-source">@(license.PublisherId ?? licenses.PublisherId ?? TrakHound.Licenses.TrakHoundLicenseManagers.DefaultPublisherId)</span>
                             <span class="package-version" title="@device">@(device == null ? "Device not named" : device.Length > 14 ? device.Substring(0, 12) + ".." : device)</span>
-                            <button class="admin-write btn btn-link btn-icon" title="Remove" @onclick="() => RemoveLicense(license.LicenseCode)"><span class="fa-regular fa-sharp fa-trash-can"></span></button>
+                            <button class="admin-write btn btn-link btn-icon" title="Remove" @onclick="() => RemoveLicense(license.LicenseCode)"><span class="thi thi-trash"></span></button>
                         </li>
                     }
                 </ul>
@@ -376,7 +376,7 @@
                 <textarea id="license-text" class="form-control" rows="4" @bind="licenseText" @bind:event="oninput" placeholder='Paste a license file, or one "ProductId LicenseCode" per line' spellcheck="false"></textarea>
                 <div class="license-import-actions">
                     <InputFile OnChange="LicenseFileSelected" accept=".json,.txt" />
-                    <button class="admin-write btn btn-primary btn-sm" @onclick="ImportLicenses" disabled="@string.IsNullOrWhiteSpace(licenseText)"><span class="icon fa-solid fa-sharp fa-file-import"></span>Import</button>
+                    <button class="admin-write btn btn-primary btn-sm" @onclick="ImportLicenses" disabled="@string.IsNullOrWhiteSpace(licenseText)"><span class="icon thi thi-file-import"></span>Import</button>
                 </div>
                 @if (licenseMessage != null)
                 {
@@ -385,22 +385,22 @@
             </div>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => licensesId = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Close</button>
+            <button class="btn btn-secondary" @onclick="() => licensesId = null"><span class="icon thi thi-x"></span>Close</button>
         </FooterContent>
     </Modal>
 
     @* Delete *@
     <Modal Class="packages-modal" Visible="@(deleteId != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-regular fa-sharp fa-trash-can"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Delete Workspace?</span>
         </HeaderContent>
         <BodyContent>
             <p class="modal-description">Permanently delete the workspace <strong>@deleteId</strong> and its configurations and settings? This can't be undone. This Instance isn't changed.</p>
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => deleteId = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="ConfirmDelete"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Delete Workspace</button>
+            <button class="btn btn-secondary" @onclick="() => deleteId = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="ConfirmDelete"><span class="icon thi thi-trash"></span>Delete Workspace</button>
         </FooterContent>
     </Modal>
 

@@ -14,7 +14,7 @@
 <div class="page">
 
     <div class="page-header">
-        <span class="page-icon fa-solid fa-sharp fa-signature"></span>
+        <span class="page-icon thi thi-signature"></span>
         <div class="page-title">
             <span class="title">Trusted Publishers</span>
             <span class="description">The publishers whose Package signatures this Configuration Profile trusts. Package Verification is <a href="_admin/configuration/settings?section=packages">@instance.PackageManager.VerificationMode</a></span>
@@ -23,7 +23,7 @@
 
     <div class="toolbar">
         <div class="toolbar-buttons">
-            <button class="admin-write btn btn-primary" disabled="@(loadError != null)" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Publisher</button>
+            <button class="admin-write btn btn-primary" disabled="@(loadError != null)" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add Publisher</button>
         </div>
     </div>
 
@@ -33,7 +33,7 @@
         {
             <div class="section">
                 <div class="callout danger">
-                    <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                    <span class="icon thi thi-circle-exclamation"></span>
                     <div>The Trusted Publishers file can't be read, so no signature is trusted. Fix or remove <code>@TrakHoundTrustedPublishers.GetPath(instance.ConfigurationProfile.Path)</code> : @loadError</div>
                 </div>
             </div>
@@ -41,10 +41,10 @@
         else if (publishers.Count == 0)
         {
             <div class="empty-state">
-                <span class="empty-icon fa-solid fa-sharp fa-signature"></span>
+                <span class="empty-icon thi thi-signature"></span>
                 <span class="empty-title">No Trusted Publishers</span>
                 <span class="empty-description">Add a publisher's public key to trust the Packages they sign. Publishers create a key with <code>th packages keygen</code>.</span>
-                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Publisher</button>
+                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add Publisher</button>
             </div>
         }
         else
@@ -83,7 +83,7 @@
                             </td>
                             <td class="col-narrow">@GetPackageCount(publisher)</td>
                             <td class="col-actions">
-                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removePublisher = publisher"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removePublisher = publisher"><span class="icon thi thi-trash"></span>Remove</button>
                             </td>
                         </tr>
                     }
@@ -102,7 +102,7 @@
             @if (instance.PackageManager.VerificationMode == TrakHoundPackageVerificationMode.RequireApproval && approvals?.HasList != true)
             {
                 <div class="callout danger">
-                    <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                    <span class="icon thi thi-circle-exclamation"></span>
                     <div>Package Verification is RequireApproval and there's no valid attestation list, so every Package is refused : @(approvals?.NoListReason ?? "no Package Source is a TrakHound Package Manager")</div>
                 </div>
             }
@@ -144,7 +144,7 @@
                                     @if (status.RefusedKeyId != null)
                                     {
                                         <div class="callout warning">
-                                            <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                                            <span class="icon thi thi-triangle-alert"></span>
                                             <div>The Package Manager sent a different key (<code>@status.RefusedKeyId</code>), which is refused. If its key was replaced, confirm the new Key ID with the Package Manager and clear the pinned key</div>
                                         </div>
                                     }
@@ -156,7 +156,7 @@
                                         @if (status.ListExpired)
                                         {
                                             <div class="callout warning">
-                                                <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                                                <span class="icon thi thi-triangle-alert"></span>
                                                 <div>Expired @status.List.Expires.ToLocalTime().ToString("g"). The Packages on it keep working, but nothing new is installed until a new list is read</div>
                                             </div>
                                         }
@@ -173,7 +173,7 @@
                                 <td class="col-actions">
                                     @if (status.PinnedKey != null)
                                     {
-                                        <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => clearKeySource = status"><span class="icon fa-solid fa-sharp fa-key"></span>Clear Pinned Key</button>
+                                        <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => clearKeySource = status"><span class="icon thi thi-key"></span>Clear Pinned Key</button>
                                     }
                                 </td>
                             </tr>
@@ -256,7 +256,7 @@
 
     <Modal Class="security-modal" Visible="@addVisible">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-signature"></span>
+            <span class="modal-header-icon thi thi-signature"></span>
             <span class="modal-header-title">Add Trusted Publisher</span>
         </HeaderContent>
         <BodyContent>
@@ -279,20 +279,20 @@
             @if (addError != null)
             {
                 <div class="callout danger">
-                    <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                    <span class="icon thi thi-circle-exclamation"></span>
                     <div>@addError</div>
                 </div>
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(addName) || string.IsNullOrWhiteSpace(addKey))" @onclick="AddConfirmClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Publisher</button>
+            <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(addName) || string.IsNullOrWhiteSpace(addKey))" @onclick="AddConfirmClicked"><span class="icon thi thi-plus"></span>Add Publisher</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@(removePublisher != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-regular fa-sharp fa-trash-can"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Remove Trusted Publisher</span>
         </HeaderContent>
         <BodyContent>
@@ -302,21 +302,21 @@
                 @if (TrakHoundPackageVerificationPolicy.RequiresTrust(instance.PackageManager.VerificationMode) && GetPackageCount(removePublisher) > 0)
                 {
                     <div class="callout warning">
-                        <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                        <span class="icon thi thi-triangle-alert"></span>
                         <div>Package Verification is @instance.PackageManager.VerificationMode, so the @GetPackageCount(removePublisher) Package version(s) they signed will be refused immediately, and anything using them will stop.</div>
                     </div>
                 }
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => removePublisher = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+            <button class="btn btn-secondary" @onclick="() => removePublisher = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon thi thi-trash"></span>Remove</button>
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@(clearKeySource != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-key"></span>
+            <span class="modal-header-icon thi thi-key"></span>
             <span class="modal-header-title">Clear Pinned Server Key</span>
         </HeaderContent>
         <BodyContent>
@@ -326,15 +326,15 @@
                 @if (instance.PackageManager.VerificationMode == TrakHoundPackageVerificationMode.RequireApproval)
                 {
                     <div class="callout warning">
-                        <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                        <span class="icon thi thi-triangle-alert"></span>
                         <div>Package Verification is RequireApproval, so its attestation list is removed too, and the Packages only it approved are refused until a new list is read.</div>
                     </div>
                 }
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => clearKeySource = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="ClearKeyConfirmClicked"><span class="icon fa-solid fa-sharp fa-key"></span>Clear Pinned Key</button>
+            <button class="btn btn-secondary" @onclick="() => clearKeySource = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="ClearKeyConfirmClicked"><span class="icon thi thi-key"></span>Clear Pinned Key</button>
         </FooterContent>
     </Modal>
 

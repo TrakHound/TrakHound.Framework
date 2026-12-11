@@ -23,42 +23,42 @@
             @if (adminAccess.CanReadAny(TrakHoundAdminSecurity.ExplorerResources))
             {
                 <NavLink Match="NavLinkMatch.Prefix" href="_admin/explorer" class="btn btn-command btn-navigation">
-                    <span class="icon fa-solid fa-sharp fa-list-tree"></span>
+                    <span class="icon thi thi-sitemap"></span>
                     <span class="text">Explorer</span>
                 </NavLink>
             }
             @if (adminAccess.CanRead(TrakHoundAdminSecurity.Packages))
             {
                 <NavLink Match="NavLinkMatch.Prefix" href="_admin/packages" class="btn btn-command btn-navigation">
-                    <span class="icon fa-solid fa-sharp fa-box"></span>
+                    <span class="icon thi thi-box"></span>
                     <span class="text">Packages</span>
                 </NavLink>
             }
             @if (adminAccess.CanReadAny(TrakHoundAdminSecurity.ConfigurationResources))
             {
                 <NavLink Match="NavLinkMatch.Prefix" href="_admin/configuration" class="btn btn-command btn-navigation">
-                    <span class="icon fa-regular fa-sharp fa-sliders"></span>
+                    <span class="icon thi thi-sliders"></span>
                     <span class="text">Config</span>
                 </NavLink>
             }
             @if (adminAccess.CanRead(TrakHoundAdminSecurity.Deployments))
             {
                 <NavLink Match="NavLinkMatch.Prefix" href="_admin/deployments" class="btn btn-command btn-navigation">
-                    <span class="icon fa-solid fa-sharp fa-rocket"></span>
+                    <span class="icon thi thi-rocket"></span>
                     <span class="text">Deploy</span>
                 </NavLink>
             }
             @if (adminAccess.CanReadAny(TrakHoundAdminSecurity.SecurityResources))
             {
                 <NavLink Match="NavLinkMatch.Prefix" href="_admin/security" class="btn btn-command btn-navigation">
-                    <span class="icon fa-solid fa-sharp fa-lock-keyhole"></span>
+                    <span class="icon thi thi-lock"></span>
                     <span class="text">Security</span>
                 </NavLink>
             }
             @if (adminAccess.CanRead(TrakHoundAdminSecurity.Licenses))
             {
                 <NavLink Match="NavLinkMatch.Prefix" href="_admin/licenses" class="btn btn-command btn-navigation">
-                    <span class="icon fa-solid fa-sharp fa-key"></span>
+                    <span class="icon thi thi-key"></span>
                     <span class="text">Licenses</span>
                 </NavLink>
             }

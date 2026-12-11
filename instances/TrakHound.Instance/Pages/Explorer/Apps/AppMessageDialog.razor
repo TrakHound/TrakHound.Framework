@@ -3,7 +3,7 @@
 @* Composes a Message to show on open App pages (used by the Apps and App Connections pages) *@
 <Modal Class="packages-modal app-message-modal" Visible="@Visible">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-message"></span>
+        <span class="modal-header-icon thi thi-message"></span>
         <span class="modal-header-title">Send Message</span>
     </HeaderContent>
     <BodyContent>
@@ -29,15 +29,15 @@
             <div class="form-field">
                 <label>Type</label>
                 <div class="app-message-choices" role="radiogroup" aria-label="Type">
-                    <button type="button" class="app-message-chip info @(severity == TrakHoundAppMessageSeverity.Information ? "active" : null)" role="radio" aria-checked="@(severity == TrakHoundAppMessageSeverity.Information ? "true" : "false")" @onclick="() => severity = TrakHoundAppMessageSeverity.Information"><span class="icon fa-solid fa-sharp fa-message"></span>Information</button>
-                    <button type="button" class="app-message-chip warning @(severity == TrakHoundAppMessageSeverity.Warning ? "active" : null)" role="radio" aria-checked="@(severity == TrakHoundAppMessageSeverity.Warning ? "true" : "false")" @onclick="() => severity = TrakHoundAppMessageSeverity.Warning"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Warning</button>
+                    <button type="button" class="app-message-chip info @(severity == TrakHoundAppMessageSeverity.Information ? "active" : null)" role="radio" aria-checked="@(severity == TrakHoundAppMessageSeverity.Information ? "true" : "false")" @onclick="() => severity = TrakHoundAppMessageSeverity.Information"><span class="icon thi thi-message"></span>Information</button>
+                    <button type="button" class="app-message-chip warning @(severity == TrakHoundAppMessageSeverity.Warning ? "active" : null)" role="radio" aria-checked="@(severity == TrakHoundAppMessageSeverity.Warning ? "true" : "false")" @onclick="() => severity = TrakHoundAppMessageSeverity.Warning"><span class="icon thi thi-triangle-alert"></span>Warning</button>
                 </div>
             </div>
             <div class="form-field">
                 <label>Close</label>
                 <div class="app-message-choices" role="radiogroup" aria-label="Close">
-                    <button type="button" class="app-message-chip @(!autoHide ? "active" : null)" role="radio" aria-checked="@(!autoHide ? "true" : "false")" @onclick="() => autoHide = false"><span class="icon fa-solid fa-sharp fa-hand-pointer"></span>By the user</button>
-                    <button type="button" class="app-message-chip @(autoHide ? "active" : null)" role="radio" aria-checked="@(autoHide ? "true" : "false")" @onclick="() => autoHide = true"><span class="icon fa-solid fa-sharp fa-timer"></span>Automatically</button>
+                    <button type="button" class="app-message-chip @(!autoHide ? "active" : null)" role="radio" aria-checked="@(!autoHide ? "true" : "false")" @onclick="() => autoHide = false"><span class="icon thi thi-hand-pointer"></span>By the user</button>
+                    <button type="button" class="app-message-chip @(autoHide ? "active" : null)" role="radio" aria-checked="@(autoHide ? "true" : "false")" @onclick="() => autoHide = true"><span class="icon thi thi-stopwatch"></span>Automatically</button>
                     @if (autoHide)
                     {
                         <span class="app-message-seconds">
@@ -51,8 +51,8 @@
         </div>
     </BodyContent>
     <FooterContent>
-        <button class="btn btn-secondary" @onclick="CancelClicked"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-        <button class="admin-write btn btn-primary" @onclick="SendClicked"><span class="icon fa-solid fa-sharp fa-paper-plane"></span>Send</button>
+        <button class="btn btn-secondary" @onclick="CancelClicked"><span class="icon thi thi-x"></span>Cancel</button>
+        <button class="admin-write btn btn-primary" @onclick="SendClicked"><span class="icon thi thi-paper-plane"></span>Send</button>
     </FooterContent>
 </Modal>
 

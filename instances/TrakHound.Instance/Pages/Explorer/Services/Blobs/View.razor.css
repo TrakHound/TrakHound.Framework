@@ -230,7 +230,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-    .table-panel .metadata .fa-tags {
+    .table-panel .metadata .thi-tag {
         margin-left: 4px;
         color: var(--textLight);
     }

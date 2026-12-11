@@ -220,13 +220,13 @@ namespace TrakHound.Instance.Pages.Security
         {
             switch (scope)
             {
-                case SecurityResourceScope.Everything: return "fa-solid fa-sharp fa-globe";
-                case SecurityResourceScope.Api: return "fa-solid fa-sharp fa-circle-location-arrow";
-                case SecurityResourceScope.App: return "fa-solid fa-sharp fa-browsers";
-                case SecurityResourceScope.Service: return "fa-solid fa-sharp fa-right-left-large";
-                case SecurityResourceScope.System: return "fa-solid fa-sharp fa-gear";
-                case SecurityResourceScope.Mcp: return "fa-solid fa-sharp fa-plug-circle-bolt";
-                default: return "fa-solid fa-sharp fa-asterisk";
+                case SecurityResourceScope.Everything: return "thi thi-globe";
+                case SecurityResourceScope.Api: return "thi thi-location-arrow";
+                case SecurityResourceScope.App: return "thi thi-browsers";
+                case SecurityResourceScope.Service: return "thi thi-arrows-swap";
+                case SecurityResourceScope.System: return "thi thi-gear";
+                case SecurityResourceScope.Mcp: return "thi thi-plug-bolt";
+                default: return "thi thi-asterisk";
             }
         }
 

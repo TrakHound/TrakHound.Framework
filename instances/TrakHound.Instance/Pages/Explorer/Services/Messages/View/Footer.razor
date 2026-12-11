@@ -11,7 +11,7 @@
 
 <div class="footer-panel @GetStatusClass(status)" title="@message">
     <div class="connection-panel">
-        <span class="connection-icon fa-solid fa-sharp @GetStatusIcon(status)"></span>
+        <span class="connection-icon thi @GetStatusIcon(status)"></span>
         <span class="connection-status">@GetStatusText(status)</span>
         @if (!string.IsNullOrEmpty(serviceName))
         {
@@ -75,11 +75,11 @@
     {
         switch (status)
         {
-            case ConnectionStatus.Connecting: return "fa-loader spin";
-            case ConnectionStatus.Connected: return "fa-plug";
-            case ConnectionStatus.Disconnected: return "fa-plug-circle-xmark";
-            case ConnectionStatus.Error: return "fa-triangle-exclamation";
-            default: return "fa-plug";
+            case ConnectionStatus.Connecting: return "thi-spinner spin";
+            case ConnectionStatus.Connected: return "thi-plug";
+            case ConnectionStatus.Disconnected: return "thi-plug-slash";
+            case ConnectionStatus.Error: return "thi-triangle-alert";
+            default: return "thi-plug";
         }
     }
 

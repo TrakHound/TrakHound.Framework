@@ -4,34 +4,34 @@
 namespace TrakHound.Instance.Pages.Explorer
 {
     /// <summary>
-    /// Font Awesome icons and display names for files and directories shown in the Volume Explorer
+    /// Icons and display names for files and directories shown in the Volume Explorer
     /// </summary>
     public static class VolumeFileIcons
     {
-        public const string Directory = "fa-solid fa-sharp fa-folder";
+        public const string Directory = "thi thi-folder";
 
-        private const string _default = "fa-regular fa-sharp fa-file";
+        private const string _default = "thi thi-file";
 
         private static readonly Dictionary<string, string> _icons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { ".json", "fa-regular fa-sharp fa-file-code" },
-            { ".yaml", "fa-regular fa-sharp fa-file-code" },
-            { ".yml", "fa-regular fa-sharp fa-file-code" },
-            { ".xml", "fa-regular fa-sharp fa-file-code" },
-            { ".js", "fa-regular fa-sharp fa-file-code" },
-            { ".css", "fa-regular fa-sharp fa-file-code" },
-            { ".html", "fa-regular fa-sharp fa-file-code" },
-            { ".txt", "fa-regular fa-sharp fa-file-lines" },
-            { ".md", "fa-regular fa-sharp fa-file-lines" },
-            { ".log", "fa-regular fa-sharp fa-file-lines" },
-            { ".csv", "fa-regular fa-sharp fa-file-csv" },
-            { ".png", "fa-regular fa-sharp fa-file-image" },
-            { ".jpg", "fa-regular fa-sharp fa-file-image" },
-            { ".jpeg", "fa-regular fa-sharp fa-file-image" },
-            { ".gif", "fa-regular fa-sharp fa-file-image" },
-            { ".svg", "fa-regular fa-sharp fa-file-image" },
-            { ".zip", "fa-regular fa-sharp fa-file-zipper" },
-            { ".pdf", "fa-regular fa-sharp fa-file-pdf" }
+            { ".json", "thi thi-file-code" },
+            { ".yaml", "thi thi-file-code" },
+            { ".yml", "thi thi-file-code" },
+            { ".xml", "thi thi-file-code" },
+            { ".js", "thi thi-file-code" },
+            { ".css", "thi thi-file-code" },
+            { ".html", "thi thi-file-code" },
+            { ".txt", "thi thi-file-lines" },
+            { ".md", "thi thi-file-lines" },
+            { ".log", "thi thi-file-lines" },
+            { ".csv", "thi thi-file-csv" },
+            { ".png", "thi thi-file-image" },
+            { ".jpg", "thi thi-file-image" },
+            { ".jpeg", "thi thi-file-image" },
+            { ".gif", "thi thi-file-image" },
+            { ".svg", "thi thi-file-image" },
+            { ".zip", "thi thi-file-zip" },
+            { ".pdf", "thi thi-file-pdf" }
         };
 
 

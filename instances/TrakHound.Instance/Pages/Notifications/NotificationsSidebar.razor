@@ -8,20 +8,20 @@
 
 <aside class="notifications-sidebar" aria-label="Notifications">
     <div class="notifications-header">
-        <span class="notifications-header-icon fa-solid fa-sharp fa-bell"></span>
+        <span class="notifications-header-icon thi thi-bell"></span>
         <span class="notifications-header-title">Notifications</span>
         @if (unreadCount > 0)
         {
             <span class="notifications-header-count">@unreadCount.ToString("N0") new</span>
         }
-        <button class="btn btn-link notifications-close" title="Close" @onclick="sidebarState.Close"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+        <button class="btn btn-link notifications-close" title="Close" @onclick="sidebarState.Close"><span class="thi thi-x"></span></button>
     </div>
 
     @if (notifications.Count > 0)
     {
         <div class="notifications-toolbar">
-            <button class="btn btn-sm btn-light" disabled="@(unreadCount < 1)" @onclick="notificationService.MarkAllRead"><span class="icon fa-solid fa-sharp fa-check-double"></span>Mark all read</button>
-            <button class="btn btn-sm btn-light" @onclick="notificationService.DismissAll"><span class="icon fa-solid fa-sharp fa-trash"></span>Clear all</button>
+            <button class="btn btn-sm btn-light" disabled="@(unreadCount < 1)" @onclick="notificationService.MarkAllRead"><span class="icon thi thi-check-double"></span>Mark all read</button>
+            <button class="btn btn-sm btn-light" @onclick="notificationService.DismissAll"><span class="icon thi thi-trash"></span>Clear all</button>
         </div>
 
         <div class="notifications-list" role="list">
@@ -31,16 +31,16 @@
                 var unread = notification.Read ? "" : "unread";
                 var icon = notification.Type switch
                 {
-                    TrakHoundInstanceNotificationType.Success => "fa-circle-check",
-                    TrakHoundInstanceNotificationType.Warning => "fa-triangle-exclamation",
-                    TrakHoundInstanceNotificationType.Error => "fa-circle-exclamation",
+                    TrakHoundInstanceNotificationType.Success => "thi-circle-check",
+                    TrakHoundInstanceNotificationType.Warning => "thi-triangle-alert",
+                    TrakHoundInstanceNotificationType.Error => "thi-circle-exclamation",
                     _ => GetCategoryIcon(notification.Category)
                 };
                 var timestamp = notification.Timestamp.ToLocalTime();
                 var ago = DateTime.UtcNow - notification.Timestamp;
 
                 <div class="notification @type @unread" role="listitem" @key="notification.Id" @onclick="() => notificationService.MarkRead(notification.Id)">
-                    <span class="notification-icon fa-solid fa-sharp @icon"></span>
+                    <span class="notification-icon thi @icon"></span>
                     <div class="notification-text">
                         <span class="notification-title">@notification.Title</span>
                         @if (!string.IsNullOrEmpty(notification.Message))
@@ -59,7 +59,7 @@
                             }
                         </span>
                     </div>
-                    <button class="btn btn-link notification-dismiss" title="Dismiss" @onclick="() => notificationService.Dismiss(notification.Id)" @onclick:stopPropagation><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                    <button class="btn btn-link notification-dismiss" title="Dismiss" @onclick="() => notificationService.Dismiss(notification.Id)" @onclick:stopPropagation><span class="thi thi-x"></span></button>
                 </div>
             }
         </div>
@@ -67,7 +67,7 @@
     else
     {
         <div class="notifications-empty">
-            <span class="notifications-empty-icon fa-regular fa-sharp fa-bell-slash"></span>
+            <span class="notifications-empty-icon thi thi-bell-slash"></span>
             <span class="notifications-empty-title">No Notifications</span>
             <span class="notifications-empty-description">Notifications about the Instance, Package Updates and Configuration changes are shown here.</span>
         </div>
@@ -123,10 +123,10 @@
     {
         switch (category)
         {
-            case TrakHoundInstanceNotificationCategories.Instance: return "fa-server";
-            case TrakHoundInstanceNotificationCategories.Packages: return "fa-box";
-            case TrakHoundInstanceNotificationCategories.Configuration: return "fa-sliders";
-            default: return "fa-circle-info";
+            case TrakHoundInstanceNotificationCategories.Instance: return "thi-server";
+            case TrakHoundInstanceNotificationCategories.Packages: return "thi-box";
+            case TrakHoundInstanceNotificationCategories.Configuration: return "thi-sliders";
+            default: return "thi-circle-info";
         }
     }
 

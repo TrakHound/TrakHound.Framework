@@ -3,7 +3,7 @@
 <div class="endpoint-view">
 
     <div class="endpoint-view-toolbar">
-        <button class="btn btn-light btn-sm" @onclick="OnBack"><span class="icon fa-solid fa-sharp fa-arrow-left"></span>Back</button>
+        <button class="btn btn-light btn-sm" @onclick="OnBack"><span class="icon thi thi-arrow-left"></span>Back</button>
         <span class="endpoint-view-breadcrumb">@Endpoint.Api?.Name / @Endpoint.GroupName</span>
     </div>
 
@@ -12,7 +12,7 @@
         <div class="endpoint-summary-route">
             <span class="method-badge lg @Endpoint.MethodLabel.ToLowerInvariant()">@Endpoint.MethodLabel</span>
             <code class="endpoint-url">@GetDisplayUrl()</code>
-            <button class="btn btn-light btn-sm icon-only" title="Copy URL" @onclick="() => Copy(GetRequestUrl())"><span class="fa-solid fa-sharp fa-copy"></span></button>
+            <button class="btn btn-light btn-sm icon-only" title="Copy URL" @onclick="() => Copy(GetRequestUrl())"><span class="thi thi-copy"></span></button>
         </div>
         @if (!string.IsNullOrEmpty(Endpoint.Description))
         {
@@ -21,15 +21,15 @@
         <div class="endpoint-summary-tags">
             @if (Endpoint.AuthenticationRequired)
             {
-                <span class="tag auth"><span class="icon fa-solid fa-sharp fa-lock"></span>Requires Authentication (@ApiKeyHeader header, Bearer Token, or signed in Session)</span>
+                <span class="tag auth"><span class="icon thi thi-lock"></span>Requires Authentication (@ApiKeyHeader header, Bearer Token, or signed in Session)</span>
             }
             else
             {
-                <span class="tag"><span class="icon fa-solid fa-sharp fa-lock-open"></span>No Authentication required</span>
+                <span class="tag"><span class="icon thi thi-lock-open"></span>No Authentication required</span>
             }
             @if (Endpoint.IsStream)
             {
-                <span class="tag"><span class="icon fa-solid fa-sharp fa-tower-broadcast"></span>Stream (WebSocket)</span>
+                <span class="tag"><span class="icon thi thi-tower-broadcast"></span>Stream (WebSocket)</span>
             }
         </div>
     </div>
@@ -125,7 +125,7 @@
                 {
                     @if (Endpoint.AuthenticationRequired && string.IsNullOrEmpty(ApiKey) && !Authenticated)
                     {
-                        <div class="notice warning"><span class="icon fa-solid fa-sharp fa-key"></span><span>This Endpoint requires Authentication. Use an API Key (at the top of the page) or sign in.</span></div>
+                        <div class="notice warning"><span class="icon thi thi-key"></span><span>This Endpoint requires Authentication. Use an API Key (at the top of the page) or sign in.</span></div>
                     }
 
                     @foreach (var parameter in Endpoint.RouteParameters.Concat(Endpoint.QueryParameters))
@@ -179,7 +179,7 @@
 
                     <div class="try-it-actions">
                         <button class="btn btn-primary" disabled="@(sending || missingRequired)" @onclick="Send">
-                            <span class="icon fa-solid fa-sharp @(sending ? "fa-loader spin" : "fa-paper-plane")"></span>Send Request
+                            <span class="icon thi @(sending ? "thi-spinner spin" : "thi-paper-plane")"></span>Send Request
                         </button>
                         @if (missingRequired)
                         {
@@ -192,7 +192,7 @@
                         <div class="response-panel">
                             @if (!response.Success)
                             {
-                                <div class="notice error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span><span>The Request failed : @response.Error</span></div>
+                                <div class="notice error"><span class="icon thi thi-circle-exclamation"></span><span>The Request failed : @response.Error</span></div>
                             }
                             else
                             {
@@ -207,11 +207,11 @@
                                     <span class="response-actions">
                                         @if (response.IsText && !string.IsNullOrEmpty(response.Body))
                                         {
-                                            <button class="btn btn-light btn-sm" @onclick="() => Copy(response.Body)"><span class="icon fa-solid fa-sharp fa-copy"></span>Copy</button>
+                                            <button class="btn btn-light btn-sm" @onclick="() => Copy(response.Body)"><span class="icon thi thi-copy"></span>Copy</button>
                                         }
                                         @if (response.Size > 0)
                                         {
-                                            <button class="btn btn-light btn-sm" @onclick="SaveResponse"><span class="icon fa-solid fa-sharp fa-download"></span>Save</button>
+                                            <button class="btn btn-light btn-sm" @onclick="SaveResponse"><span class="icon thi thi-download"></span>Save</button>
                                         }
                                     </span>
                                 </div>
@@ -219,7 +219,7 @@
                                 @if (response.Status == 401 || response.Status == 403)
                                 {
                                     <div class="notice warning">
-                                        <span class="icon fa-solid fa-sharp fa-key"></span>
+                                        <span class="icon thi thi-key"></span>
                                         <span>@(response.Status == 401 ? "Authentication is required. Use an API Key or sign in." : "Your Credentials don't allow access to this Endpoint.")</span>
                                     </div>
                                 }
@@ -265,7 +265,7 @@
                     {
                         <button class="code-tab @(language.Id == selectedLanguage ? "active" : "")" @onclick="() => selectedLanguage = language.Id">@language.Title</button>
                     }
-                    <button class="btn btn-light btn-sm icon-only code-copy" title="Copy" @onclick="() => Copy(GetCodeSample())"><span class="fa-solid fa-sharp fa-copy"></span></button>
+                    <button class="btn btn-light btn-sm icon-only code-copy" title="Copy" @onclick="() => Copy(GetCodeSample())"><span class="thi thi-copy"></span></button>
                 </div>
                 <pre class="code-block">@GetCodeSample()</pre>
                 @if (Endpoint.AuthenticationRequired)

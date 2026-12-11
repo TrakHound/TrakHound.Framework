@@ -10,7 +10,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-gear"></span>
+                <span class="icon thi thi-gear"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Workers</span>
@@ -23,11 +23,11 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
     </div>
@@ -84,8 +84,8 @@
                                         var canStop = WorkerActions.CanStop(context.Status);
                                     }
 
-                                    <button class="admin-write btn btn-sm btn-light btn-action btn-start" title="Start Worker" disabled="@(!canStart)" @onclick="() => StartClicked(context.Id)"><span class="fa-solid fa-sharp fa-play"></span></button>
-                                    <button class="admin-write btn btn-sm btn-light btn-action btn-stop" title="Stop Worker" disabled="@(!canStop)" @onclick="() => StopClicked(context.Id)"><span class="fa-solid fa-sharp fa-stop"></span></button>
+                                    <button class="admin-write btn btn-sm btn-light btn-action btn-start" title="Start Worker" disabled="@(!canStart)" @onclick="() => StartClicked(context.Id)"><span class="thi thi-play"></span></button>
+                                    <button class="admin-write btn btn-sm btn-light btn-action btn-stop" title="Stop Worker" disabled="@(!canStop)" @onclick="() => StopClicked(context.Id)"><span class="thi thi-stop"></span></button>
                                 </Template>
                             </RadzenDataGridColumn>
                         </Columns>
@@ -94,7 +94,7 @@
                 else
                 {
                     <div class="empty-state">
-                        <span class="empty-state-icon fa-solid fa-sharp fa-gear"></span>
+                        <span class="empty-state-icon thi thi-gear"></span>
                         <span class="empty-state-title">No Workers</span>
                         <span class="empty-state-description">Install a Worker package and add a configuration to see it here</span>
                     </div>

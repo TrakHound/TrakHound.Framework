@@ -17,7 +17,7 @@
                 <button class="segment @(kind == value ? "active" : "")" @onclick="() => SetKind(value)">@value</button>
             }
         </div>
-        <button class="btn btn-command" title="Zoom to show the whole map" @onclick="FitToNodes"><span class="icon fa-solid fa-sharp fa-expand"></span>Fit</button>
+        <button class="btn btn-command" title="Zoom to show the whole map" @onclick="FitToNodes"><span class="icon thi thi-expand"></span>Fit</button>
         <span class="map-hint">As configured, including unsaved changes. Click a node to follow its Requests</span>
     </div>
 
@@ -69,13 +69,13 @@
                     </div>
                     @if (node.Item != null)
                     {
-                        <button class="admin-write btn btn-sm btn-command" title="Close the Map and select it in the editor" @onclick="() => EditItem.InvokeAsync(node.Item)"><span class="icon fa-solid fa-sharp fa-pen"></span>Edit</button>
+                        <button class="admin-write btn btn-sm btn-command" title="Close the Map and select it in the editor" @onclick="() => EditItem.InvokeAsync(node.Item)"><span class="icon thi thi-pencil"></span>Edit</button>
                     }
                 </div>
 
                 @if (node.Problem != null)
                 {
-                    <div class="panel-problem"><span class="fa-solid fa-sharp fa-triangle-exclamation"></span>@node.Problem</div>
+                    <div class="panel-problem"><span class="thi thi-triangle-alert"></span>@node.Problem</div>
                 }
 
                 @switch (node.Kind)
@@ -132,7 +132,7 @@
                             @foreach (var user in users.Where(o => o.Kind == RoutingMapNodeKind.Target))
                             {
                                 var fromRouter = (user.Item as TargetItem)?.GetRouter();
-                                <button class="panel-link" @onclick="() => Select(user.Key)"><span class="fa-regular fa-chart-network"></span>Router Target in @(fromRouter != null ? graph.GetNode(fromRouter.Id)?.Title : "another Router")</button>
+                                <button class="panel-link" @onclick="() => Select(user.Key)"><span class="thi thi-nodes"></span>Router Target in @(fromRouter != null ? graph.GetNode(fromRouter.Id)?.Title : "another Router")</button>
                             }
                         </div>
                         break;

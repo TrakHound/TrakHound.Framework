@@ -17,7 +17,7 @@
                     <span class="logo-title">TrakHound<span class="logo-subtitle">Instance</span></span>
                 </div>
                 <span class="instance">
-                    <span class="instance-icon fa-solid fa-sharp fa-server" aria-hidden="true"></span>
+                    <span class="instance-icon thi thi-server" aria-hidden="true"></span>
                     @if (!string.IsNullOrEmpty(instanceName))
                     {
                         <span class="instance-name">@instanceName</span>
@@ -50,7 +50,7 @@
                         <span class="request-id-label">Request ID</span>
                         <code class="request-id-value">@RequestId</code>
                         <button type="button" class="request-id-copy" title="Copy the Request ID" aria-label="Copy the Request ID" onclick="@copyRequestIdScript">
-                            <span class="fa-solid fa-sharp fa-copy" aria-hidden="true"></span>
+                            <span class="thi thi-copy" aria-hidden="true"></span>
                         </button>
                     </div>
                     <p class="request-id-hint">Include the Request ID when reporting this error, so the administrator can find it in the Instance log.</p>
@@ -60,13 +60,13 @@
                 <div class="buttons">
                     @if (IsServerError)
                     {
-                        <button type="button" class="button" onclick="location.reload()"><span class="icon fa-solid fa-sharp fa-rotate-right" aria-hidden="true"></span>Try Again</button>
+                        <button type="button" class="button" onclick="location.reload()"><span class="icon thi thi-rotate-right" aria-hidden="true"></span>Try Again</button>
                     }
                     else
                     {
-                        <button type="button" class="button" onclick="history.back()"><span class="icon fa-solid fa-sharp fa-arrow-left" aria-hidden="true"></span>Go Back</button>
+                        <button type="button" class="button" onclick="history.back()"><span class="icon thi thi-arrow-left" aria-hidden="true"></span>Go Back</button>
                     }
-                    <a class="button primary" href="./"><span class="icon fa-solid fa-sharp fa-house" aria-hidden="true"></span>Home</a>
+                    <a class="button primary" href="./"><span class="icon thi thi-house" aria-hidden="true"></span>Home</a>
                 </div>
             </div>
         </div>
@@ -100,7 +100,7 @@
     public string RequestId { get; set; }
 
     // Shows a check briefly once copied
-    private const string copyRequestIdScript = "JsFunctions.copyClipboard(this.previousElementSibling.textContent); const icon = this.firstElementChild; icon.classList.replace('fa-copy', 'fa-check'); setTimeout(() => icon.classList.replace('fa-check', 'fa-copy'), 2000);";
+    private const string copyRequestIdScript = "JsFunctions.copyClipboard(this.previousElementSibling.textContent); const icon = this.firstElementChild; icon.classList.replace('thi-copy', 'thi-check'); setTimeout(() => icon.classList.replace('thi-check', 'thi-copy'), 2000);";
 
     private bool IsServerError => statusCode >= 500;
 
@@ -124,17 +124,17 @@
     {
         switch (statusCode)
         {
-            case 400: return ("Bad Request", "The request could not be processed. Check the address and try again.", "fa-solid fa-sharp fa-circle-exclamation");
-            case 401: return ("Sign In Required", "You must sign in to view this page.", "fa-solid fa-sharp fa-lock");
-            case 403: return ("Access Denied", "You do not have access to this page.", "fa-solid fa-sharp fa-lock");
-            case 404: return ("Page Not Found", "Could not find the requested page. It may have been moved or removed.", "fa-solid fa-sharp fa-file-circle-question");
-            case 503: return ("Service Unavailable", "The Instance is not available right now. Try again in a moment.", "fa-solid fa-sharp fa-hourglass-half");
+            case 400: return ("Bad Request", "The request could not be processed. Check the address and try again.", "thi thi-circle-exclamation");
+            case 401: return ("Sign In Required", "You must sign in to view this page.", "thi thi-lock");
+            case 403: return ("Access Denied", "You do not have access to this page.", "thi thi-lock");
+            case 404: return ("Page Not Found", "Could not find the requested page. It may have been moved or removed.", "thi thi-file-question");
+            case 503: return ("Service Unavailable", "The Instance is not available right now. Try again in a moment.", "thi thi-hourglass");
         }
 
-        if (statusCode >= 500) return ("Something Went Wrong", "An unexpected error occurred while processing the request. It has been recorded in the Instance log.", "fa-solid fa-sharp fa-triangle-exclamation");
-        if (statusCode >= 400) return ("Request Failed", "The request could not be completed.", "fa-solid fa-sharp fa-circle-exclamation");
+        if (statusCode >= 500) return ("Something Went Wrong", "An unexpected error occurred while processing the request. It has been recorded in the Instance log.", "thi thi-triangle-alert");
+        if (statusCode >= 400) return ("Request Failed", "The request could not be completed.", "thi thi-circle-exclamation");
 
-        return ("Something Went Wrong", "An error occurred.", "fa-solid fa-sharp fa-triangle-exclamation");
+        return ("Something Went Wrong", "An error occurred.", "thi thi-triangle-alert");
     }
 
     // The page's location (the HttpContext's Path is the Blazor connection's in a Circuit). For a re-executed Request this is the

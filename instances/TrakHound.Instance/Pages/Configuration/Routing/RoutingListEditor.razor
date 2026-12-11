@@ -9,14 +9,14 @@
             <input class="rz-textbox @(warning != null ? "warning" : "")" spellcheck="false" value="@Items[index]" list="@(Suggestions != null ? listId : null)" @onchange="args => Update(index, args.Value?.ToString())" />
             @if (warning != null)
             {
-                <span class="list-warning fa-solid fa-sharp fa-triangle-exclamation" title="@warning"></span>
+                <span class="list-warning thi thi-triangle-alert" title="@warning"></span>
             }
-            <button class="list-remove" title="Remove" @onclick="() => Remove(index)"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+            <button class="list-remove" title="Remove" @onclick="() => Remove(index)"><span class="thi thi-x"></span></button>
         </div>
     }
     <div class="list-row">
         <input class="rz-textbox" spellcheck="false" placeholder="@Placeholder" list="@(Suggestions != null ? listId : null)" @bind="newValue" @bind:event="oninput" @onkeydown="KeyDown" />
-        <button class="list-add" title="Add" disabled="@string.IsNullOrWhiteSpace(newValue)" @onclick="AddNew"><span class="fa-solid fa-sharp fa-plus"></span></button>
+        <button class="list-add" title="Add" disabled="@string.IsNullOrWhiteSpace(newValue)" @onclick="AddNew"><span class="thi thi-plus"></span></button>
     </div>
     @if (Suggestions != null)
     {

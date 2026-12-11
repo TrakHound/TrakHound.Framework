@@ -41,11 +41,11 @@
             <div class="information-toolbar">
                 @if (canCheck)
                 {
-                    <button class="btn btn-light" disabled="@verifying" @onclick="CheckPackage" title="Download v@(Package.Version) and check its files and who signed it, without installing it"><span class="icon fa-solid fa-sharp @(verifying ? "fa-loader spin" : "fa-shield-check")"></span>@(verifying ? "Checking.." : verification != null ? "Check Again" : "Check Package")</button>
+                    <button class="btn btn-light" disabled="@verifying" @onclick="CheckPackage" title="Download v@(Package.Version) and check its files and who signed it, without installing it"><span class="icon thi @(verifying ? "thi-spinner spin" : "thi-shield-check")"></span>@(verifying ? "Checking.." : verification != null ? "Check Again" : "Check Package")</button>
                 }
                 @if (!string.IsNullOrEmpty(downloadLink))
                 {
-                    <a href="@downloadLink" class="btn btn-light" title="Download the Package file (@TrakHoundPackage.FileExtension)"><span class="icon fa-sharp fa-solid fa-download"></span>Download</a>
+                    <a href="@downloadLink" class="btn btn-light" title="Download the Package file (@TrakHoundPackage.FileExtension)"><span class="icon thi thi-download"></span>Download</a>
                 }
             </div>
         }
@@ -82,14 +82,14 @@
             @if (licenseRequired)
             {
                 <div class="license-panel">
-                    <span class="license-icon fa-solid fa-sharp fa-key"></span>
+                    <span class="license-icon thi thi-key"></span>
                     <div class="license-text">
                         <span class="license-title">License required</span>
                         <span class="license-description">This Package requires a License for Product ID <span class="license-product-id">@licenseProductId</span></span>
                     </div>
                     @if (IsWebUrl(licenseRequestUrl))
                     {
-                        <a href="@licenseRequestUrl" target="_blank" class="btn btn-sm btn-light btn-license">Request License<span class="icon-right fa-solid fa-sharp fa-arrow-up-right-from-square"></span></a>
+                        <a href="@licenseRequestUrl" target="_blank" class="btn btn-sm btn-light btn-license">Request License<span class="icon-right thi thi-arrow-up-right-from-square"></span></a>
                     }
                 </div>
             }
@@ -308,7 +308,7 @@
                     <span class="section-title">Readme</span>
                     @if (readMeLoading)
                     {
-                        <span class="none"><span class="icon fa-solid fa-sharp fa-loader spin"></span>Loading..</span>
+                        <span class="none"><span class="icon thi thi-spinner spin"></span>Loading..</span>
                     }
                     else if (readMe.Content != null)
                     {

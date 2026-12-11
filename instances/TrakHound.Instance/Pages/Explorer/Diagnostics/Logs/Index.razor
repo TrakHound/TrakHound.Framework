@@ -10,7 +10,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-code"></span>
+                <span class="icon thi thi-code"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Logs</span>
@@ -23,21 +23,21 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
         <RadzenDropDown TValue="int" Data="@ranges" TextProperty="Text" ValueProperty="Hours" Value="@rangeHours" ValueChanged="@((int value) => RangeChanged(value))" class="range-select dropdown-sm" />
 
         <div class="filter-input">
-            <span class="icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="icon thi thi-magnifier"></span>
             <input type="text" class="form-control" placeholder="Filter by Logger" spellcheck="false" autocomplete="off" @bind="filterText" @bind:event="oninput" />
         </div>
 
-        <a class="btn btn-light" href="@GetViewLink(null, false)"><span class="icon fa-solid fa-sharp fa-list"></span>All Loggers</a>
+        <a class="btn btn-light" href="@GetViewLink(null, false)"><span class="icon thi thi-list"></span>All Loggers</a>
 
         <div class="toolbar-status">
             <LogHistoryStatus />
@@ -52,7 +52,7 @@
             @if (loadError != null)
             {
                 <div class="empty-panel">
-                    <span class="icon error fa-solid fa-sharp fa-circle-exclamation"></span>
+                    <span class="icon error thi thi-circle-exclamation"></span>
                     <span class="empty-title">Unable to load Logs</span>
                     <span class="empty-description">@loadError</span>
                 </div>
@@ -65,22 +65,22 @@
                 @* Summary : Errors and Warnings filter the table *@
                 <div class="summary-tiles">
                     <button class="summary-tile error @(errorCount > 0 ? null : "zero") @(levelFilter == LevelFilter.Errors ? "selected" : null)" title="Show Loggers with Errors" @onclick="() => ToggleLevelFilter(LevelFilter.Errors)">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-circle-xmark"></span>Errors</span>
+                        <span class="tile-label"><span class="icon thi thi-circle-x"></span>Errors</span>
                         <span class="tile-value">@errorCount.ToString("N0")</span>
                         <span class="tile-detail">@Plural(items.Count(o => o.Errors > 0), "Logger")</span>
                     </button>
                     <button class="summary-tile warning @(warningCount > 0 ? null : "zero") @(levelFilter == LevelFilter.Warnings ? "selected" : null)" title="Show Loggers with Warnings" @onclick="() => ToggleLevelFilter(LevelFilter.Warnings)">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Warnings</span>
+                        <span class="tile-label"><span class="icon thi thi-triangle-alert"></span>Warnings</span>
                         <span class="tile-value">@warningCount.ToString("N0")</span>
                         <span class="tile-detail">@Plural(items.Count(o => o.Warnings > 0), "Logger")</span>
                     </button>
                     <div class="summary-tile static">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-bars-staggered"></span>Lines</span>
+                        <span class="tile-label"><span class="icon thi thi-bars-staggered"></span>Lines</span>
                         <span class="tile-value">@items.Sum(o => o.Total).ToString("N0")</span>
                         <span class="tile-detail">@ranges.FirstOrDefault(o => o.Hours == rangeHours)?.Text</span>
                     </div>
                     <div class="summary-tile static">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-folder-tree"></span>Loggers</span>
+                        <span class="tile-label"><span class="icon thi thi-sitemap"></span>Loggers</span>
                         <span class="tile-value">@items.Sum(o => o.LoggerCount).ToString("N0")</span>
                         <span class="tile-detail">in @Plural(items.Count, "group")</span>
                     </div>
@@ -146,7 +146,7 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-code"></span>
+                    <span class="icon thi thi-code"></span>
                     <span class="empty-title">No Log Lines</span>
                     <span class="empty-description">Log History has no lines from the @(ranges.FirstOrDefault(o => o.Hours == rangeHours)?.Text.ToLower())</span>
                 </div>

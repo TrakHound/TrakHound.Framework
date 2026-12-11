@@ -1,0 +1,8 @@
+/* Icons (TrakHoundIconAssets) */
+
+/* The icons are drawn inside padding (Icons/STYLE.md), so at the text's font size they look smaller than the text around them.
+   The glyph is scaled, not the font size, so the icon's box (and the spacing around it) stays the same */
+.thi::before {
+    display: inline-block;
+    transform: scale(1.2);
+}

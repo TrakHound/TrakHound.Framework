@@ -18,7 +18,7 @@
 <div class="page">
 
     <div class="page-header">
-        <span class="page-icon fa-solid fa-sharp fa-list-check"></span>
+        <span class="page-icon thi thi-list-check"></span>
         <div class="page-title">
             <span class="title">Admin Roles</span>
             <span class="description">What the Admin Accounts that hold each Role can view and change in this Admin interface. An Account with several Roles can do what any of them allows</span>
@@ -27,12 +27,12 @@
 
     <div class="toolbar">
         <div class="toolbar-search">
-            <a class="btn btn-sm btn-command" href="_admin/security/admins"><span class="icon fa-solid fa-sharp fa-user-gear"></span>Admin Accounts</a>
+            <a class="btn btn-sm btn-command" href="_admin/security/admins"><span class="icon thi thi-user-gear"></span>Admin Accounts</a>
         </div>
         <div class="toolbar-buttons">
             @if (canWrite)
             {
-                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Role</button>
+                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add Role</button>
             }
         </div>
     </div>
@@ -67,12 +67,12 @@
                         <td class="col-actions">
                             @if (role.BuiltIn || !canWrite)
                             {
-                                <button class="btn btn-sm btn-command" @onclick="() => ViewClicked(role)"><span class="icon fa-regular fa-sharp fa-eye"></span>View</button>
+                                <button class="btn btn-sm btn-command" @onclick="() => ViewClicked(role)"><span class="icon thi thi-eye"></span>View</button>
                             }
                             else
                             {
-                                <button class="admin-write btn btn-sm btn-command" @onclick="() => EditClicked(role)"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</button>
-                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => DeleteClicked(role)"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Delete</button>
+                                <button class="admin-write btn btn-sm btn-command" @onclick="() => EditClicked(role)"><span class="icon thi thi-pen-square"></span>Edit</button>
+                                <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => DeleteClicked(role)"><span class="icon thi thi-trash"></span>Delete</button>
                             }
                         </td>
                     </tr>
@@ -84,7 +84,7 @@
 
     <Modal Class="security-modal admin-role-modal" Visible="@(editRole != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-list-check"></span>
+            <span class="modal-header-icon thi thi-list-check"></span>
             <span class="modal-header-title">@(readOnly ? editRole?.Name : isNew ? "Add Admin Role" : "Edit Admin Role")</span>
         </HeaderContent>
         <BodyContent>
@@ -168,24 +168,24 @@
                 @if (!string.IsNullOrEmpty(errorMessage))
                 {
                     <div class="callout danger admin-role-error">
-                        <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                        <span class="icon thi thi-circle-exclamation"></span>
                         <div>@errorMessage</div>
                     </div>
                 }
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => editRole = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>@(readOnly ? "Close" : "Cancel")</button>
+            <button class="btn btn-secondary" @onclick="() => editRole = null"><span class="icon thi thi-x"></span>@(readOnly ? "Close" : "Cancel")</button>
             @if (!readOnly)
             {
-                <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(editRole?.Name) || string.IsNullOrWhiteSpace(editRole?.Id))" @onclick="SaveClicked"><span class="icon fa-solid fa-sharp fa-check"></span>Save</button>
+                <button class="admin-write btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(editRole?.Name) || string.IsNullOrWhiteSpace(editRole?.Id))" @onclick="SaveClicked"><span class="icon thi thi-check"></span>Save</button>
             }
         </FooterContent>
     </Modal>
 
     <Modal Class="security-modal" Visible="@(deleteRole != null)">
         <HeaderContent>
-            <span class="modal-header-icon fa-solid fa-sharp fa-trash-can"></span>
+            <span class="modal-header-icon thi thi-trash"></span>
             <span class="modal-header-title">Delete Admin Role</span>
         </HeaderContent>
         <BodyContent>
@@ -196,15 +196,15 @@
                 @if (!string.IsNullOrEmpty(errorMessage))
                 {
                     <div class="callout danger admin-role-error">
-                        <span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>
+                        <span class="icon thi thi-circle-exclamation"></span>
                         <div>@errorMessage</div>
                     </div>
                 }
             }
         </BodyContent>
         <FooterContent>
-            <button class="btn btn-secondary" @onclick="() => deleteRole = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-            <button class="admin-write btn btn-danger" @onclick="DeleteConfirmClicked"><span class="icon fa-solid fa-sharp fa-trash-can"></span>Delete</button>
+            <button class="btn btn-secondary" @onclick="() => deleteRole = null"><span class="icon thi thi-x"></span>Cancel</button>
+            <button class="admin-write btn btn-danger" @onclick="DeleteConfirmClicked"><span class="icon thi thi-trash"></span>Delete</button>
         </FooterContent>
     </Modal>
 

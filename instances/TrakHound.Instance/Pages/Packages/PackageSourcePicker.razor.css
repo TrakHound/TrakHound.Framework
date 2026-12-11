@@ -76,7 +76,7 @@
     }
 
 .spin {
-    animation: fa-spin 1s linear infinite;
+    animation: spin 1s linear infinite;
 }
 
 .btn-icon {

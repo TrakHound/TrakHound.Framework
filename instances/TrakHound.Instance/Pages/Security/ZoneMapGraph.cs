@@ -202,7 +202,7 @@ namespace TrakHound.Instance.Pages.Security
                             Kind = ZoneMapNodeKind.Router,
                             Title = zone.RouterId,
                             Subtitle = "Service Router",
-                            Icon = "fa-regular fa-sharp fa-chart-network",
+                            Icon = "thi thi-nodes",
                             Link = "_admin/configuration/routing"
                         });
                     }
@@ -264,7 +264,7 @@ namespace TrakHound.Instance.Pages.Security
                 Kind = ZoneMapNodeKind.Zone,
                 Title = !string.IsNullOrEmpty(zone.Name) ? zone.Name : zone.Id,
                 Subtitle = zone.Id,
-                Icon = "fa-solid fa-sharp fa-object-group",
+                Icon = "thi thi-object-group",
                 Link = $"_admin/configuration/zones/{Uri.EscapeDataString(zone.Id)}",
                 Zone = zone,
                 Members = members

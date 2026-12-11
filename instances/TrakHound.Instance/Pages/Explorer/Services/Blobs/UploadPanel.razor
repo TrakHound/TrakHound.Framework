@@ -21,7 +21,7 @@
         <div class="field field-file">
             <label>File<span class="required" title="Required">*</span></label>
             <div class="file-input">
-                <button class="btn btn-light btn-browse" @onclick="BrowseClicked" disabled="@uploading"><span class="icon fa-regular fa-sharp fa-folder-open"></span>Browse..</button>
+                <button class="btn btn-light btn-browse" @onclick="BrowseClicked" disabled="@uploading"><span class="icon thi thi-folder-open"></span>Browse..</button>
                 @if (file != null)
                 {
                     <span class="file-name" title="@file.Name">@file.Name</span>
@@ -44,12 +44,12 @@
     <div class="upload-buttons">
         @if (!uploading)
         {
-            <button class="admin-write btn btn-primary" @onclick="Upload" disabled="@(!CanUpload())"><span class="icon fa-solid fa-sharp fa-upload"></span>Upload</button>
+            <button class="admin-write btn btn-primary" @onclick="Upload" disabled="@(!CanUpload())"><span class="icon thi thi-upload"></span>Upload</button>
             <button class="btn btn-light" @onclick="Cancel">Cancel</button>
         }
         else
         {
-            <button class="admin-write btn btn-primary btn-loading" disabled><span class="icon fa-regular fa-sharp fa-loader spin"></span>Uploading..</button>
+            <button class="admin-write btn btn-primary btn-loading" disabled><span class="icon thi thi-spinner spin"></span>Uploading..</button>
         }
 
         <label class="upload-option" title="Replace the Blob if one already exists with the same Collection and Key">

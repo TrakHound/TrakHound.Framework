@@ -17,7 +17,7 @@ else if (instanceInformation == null)
 {
     <div class="not-found-panel">
         <div class="not-found-container">
-            <span class="icon fa-solid fa-sharp fa-ban"></span>
+            <span class="icon thi thi-ban"></span>
             <span class="title">Instance Not Found</span>
             <span class="subtitle">@InstanceId</span>
             @if (!string.IsNullOrEmpty(errorMessage))
@@ -33,15 +33,15 @@ else
 
     var canStart = (status == TrakHoundInstanceStatus.Stopped || status == TrakHoundInstanceStatus.Error) && !actionPending;
     var startLabel = status == TrakHoundInstanceStatus.Starting ? "Starting.." : "Start";
-    var startIcon = status == TrakHoundInstanceStatus.Starting ? "fa-solid fa-sharp fa-loader spin" : "fa-solid fa-sharp fa-play";
+    var startIcon = status == TrakHoundInstanceStatus.Starting ? "thi thi-spinner spin" : "thi thi-play";
 
     var canStop = status == TrakHoundInstanceStatus.Started && !actionPending;
     var stopLabel = status == TrakHoundInstanceStatus.Stopping && !restarting ? "Stopping.." : "Stop";
-    var stopIcon = status == TrakHoundInstanceStatus.Stopping && !restarting ? "fa-solid fa-sharp fa-loader spin" : "fa-solid fa-sharp fa-stop";
+    var stopIcon = status == TrakHoundInstanceStatus.Stopping && !restarting ? "thi thi-spinner spin" : "thi thi-stop";
 
     var canRestart = status == TrakHoundInstanceStatus.Started && !actionPending;
     var restartLabel = restarting ? "Restarting.." : "Restart";
-    var restartIcon = restarting ? "fa-solid fa-sharp fa-loader spin" : "fa-solid fa-sharp fa-rotate";
+    var restartIcon = restarting ? "thi thi-spinner spin" : "thi thi-arrows-rotate";
 
     var http = instanceInformation.GetInterface("HTTP");
     var baseUrl = http?.GetBaseUrl();
@@ -51,7 +51,7 @@ else
         <div class="header-panel">
             <div class="header-content">
                 <div class="header-icon-container">
-                    <span class="header-icon fa-solid fa-sharp fa-server"></span>
+                    <span class="header-icon thi thi-server"></span>
                 </div>
                 <div class="header-description-container">
                     @if (hasName)
@@ -70,7 +70,7 @@ else
                         }
                         @if (!string.IsNullOrEmpty(baseUrl))
                         {
-                            <span class="header-separator">·</span><a class="header-url" href="@baseUrl" target="_blank" title="Open in a new tab">@baseUrl<span class="icon fa-solid fa-sharp fa-arrow-up-right-from-square"></span></a>
+                            <span class="header-separator">·</span><a class="header-url" href="@baseUrl" target="_blank" title="Open in a new tab">@baseUrl<span class="icon thi thi-arrow-up-right-from-square"></span></a>
                         }
                     </span>
                     @if (!string.IsNullOrEmpty(instanceInformation.Description))
@@ -141,12 +141,12 @@ else
 
 <Modal Class="instance-action-modal stop" Visible="@stopModalVisible">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-stop"></span>
+        <span class="modal-header-icon thi thi-stop"></span>
         <span class="modal-header-title">Stop Instance</span>
     </HeaderContent>
     <BodyContent>
         <div class="action-target">
-            <span class="action-target-icon fa-solid fa-sharp fa-server"></span>
+            <span class="action-target-icon thi thi-server"></span>
             <span class="action-target-text">
                 <span class="action-target-name">@GetDisplayName()</span>
                 <span class="action-target-id">@instanceInformation?.Id</span>
@@ -154,24 +154,24 @@ else
         </div>
         <p class="action-description">All Apps, APIs, Functions, Workers, and Services stop until the Instance is Started again.</p>
         <ul class="action-notes">
-            <li><span class="icon fa-solid fa-sharp fa-circle-info"></span>The process keeps running, so the Admin Interface stays available to Start it again.</li>
-            <li><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Requests to APIs and Apps fail while the Instance is Stopped.</li>
+            <li><span class="icon thi thi-circle-info"></span>The process keeps running, so the Admin Interface stays available to Start it again.</li>
+            <li><span class="icon thi thi-triangle-alert"></span>Requests to APIs and Apps fail while the Instance is Stopped.</li>
         </ul>
     </BodyContent>
     <FooterContent>
         <button class="btn btn-secondary" @onclick="StopCancelClicked">Cancel</button>
-        <button class="admin-write btn btn-danger" @onclick="StopConfirmClicked"><span class="icon fa-solid fa-sharp fa-stop"></span>Stop Instance</button>
+        <button class="admin-write btn btn-danger" @onclick="StopConfirmClicked"><span class="icon thi thi-stop"></span>Stop Instance</button>
     </FooterContent>
 </Modal>
 
 <Modal Class="instance-action-modal restart" Visible="@restartModalVisible">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-rotate"></span>
+        <span class="modal-header-icon thi thi-arrows-rotate"></span>
         <span class="modal-header-title">Restart Instance</span>
     </HeaderContent>
     <BodyContent>
         <div class="action-target">
-            <span class="action-target-icon fa-solid fa-sharp fa-server"></span>
+            <span class="action-target-icon thi thi-server"></span>
             <span class="action-target-text">
                 <span class="action-target-name">@GetDisplayName()</span>
                 <span class="action-target-id">@instanceInformation?.Id</span>
@@ -179,14 +179,14 @@ else
         </div>
         <p class="action-description">All Apps, APIs, Functions, Workers, and Services stop and then Start again.</p>
         <ul class="action-notes">
-            <li><span class="icon fa-solid fa-sharp fa-circle-info"></span>Settings that require a restart (ex. Metrics) are applied.</li>
-            <li><span class="icon fa-solid fa-sharp fa-circle-info"></span>The process keeps running, so the Admin Interface stays available.</li>
-            <li><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>While it Restarts, API requests return 503 (Service Unavailable) and App pages show a Restarting page that reloads when the Instance is running.</li>
+            <li><span class="icon thi thi-circle-info"></span>Settings that require a restart (ex. Metrics) are applied.</li>
+            <li><span class="icon thi thi-circle-info"></span>The process keeps running, so the Admin Interface stays available.</li>
+            <li><span class="icon thi thi-triangle-alert"></span>While it Restarts, API requests return 503 (Service Unavailable) and App pages show a Restarting page that reloads when the Instance is running.</li>
         </ul>
     </BodyContent>
     <FooterContent>
         <button class="btn btn-secondary" @onclick="RestartCancelClicked">Cancel</button>
-        <button class="admin-write btn btn-primary" @onclick="RestartConfirmClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Restart Instance</button>
+        <button class="admin-write btn btn-primary" @onclick="RestartConfirmClicked"><span class="icon thi thi-arrows-rotate"></span>Restart Instance</button>
     </FooterContent>
 </Modal>
 

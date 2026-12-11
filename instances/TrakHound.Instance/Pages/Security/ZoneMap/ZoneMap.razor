@@ -18,13 +18,13 @@
         @if (context.Drag != null)
         {
             <div class="zone-map-drag-hint">
-                <span class="icon fa-solid fa-sharp fa-arrows-up-down-left-right"></span>
+                <span class="icon thi thi-arrows-move"></span>
                 Moving <strong>@(modules?.Describe(context.Drag.Member) ?? context.Drag.Member)</strong>: release over a Zone@(context.Drag.FromZoneId != null ? ", or over Not in a Zone to remove it" : "")
             </div>
         }
 
         <div class="page-header">
-            <span class="page-icon fa-solid fa-sharp fa-diagram-project"></span>
+            <span class="page-icon thi thi-sitemap"></span>
             <div class="page-title">
                 <span class="title">Zone Map</span>
                 <span class="description">What each Zone's Members can reach, who can call them, and the calls that were denied. Drag Modules to change a Zone's Members, click a red or amber line to grant the calls, or click a Zone's name to edit it</span>
@@ -32,13 +32,13 @@
         </div>
 
         <div class="zone-map-toolbar">
-            <button class="btn btn-command" title="Reload the Zones" @onclick="Reload"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
-            <button class="btn btn-command" title="Arrange the map in columns (Callers, Zones, Targets)" @onclick="AutoArrange"><span class="icon fa-solid fa-sharp fa-table-columns"></span>Arrange</button>
-            <button class="btn btn-command" title="Zoom to show the whole map" @onclick="ZoomToFit"><span class="icon fa-solid fa-sharp fa-expand"></span>Fit</button>
-            <button class="admin-write btn btn-command" title="Keep the current positions of the nodes" @onclick="SaveLayout"><span class="icon fa-solid fa-sharp fa-floppy-disk"></span>Save Layout</button>
+            <button class="btn btn-command" title="Reload the Zones" @onclick="Reload"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
+            <button class="btn btn-command" title="Arrange the map in columns (Callers, Zones, Targets)" @onclick="AutoArrange"><span class="icon thi thi-table-columns"></span>Arrange</button>
+            <button class="btn btn-command" title="Zoom to show the whole map" @onclick="ZoomToFit"><span class="icon thi thi-expand"></span>Fit</button>
+            <button class="admin-write btn btn-command" title="Keep the current positions of the nodes" @onclick="SaveLayout"><span class="icon thi thi-floppy-disk"></span>Save Layout</button>
             @if (layoutSaved)
             {
-                <span class="saved-message"><span class="icon fa-solid fa-sharp fa-check"></span>Saved</span>
+                <span class="saved-message"><span class="icon thi thi-check"></span>Saved</span>
             }
 
             <label class="zone-map-toggle" title="Show the calls that were denied (or would be, in Audit Mode) since the Instance started">
@@ -97,10 +97,10 @@
                 @if (isEmpty)
                 {
                     <div class="empty-state">
-                        <span class="empty-icon fa-solid fa-sharp fa-object-group"></span>
+                        <span class="empty-icon thi thi-object-group"></span>
                         <span class="empty-title">No Zones</span>
                         <span class="empty-description">Add a Zone to limit what a set of Modules can reach. It will be shown here with its Members, Rules and Allowed Callers.</span>
-                        <a class="btn btn-primary" href="@configurationsService.GetLink("_admin/configuration/zones")"><span class="icon fa-solid fa-sharp fa-object-group"></span>Zones</a>
+                        <a class="btn btn-primary" href="@configurationsService.GetLink("_admin/configuration/zones")"><span class="icon thi thi-object-group"></span>Zones</a>
                     </div>
                 }
                 else
@@ -121,7 +121,7 @@
                     <div class="zone-map-panel">
                         <div class="panel-header">
                             <span class="panel-title">@(selectedEdge.Kind == ZoneMapEdgeKind.Denied ? "Denied Calls" : "Would Deny")</span>
-                            <button class="panel-close" title="Close" @onclick="() => selectedEdge = null"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                            <button class="panel-close" title="Close" @onclick="() => selectedEdge = null"><span class="thi thi-x"></span></button>
                         </div>
                         <div class="panel-list">
                             @if (selectedEdge.Activity.Count == 0)
@@ -135,7 +135,7 @@
                                 <div class="panel-item">
                                     <span class="item-caller">@(modules?.Describe(activity.CallerId) ?? activity.CallerName ?? activity.CallerId)</span>
                                     <span class="item-resource">
-                                        <span class="fa-solid fa-sharp fa-arrow-right"></span>
+                                        <span class="thi thi-arrow-right"></span>
                                         @(modules?.DescribeResource(activity.ResourceId) ?? activity.ResourceId)
                                     </span>
                                     <code class="item-id">@activity.ResourceId · @activity.Permission · ×@activity.Count</code>
@@ -146,17 +146,17 @@
                                     <div class="item-actions">
                                         @if (activity.Direction == TrakHound.Zones.TrakHoundZoneDirection.Outbound)
                                         {
-                                            <button class="admin-write btn btn-sm btn-command" title="Add a Rule for exactly this Resource" @onclick="() => Grant(activity, null)"><span class="icon fa-solid fa-sharp fa-check"></span>Grant</button>
+                                            <button class="admin-write btn btn-sm btn-command" title="Add a Rule for exactly this Resource" @onclick="() => Grant(activity, null)"><span class="icon thi thi-check"></span>Grant</button>
                                             @if (broader != null)
                                             {
-                                                <button class="admin-write btn btn-sm btn-command" title="@($"Add a Rule for {broader}")" @onclick="() => Grant(activity, broader)"><span class="icon fa-solid fa-sharp fa-check-double"></span>Grant All</button>
+                                                <button class="admin-write btn btn-sm btn-command" title="@($"Add a Rule for {broader}")" @onclick="() => Grant(activity, broader)"><span class="icon thi thi-check-double"></span>Grant All</button>
                                             }
                                         }
                                         else
                                         {
-                                            <button class="admin-write btn btn-sm btn-command" title="Add the caller to the Allowed Callers" @onclick="() => Grant(activity, null)"><span class="icon fa-solid fa-sharp fa-check"></span>Allow Caller</button>
+                                            <button class="admin-write btn btn-sm btn-command" title="Add the caller to the Allowed Callers" @onclick="() => Grant(activity, null)"><span class="icon thi thi-check"></span>Allow Caller</button>
                                         }
-                                        <button class="admin-write btn btn-sm btn-command btn-remove" title="Remove from the list (it is recorded again if it happens again)" @onclick="() => Dismiss(activity)"><span class="icon fa-solid fa-sharp fa-xmark"></span>Dismiss</button>
+                                        <button class="admin-write btn btn-sm btn-command btn-remove" title="Remove from the list (it is recorded again if it happens again)" @onclick="() => Dismiss(activity)"><span class="icon thi thi-x"></span>Dismiss</button>
                                     </div>
                                 </div>
                             }

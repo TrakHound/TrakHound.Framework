@@ -13,14 +13,14 @@
             var type = item.Type.ToString().ToLower();
             var icon = item.Type switch
             {
-                NotificationType.Success => "fa-circle-check",
-                NotificationType.Warning => "fa-triangle-exclamation",
-                NotificationType.Error => "fa-circle-exclamation",
-                _ => "fa-circle-info"
+                NotificationType.Success => "thi-circle-check",
+                NotificationType.Warning => "thi-triangle-alert",
+                NotificationType.Error => "thi-circle-exclamation",
+                _ => "thi-circle-info"
             };
 
             <div @key="item.Id" class="notification @type">
-                <span class="notification-icon fa-solid fa-sharp @icon"></span>
+                <span class="notification-icon thi @icon"></span>
                 <div class="notification-text">
                     <span class="notification-title">@item.Message</span>
                     @if (!string.IsNullOrEmpty(item.Details))
@@ -30,7 +30,7 @@
                 </div>
                 @if (OnDismiss.HasDelegate)
                 {
-                    <button class="btn btn-link notification-close" title="Close" @onclick="() => OnDismiss.InvokeAsync(item.Id)"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                    <button class="btn btn-link notification-close" title="Close" @onclick="() => OnDismiss.InvokeAsync(item.Id)"><span class="thi thi-x"></span></button>
                 }
             </div>
         }

@@ -15,7 +15,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-folder-open"></span>
+                <span class="icon thi thi-folder-open"></span>
             </div>
             <div class="header-text">
                 <span class="header-name" title="@Collection">@Collection</span>
@@ -28,21 +28,21 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
-        <button class="admin-write btn @(showUpload ? "btn-secondary" : "btn-light")" @onclick="ToggleUpload"><span class="icon fa-solid fa-sharp fa-upload"></span>Upload</button>
+        <button class="admin-write btn @(showUpload ? "btn-secondary" : "btn-light")" @onclick="ToggleUpload"><span class="icon thi thi-upload"></span>Upload</button>
 
         <div class="filter">
-            <span class="filter-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="filter-icon thi thi-magnifier"></span>
             <input type="text" placeholder="Filter by key or content type" aria-label="Filter Blobs" value="@filter" @oninput="FilterChanged" @onkeydown="FilterKeyDown" />
             @if (!string.IsNullOrWhiteSpace(filter))
             {
-                <button class="btn-clear-filter" title="Clear Filter" @onclick="ClearFilter"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                <button class="btn-clear-filter" title="Clear Filter" @onclick="ClearFilter"><span class="thi thi-x"></span></button>
             }
         </div>
 
@@ -62,7 +62,7 @@
             @if (errorMessage != null)
             {
                 <div class="empty-panel error">
-                    <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                    <span class="icon thi thi-triangle-alert"></span>
                     <span class="empty-title">Blobs could not be Loaded</span>
                     <span class="empty-description">@errorMessage</span>
                 </div>
@@ -115,7 +115,7 @@
                                             <Template Context="item">
                                                 @if (!item.Metadata.IsNullOrEmpty())
                                                 {
-                                                    <span class="metadata" title="@GetMetadataTitle(item)">@item.Metadata.Count <span class="fa-regular fa-sharp fa-tags"></span></span>
+                                                    <span class="metadata" title="@GetMetadataTitle(item)">@item.Metadata.Count <span class="thi thi-tag"></span></span>
                                                 }
                                                 else
                                                 {
@@ -128,7 +128,7 @@
                                         <Template Context="item">
                                             @if (deletingKey == item.Key)
                                             {
-                                                <span class="deleting"><span class="icon fa-regular fa-sharp fa-loader spin"></span>Deleting..</span>
+                                                <span class="deleting"><span class="icon thi thi-spinner spin"></span>Deleting..</span>
                                             }
                                             else if (confirmDeleteKey == item.Key)
                                             {
@@ -140,18 +140,18 @@
                                             }
                                             else
                                             {
-                                                <a href="@GetDownloadLink(item)" download="@GetFileName(item)" class="btn btn-sm btn-link" title="Download @item.Key"><span class="icon fa-regular fa-sharp fa-download"></span>Download</a>
+                                                <a href="@GetDownloadLink(item)" download="@GetFileName(item)" class="btn btn-sm btn-link" title="Download @item.Key"><span class="icon thi thi-download"></span>Download</a>
                                                 <button class="btn btn-sm btn-link" title="Copy Link" @onclick="() => CopyLink(item)">
                                                     @if (copiedKey == item.Key)
                                                     {
-                                                        <span class="icon fa-solid fa-sharp fa-check copied"></span><span>Copied</span>
+                                                        <span class="icon thi thi-check copied"></span><span>Copied</span>
                                                     }
                                                     else
                                                     {
-                                                        <span class="icon fa-regular fa-sharp fa-link"></span><span>Link</span>
+                                                        <span class="icon thi thi-link"></span><span>Link</span>
                                                     }
                                                 </button>
-                                                <button class="admin-write btn btn-sm btn-link btn-delete" title="Delete @item.Key" @onclick="() => confirmDeleteKey = item.Key" disabled="@(deletingKey != null)"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Delete</button>
+                                                <button class="admin-write btn btn-sm btn-link btn-delete" title="Delete @item.Key" @onclick="() => confirmDeleteKey = item.Key" disabled="@(deletingKey != null)"><span class="icon thi thi-trash"></span>Delete</button>
                                             }
                                         </Template>
                                     </RadzenDataGridColumn>
@@ -173,11 +173,11 @@
                             <span class="more-text">Showing the first @blobs.Count.ToString("N0") Blobs</span>
                             @if (!loadingMore)
                             {
-                                <button class="btn btn-sm btn-light" @onclick="LoadMore"><span class="icon fa-solid fa-sharp fa-angles-down"></span>Load More</button>
+                                <button class="btn btn-sm btn-light" @onclick="LoadMore"><span class="icon thi thi-chevrons-down"></span>Load More</button>
                             }
                             else
                             {
-                                <button class="btn btn-sm btn-light" disabled><span class="icon fa-regular fa-sharp fa-loader spin"></span>Loading..</button>
+                                <button class="btn btn-sm btn-light" disabled><span class="icon thi thi-spinner spin"></span>Loading..</button>
                             }
                         </div>
                     }
@@ -186,12 +186,12 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-folder-open"></span>
+                    <span class="icon thi thi-folder-open"></span>
                     <span class="empty-title">No Blobs</span>
                     <span class="empty-description">The @Collection Collection does not contain any Blobs</span>
                     @if (!showUpload)
                     {
-                        <button class="admin-write btn btn-light btn-empty-action" @onclick="() => showUpload = true"><span class="icon fa-solid fa-sharp fa-upload"></span>Upload</button>
+                        <button class="admin-write btn btn-light btn-empty-action" @onclick="() => showUpload = true"><span class="icon thi thi-upload"></span>Upload</button>
                     }
                 </div>
             }
@@ -517,14 +517,14 @@
     private static string GetContentTypeIcon(string contentType)
     {
         var value = contentType?.ToLower() ?? "";
-        if (value.StartsWith("image/")) return "fa-regular fa-sharp fa-file-image";
-        if (value.StartsWith("video/")) return "fa-regular fa-sharp fa-file-video";
-        if (value.StartsWith("audio/")) return "fa-regular fa-sharp fa-file-audio";
-        if (value.Contains("pdf")) return "fa-regular fa-sharp fa-file-pdf";
-        if (value.Contains("zip") || value.Contains("compressed") || value.Contains("tar")) return "fa-regular fa-sharp fa-file-zipper";
-        if (value.Contains("json") || value.Contains("xml") || value.Contains("yaml") || value.Contains("javascript")) return "fa-regular fa-sharp fa-file-code";
-        if (value.StartsWith("text/")) return "fa-regular fa-sharp fa-file-lines";
-        return "fa-regular fa-sharp fa-file";
+        if (value.StartsWith("image/")) return "thi thi-file-image";
+        if (value.StartsWith("video/")) return "thi thi-file-video";
+        if (value.StartsWith("audio/")) return "thi thi-file-audio";
+        if (value.Contains("pdf")) return "thi thi-file-pdf";
+        if (value.Contains("zip") || value.Contains("compressed") || value.Contains("tar")) return "thi thi-file-zip";
+        if (value.Contains("json") || value.Contains("xml") || value.Contains("yaml") || value.Contains("javascript")) return "thi thi-file-code";
+        if (value.StartsWith("text/")) return "thi thi-file-lines";
+        return "thi thi-file";
     }
 
     private static string FormatTimestamp(DateTime timestamp)

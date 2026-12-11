@@ -106,12 +106,12 @@
     margin-right: 6px;
 }
 
-.api-explorer ::deep .btn.icon-only .fa-solid {
+.api-explorer ::deep .btn.icon-only .thi {
     margin: 0;
 }
 
 .api-explorer ::deep .spin {
-    animation: fa-spin 1s linear infinite;
+    animation: spin 1s linear infinite;
 }
 
 .api-explorer ::deep .muted {

@@ -14,7 +14,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-plug-circle-bolt"></span>
+                <span class="icon thi thi-plug-bolt"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Stream Metrics</span>
@@ -27,14 +27,14 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
-        <a class="btn btn-light" href="@($"_admin/explorer/{explorerService.SelectedInstanceId}/diagnostics/connections/api/streams")" title="Every open API Stream, including those opened inside the Instance (by Apps, Workers, Functions and other APIs), with the recently closed ones"><span class="icon fa-sharp fa-solid fa-signal-stream"></span>API Streams</a>
+        <a class="btn btn-light" href="@($"_admin/explorer/{explorerService.SelectedInstanceId}/diagnostics/connections/api/streams")" title="Every open API Stream, including those opened inside the Instance (by Apps, Workers, Functions and other APIs), with the recently closed ones"><span class="icon thi thi-signal-stream"></span>API Streams</a>
 
         <MetricsDisabledNotice Area="Streams" />
 
@@ -274,7 +274,7 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-plug-circle-bolt"></span>
+                    <span class="icon thi thi-plug-bolt"></span>
                     <span class="empty-title">No Stream Metrics</span>
                     <span class="empty-description">Stream Metrics are not available for this Instance</span>
                 </div>
@@ -473,13 +473,13 @@
     {
         switch (type)
         {
-            case "Api": return "fa-solid fa-sharp fa-circle-location-arrow";
-            case "Workers": return "fa-solid fa-sharp fa-gears";
-            case "Functions": return "fa-solid fa-sharp fa-code";
-            case "Logs": return "fa-solid fa-sharp fa-list";
-            case "Messages": return "fa-solid fa-sharp fa-message";
-            case "MessageQueues": return "fa-solid fa-sharp fa-inbox";
-            default: return "fa-solid fa-sharp fa-plug";
+            case "Api": return "thi thi-location-arrow";
+            case "Workers": return "thi thi-gear";
+            case "Functions": return "thi thi-code";
+            case "Logs": return "thi thi-list";
+            case "Messages": return "thi thi-message";
+            case "MessageQueues": return "thi thi-inbox";
+            default: return "thi thi-plug";
         }
     }
 

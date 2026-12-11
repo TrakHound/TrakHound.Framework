@@ -36,7 +36,7 @@
                     <span class="health-reasons">The Health Checks have not been evaluated yet</span>
                 }
             </span>
-            <span class="health-link">View Health<span class="icon fa-solid fa-sharp fa-chevron-right"></span></span>
+            <span class="health-link">View Health<span class="icon thi thi-chevron-right"></span></span>
         </a>
     }
 
@@ -265,7 +265,7 @@
         tiles.Add(new ComponentTile
         {
             Title = "APIs",
-            Icon = "fa-solid fa-sharp fa-circle-location-arrow",
+            Icon = "thi thi-location-arrow",
             Value = apiCount.ToString(),
             Detail = (requestRate > 0 ? $"{requestRate:0.#} requests/s" : "No recent requests") + (IsLocal && localInstance.Configuration?.ApiHttpEnabled == false ? " · not served over HTTP" : ""),
             Link = "diagnostics/api",
@@ -276,7 +276,7 @@
         tiles.Add(new ComponentTile
         {
             Title = "Apps",
-            Icon = "fa-solid fa-sharp fa-browsers",
+            Icon = "thi thi-browsers",
             Value = appCount.ToString(),
             Detail = IsLocal && localInstance.Configuration?.AppsHttpEnabled == false ? "Not served over HTTP" : viewing > 0 ? $"{viewing} viewing now" : "No one viewing",
             Link = "diagnostics/apps"
@@ -290,7 +290,7 @@
         tiles.Add(new ComponentTile
         {
             Title = "Workers",
-            Icon = "fa-solid fa-sharp fa-gears",
+            Icon = "thi thi-gear",
             Value = started.ToString(),
             Unit = $"/ {workerCount} running",
             Detail = errors > 0 ? $"{errors} in Error" : "None in Error",
@@ -304,7 +304,7 @@
         tiles.Add(new ComponentTile
         {
             Title = "Functions",
-            Icon = "fa-solid fa-sharp fa-code",
+            Icon = "thi thi-code",
             Value = functionCount.ToString(),
             Detail = failing > 0 ? $"{failing} failing" : running > 0 ? $"{running} running · {runs:N0} runs" : $"{runs:N0} runs since started",
             Link = "diagnostics/functions",
@@ -317,7 +317,7 @@
         tiles.Add(new ComponentTile
         {
             Title = "Services",
-            Icon = "fa-solid fa-sharp fa-server",
+            Icon = "thi thi-server",
             Value = (serviceCount - unavailable).ToString(),
             Unit = $"/ {serviceCount} available",
             Detail = unavailable > 0 ? $"{unavailable} not available" : serviceCheck?.Status == TrakHoundHealthStatus.Unknown ? "Checking.." : "All available",
@@ -426,10 +426,10 @@
     {
         switch (status)
         {
-            case TrakHoundHealthStatus.Healthy: return "fa-solid fa-sharp fa-circle-check";
-            case TrakHoundHealthStatus.Degraded: return "fa-solid fa-sharp fa-triangle-exclamation";
-            case TrakHoundHealthStatus.Unhealthy: return "fa-solid fa-sharp fa-circle-xmark";
-            default: return "fa-solid fa-sharp fa-circle-question";
+            case TrakHoundHealthStatus.Healthy: return "thi thi-circle-check";
+            case TrakHoundHealthStatus.Degraded: return "thi thi-triangle-alert";
+            case TrakHoundHealthStatus.Unhealthy: return "thi thi-circle-x";
+            default: return "thi thi-circle-question";
         }
     }
 

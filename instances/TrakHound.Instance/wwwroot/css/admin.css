@@ -397,7 +397,7 @@ input[type=checkbox]:not(.form-check-input):not(.rz-hidden-accessible) {
         color: var(--textLight);
     }
 
-    .modal .instance-action-modal .action-notes .fa-triangle-exclamation {
+    .modal .instance-action-modal .action-notes .thi-triangle-alert {
         color: var(--colorOrange);
     }
 

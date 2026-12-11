@@ -4,7 +4,7 @@
 
 <Modal Class="security-modal" Visible="@Visible">
     <HeaderContent>
-        <span class="modal-header-icon fa-solid fa-sharp fa-list-check"></span>
+        <span class="modal-header-icon thi thi-list-check"></span>
         <span class="modal-header-title">@(isNew ? "Add Assignment" : "Edit Assignment")</span>
     </HeaderContent>
     <BodyContent>
@@ -62,14 +62,14 @@
 
                 @if (error != null)
                 {
-                    <div class="modal-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@error</div>
+                    <div class="modal-error"><span class="icon thi thi-circle-exclamation"></span>@error</div>
                 }
             </div>
         }
     </BodyContent>
     <FooterContent>
-        <button class="btn btn-secondary" @onclick="Cancel"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-        <button class="admin-write btn btn-primary" @onclick="Save"><span class="icon fa-solid fa-sharp fa-check"></span>@(isNew ? "Add Assignment" : "Save")</button>
+        <button class="btn btn-secondary" @onclick="Cancel"><span class="icon thi thi-x"></span>Cancel</button>
+        <button class="admin-write btn btn-primary" @onclick="Save"><span class="icon thi thi-check"></span>@(isNew ? "Add Assignment" : "Save")</button>
     </FooterContent>
 </Modal>
 

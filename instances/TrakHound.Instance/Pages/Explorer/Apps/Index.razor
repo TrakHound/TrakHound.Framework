@@ -19,7 +19,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-browsers"></span>
+                <span class="icon thi thi-browsers"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Apps</span>
@@ -32,29 +32,29 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
         <div class="btn-group">
-            <a class="btn btn-light" href="@TrakHoundAppAccessLog.GetLink(explorerService.SelectedInstanceId)" title="Access Log : the page views of every App (client, page and time on page)"><span class="icon fa-solid fa-sharp fa-file-lines"></span>Access Log</a>
+            <a class="btn btn-light" href="@TrakHoundAppAccessLog.GetLink(explorerService.SelectedInstanceId)" title="Access Log : the page views of every App (client, page and time on page)"><span class="icon thi thi-file-lines"></span>Access Log</a>
             @if (IsLocal)
             {
-                <a class="btn btn-light" href="@TrakHoundAppConnectionManager.GetLink(explorerService.SelectedInstanceId)" title="App Connections : the open pages of every App (client, page, Version), with Identify, Notify, Send Message and Reload"><span class="icon fa-solid fa-sharp fa-plug"></span>Connections</a>
+                <a class="btn btn-light" href="@TrakHoundAppConnectionManager.GetLink(explorerService.SelectedInstanceId)" title="App Connections : the open pages of every App (client, page, Version), with Identify, Notify, Send Message and Reload"><span class="icon thi thi-plug"></span>Connections</a>
             }
         </div>
 
         <div class="search-box">
-            <span class="icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="icon thi thi-magnifier"></span>
             <input type="search" placeholder="Filter by name, route or package" value="@searchText" @oninput="SearchChanged" />
         </div>
 
         @if (!string.IsNullOrEmpty(actionMessage))
         {
-            <span class="action-message @(actionFailed ? "failed" : actionPrompt ? "prompt" : null)" role="status"><span class="icon fa-solid fa-sharp @(actionFailed ? "fa-circle-exclamation" : actionPrompt ? "fa-circle-question" : "fa-circle-check")"></span>@actionMessage</span>
+            <span class="action-message @(actionFailed ? "failed" : actionPrompt ? "prompt" : null)" role="status"><span class="icon thi @(actionFailed ? "thi-circle-exclamation" : actionPrompt ? "thi-circle-question" : "thi-circle-check")"></span>@actionMessage</span>
         }
 
     </div>
@@ -66,22 +66,22 @@
             {
                 <div class="summary-tiles">
                     <button class="summary-tile apps @(statusFilter == null ? "selected" : null)" title="Show all Apps" @onclick="() => SetStatusFilter(null)">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-browsers"></span>Apps</span>
+                        <span class="tile-label"><span class="icon thi thi-browsers"></span>Apps</span>
                         <span class="tile-value">@LoadedCount.ToString("N0")</span>
                         <span class="tile-detail">loaded@(NotLoadedCount > 0 ? $" · {NotLoadedCount:N0} not loaded" : "")</span>
                     </button>
                     <div class="summary-tile static">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-plug"></span>Open Connections</span>
+                        <span class="tile-label"><span class="icon thi thi-plug"></span>Open Connections</span>
                         <span class="tile-value">@_items.Sum(o => o.OpenConnections).ToString("N0")</span>
                         <span class="tile-detail">@_items.Sum(o => o.TotalPageViews).ToString("N0") page views</span>
                     </div>
                     <button class="summary-tile retired @(RetiredCount > 0 ? null : "zero") @(statusFilter == RetiredFilter ? "selected" : null)" title="Show Apps with connections on a Retired Version" @onclick="() => SetStatusFilter(RetiredFilter)">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-clock-rotate-left"></span>Retired Connections</span>
+                        <span class="tile-label"><span class="icon thi thi-clock-rotate-left"></span>Retired Connections</span>
                         <span class="tile-value">@RetiredCount.ToString("N0")</span>
                         <span class="tile-detail">@(RetiredCount > 0 ? "on a previous Version" : "None")</span>
                     </button>
                     <button class="summary-tile not-loaded @(NotLoadedCount > 0 ? null : "zero") @(statusFilter == NotLoadedFilter ? "selected" : null)" title="Show App Configurations that are not loaded" @onclick="() => SetStatusFilter(NotLoadedFilter)">
-                        <span class="tile-label"><span class="icon fa-solid fa-sharp fa-circle-xmark"></span>Not Loaded</span>
+                        <span class="tile-label"><span class="icon thi thi-circle-x"></span>Not Loaded</span>
                         <span class="tile-value">@NotLoadedCount.ToString("N0")</span>
                         <span class="tile-detail">@(NotLoadedCount > 0 ? "Package or Module missing" : "None")</span>
                     </button>
@@ -111,25 +111,25 @@
                                         <span class="actions">
                                             @if (IsLocal)
                                             {
-                                                <button class="admin-write btn-action" title="Identify : show each open page's connection Code in its lower right corner for @TrakHoundAppIdentifyRequest.DefaultSeconds seconds (the Codes are listed on App Connections)" aria-label="Identify" @onclick="() => IdentifyClicked(item)"><span class="icon fa-solid fa-sharp fa-location-crosshairs"></span></button>
-                                                <button class="admin-write btn-action" title="Notify Users : show a banner on every open page of this App, which reloads on its next page change or when idle (nothing is lost)" aria-label="Notify Users" @onclick="() => NotifyClicked(item)"><span class="icon fa-solid fa-sharp fa-bell"></span></button>
-                                                <button class="admin-write btn-action" title="Send Message : show a Message on every open page of this App until dismissed (pages opened later do not show it)" aria-label="Send Message" @onclick="() => MessageClicked(item)"><span class="icon fa-solid fa-sharp fa-message"></span></button>
+                                                <button class="admin-write btn-action" title="Identify : show each open page's connection Code in its lower right corner for @TrakHoundAppIdentifyRequest.DefaultSeconds seconds (the Codes are listed on App Connections)" aria-label="Identify" @onclick="() => IdentifyClicked(item)"><span class="icon thi thi-crosshairs"></span></button>
+                                                <button class="admin-write btn-action" title="Notify Users : show a banner on every open page of this App, which reloads on its next page change or when idle (nothing is lost)" aria-label="Notify Users" @onclick="() => NotifyClicked(item)"><span class="icon thi thi-bell"></span></button>
+                                                <button class="admin-write btn-action" title="Send Message : show a Message on every open page of this App until dismissed (pages opened later do not show it)" aria-label="Send Message" @onclick="() => MessageClicked(item)"><span class="icon thi thi-message"></span></button>
                                             }
-                                            <a class="btn-action" href="@GetAccessLogLink(item)" title="Access Log : the page views of this App (client, page and time on page)" aria-label="Access Log"><span class="icon fa-solid fa-sharp fa-file-lines"></span></a>
-                                            <button class="admin-write btn-action @(confirmingPages ? "btn-confirm" : null)" title="@(confirmingPages ? "Click again to reload every open page of this App now" : "Reload Pages : reload every open page of this App now (unsaved changes on those pages are lost)")" aria-label="@(confirmingPages ? "Confirm Reload Pages" : "Reload Pages")" @onclick="() => ReloadPagesClicked(item, reloadPagesKey)"><span class="icon fa-solid fa-sharp @(confirmingPages ? "fa-check" : "fa-arrows-rotate")"></span></button>
-                                            <button class="admin-write btn-action @(confirmingConfig ? "btn-confirm" : null)" title="@(confirmingConfig ? "Click again to apply the App Configuration again and recreate the App's Services" : "Reload Configuration : apply the App Configuration again and recreate the App's Services (open pages using them may stop working until they reload)")" aria-label="@(confirmingConfig ? "Confirm Reload Configuration" : "Reload Configuration")" @onclick="() => ReloadConfigurationClicked(item, reloadConfigKey)"><span class="icon fa-solid fa-sharp @(confirmingConfig ? "fa-check" : "fa-sliders")"></span></button>
+                                            <a class="btn-action" href="@GetAccessLogLink(item)" title="Access Log : the page views of this App (client, page and time on page)" aria-label="Access Log"><span class="icon thi thi-file-lines"></span></a>
+                                            <button class="admin-write btn-action @(confirmingPages ? "btn-confirm" : null)" title="@(confirmingPages ? "Click again to reload every open page of this App now" : "Reload Pages : reload every open page of this App now (unsaved changes on those pages are lost)")" aria-label="@(confirmingPages ? "Confirm Reload Pages" : "Reload Pages")" @onclick="() => ReloadPagesClicked(item, reloadPagesKey)"><span class="icon thi @(confirmingPages ? "thi-check" : "thi-arrows-rotate")"></span></button>
+                                            <button class="admin-write btn-action @(confirmingConfig ? "btn-confirm" : null)" title="@(confirmingConfig ? "Click again to apply the App Configuration again and recreate the App's Services" : "Reload Configuration : apply the App Configuration again and recreate the App's Services (open pages using them may stop working until they reload)")" aria-label="@(confirmingConfig ? "Confirm Reload Configuration" : "Reload Configuration")" @onclick="() => ReloadConfigurationClicked(item, reloadConfigKey)"><span class="icon thi @(confirmingConfig ? "thi-check" : "thi-sliders")"></span></button>
                                         </span>
                                     }
                                     else if (IsLocal)
                                     {
-                                        <a class="btn-action" href="@GetModulesLink()" title="Modules : see why the Module did not load" aria-label="Modules"><span class="icon fa-solid fa-sharp fa-cubes"></span></a>
+                                        <a class="btn-action" href="@GetModulesLink()" title="Modules : see why the Module did not load" aria-label="Modules"><span class="icon thi thi-cube"></span></a>
                                     }
                                 </Template>
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="TableItem" Property="DisplayName" Title="App" MinWidth="220px">
                                 <Template Context="item">
                                     <div class="app-cell">
-                                        <PackageIcon Src="@item.Icon" ImageClass="app-icon" PlaceholderClass="app-icon-placeholder" PlaceholderIcon="fa-solid fa-sharp fa-browser" />
+                                        <PackageIcon Src="@item.Icon" ImageClass="app-icon" PlaceholderClass="app-icon-placeholder" PlaceholderIcon="thi thi-browser" />
                                         <span class="app-text">
                                             @if (item.IsLoaded)
                                             {
@@ -148,7 +148,7 @@
                                 <Template Context="item">
                                     @if (item.IsLoaded)
                                     {
-                                        <a class="route-link" href="@GetNavigateLink(item)" target="_blank" title="Open the App in a new tab">@item.DisplayRoute<span class="icon fa-regular fa-sharp fa-arrow-up-right-from-square"></span></a>
+                                        <a class="route-link" href="@GetNavigateLink(item)" target="_blank" title="Open the App in a new tab">@item.DisplayRoute<span class="icon thi thi-arrow-up-right-from-square"></span></a>
                                     }
                                     else
                                     {
@@ -210,12 +210,12 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-browsers"></span>
+                    <span class="icon thi thi-browsers"></span>
                     <span class="empty-title">No Apps</span>
                     <span class="empty-description">No Apps are configured in this Instance</span>
                     @if (IsLocal)
                     {
-                        <a class="btn btn-light" href="@ConfigurationCategories.GetLink(TrakHoundAppConfiguration.ConfigurationCategory)"><span class="icon fa-solid fa-sharp fa-plus"></span>Add an App</a>
+                        <a class="btn btn-light" href="@ConfigurationCategories.GetLink(TrakHoundAppConfiguration.ConfigurationCategory)"><span class="icon thi thi-plus"></span>Add an App</a>
                     }
                 </div>
             }

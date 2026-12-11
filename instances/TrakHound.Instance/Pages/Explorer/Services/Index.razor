@@ -9,7 +9,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-server"></span>
+                <span class="icon thi thi-server"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Services</span>
@@ -22,14 +22,14 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
-        <a href="@GetMetricsLink()" class="btn btn-link btn-metrics"><span class="icon fa-solid fa-sharp fa-chart-simple"></span>Service Metrics</a>
+        <a href="@GetMetricsLink()" class="btn btn-link btn-metrics"><span class="icon thi thi-chart-bar"></span>Service Metrics</a>
 
     </div>
 
@@ -97,7 +97,7 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-server"></span>
+                    <span class="icon thi thi-server"></span>
                     <span class="empty-title">No Services</span>
                     <span class="empty-description">Install a Service package and add a configuration to see it here</span>
                 </div>
@@ -121,12 +121,12 @@
     // Same order and paths as the Explorer tree (the Route is what a Service lists in its Routes)
     private static readonly ServiceType[] _types = new[]
     {
-        new ServiceType("Blobs", "Blobs", "blobs", "fa-solid fa-sharp fa-box-archive", "Files (Blobs) in Collections"),
-        new ServiceType("KeyValues", "KeyValues", "key-values", "fa-solid fa-sharp fa-key", "Key / Value pairs in Collections"),
-        new ServiceType("Messages", "Messages", "messages", "fa-solid fa-sharp fa-envelope", "Publish and Subscribe to Messages (ex. MQTT)"),
-        new ServiceType("MessageQueues", "MessageQueues", "message-queues", "fa-solid fa-sharp fa-inbox", "Queues of Messages to Consume (ex. RabbitMQ)"),
-        new ServiceType("Tables", "Tables", "tables", "fa-solid fa-sharp fa-table", "Data in queryable Tables"),
-        new ServiceType("TimeSeries", "TimeSeries", "time-series", "fa-solid fa-sharp fa-chart-line", "Timestamped Values by Measurement and Tags")
+        new ServiceType("Blobs", "Blobs", "blobs", "thi thi-box-archive", "Files (Blobs) in Collections"),
+        new ServiceType("KeyValues", "KeyValues", "key-values", "thi thi-key", "Key / Value pairs in Collections"),
+        new ServiceType("Messages", "Messages", "messages", "thi thi-envelope", "Publish and Subscribe to Messages (ex. MQTT)"),
+        new ServiceType("MessageQueues", "MessageQueues", "message-queues", "thi thi-inbox", "Queues of Messages to Consume (ex. RabbitMQ)"),
+        new ServiceType("Tables", "Tables", "tables", "thi thi-table", "Data in queryable Tables"),
+        new ServiceType("TimeSeries", "TimeSeries", "time-series", "thi thi-chart-line", "Timestamped Values by Measurement and Tags")
     };
 
     private List<TrakHoundServiceInformation> services = new List<TrakHoundServiceInformation>();

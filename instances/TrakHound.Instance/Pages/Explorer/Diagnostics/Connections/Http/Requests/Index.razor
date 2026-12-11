@@ -12,7 +12,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-arrow-right-arrow-left"></span>
+                <span class="icon thi thi-arrows-swap"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">HTTP Requests</span>
@@ -27,24 +27,24 @@
             <div class="btn-group">
                 @if (!loading)
                 {
-                    <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+                    <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
                 }
                 else
                 {
-                    <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+                    <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
                 }
 
                 @if (_paused)
                 {
-                    <button class="btn btn-light btn-paused" @onclick="PauseClicked" title="Resume updating every second"><span class="icon fa-solid fa-sharp fa-play"></span>Resume</button>
+                    <button class="btn btn-light btn-paused" @onclick="PauseClicked" title="Resume updating every second"><span class="icon thi thi-play"></span>Resume</button>
                 }
                 else
                 {
-                    <button class="btn btn-light" @onclick="PauseClicked" title="Stop updating so the rows stay where they are"><span class="icon fa-solid fa-sharp fa-pause"></span>Pause</button>
+                    <button class="btn btn-light" @onclick="PauseClicked" title="Stop updating so the rows stay where they are"><span class="icon thi thi-pause"></span>Pause</button>
                 }
             </div>
 
-            <a class="btn btn-light" href="@GetMetricsLink(null, null)"><span class="icon fa-solid fa-sharp fa-globe"></span>HTTP Metrics</a>
+            <a class="btn btn-light" href="@GetMetricsLink(null, null)"><span class="icon thi thi-globe"></span>HTTP Metrics</a>
 
             <span class="update-status">@GetUpdateStatus()</span>
         </div>
@@ -85,7 +85,7 @@
             @if (_capacity == 0 && _received)
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-arrow-right-arrow-left"></span>
+                    <span class="icon thi thi-arrows-swap"></span>
                     <span class="empty-title">Recent Requests are not kept</span>
                     <span class="empty-description">Set the HTTP Requests to Keep in Settings > Metrics > Recent Requests (applied when the Instance is restarted)</span>
                 </div>
@@ -93,7 +93,7 @@
             else if (!_received)
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-arrow-right-arrow-left"></span>
+                    <span class="icon thi thi-arrows-swap"></span>
                     <span class="empty-title">No HTTP Requests</span>
                     <span class="empty-description">The Recent HTTP Requests are not available for this Instance</span>
                 </div>
@@ -180,7 +180,7 @@
                     <span class="details-method">@request.Method</span>
                     <span class="details-url" title="@request.Url">@GetPath(request.Url)</span>
                     <span class="details-status @GetStatusClass(request.StatusCode)">@(request.StatusCode > 0 ? request.StatusCode.ToString() : "-")</span>
-                    <button class="btn btn-link btn-close-details" @onclick="CloseDetailsClicked" title="Close (and resume updating)"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                    <button class="btn btn-link btn-close-details" @onclick="CloseDetailsClicked" title="Close (and resume updating)"><span class="thi thi-x"></span></button>
                 </div>
 
                 <div class="details-content">
@@ -213,7 +213,7 @@
 
                         @if (!string.IsNullOrEmpty(request.Route))
                         {
-                            <a class="btn btn-light btn-endpoint" href="@GetMetricsLink(request.Method, request.Route)"><span class="icon fa-solid fa-sharp fa-chart-simple"></span>View Endpoint in HTTP Metrics</a>
+                            <a class="btn btn-light btn-endpoint" href="@GetMetricsLink(request.Method, request.Route)"><span class="icon thi thi-chart-bar"></span>View Endpoint in HTTP Metrics</a>
                         }
                     </div>
                 </div>

@@ -15,7 +15,7 @@
     <div class="page">
 
         <div class="page-header">
-            <span class="page-icon fa-solid fa-sharp fa-object-group"></span>
+            <span class="page-icon thi thi-object-group"></span>
             <div class="page-title">
                 <span class="title">Zones</span>
                 <span class="description">A Zone limits what its Modules can reach through their Client. Use one to give a Module in development (or one written with an AI coding tool) a safe place to run</span>
@@ -24,11 +24,11 @@
 
         <div class="toolbar">
             <div class="toolbar-search">
-                <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+                <span class="search-icon thi thi-magnifier"></span>
                 <input class="form-control" type="search" placeholder="Search zones.." value="@search" @oninput="e => search = e.Value?.ToString()" spellcheck="false" />
             </div>
             <div class="toolbar-buttons">
-                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Zone</button>
+                <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add Zone</button>
             </div>
         </div>
 
@@ -36,10 +36,10 @@
             @if (zones.Count == 0)
             {
                 <div class="empty-state">
-                    <span class="empty-icon fa-solid fa-sharp fa-object-group"></span>
+                    <span class="empty-icon thi thi-object-group"></span>
                     <span class="empty-title">No Zones</span>
                     <span class="empty-description">Every Module can call any Api, Function, Worker or Service. Add a Zone to limit what a set of Modules can reach. Start it in Audit Mode to see what the Modules use before Enforcing.</span>
-                    <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Zone</button>
+                    <button class="admin-write btn btn-primary" @onclick="AddClicked"><span class="icon thi thi-plus"></span>Add Zone</button>
                 </div>
             }
             else
@@ -48,7 +48,7 @@
                 @if (rows.Count == 0)
                 {
                     <div class="empty-state">
-                        <span class="empty-icon fa-regular fa-sharp fa-file-magnifying-glass"></span>
+                        <span class="empty-icon thi thi-file-magnifier"></span>
                         <span class="empty-title">No Zones match "@search"</span>
                         <button class="btn btn-light" @onclick="() => search = null">Clear Search</button>
                     </div>
@@ -109,8 +109,8 @@
                                         }
                                     </td>
                                     <td class="col-actions">
-                                        <a class="btn btn-sm btn-command" href="@link"><span class="icon fa-regular fa-sharp fa-pen-to-square"></span>Edit</a>
-                                        <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeZone = zone"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                        <a class="btn btn-sm btn-command" href="@link"><span class="icon thi thi-pen-square"></span>Edit</a>
+                                        <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => removeZone = zone"><span class="icon thi thi-trash"></span>Remove</button>
                                     </td>
                                 </tr>
                             }
@@ -122,7 +122,7 @@
 
         <Modal Class="security-modal" Visible="@addVisible">
             <HeaderContent>
-                <span class="modal-header-icon fa-solid fa-sharp fa-object-group"></span>
+                <span class="modal-header-icon thi thi-object-group"></span>
                 <span class="modal-header-title">Add Zone</span>
             </HeaderContent>
             <BodyContent>
@@ -151,18 +151,18 @@
                 </div>
                 @if (addError != null)
                 {
-                    <div class="modal-error"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>@addError</div>
+                    <div class="modal-error"><span class="icon thi thi-circle-exclamation"></span>@addError</div>
                 }
             </BodyContent>
             <FooterContent>
-                <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-                <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addId)" @onclick="AddConfirmClicked"><span class="icon fa-solid fa-sharp fa-plus"></span>Add Zone</button>
+                <button class="btn btn-secondary" @onclick="() => addVisible = false"><span class="icon thi thi-x"></span>Cancel</button>
+                <button class="admin-write btn btn-primary" disabled="@string.IsNullOrWhiteSpace(addId)" @onclick="AddConfirmClicked"><span class="icon thi thi-plus"></span>Add Zone</button>
             </FooterContent>
         </Modal>
 
         <Modal Class="security-modal" Visible="@(removeZone != null)">
             <HeaderContent>
-                <span class="modal-header-icon fa-solid fa-sharp fa-trash-can"></span>
+                <span class="modal-header-icon thi thi-trash"></span>
                 <span class="modal-header-title">Remove Zone</span>
             </HeaderContent>
             <BodyContent>
@@ -173,8 +173,8 @@
                 }
             </BodyContent>
             <FooterContent>
-                <button class="btn btn-secondary" @onclick="() => removeZone = null"><span class="icon fa-solid fa-sharp fa-xmark"></span>Cancel</button>
-                <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon fa-solid fa-sharp fa-trash-can"></span>Remove</button>
+                <button class="btn btn-secondary" @onclick="() => removeZone = null"><span class="icon thi thi-x"></span>Cancel</button>
+                <button class="admin-write btn btn-danger" @onclick="RemoveConfirmClicked"><span class="icon thi thi-trash"></span>Remove</button>
             </FooterContent>
         </Modal>
 

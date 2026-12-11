@@ -5,8 +5,8 @@
         <div class="sidebar-container">
             <div class="sidebar-toolbar-container">
                 <span class="sidebar-title">Files</span>
-                <button class="admin-write btn btn-light btn-icon" title="New File" @onclick="AddFile"><span class="icon fa-solid fa-sharp fa-plus"></span></button>
-                <button class="btn btn-light btn-icon" title="Refresh Files" @onclick="Refresh"><span class="icon fa-solid fa-sharp fa-rotate"></span></button>
+                <button class="admin-write btn btn-light btn-icon" title="New File" @onclick="AddFile"><span class="icon thi thi-plus"></span></button>
+                <button class="btn btn-light btn-icon" title="Refresh Files" @onclick="Refresh"><span class="icon thi thi-arrows-rotate"></span></button>
             </div>
             <div class="sidebar-content-container">
                 <VolumeTreeView Client="@Client" VolumeId="@VolumeId" SelectedFile="@_selectedFile" FileSelected="FileSelected" />
@@ -34,24 +34,24 @@
                 }
             </div>
             <div class="file-buttons">
-                <button class="btn btn-light" title="Reload File" disabled="@(!HasFile)" @onclick="ReloadFile"><span class="icon fa-solid fa-sharp fa-rotate-right"></span><span class="btn-label">Reload</span></button>
-                <button class="admin-write btn btn-light btn-save" title="Save File" disabled="@(!CanSave)" @onclick="Save"><span class="icon fa-solid fa-sharp fa-floppy-disk"></span><span class="btn-label">Save</span></button>
-                <button class="admin-write btn btn-light btn-delete" title="Delete File" disabled="@(!HasFile)" @onclick="Delete"><span class="icon fa-solid fa-sharp fa-trash"></span><span class="btn-label">Delete</span></button>
+                <button class="btn btn-light" title="Reload File" disabled="@(!HasFile)" @onclick="ReloadFile"><span class="icon thi thi-rotate-right"></span><span class="btn-label">Reload</span></button>
+                <button class="admin-write btn btn-light btn-save" title="Save File" disabled="@(!CanSave)" @onclick="Save"><span class="icon thi thi-floppy-disk"></span><span class="btn-label">Save</span></button>
+                <button class="admin-write btn btn-light btn-delete" title="Delete File" disabled="@(!HasFile)" @onclick="Delete"><span class="icon thi thi-trash"></span><span class="btn-label">Delete</span></button>
             </div>
         </div>
         <div class="content-container">
             @if (!HasFile)
             {
                 <div class="empty-state">
-                    <span class="empty-state-icon fa-regular fa-sharp fa-folder-open"></span>
+                    <span class="empty-state-icon thi thi-folder-open"></span>
                     <span class="empty-state-title">Select a file to view or edit</span>
-                    <span class="empty-state-description">Choose a file from the list, or create a new one with <span class="fa-solid fa-sharp fa-plus"></span></span>
+                    <span class="empty-state-description">Choose a file from the list, or create a new one with <span class="thi thi-plus"></span></span>
                 </div>
             }
             else if (!_isText)
             {
                 <div class="empty-state">
-                    <span class="empty-state-icon fa-regular fa-sharp fa-file-binary"></span>
+                    <span class="empty-state-icon thi thi-braces"></span>
                     <span class="empty-state-title">This file can't be displayed</span>
                     <span class="empty-state-description">Only text files can be viewed and edited here</span>
                 </div>

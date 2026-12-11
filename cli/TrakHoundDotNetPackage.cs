@@ -272,10 +272,6 @@ namespace TrakHound.Packages
                     if (Directory.Exists(contentDir)) Directory.Delete(contentDir, true);
                 }
 
-                // Font Awesome Pro is licensed and only supplied by official Instance builds, so it's never in a Package
-                var fontAwesomeDir = Path.Combine(distDir, "wwwroot", "_content", "TrakHound.Blazor.Hosting", "css", "font-awesome");
-                if (Directory.Exists(fontAwesomeDir)) Directory.Delete(fontAwesomeDir, true);
-
                 CopyReadMeToRoot(distDir, packageTempDir);
 
                 if (settings.IncludeSource)

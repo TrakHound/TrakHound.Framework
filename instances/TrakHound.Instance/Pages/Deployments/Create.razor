@@ -15,7 +15,7 @@
         @if (result != null)
         {
             <div class="result-card @(result.Success ? "success" : "error")">
-                <span class="result-icon fa-solid fa-sharp @(result.Success ? "fa-circle-check" : "fa-circle-exclamation")"></span>
+                <span class="result-icon thi @(result.Success ? "thi-circle-check" : "thi-circle-exclamation")"></span>
                 <div class="result-text">
                     @if (result.Success)
                     {
@@ -40,13 +40,13 @@
                 </div>
                 @if (result.Success && downloadKey != null)
                 {
-                    <a class="btn btn-primary btn-download" href="@($"_download/{downloadKey}")" download="@downloadFilename"><span class="icon fa-solid fa-sharp fa-download"></span>Download @downloadFilename</a>
+                    <a class="btn btn-primary btn-download" href="@($"_download/{downloadKey}")" download="@downloadFilename"><span class="icon thi thi-download"></span>Download @downloadFilename</a>
                 }
             </div>
         }
 
         @* Deployment *@
-        <SettingsSection Title="Deployment" Description="Identifies the deployment when it is installed" Icon="fa-solid fa-sharp fa-tag">
+        <SettingsSection Title="Deployment" Description="Identifies the deployment when it is installed" Icon="thi thi-tag">
             <SettingsField Label="Profile ID" Description="The name of this deployment (ex. the line or site it is for)">
                 <RadzenTextBox Immediate="true" @bind-Value="@profileId" @bind-Value:after="SchedulePreview" />
             </SettingsField>
@@ -59,7 +59,7 @@
         </SettingsSection>
 
         @* Type *@
-        <SettingsSection Title="Type" Icon="fa-solid fa-sharp fa-layer-group">
+        <SettingsSection Title="Type" Icon="thi thi-layers">
             <SettingsField Label="Deployment Type">
                 <DescriptionContent>
                     @if (incremental)
@@ -81,7 +81,7 @@
         </SettingsSection>
 
         @* Contents *@
-        <SettingsSection Title="Contents" Description="What the deployment includes" Icon="fa-solid fa-sharp fa-boxes-stacked">
+        <SettingsSection Title="Contents" Description="What the deployment includes" Icon="thi thi-boxes">
             <SettingsField Label="Configuration Profiles" Description="Installing replaces these profiles' configurations on the target. Other profiles are not changed.">
                 <div class="profile-list">
                     @foreach (var profile in profiles)
@@ -172,7 +172,7 @@
                 }
                 @if (selectedVolumes.Count > 0 || selectedVariables.Count > 0)
                 {
-                    <div class="secrets-warning"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Volume files and package variables are copied as they are. Include Secrets doesn't apply to them.</div>
+                    <div class="secrets-warning"><span class="icon thi thi-triangle-alert"></span>Volume files and package variables are copied as they are. Include Secrets doesn't apply to them.</div>
                 }
             </SettingsField>
             <SettingsField Label="Include Secrets">
@@ -187,7 +187,7 @@
                     </div>
                     @if (includeSecrets)
                     {
-                        <div class="secrets-warning"><span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>Anyone with the deployment file can read these secrets. Keep it private.</div>
+                        <div class="secrets-warning"><span class="icon thi thi-triangle-alert"></span>Anyone with the deployment file can read these secrets. Keep it private.</div>
                     }
                 </ChildContent>
             </SettingsField>
@@ -198,7 +198,7 @@
             <div class="preview">
                 @if (previewLoading && preview == null)
                 {
-                    <span class="muted"><span class="icon fa-solid fa-sharp fa-loader spin"></span> Calculating..</span>
+                    <span class="muted"><span class="icon thi thi-spinner spin"></span> Calculating..</span>
                 }
                 else if (preview != null)
                 {
@@ -221,11 +221,11 @@
             </div>
             @if (!creating)
             {
-                <button class="admin-write btn btn-primary btn-create @(CanCreate ? "" : "disabled")" disabled="@(!CanCreate)" @onclick="CreateDeployment"><span class="icon fa-solid fa-sharp fa-box-archive"></span>Create Deployment</button>
+                <button class="admin-write btn btn-primary btn-create @(CanCreate ? "" : "disabled")" disabled="@(!CanCreate)" @onclick="CreateDeployment"><span class="icon thi thi-box-archive"></span>Create Deployment</button>
             }
             else
             {
-                <button class="btn btn-primary btn-create disabled" disabled><span class="icon fa-solid fa-sharp fa-loader spin"></span>@(progressMessage ?? "Creating..")</button>
+                <button class="btn btn-primary btn-create disabled" disabled><span class="icon thi thi-spinner spin"></span>@(progressMessage ?? "Creating..")</button>
             }
         </div>
         @if (!CanCreate && !creating)
@@ -236,7 +236,7 @@
         @* Recent Deployments *@
         @if (history.Count > 0)
         {
-            <SettingsSection Title="Recent Deployments" Description="Deployments created on this Instance" Icon="fa-solid fa-sharp fa-clock-rotate-left">
+            <SettingsSection Title="Recent Deployments" Description="Deployments created on this Instance" Icon="thi thi-clock-rotate-left">
                 <table class="history-table">
                     <thead>
                         <tr>
@@ -275,7 +275,7 @@
                                     }
                                     @if (historyDownloadKey != null)
                                     {
-                                        <a class="history-download" href="@($"_download/{historyDownloadKey}")" download="@item.Filename" title="Download @item.Filename"><span class="icon fa-solid fa-sharp fa-download"></span>Download</a>
+                                        <a class="history-download" href="@($"_download/{historyDownloadKey}")" download="@item.Filename" title="Download @item.Filename"><span class="icon thi thi-download"></span>Download</a>
                                     }
                                     else
                                     {

@@ -17,7 +17,7 @@
                 <button type="button" role="radio" aria-checked="@(selected ? "true" : "false")" class="source-option @(selected ? "selected" : "") @state.Status.ToString().ToLower()" title="@GetTitle(source, state)" @onclick="() => Select(source.Id)">
                     @if (state.Status == PackageSourceStatus.Checking)
                     {
-                        <span class="icon fa-solid fa-sharp fa-loader spin"></span>
+                        <span class="icon thi thi-spinner spin"></span>
                     }
                     else
                     {
@@ -36,11 +36,11 @@
                 </button>
             }
         </div>
-        <button class="btn btn-light btn-icon" title="Reload Packages from the Sources" @onclick="Reload" disabled="@(Context.SourceStatus == PackageSourceStatus.Checking)"><span class="icon fa-solid fa-sharp fa-rotate-right"></span></button>
+        <button class="btn btn-light btn-icon" title="Reload Packages from the Sources" @onclick="Reload" disabled="@(Context.SourceStatus == PackageSourceStatus.Checking)"><span class="icon thi thi-rotate-right"></span></button>
     }
     else
     {
-        <a class="no-source" href="_admin/packages/sources"><span class="icon fa-solid fa-sharp fa-circle-exclamation"></span>No Package Source configured</a>
+        <a class="no-source" href="_admin/packages/sources"><span class="icon thi thi-circle-exclamation"></span>No Package Source configured</a>
     }
 </div>
 

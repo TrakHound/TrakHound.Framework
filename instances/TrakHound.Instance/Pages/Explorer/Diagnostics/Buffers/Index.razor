@@ -14,7 +14,7 @@
     <div class="header-panel">
         <div class="header-content">
             <div class="header-icon">
-                <span class="icon fa-solid fa-sharp fa-layer-group"></span>
+                <span class="icon thi thi-layers"></span>
             </div>
             <div class="header-text">
                 <span class="header-name">Buffers</span>
@@ -27,11 +27,11 @@
 
         @if (!loading)
         {
-            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
+            <button class="btn btn-light" @onclick="RefreshClicked"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
         }
         else
         {
-            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon fa-regular fa-loader spin"></span>Loading..</button>
+            <button class="btn btn-light btn-run btn-loading" disabled><span class="icon loading-icon thi thi-spinner spin"></span>Loading..</button>
         }
 
     </div>
@@ -174,7 +174,7 @@
             else
             {
                 <div class="empty-panel">
-                    <span class="icon fa-solid fa-sharp fa-layer-group"></span>
+                    <span class="icon thi thi-layers"></span>
                     <span class="empty-title">No Buffers</span>
                     <span class="empty-description">No Operation Buffers are running in this Instance</span>
                 </div>
@@ -476,10 +476,10 @@
 
     private static string GetStateIcon(TableItem item)
     {
-        if (item.FileReadActive) return "fa-solid fa-sharp fa-file-arrow-up";
-        if (item.FileWriteActive) return "fa-solid fa-sharp fa-file-arrow-down";
-        if (item.QueueActive) return "fa-solid fa-sharp fa-play";
-        return "fa-regular fa-sharp fa-circle-pause";
+        if (item.FileReadActive) return "thi thi-file-arrow-up";
+        if (item.FileWriteActive) return "thi thi-file-arrow-down";
+        if (item.QueueActive) return "thi thi-play";
+        return "thi thi-circle-pause";
     }
 
     private static string GetQueuePercent(TableItem item)

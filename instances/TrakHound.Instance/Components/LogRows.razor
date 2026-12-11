@@ -20,7 +20,7 @@
                         @FormatTime(row.Timestamp, firstTimestamp)
                         @if (ShowAround.HasDelegate)
                         {
-                            <button class="btn-row-action" title="Show the lines around this time" @onclick="() => ShowAround.InvokeAsync(row)"><span class="fa-solid fa-sharp fa-arrows-left-right-to-line"></span></button>
+                            <button class="btn-row-action" title="Show the lines around this time" @onclick="() => ShowAround.InvokeAsync(row)"><span class="thi thi-arrows-to-lines"></span></button>
                         }
                     </td>
                     @if (ShowSource)

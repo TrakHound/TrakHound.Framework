@@ -4,7 +4,7 @@
 @using TrakHound.Instance.Boots
 @using TrakHound.Instances
 
-<button class="btn btn-sm btn-light" disabled="@(preparing || GetBoots().Count == 0)" title="@Title" @onclick="Download"><span class="icon fa-solid fa-sharp @(preparing ? "fa-loader spin" : "fa-download")"></span>@Label</button>
+<button class="btn btn-sm btn-light" disabled="@(preparing || GetBoots().Count == 0)" title="@Title" @onclick="Download"><span class="icon thi @(preparing ? "thi-spinner spin" : "thi-download")"></span>@Label</button>
 
 @if (downloadKey != null)
 {

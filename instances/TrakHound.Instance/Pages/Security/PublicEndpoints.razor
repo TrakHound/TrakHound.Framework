@@ -17,7 +17,7 @@
     @* The Security page grid has three rows (header, toolbar, content), so the summary is part of the header row *@
     <div>
         <div class="page-header">
-            <span class="page-icon fa-solid fa-sharp fa-globe"></span>
+            <span class="page-icon thi thi-globe"></span>
             <div class="page-title">
                 <span class="title">What is Public?</span>
                 <span class="description">Every endpoint served over HTTP, and whether it can be used without signing in (using the current Settings, Profiles, and Assignments)</span>
@@ -51,7 +51,7 @@
                 </button>
             </div>
             <div class="summary-network">
-                <span class="icon fa-solid fa-sharp @(string.IsNullOrEmpty(report.Configuration.HttpAddress) ? "fa-network-wired" : "fa-ethernet")"></span>
+                <span class="icon thi @(string.IsNullOrEmpty(report.Configuration.HttpAddress) ? "thi-network" : "thi-ethernet")"></span>
                 <span>
                     Listening on <strong>@(string.IsNullOrEmpty(report.Configuration.HttpAddress) ? "all network addresses" : report.Configuration.HttpAddress)</strong>, port <strong>@report.Configuration.HttpPort</strong>@(!string.IsNullOrEmpty(report.Configuration.BasePath) ? $", base path {report.Configuration.BasePath}" : "").
                     @if (TrakHoundAdminPort.IsEnabled)
@@ -65,14 +65,14 @@
             @if (AdminPortPendingRestart)
             {
                 <div class="callout warning">
-                    <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                    <span class="icon thi thi-triangle-alert"></span>
                     <div>The saved Admin Port setting is different from the Ports the Instance is listening on. It is applied when the Instance is restarted (it isn't supported when the Instance is hosted by IIS or Docker). This page shows the current Ports.</div>
                 </div>
             }
             @if (report.Endpoints.Any(o => o.Warning && o.IsPublic))
             {
                 <div class="callout warning">
-                    <span class="icon fa-solid fa-sharp fa-triangle-exclamation"></span>
+                    <span class="icon thi thi-triangle-alert"></span>
                     <div>
                         @foreach (var warning in report.Endpoints.Where(o => o.Warning && o.IsPublic).Select(o => o.Reason).Distinct())
                         {
@@ -86,7 +86,7 @@
 
     <div class="toolbar">
         <div class="toolbar-search">
-            <span class="search-icon fa-solid fa-sharp fa-magnifying-glass"></span>
+            <span class="search-icon thi thi-magnifier"></span>
             <input class="form-control" placeholder="Search routes, names, and Resources" @bind="search" @bind:event="oninput" aria-label="Search" />
         </div>
         <select class="form-select dropdown-sm" @bind="statusFilter" aria-label="Status">
@@ -106,8 +106,8 @@
             }
         </select>
         <div class="toolbar-buttons">
-            <button class="btn btn-light" @onclick="Load" title="Evaluate again (ex. after an Api or App finishes loading)"><span class="icon fa-solid fa-sharp fa-rotate"></span>Refresh</button>
-            <a class="btn btn-light" href="_admin/configuration/security-profiles"><span class="icon fa-solid fa-sharp fa-shield-halved"></span>Profiles</a>
+            <button class="btn btn-light" @onclick="Load" title="Evaluate again (ex. after an Api or App finishes loading)"><span class="icon thi thi-arrows-rotate"></span>Refresh</button>
+            <a class="btn btn-light" href="_admin/configuration/security-profiles"><span class="icon thi thi-shield"></span>Profiles</a>
         </div>
     </div>
 
@@ -149,7 +149,7 @@
                                     <span class="item-description">@item.Title@(!string.IsNullOrEmpty(item.Description) ? $" · {item.Description}" : "")</span>
                                 </td>
                                 <td class="col-narrow">
-                                    <span class="chip @GetStatusClass(item)"><span class="icon fa-solid fa-sharp @GetStatusIcon(item)"></span>@GetStatusText(item)</span>
+                                    <span class="chip @GetStatusClass(item)"><span class="icon thi @GetStatusIcon(item)"></span>@GetStatusText(item)</span>
                                 </td>
                                 <td>
                                     <span class="reason">@item.Reason</span>
@@ -167,7 +167,7 @@
         else
         {
             <div class="empty-state">
-                <span class="icon fa-solid fa-sharp fa-circle-check"></span>
+                <span class="icon thi thi-circle-check"></span>
                 <span>No endpoints match</span>
             </div>
         }
@@ -287,11 +287,11 @@
     {
         switch (item.Status)
         {
-            case PublicEndpointStatus.Public: return "fa-lock-open";
-            case PublicEndpointStatus.Partial: return "fa-unlock-keyhole";
-            case PublicEndpointStatus.LocalOnly: return "fa-computer";
-            case PublicEndpointStatus.SignIn: return "fa-lock";
-            default: return "fa-ban";
+            case PublicEndpointStatus.Public: return "thi-lock-open";
+            case PublicEndpointStatus.Partial: return "thi-lock-open";
+            case PublicEndpointStatus.LocalOnly: return "thi-computer";
+            case PublicEndpointStatus.SignIn: return "thi-lock";
+            default: return "thi-ban";
         }
     }
 

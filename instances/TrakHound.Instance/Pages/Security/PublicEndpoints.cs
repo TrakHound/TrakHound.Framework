@@ -54,13 +54,13 @@ namespace TrakHound.Instance.Pages.Security
         {
             switch (area)
             {
-                case Apis: return "fa-solid fa-sharp fa-circle-location-arrow";
-                case Apps: return "fa-solid fa-sharp fa-browsers";
-                case SystemApi: return "fa-solid fa-sharp fa-gear";
-                case Services: return "fa-solid fa-sharp fa-right-left-large";
-                case Admin: return "fa-solid fa-sharp fa-screwdriver-wrench";
-                case InstancePages: return "fa-solid fa-sharp fa-file";
-                default: return "fa-solid fa-sharp fa-file-code";
+                case Apis: return "thi thi-location-arrow";
+                case Apps: return "thi thi-browsers";
+                case SystemApi: return "thi thi-gear";
+                case Services: return "thi thi-arrows-swap";
+                case Admin: return "thi thi-tools";
+                case InstancePages: return "thi thi-file";
+                default: return "thi thi-file-code";
             }
         }
     }
