@@ -602,17 +602,7 @@
                 BuildDate = DateTime.UtcNow
             };
 
-            var options = new TrakHoundDeploymentCreateOptions
-            {
-                ConfigurationPath = WorkspaceExport.GetConfigurationPath(stagingPath),
-                PackagesPath = WorkspaceExport.GetPackagesPath(stagingPath),
-                Profiles = new[] { profileName },
-                Categories = WorkspaceExport.GetCategories(stagingPath, profileName),
-                IncludeSecrets = exportIncludeSecrets,
-                TargetDeviceId = ExportTargetDeviceId,
-                Licenses = exportLicenses,
-                Progress = progress
-            };
+            var options = WorkspaceExport.CreateOptions(stagingPath, profileName, exportIncludeSecrets, ExportTargetDeviceId, exportLicenses, progress);
 
             var result = await deploymentsService.Create(deployment, options);
             if (result.Success)
@@ -838,22 +828,11 @@
 
     private void ImportLicenses()
     {
-        var file = TrakHound.Licenses.TrakHoundLicenseFile.Parse(licenseText);
-
-        // The file's Publisher and Device apply to the entries that don't name their own
-        var entries = file.Licenses.Select(o => new TrakHound.Licenses.TrakHoundLicenseFileEntry
-        {
-            PublisherId = o.PublisherId ?? file.PublisherId,
-            DeviceId = o.DeviceId ?? file.DeviceId,
-            ProductId = o.ProductId,
-            LicenseCode = o.LicenseCode
-        }).ToList();
-
         try
         {
-            var added = workspaces.AddLicenses(licensesId, entries);
-            var skipped = entries.Count - added;
-            licenseMessage = $"{added:N0} added" + (skipped > 0 ? $", {skipped:N0} skipped (already here, or not a License Code)" : "") + (file.Errors.Count > 0 ? $". {string.Join(" ", file.Errors)}" : "");
+            var (added, count, errors) = workspaces.ImportLicenses(licensesId, licenseText);
+            var skipped = count - added;
+            licenseMessage = $"{added:N0} added" + (skipped > 0 ? $", {skipped:N0} skipped (already here, or not a License Code)" : "") + (errors.Count > 0 ? $". {string.Join(" ", errors)}" : "");
             licenseText = null;
         }
         catch (Exception ex)

@@ -18,7 +18,7 @@ The App's default route is `/`, so it replaces the empty page a new Instance sho
 
 It also links to the Admin Interface, the API Explorer, `llms.txt`, the MCP Server, the TrakHound website and the Framework documentation, and lists the `dotnet new` commands for the package templates with `--instanceUrl` set to the Instance.
 
-The package depends on `TrakHound.ApiExplorer.App` (any 0.x version), so installing it also installs the API Explorer. Installing from the Admin Interface (Packages) adds an App configuration for both (`/` and `api-explorer`). The CLI (`th packages install`) only installs the files unless you add `--configure`. The API Explorer link is shown when an App configuration uses the API Explorer package.
+The package depends on `TrakHound.ApiExplorer.App` (any 0.x version), so installing it also installs the API Explorer. Installing from the Admin Interface (Packages) adds an App configuration for both (`/` and `api-explorer`). The Instance's command (`trakhound packages install`) only installs the files unless you add `--configure`. The API Explorer link is shown when an App configuration uses the API Explorer package.
 
 ## Who sees what
 

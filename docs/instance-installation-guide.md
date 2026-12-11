@@ -368,7 +368,7 @@ Anyone who can reach the port can upload packages to it without signing in. They
 
 Both are checked on each start: without them (or with a token that's too short), the Dev Package Server's configuration, the `Development` package source and the `dev-system-information` Security Profile are removed, so it's only served (and listed) while they're set. `trakhound/instance-dev` has `TRAKHOUND_DEV_PACKAGES` set, so set it to `false` there to turn it off. The package and the packages pushed to it stay on the volume. Don't use `trakhound/instance-dev`, or set them, in production. The developer guide (section 2.5) covers the workflow.
 
-Next, install packages and add configurations: see the TrakHound Instance User Guide. To script them, use the `trakhound` command (section 6.5): `trakhound config` adds and changes configurations and variables, `trakhound settings set` changes the Instance settings (ex. the HTTP port), and `trakhound config validate` checks the result. `th packages install` (the TrakHound CLI) installs packages.
+Next, install packages and add configurations: see the TrakHound Instance User Guide. To script them, use the `trakhound` command (section 6.5): `trakhound config` adds and changes configurations and variables, `trakhound settings set` changes the Instance settings (ex. the HTTP port), and `trakhound config validate` checks the result. `trakhound packages install` installs packages, and `trakhound licenses add` adds licenses.
 
 ### 6.3 Connecting to a TrakHound Package Manager
 
@@ -409,7 +409,7 @@ The Instance's program is also its command line tool, so scripts can set up and 
 | Linux | `/usr/local/bin/trakhound`, added by `install.sh`. Run it with `sudo`: it runs as the `trakhound` user, so the files it writes stay readable by the service |
 | Docker | `trakhound` in the image, ex. `docker exec <container> trakhound config list` |
 
-The commands work on the Instance's files, so they work whether the Instance is running or not. A running Instance picks up a changed configuration or security file within a few seconds; the output says when a change (ex. a setting) waits for a restart.
+The commands work on the Instance's files, so they work whether the Instance is running or not. A running Instance picks up a changed configuration, package, security or license file within a few seconds; the output says when a change (ex. a setting or a deployment) waits for a restart.
 
 | Command | What it does |
 | --- | --- |
@@ -427,13 +427,17 @@ The commands work on the Instance's files, so they work whether the Instance is 
 | `trakhound users list\|add\|set\|password\|sign-out\|remove\|settings` | Manages the Users of the built in Users identity provider and its sign in page (User Guide, section 2.7.2) |
 | `trakhound api-keys list\|add\|revoke` | Issues and revokes API Keys. `add` writes the key once, alone on standard output |
 | `trakhound security profiles list\|get\|add\|remove` | Manages the Security Profiles. `add` reads a YAML file, the format `get` prints |
+| `trakhound packages list\|install\|uninstall\|revert\|clean\|verify` | Installs packages from a package source or a `.thp` file, with the same signature checks and approvals as the Admin interface (User Guide, section 3.7). `install --configure` also adds each package's default configuration |
+| `trakhound deployments install\|export\|backups\|restore\|remove-backup` | Installs a deployment file (`.thd`), creates one from this Instance, and restores the backups an install makes (User Guide, section 2.6) |
+| `trakhound workspaces list\|create\|remove\|devices\|set-device\|remove-device\|licenses\|import-licenses\|remove-license\|export` | Manages the Deployment Workspaces and exports them, one file or one per device (`--devices`). Change a workspace's configurations and settings with `--workspace <id>` on `config` and `settings` |
+| `trakhound licenses list\|add\|import\|remove\|renew\|set-description\|assign\|unassign` | Manages the Instance's licenses. A license code must be for this device's ID (`trakhound device-id`) or any device |
 
 `trakhound help` lists them, and `trakhound help <group> <command>` (or `--help` after a command) shows a command's parameters and an example.
 
 **Finding the Instance's files.** Each command finds the configuration folder the same way the Instance does, from the first of these that's set:
 
-1. The option: `--configuration-path` (and `--profile`, `--package-path` where a command uses packages).
-2. The environment variable in the shell: `TRAKHOUND_CONFIGURATION_PATH`, `TRAKHOUND_CONFIGURATION_PROFILE`, `TRAKHOUND_PACKAGE_PATH`.
+1. The option: `--configuration-path` (and `--profile`, and `--package-path`, `--data-path`, `--volume-path` or `--variable-path` where a command uses them).
+2. The environment variable in the shell: `TRAKHOUND_CONFIGURATION_PATH`, `TRAKHOUND_CONFIGURATION_PROFILE`, `TRAKHOUND_PACKAGE_PATH`, `TRAKHOUND_DATA_PATH`, `TRAKHOUND_VOLUME_PATH`, `TRAKHOUND_VARIABLE_PATH`.
 3. The same variables of the installed service that runs this program: the Windows Service's environment, the IIS site's `web.config`, or the `trakhound-instance` systemd service (including `systemctl edit` changes).
 4. The defaults: `config` and `packages` in the program folder, and the `default` profile.
 
@@ -443,6 +447,8 @@ So on a Windows Service, IIS, Linux or Docker install, `trakhound config list` w
 
 ```powershell
 trakhound settings set httpPort 8080
+trakhound packages install Contoso.Collector --configure
+trakhound licenses import .\licenses.json
 trakhound config set-variable dbHost sql01
 trakhound config set worker line1-collector --property packageId=Contoso.Collector --property packageVersion='*' --param interval=5000
 trakhound config validate
@@ -481,6 +487,15 @@ Configuration values:
 - `logs set` changes `logs.config.yaml`. The retention settings apply at the next maintenance run, and `provider`, `path` and the levels after a restart.
 - A running Instance applies a change to the package sources within a few seconds, and syncs with a TrakHound Package Manager source right away.
 - `config remove group <id>` takes the group's modules out of it first, as the Admin interface does. `config add` and `config set` refuse an MCP server ID the Instance uses for its own routes (ex. `metrics`).
+
+Packages, deployments and licenses:
+
+- `packages install <id>` downloads from the first package source (`--source <id>` picks another, `-v` a version) and installs the package's dependencies. `packages install <file.thp>` installs a file. A package the Instance's verification mode refuses isn't installed, and the reason is printed. `--configure` adds the package's default configuration, and `--group <id>` puts it in a group.
+- `packages uninstall <id>` takes `--version <version>` or `--all`. A version that a configuration (or the profile) uses isn't removed without `--force`. On Windows, a package a running Instance has loaded may not be removable until it stops; the command says so. `packages clean` removes the versions nothing uses (`--dry-run` lists them), and `packages revert <id>` goes back to the version before the latest.
+- `deployments install <file.thd>` backs up the files it replaces (`--no-backup` to skip) and is refused for a file that's already installed (`--force` to install it again). When the Instance is running, the file is copied to its deployments folder instead and installed when it restarts, so nothing changes under a running Instance. `deployments restore <id>` puts a backup back (stop the Instance first).
+- `deployments export <profileId> <version>` creates a deployment from this Instance, as Deploy > Create does: `--profiles`, `--category`, `--packages used|all|none`, `--volume` and `--variables` pick what's included, and secrets are left out unless `--include-secrets` is set.
+- Workspaces are kept in the data folder (`workspaces`), so `--workspace` needs `--data-path` if the Instance runs with one. `workspaces set-device <id> <label> --device-id <id> --variable name=value` adds or changes a device; a secret variable is encrypted with the Instance's key. `workspaces export <id> <version> --devices` writes one deployment per device, each with its device ID, its licenses and its variable values. Packages that aren't installed here are downloaded from the package source.
+- `licenses import <file>` adds the licenses in a license file (as downloaded from TrakHound Cloud) and skips the ones for other devices. `licenses list` masks the license codes unless `--show-codes` is set. `licenses assign <code> <assignmentId>` assigns a license as the Licenses page's Assignments do.
 
 ## 7. Upgrading and converting
 
@@ -541,7 +556,7 @@ trakhound-instance-<version>-install.exe /VERYSILENT /SUPPRESSMSGBOXES /HOSTING=
 
 ### 8.1 Installing with a deployment
 
-To set up an Instance with specific configurations and packages, create a deployment on an Instance that is already set up (Deploy > Create in the Admin interface, or `th deployments create`) and select it on the installer's **Deployment** page, or pass it to Setup with `/DEPLOYMENT`:
+To set up an Instance with specific configurations and packages, create a deployment on an Instance that is already set up (Deploy > Create in the Admin interface, or `trakhound deployments export` on that Instance) and select it on the installer's **Deployment** page, or pass it to Setup with `/DEPLOYMENT`:
 
 ```
 trakhound-instance-<version>-install.exe /VERYSILENT /SUPPRESSMSGBOXES /HOSTING=Service /TASKS="autostart,startservice,firewall" /DEPLOYMENT="C:\Setup\site-a-1.0.0.thd"

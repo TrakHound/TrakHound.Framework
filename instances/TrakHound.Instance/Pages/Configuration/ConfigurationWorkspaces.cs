@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using TrakHound.Configurations;
 using TrakHound.Instances;
 using TrakHound.Licenses;
+using TrakHound.Packages;
 
 namespace TrakHound.Instance.Pages.Configuration
 {
@@ -19,7 +20,7 @@ namespace TrakHound.Instance.Pages.Configuration
 
         private static readonly Regex _idRegex = new Regex(@"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", RegexOptions.Compiled);
 
-        private readonly ITrakHoundInstance _instance;
+        private readonly Func<TrakHoundPackageManager> _packageManager;
         private readonly Dictionary<string, WorkspaceConfigurationTarget> _opened = new Dictionary<string, WorkspaceConfigurationTarget>(StringComparer.OrdinalIgnoreCase);
         private readonly object _lock = new object();
 
@@ -30,13 +31,16 @@ namespace TrakHound.Instance.Pages.Configuration
         public string Path { get; }
 
 
-        public ConfigurationWorkspaces(ITrakHoundInstance instance)
-        {
-            _instance = instance;
+        // [Data Path]/workspaces (by default the directory that holds 'config'), outside 'config' so Deployments and Backups of the
+        // Instance leave them out
+        public ConfigurationWorkspaces(ITrakHoundInstance instance) : this(TrakHoundDataDirectory.GetPath(DirectoryName), () => instance.PackageManager) { }
 
-            // [Data Path]/workspaces (by default the directory that holds 'config'), outside 'config' so Deployments and Backups of the
-            // Instance leave them out
-            Path = TrakHoundDataDirectory.GetPath(DirectoryName);
+        /// <param name="path">The directory the Workspaces are kept in</param>
+        /// <param name="packageManager">The Instance's Packages (a Workspace's Zones check Package IDs with it)</param>
+        public ConfigurationWorkspaces(string path, Func<TrakHoundPackageManager> packageManager)
+        {
+            Path = path;
+            _packageManager = packageManager;
         }
 
         public void Dispose()
@@ -77,7 +81,7 @@ namespace TrakHound.Instance.Pages.Configuration
             {
                 if (!_opened.TryGetValue(id, out var workspace))
                 {
-                    workspace = new WorkspaceConfigurationTarget(id, System.IO.Path.Combine(Path, id), _instance.PackageManager);
+                    workspace = new WorkspaceConfigurationTarget(id, System.IO.Path.Combine(Path, id), _packageManager?.Invoke());
                     _opened[id] = workspace;
                 }
                 return workspace;
@@ -153,6 +157,26 @@ namespace TrakHound.Instance.Pages.Configuration
                 Save(id, file);
                 return added;
             }
+        }
+
+        /// <summary>
+        /// Adds the Licenses in a License File's text (as downloaded from TrakHound Cloud) to the Workspace. The file's Publisher and Device
+        /// apply to the entries that don't name their own. Returns how many were added, how many the file had, and the file's errors
+        /// </summary>
+        public (int Added, int Count, IReadOnlyList<string> Errors) ImportLicenses(string id, string text)
+        {
+            var file = TrakHoundLicenseFile.Parse(text);
+
+            var entries = file.Licenses.Select(o => new TrakHoundLicenseFileEntry
+            {
+                PublisherId = o.PublisherId ?? file.PublisherId,
+                DeviceId = o.DeviceId ?? file.DeviceId,
+                ProductId = o.ProductId,
+                LicenseCode = o.LicenseCode
+            }).ToList();
+
+            var added = AddLicenses(id, entries);
+            return (added, entries.Count, file.Errors);
         }
 
         /// <summary>

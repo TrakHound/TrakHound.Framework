@@ -78,24 +78,21 @@ Every `trakhound` command is local and works on files, so it needs access to the
 - [x] Docs: User Guide 3, 3.3, the Sources section and troubleshooting; Installation Guide 6.5. No entrypoint variable changed, so `docker/README.md` is unchanged.
 - Not done: `trakhound logs maintenance`. Maintenance works on the store the running Instance has open, so it belongs with `POST _logs/maintenance` in phase 4. `packages install --source` moves to phase 3. As in phase 1, the commands don't write Audit Log records: their changes show as **Detected**.
 
-## Phase 3: Packages, Deployments and Licenses
+## Phase 3: Packages, Deployments and Licenses (done)
 
-- [ ] `trakhound packages list | install | uninstall | revert <id> <version> | clean | verify`, using `ITrakHoundInstance`'s package methods or the classes they call (`TrakHoundInstance.cs:702-744, 818-913`).
-  - `install` takes a Package ID or a `.thp` file, records where a Package came from, and with `--configure` adds the default Configuration as the UI does.
-  - `uninstall` refuses versions a Configuration uses (`--force` overrides), requires `-v` or `--all`, finds refused Packages too, and rewrites `trakhound-packages.json`.
-  - Delete `th packages install / uninstall / list`.
-- [ ] `trakhound deployments install <file.thd>`: the same install as the Deployments page (volumes, variables, backup and rollback, info file in `<cfg>`). While the Instance is running, it copies the file to the startup drop folder and restarts the Instance through the System API (or tells the user to restart, with `--no-restart`). Delete `th deployments install / clean`.
-- [ ] `trakhound deployments export`: the Deployments page's Create, using `TrakHoundDeploymentInstaller.CreateFile` with the same options (`--profile`, `--category`, `--volumes`, `--variables`, `--packages used|all|none`, `--include-secrets`, `--target-device`). Masks secrets by default and excludes `.local`.
-- [ ] `th deployments create <folder>` stays for authoring a `.thd` from a folder, but uses `CreateFile` too, so it masks secrets and excludes `.local`.
-- [ ] `trakhound deployments backups list | restore <id> | remove <id>`.
-- [ ] `trakhound workspaces list | create | remove | devices ... | licenses ... | export`, and `--workspace <id>` on `config` and `settings` to edit one.
-- [ ] `trakhound licenses add <code> [--description] | list | remove | assign | unassign`, plus a watcher on `licenses/` so a running Instance picks up a new or changed file.
-- [ ] Tests (`TrakHound.Instance.Commands.Tests`, `TrakHound.Instance.Deployments.Tests`, `TrakHound.CLI.Tests` for `th deployments create`) and docs.
+- [x] `trakhound packages list | install | uninstall | revert | clean | verify` (`Commands/PackagesCommands.cs`), on a Package Manager set up like the Instance's (verification mode, trusted and cached publishers, approvals; `InstancePackageContext`). The package code the Instance and the commands share moved from `TrakHoundInstance` to `TrakHoundInstancePackages`. `install` takes an ID (`--source`, `-v`) or a `.thp` file; `--configure` and `--group` add the default configuration. `uninstall` needs `--version` or `--all` and refuses used versions without `--force`. `th packages install / uninstall / list` are gone.
+- [x] `trakhound deployments install <file.thd>`: the startup install (backup, rollback, the installed record in `deployment.startup.json`), refusing a file that's already installed without `--force`. While the Instance runs it copies the file to the deployments folder for its next start. The restart itself waits for phase 4's restart route. `th deployments install / clean` are gone, with the folder-based `TrakHoundDeployment.Create`, `CreateAsync`, `Install(bytes, path)` and `GetInstalledHash`.
+- [x] `trakhound deployments export`: the Deployments page's Create (`CreateFile`), with `--profiles`, `--category`, `--packages used|all|none`, `--volume`, `--variables`, `--include-secrets`, `--target-device`.
+- [x] `th deployments create <profileId> [folder]` uses `CreateFile`, so it masks secrets and excludes `.local`.
+- [x] `trakhound deployments backups | restore <id> | remove-backup <id>`.
+- [x] `trakhound workspaces list | create | remove | devices | set-device | remove-device | licenses | import-licenses | remove-license | export [--devices]`, and `--workspace <id>` (with `--data-path`) on `config` and `settings`. `ConfigurationWorkspaces` works without a running Instance, and the page and the commands share the license import and the export options.
+- [x] `trakhound licenses list | add | import | remove | renew | set-description | assign | unassign`, and a `Licenses` check on `TrakHoundFileMonitor` (`TrakHoundLicenseManagers.Refresh`) so a running Instance reads changed files.
+- [x] Tests (`TrakHound.Instance.Commands.Tests`: packages, deployments, workspaces, licenses; `TrakHound.CLI.Tests`: `th deployments create`, which replaces the old folder-based deployment tests in `TrakHound.Instance.Deployments.Tests`) and docs (Installation Guide 6.5, User Guide, Developer Guide, READMEs).
 
 ## Phase 4: Runtime actions
 
 - [ ] System API: `POST _instances/restart` and `POST _instances/stop` (write, `[TrakHoundSystemWrite]`, `[ApiResponse]`s), and the matching methods on `TrakHoundHttpInstancesClient` in place of the stubs (`:63,65`). Restart re-reads `instance.config.yaml` (today it reuses the in-memory one, `TrakHoundInstance.cs:293`). Check TrakHound.Client's sync list for the client change.
-- [ ] `trakhound restart` and `trakhound stop`: find the running Instance's address from the profile's settings, authenticate with a local token the Instance writes to `.local` (readable only by its own account), and call the routes. Decide at the start of this phase between the local token and requiring an API key.
+- [ ] `trakhound restart` and `trakhound stop`, and a restart from `trakhound deployments install` when the Instance is running (`--no-restart` to only queue the file): find the running Instance's address from the profile's settings, authenticate with a local token the Instance writes to `.local` (readable only by its own account), and call the routes. Decide at the start of this phase between the local token and requiring an API key.
 - [ ] Workers: a persisted `enabled` property on `TrakHoundWorkerConfiguration` (default `true`, always serialized), using or removing the unused `TrakHoundWorkerStatupType`. `trakhound config set worker <id> --property enabled=false` then covers it.
 - [ ] `POST _functions/runs/{runId}/cancel` on the System API.
 - [ ] `POST _logs/maintenance` and `trakhound logs maintenance` (which calls it), and a server-side `DemandWrite` on the Logs page's Run Maintenance button (today only the CSS hides it).

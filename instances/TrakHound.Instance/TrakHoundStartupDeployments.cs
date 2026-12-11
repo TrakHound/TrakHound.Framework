@@ -156,6 +156,28 @@ namespace TrakHound.Instance
             return results;
         }
 
+        /// <summary>
+        /// Install one Deployment file now ('trakhound deployments install' while the Instance is stopped), the same way as at startup : rolled back
+        /// from its Backup if it fails, and recorded, so the same file isn't installed again if it's also left in the Startup Deployment directory.
+        /// Returns null (without installing) if the file was already installed, unless force is set
+        /// </summary>
+        public TrakHoundStartupDeploymentRecord InstallFile(string file, TrakHoundDeploymentInstallOptions options, bool force = false, Logger logger = null)
+        {
+            var bytes = File.ReadAllBytes(file);
+            var hash = ComputeHash(bytes);
+
+            var records = ReadRecords();
+            if (!force && records.Any(o => o.Success && string.Equals(o.Hash, hash, StringComparison.OrdinalIgnoreCase))) return null;
+
+            var record = Install(bytes, hash, Path.GetFileName(file), options, logger);
+
+            records.Insert(0, record);
+            if (records.Count > _maxRecords) records.RemoveRange(_maxRecords, records.Count - _maxRecords);
+            SaveRecords(records, logger);
+
+            return record;
+        }
+
         private static TrakHoundStartupDeploymentRecord Install(byte[] bytes, string hash, string filename, TrakHoundDeploymentInstallOptions options, Logger logger)
         {
             var record = new TrakHoundStartupDeploymentRecord();

@@ -270,15 +270,13 @@ The version is the `version` prefix in `trakhound.package.json` plus the git hei
 
 ## CLI
 
-The TrakHound CLI (`th`) manages packages, applications, and deployments. Install it from the [latest release](https://github.com/TrakHound/TrakHound.Framework/releases/latest), then:
+The TrakHound CLI (`th`) builds, packs, signs and publishes packages, and runs them in a local Instance (`th dev`). Install it from the [latest release](https://github.com/TrakHound/TrakHound.Framework/releases/latest), then:
 
 ```bash
-th packages list
+th packages dotnet ./MyFunction --publish
 ```
 
-```bash
-th packages install TrakHound.Packages.Api
-```
+An installed Instance is administered with its own command, `trakhound` (ex. `trakhound packages install TrakHound.Packages.Api --configure`). See section 6.5 of the [Installation Guide](docs/instance-installation-guide.md).
 
 See [cli/README.md](cli/README.md) for installation on Windows and Linux and the full list of commands.
 

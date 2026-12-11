@@ -62,46 +62,6 @@ namespace TrakHound.CLI.Packages
 
 
         /// <summary>
-        /// Get the check for Packages being installed, from the Instance's packageVerification Setting. Only Require and RequireApproval can refuse a Package.
-        /// The Instance checks again when it loads a Package, so this is so that the install reports the problem rather than leaving a Package that won't load
-        /// </summary>
-        private static IEnumerable<TrakHoundTrustedPublisher> ReadPackageManagerPublishers(string profilePath)
-        {
-            try
-            {
-                return TrakHoundPackageManagerPublishers.Read(profilePath).GetPublishers();
-            }
-            catch
-            {
-                return null; // The Instance doesn't trust them either until it reads them again
-            }
-        }
-
-        private static Func<byte[], bool> GetInstallCheck(string path, string profile)
-        {
-            var profilePath = PackageConfigurations.GetProfilePath(path, profile);
-            var configuration = TrakHoundInstanceConfiguration.Read(Path.Combine(profilePath, TrakHoundInstanceConfiguration.Filename));
-
-            var mode = configuration?.PackageVerification ?? TrakHoundPackageVerificationMode.Off;
-            if (!TrakHoundPackageVerificationPolicy.RequiresTrust(mode)) return packageBytes => true;
-
-            // The Instance's last attestation lists (kept in the Profile), since the CLI doesn't read the Package Managers itself. Synced Publishers are trusted too
-            var trustedPublishers = TrakHoundTrustedPublishers.Combine(TrakHoundTrustedPublishers.Read(profilePath), ReadPackageManagerPublishers(profilePath));
-            var approvals = mode == TrakHoundPackageVerificationMode.RequireApproval ? TrakHoundPackageManagerApprovalFiles.ReadApprovals(profilePath) : null;
-
-            return packageBytes =>
-            {
-                var result = TrakHoundPackageVerifier.VerifyArchive(packageBytes, trustedPublishers);
-                if (mode == TrakHoundPackageVerificationMode.RequireApproval) TrakHoundPackageVerificationPolicy.CheckApproval(result, approvals, true);
-                if (TrakHoundPackageVerificationPolicy.IsAllowed(mode, result)) return true;
-
-                var required = mode == TrakHoundPackageVerificationMode.RequireApproval ? "Packages approved by its Package Manager" : "verified Packages";
-                Console.Error.WriteLine($"Error : Package refused because the Instance requires {required} : {TrakHoundPackageVerificationPolicy.Describe(result)}");
-                return false;
-            };
-        }
-
-        /// <summary>
         /// Get the signer from --sign-key or the environment variable. Returns null if neither is set. Throws a CommandException if the key can't be used
         /// </summary>
         /// <param name="signKey">The path to the private key</param>

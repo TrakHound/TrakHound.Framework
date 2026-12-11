@@ -911,7 +911,7 @@ These report the last check and don't read the files. They're protected by the `
 
 **Under `Require`:**
 
-- An install from the Admin interface or `th packages install` fails with the reason, and nothing is written. A package whose dependency fails isn't installed either.
+- An install from the Admin interface or `trakhound packages install` fails with the reason, and nothing is written. A package whose dependency fails isn't installed either.
 - A package that reaches the packages folder another way, ex. a Deployment or a copied folder, is refused when the Instance loads it. A package that's already running stops if its `package.json` is replaced by one that fails.
 - A refused package stays in the packages folder but can't be used, and can be removed on Packages > Installed. If an older version passes, modules that use the latest version get that one. **Verify** and **Verify All** apply the result right away: a package that now passes is used again, and one that fails stops.
 - Packages without a signature are refused, including ones built before signing was added. Rebuild them with a signing key first.
@@ -938,7 +938,7 @@ A package is used under `RequireApproval` if its files match its manifest, it's 
 | There's no valid list (the key or list was never read, or the key was cleared) | Every package is refused. Trusted Publishers says why |
 | The Package Manager can't be reached | The last valid list is used. Startup and installs don't wait for it |
 
-`th packages install` uses the last list the Instance kept, since the CLI doesn't read the Package Manager itself.
+`trakhound packages install` uses the last list the Instance kept, since the command doesn't read the Package Manager itself.
 
 ## 4. Troubleshooting
 

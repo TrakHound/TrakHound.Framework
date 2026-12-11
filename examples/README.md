@@ -32,7 +32,7 @@ Install `TrakHound.Example.App` from Packages in the Admin interface. It depends
 
 Then open `/example` on the Instance's HTTP port. The Api is at `/example/api` (ex. `/example/api/readings/latest`), and the API Explorer lists its endpoints.
 
-`th packages install TrakHound.Example.App --configure` installs the four packages with the same configurations. Without `--configure` it only installs the files, so add the configurations yourself (Config in the Admin interface, or `th config set`). The Instance installer can include them as default packages, with their configurations (Default Packages page).
+`trakhound packages install TrakHound.Example.App --configure` installs the four packages with the same configurations. Without `--configure` it only installs the files, so add the configurations yourself (Config in the Admin interface, or `trakhound config set`). The Instance installer can include them as default packages, with their configurations (Default Packages page).
 
 If you change the Api's route, set the App's `apiRoute` parameter to it. If you give the Function a different ID, set the Api's `functionId` parameter to it.
 

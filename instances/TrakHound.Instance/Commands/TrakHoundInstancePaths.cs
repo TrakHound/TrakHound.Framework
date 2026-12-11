@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using TrakHound.Configurations;
@@ -26,6 +26,8 @@ namespace TrakHound.Instance.Commands
         public const string PackagePathDescription = "The directory the Packages are installed in (default : TRAKHOUND_PACKAGE_PATH, or 'packages' next to the program)";
         public const string VolumePathDescription = "The directory that holds the Volumes (default : TRAKHOUND_VOLUME_PATH, or 'volumes' next to the program)";
         public const string VariablePathDescription = "The directory that holds the Instance's Variables (default : TRAKHOUND_VARIABLE_PATH, or 'variables' in the Data Path)";
+        public const string DeploymentPathDescription = "The directory the Instance installs Deployment files from when it starts (default : TRAKHOUND_DEPLOYMENT_PATH, or 'deployments' in the Data Path)";
+        public const string WorkspaceDescription = "The Deployment Workspace to change in place of the Configuration Profile (see 'trakhound workspaces list')";
         public const string DataPathDescription = "The directory the Instance writes its logs, backups and temporary files to (default : TRAKHOUND_DATA_PATH, or the directory that holds the Configuration directory)";
 
         private const string _variableDirectoryName = "variables";
@@ -39,9 +41,19 @@ namespace TrakHound.Instance.Commands
         public string DataPath { get; private set; }
 
         /// <summary>
+        /// The Startup Deployment directory, or a Deployment file (TrakHoundStartupDeployments)
+        /// </summary>
+        public string DeploymentPath { get; private set; }
+
+        /// <summary>
         /// The Configuration Profile's directory ([ConfigurationPath]/[ProfileId])
         /// </summary>
-        public string ProfilePath => Path.Combine(ConfigurationPath, ProfileId);
+        public string ProfilePath => Workspace != null ? Path.Combine(DataPath, TrakHound.Instance.Pages.Configuration.ConfigurationWorkspaces.DirectoryName, Workspace) : Path.Combine(ConfigurationPath, ProfileId);
+
+        /// <summary>
+        /// The Deployment Workspace ("[Data Path]/workspaces/[id]", laid out like a Profile) that is used in place of the Profile, or null
+        /// </summary>
+        public string Workspace { get; private set; }
 
         /// <summary>
         /// Where each path came from (ex. "from TRAKHOUND_CONFIGURATION_PATH"), by property name, for the ones that weren't defaults
@@ -66,7 +78,9 @@ namespace TrakHound.Instance.Commands
             string variablePath = null,
             string dataPath = null,
             string baseDirectory = null,
-            TrakHoundServiceEnvironment serviceEnvironment = null
+            TrakHoundServiceEnvironment serviceEnvironment = null,
+            string deploymentPath = null,
+            string workspace = null
             )
         {
             context ??= new TrakHoundCommandContext();
@@ -81,6 +95,16 @@ namespace TrakHound.Instance.Commands
             paths.VolumePath = Read(context, paths, nameof(VolumePath), volumePath, VolumePathVariable) ?? Path.Combine(baseDirectory, "volumes");
             paths.DataPath = Read(context, paths, nameof(DataPath), dataPath, DataPathVariable) ?? GetDefaultDataPath(paths.ConfigurationPath, baseDirectory);
             paths.VariablePath = Read(context, paths, nameof(VariablePath), variablePath, VariablePathVariable) ?? Path.Combine(paths.DataPath, _variableDirectoryName);
+            paths.DeploymentPath = Read(context, paths, nameof(DeploymentPath), deploymentPath, TrakHoundStartupDeployments.EnvironmentVariable) ?? Path.Combine(paths.DataPath, "deployments");
+
+            if (workspace != null)
+            {
+                // Only an existing Workspace, so a mistyped ID isn't created as a new one (see 'trakhound workspaces create')
+                if (!TrakHound.Instance.Pages.Configuration.ConfigurationWorkspaces.IsValidId(workspace)) throw new CommandException($"Invalid value for --workspace : '{workspace}'");
+                paths.Workspace = workspace;
+                paths.ProfileId = workspace;
+                if (!Directory.Exists(paths.ProfilePath)) throw new CommandException($"Workspace not Found : {workspace} (see 'trakhound workspaces list')");
+            }
             return paths;
         }
 

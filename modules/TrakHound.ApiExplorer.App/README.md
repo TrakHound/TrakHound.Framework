@@ -10,7 +10,7 @@ A browser for the Apis on a TrakHound Instance. Developers who build application
 | Default Name | API Explorer |
 | Default Route | `api-explorer` |
 
-Installing the package from the Admin interface (Packages) adds an App configuration with the route `api-explorer`. The CLI (`th packages install`) only installs the files unless you add `--configure`. `TrakHound.Welcome.App` depends on this package, so installing the Welcome page installs the API Explorer too.
+Installing the package from the Admin interface (Packages) adds an App configuration with the route `api-explorer`. The Instance's command (`trakhound packages install`) only installs the files unless you add `--configure`. `TrakHound.Welcome.App` depends on this package, so installing the Welcome page installs the API Explorer too.
 
 The App has no configuration parameters.
 

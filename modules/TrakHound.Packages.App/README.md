@@ -12,7 +12,7 @@ It doesn't install packages on the Instance it runs on. Packages are installed i
 | Default Name | Package Manager |
 | Default Route | `trakhound/packages` |
 
-Installing the package from the Admin interface (Packages) adds an App configuration with the route `trakhound/packages`. The CLI (`th packages install`) only installs the files unless you add `--configure`.
+Installing the package from the Admin interface (Packages) adds an App configuration with the route `trakhound/packages`. The Instance's command (`trakhound packages install`) only installs the files unless you add `--configure`.
 
 The App has no configuration parameters. Its Package Servers are saved in its Volume (see Servers).
 

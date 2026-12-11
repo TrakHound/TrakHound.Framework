@@ -7,7 +7,7 @@ namespace TrakHound.Instance.Configurations
 {
     /// <summary>
     /// Applies changes made to the Instance's files outside of the Admin Interface (ex. by the trakhound commands, a script or by hand) while it
-    /// runs : the Settings, the Package Sources and the security files. Each check compares its files with what was read (by their write times
+    /// runs : the Settings, the Package Sources, the security files and the Licenses. Each check compares its files with what was read (by their write times
     /// and sizes, see TrakHoundFileSignature) and reads them again if they changed. Polled rather than watched, so it works the same on network
     /// and container volumes
     /// </summary>

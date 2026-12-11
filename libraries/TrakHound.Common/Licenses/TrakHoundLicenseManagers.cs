@@ -71,6 +71,35 @@ namespace TrakHound.Licenses
 
 
         /// <summary>
+        /// Read the License files again (ex. after they were changed by the trakhound commands), and load the Publishers whose files were added
+        /// </summary>
+        public static void Refresh()
+        {
+            string directory;
+            List<TrakHoundLicenseManager> managers;
+            lock (_lock)
+            {
+                directory = _directory;
+                managers = _managers.Values.ToList();
+            }
+
+            foreach (var manager in managers) manager.Refresh();
+
+            try
+            {
+                if (System.IO.Directory.Exists(directory))
+                {
+                    foreach (var file in System.IO.Directory.GetFiles(directory, "*.json"))
+                    {
+                        Get(Path.GetFileNameWithoutExtension(file));
+                    }
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        /// <summary>
         /// Gets all of the loaded License Managers
         /// </summary>
         public static IEnumerable<ITrakHoundLicenseManager> Get()

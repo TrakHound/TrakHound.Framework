@@ -83,6 +83,23 @@ namespace TrakHound.Instance
         public static string BootId => _boot?.Id;
 
 
+        /// <summary>
+        /// Whether an Instance is running with the Configuration Profile in markerDirectory : its Run Marker exists and was touched by the heartbeat
+        /// recently (one left by a run that didn't shut down cleanly stops being touched). Used by the commands that can't change a running Instance
+        /// </summary>
+        public static bool IsRunning(string markerDirectory)
+        {
+            try
+            {
+                var path = Path.Combine(markerDirectory, _runMarkerFilename);
+                return File.Exists(path) && DateTime.UtcNow - File.GetLastWriteTimeUtc(path) < _heartbeatInterval * 3;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public static void Initialize(Logger logger, string markerDirectory)
         {
             lock (_lock)

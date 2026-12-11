@@ -350,6 +350,24 @@ namespace TrakHound.Instance.Pages.Deployments
             return string.IsNullOrEmpty(name) ? "deployment" : name;
         }
 
+        /// <summary>
+        /// The options a staged Workspace (see Stage) is exported with to one Deployment file
+        /// </summary>
+        public static TrakHoundDeploymentCreateOptions CreateOptions(string stagingPath, string profileName, bool includeSecrets, string targetDeviceId, TrakHound.Licenses.TrakHoundLicenseFile licenses, IProgress<string> progress = null)
+        {
+            return new TrakHoundDeploymentCreateOptions
+            {
+                ConfigurationPath = GetConfigurationPath(stagingPath),
+                PackagesPath = GetPackagesPath(stagingPath),
+                Profiles = new[] { profileName },
+                Categories = GetCategories(stagingPath, profileName),
+                IncludeSecrets = includeSecrets,
+                TargetDeviceId = targetDeviceId,
+                Licenses = licenses,
+                Progress = progress
+            };
+        }
+
         public static string GetConfigurationPath(string stagingPath) => Path.Combine(stagingPath, "config");
 
         public static string GetPackagesPath(string stagingPath) => Path.Combine(stagingPath, "packages");

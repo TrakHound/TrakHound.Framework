@@ -72,11 +72,6 @@ Settings are read from the files below (later sources override earlier ones):
 
 | Command | Description |
 |---|---|
-| `th packages list [path] [--category]` | List the installed packages |
-| `th packages install [packageId] [--version] [--path] [--server] [--organization]` | Download and install a package (and its dependencies). If no Package ID is specified, the packages in `trakhound-packages.json` are installed |
-| `th packages install --file <path.thp> [--path] [--no-dependencies]` | Install a local package file. Its dependencies are downloaded from the Package Server unless `--no-dependencies` is set. A package file path can also be passed in place of the Package ID |
-| `th packages install ... --configure [--profile] [--group]` | Also add a configuration for the package and each dependency that doesn't have one yet, the same one installing from Packages in the Admin interface adds (its `.defaultName`, `.defaultRoute` and `.defaultVolumeId`). An existing configuration without a Volume ID that runs the installed version gets the `.defaultVolumeId`. Configurations go in `<path>/config/<profile>` (profile `default` unless set). `--group` puts the added Apis, Apps, Functions and Workers in that Group, and creates the Group if it doesn't exist |
-| `th packages uninstall <packageId> [--version] [--path]` | Uninstall a package |
 | `th packages verify [packageId] [--file] [--version] [--path] [--profile] [--require-signature]` | Check that a package's files match its manifest (`package.manifest.json`), and who signed it. Checks a `.thp` file, or the installed packages (all of them if no Package ID is specified). Lists changed, missing and added files, and exits with an error if a package fails or has no manifest. `--require-signature` also fails a package that isn't signed by a trusted publisher |
 | `th packages rebuild <path.thp> [--repository] [--project] [--allow-untrusted] [--path] [--profile]` | Clone the commit recorded in a package, build it again and compare the files, to check that the package was built from that source. Refuses a package without a trusted signature unless `--allow-untrusted` is set, because building runs the repository's code |
 | `th packages keygen [name] [--output]` | Create a key pair for signing packages (`[name].private.pem` and `[name].public.pem`) |
@@ -181,9 +176,9 @@ th packages build --dry-run
 - A summary is printed at the end and the exit code is `1` if any project failed
 
 ### Example
-Install the package **TrakHound.Entities.Api** using the command below:
+Install a package into an Instance with the Instance's own command (Installation Guide, section 6.5):
 ```
-th packages install TrakHound.Entities.Api
+trakhound packages install TrakHound.Entities.Api --configure
 ```
 
 Build, package and publish a DotNet project without debug symbols:
@@ -195,9 +190,9 @@ th packages dotnet ./MyFunction --publish --include-debug-symbols false
 
 | Command | Description |
 |---|---|
-| `th deployments create <profileId> [path] [--version] [--output]` | Create a deployment file (`.thd`) from a directory |
-| `th deployments install <target> [path]` | Install a deployment from a local file |
-| `th deployments clean [path] [--yes]` | Remove the installed packages, configurations, packages file and deployment file (prompts for confirmation unless `--yes` is set) |
+| `th deployments create <profileId> [path] [--version] [--output] [--description] [--include-secrets]` | Create a deployment file (`.thd`) from a directory laid out like an Instance's (`config`, `packages`, `volumes`, `variables`). It's the same file the Admin interface creates: secrets are left out unless `--include-secrets` is set, and an Instance's own files (ex. `.local`) are never included |
+
+Deployments are installed on an Instance with the Instance's own command, `trakhound deployments install` (Installation Guide, section 6.5).
 
 ## Instance Configuration
 The configurations, variables, settings and trusted publishers of an installed Instance are changed with the Instance's own command, `trakhound` (ex. `trakhound config set`, `trakhound settings set`, `trakhound trust add`). It's installed with every Instance and finds that Instance's files by itself. See section 6.5 of the [Installation Guide](../docs/instance-installation-guide.md).

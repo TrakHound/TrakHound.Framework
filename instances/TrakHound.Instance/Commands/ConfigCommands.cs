@@ -67,6 +67,10 @@ namespace TrakHound.Instance.Commands
         public bool List(
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null,
             [CommandOption("The Category of the Configurations to list. If not specified, every Category is listed", "-c")]
@@ -74,7 +78,7 @@ namespace TrakHound.Instance.Commands
             )
         {
             var categories = category != null ? new[] { GetCategory(category) } : _categories.Values.OrderBy(o => o.Name).ToArray();
-            var configurationProfile = OpenProfile(profile, configurationPath, false, out var errors);
+            var configurationProfile = OpenProfile(profile, workspace, dataPath, configurationPath, false, out var errors);
             if (configurationProfile == null) return false;
 
             var rows = new List<string[]>();
@@ -114,12 +118,16 @@ namespace TrakHound.Instance.Commands
             string id,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null
             )
         {
             var configurationCategory = GetCategory(category);
-            var configurationProfile = OpenProfile(profile, configurationPath, false, out _);
+            var configurationProfile = OpenProfile(profile, workspace, dataPath, configurationPath, false, out _);
             if (configurationProfile == null) return false;
 
             var configuration = Find(configurationProfile, configurationCategory, id);
@@ -143,6 +151,10 @@ namespace TrakHound.Instance.Commands
             string file,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null,
             [CommandOption("The ID of the Configuration. If not specified, the 'id' in the file is used (or the filename if the file has none)")]
@@ -183,7 +195,7 @@ namespace TrakHound.Instance.Commands
             if (!string.IsNullOrEmpty(id)) SetId(configuration, id);
             else if (string.IsNullOrEmpty(configuration.Id)) SetId(configuration, Path.GetFileNameWithoutExtension(filePath));
 
-            var configurationProfile = OpenProfile(profile, configurationPath, true, out var errors);
+            var configurationProfile = OpenProfile(profile, workspace, dataPath, configurationPath, true, out var errors);
             if (configurationProfile == null) return false;
 
             var existing = Find(configurationProfile, configurationCategory, configuration.Id);
@@ -202,6 +214,10 @@ namespace TrakHound.Instance.Commands
             string id,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null,
             [CommandOption("A Parameter to set, as name=value. Can be repeated")]
@@ -219,7 +235,7 @@ namespace TrakHound.Instance.Commands
                 throw new CommandException("Nothing to set. Specify --param, --remove-param or --property");
             }
 
-            var configurationProfile = OpenProfile(profile, configurationPath, true, out var errors);
+            var configurationProfile = OpenProfile(profile, workspace, dataPath, configurationPath, true, out var errors);
             if (configurationProfile == null) return false;
 
             var configuration = Find(configurationProfile, configurationCategory, id);
@@ -286,12 +302,16 @@ namespace TrakHound.Instance.Commands
             string id,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null
             )
         {
             var configurationCategory = GetCategory(category);
-            var configurationProfile = OpenProfile(profile, configurationPath, false, out _);
+            var configurationProfile = OpenProfile(profile, workspace, dataPath, configurationPath, false, out _);
             if (configurationProfile == null) return false;
 
             var configuration = Find(configurationProfile, configurationCategory, id);
@@ -320,13 +340,17 @@ namespace TrakHound.Instance.Commands
         public bool Validate(
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null,
             [CommandOption(TrakHoundInstancePaths.PackagePathDescription)]
             string packagePath = null
             )
         {
-            var configurationProfile = OpenProfile(profile, configurationPath, false, out var profileErrors);
+            var configurationProfile = OpenProfile(profile, workspace, dataPath, configurationPath, false, out var profileErrors);
             if (configurationProfile == null) return false;
 
             var errorCount = 0;
@@ -498,11 +522,15 @@ namespace TrakHound.Instance.Commands
         public bool Variables(
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null
             )
         {
-            var configurationProfile = OpenProfile(profile, configurationPath, false, out _);
+            var configurationProfile = OpenProfile(profile, workspace, dataPath, configurationPath, false, out _);
             if (configurationProfile == null) return false;
 
             // Values as stored (secrets are encrypted when the file is read)
@@ -528,6 +556,10 @@ namespace TrakHound.Instance.Commands
             string value,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null
             )
@@ -537,7 +569,7 @@ namespace TrakHound.Instance.Commands
                 throw new CommandException($"Invalid Variable name : {name} (letters, numbers, '_', '.' and '-')");
             }
 
-            var configurationProfile = OpenProfile(profile, configurationPath, true, out _);
+            var configurationProfile = OpenProfile(profile, workspace, dataPath, configurationPath, true, out _);
             if (configurationProfile == null) return false;
 
             var variables = TrakHoundConfigurationVariables.Read(configurationProfile.Path);
@@ -546,7 +578,7 @@ namespace TrakHound.Instance.Commands
 
             TrakHoundConfigurationVariables.Save(configurationProfile.Path, variables);
 
-            Out.WriteLine($"{(exists ? "Updated" : "Added")} Variable ({name}) in ({TrakHoundConfigurationVariables.GetPath(configurationProfile.Path)}). Restart the Instance to apply it");
+            Out.WriteLine($"{(exists ? "Updated" : "Added")} Variable ({name}) in ({TrakHoundConfigurationVariables.GetPath(configurationProfile.Path)}).{(workspace == null ? " Restart the Instance to apply it" : null)}");
             return true;
         }
 
@@ -557,11 +589,15 @@ namespace TrakHound.Instance.Commands
             string name,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null
             )
         {
-            var configurationProfile = OpenProfile(profile, configurationPath, false, out _);
+            var configurationProfile = OpenProfile(profile, workspace, dataPath, configurationPath, false, out _);
             if (configurationProfile == null) return false;
 
             var variables = TrakHoundConfigurationVariables.Read(configurationProfile.Path);
@@ -573,7 +609,7 @@ namespace TrakHound.Instance.Commands
 
             TrakHoundConfigurationVariables.Save(configurationProfile.Path, variables);
 
-            Out.WriteLine($"Removed Variable ({name}) from ({TrakHoundConfigurationVariables.GetPath(configurationProfile.Path)}). Restart the Instance to apply it");
+            Out.WriteLine($"Removed Variable ({name}) from ({TrakHoundConfigurationVariables.GetPath(configurationProfile.Path)}).{(workspace == null ? " Restart the Instance to apply it" : null)}");
             return true;
         }
 
@@ -588,9 +624,9 @@ namespace TrakHound.Instance.Commands
         /// <summary>
         /// Returns null (with the error printed) if the Profile doesn't exist and create is false
         /// </summary>
-        private TrakHoundConfigurationProfile OpenProfile(string profile, string configurationPath, bool create, out List<string> errors)
+        private TrakHoundConfigurationProfile OpenProfile(string profile, string workspace, string dataPath, string configurationPath, bool create, out List<string> errors)
         {
-            var paths = TrakHoundInstancePaths.Resolve(_context, profile, configurationPath);
+            var paths = TrakHoundInstancePaths.Resolve(_context, profile, configurationPath, dataPath: dataPath, workspace: workspace);
             if (!create && !Directory.Exists(paths.ProfilePath))
             {
                 Error.WriteLine($"Error : Configuration Profile not Found : ({paths.ProfilePath})");
@@ -598,7 +634,9 @@ namespace TrakHound.Instance.Commands
                 return null;
             }
 
-            var configurationProfile = new TrakHoundConfigurationProfile(paths.ProfileId, path: paths.ProfilePath);
+            // Encrypted Parameters use the Instance's key (in the Configuration directory), a Workspace's too
+            TrakHoundSecrets.Initialize(paths.ConfigurationPath);
+            var configurationProfile = new TrakHoundConfigurationProfile(paths.ProfileId, path: paths.ProfilePath, initializeSecrets: false);
 
             var profileErrors = new List<string>();
             configurationProfile.ErrorReceived += (sender, message) =>

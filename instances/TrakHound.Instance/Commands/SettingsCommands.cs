@@ -36,11 +36,15 @@ namespace TrakHound.Instance.Commands
         public bool List(
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null
             )
         {
-            var filePath = GetFilePath(profile, configurationPath);
+            var filePath = GetFilePath(profile, workspace, dataPath, configurationPath);
 
             if (File.Exists(filePath))
             {
@@ -64,11 +68,15 @@ namespace TrakHound.Instance.Commands
             string name,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
+            [CommandOption(TrakHoundInstancePaths.DataPathDescription + " (it holds the Workspaces)")]
+            string dataPath = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null
             )
         {
-            var filePath = GetFilePath(profile, configurationPath);
+            var filePath = GetFilePath(profile, workspace, dataPath, configurationPath);
 
             if (!File.Exists(filePath)) PrintDefaultsWarning(filePath);
 
@@ -101,13 +109,15 @@ namespace TrakHound.Instance.Commands
             string value,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
+            [CommandOption(TrakHoundInstancePaths.WorkspaceDescription)]
+            string workspace = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
             string configurationPath = null,
             [CommandOption(TrakHoundInstancePaths.DataPathDescription + ". The file before the change is kept in its 'backup' directory")]
             string dataPath = null
             )
         {
-            var filePath = GetFilePath(profile, configurationPath);
+            var filePath = GetFilePath(profile, workspace, dataPath, configurationPath);
 
             // A new file has the defaults the Instance would create it with
             var configuration = File.Exists(filePath) ? Read(filePath) : new TrakHoundInstanceConfiguration();
@@ -136,8 +146,8 @@ namespace TrakHound.Instance.Commands
             // The Instance ID isn't saved with the settings : one in an older file moves to its own file first, so it isn't lost
             if (!string.IsNullOrEmpty(configuration.FileInstanceId)) TrakHoundInstanceIdentity.Load(directory, configuration);
 
-            // The file before the change is kept in the Instance's backup folder, as a Settings save does
-            if (File.Exists(filePath))
+            // The file before the change is kept in the Instance's backup folder, as a Settings save does (a Workspace's isn't, as on its Settings page)
+            if (File.Exists(filePath) && workspace == null)
             {
                 var backupDirectory = Path.Combine(TrakHoundInstancePaths.Resolve(_context, profile, configurationPath, dataPath: dataPath).DataPath, TrakHoundInstanceConfiguration.BackupDirectoryName);
                 Directory.CreateDirectory(backupDirectory);
@@ -150,7 +160,8 @@ namespace TrakHound.Instance.Commands
             File.Move(tempPath, filePath, true);
 
             var shown = configuration.References.TryGetValue(settingName, out var savedReference) ? savedReference : SettingValue.Format(property.GetValue(target));
-            var applied = TrakHound.Instance.Configurations.TrakHoundInstanceSettings.RequiresRestart(settingName)
+            var applied = workspace != null ? "It's used when the Workspace is exported"
+                : TrakHound.Instance.Configurations.TrakHoundInstanceSettings.RequiresRestart(settingName)
                 ? "Restart the Instance to apply it"
                 : "A running Instance applies it within a few seconds";
             Out.WriteLine($"Set {settingName} to {shown} in ({filePath}). {applied}");
@@ -170,9 +181,9 @@ namespace TrakHound.Instance.Commands
         }
 
 
-        private string GetFilePath(string profile, string configurationPath)
+        private string GetFilePath(string profile, string workspace, string dataPath, string configurationPath)
         {
-            return Path.Combine(TrakHoundInstancePaths.Resolve(_context, profile, configurationPath).ProfilePath, TrakHoundInstanceConfiguration.Filename);
+            return Path.Combine(TrakHoundInstancePaths.Resolve(_context, profile, configurationPath, dataPath: dataPath, workspace: workspace).ProfilePath, TrakHoundInstanceConfiguration.Filename);
         }
 
         /// <summary>

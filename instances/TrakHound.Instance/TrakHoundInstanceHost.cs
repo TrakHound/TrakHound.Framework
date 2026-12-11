@@ -534,7 +534,7 @@ namespace TrakHound.Instance
             services.AddScoped<AdminAuthenticationService>();
             services.AddScoped<AdminAccess>();
 
-            // Apply changes made to the Settings, Package Sources and security files outside of the Admin Interface (ex. by the trakhound commands)
+            // Apply changes made to the Settings, Package Sources, security files and Licenses outside of the Admin Interface (ex. by the trakhound commands)
             // while the Instance runs. The Admin Accounts check their own files each time they're read
             var fileMonitor = new TrakHoundFileMonitor(LogManager.GetLogger("TrakHound.Instance"));
             AddSettingsCheck(fileMonitor, instanceConfiguration);
@@ -542,6 +542,7 @@ namespace TrakHound.Instance
             fileMonitor.Add("Users", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.Users.Refresh());
             fileMonitor.Add("API Keys", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.ApiKeys.Refresh());
             fileMonitor.Add("Security Profiles", () => (_instance.SecurityManager as TrakHoundSecurityManager)?.RefreshProfiles());
+            AddLicensesCheck(fileMonitor);
             services.AddHostedService(o => fileMonitor);
 
             // Rate Limits for the Apis, System API and MCP Tools (read from the Instance Configuration on every Request, so saved changes apply immediately)
@@ -753,6 +754,20 @@ namespace TrakHound.Instance
         /// Applies instance.config.yaml when it's changed outside of the Admin Interface (ex. with 'trakhound settings set'), the same way a Settings
         /// save does. The Settings the running Instance can't change are logged as applying when it restarts
         /// </summary>
+        // The License files are written by the Licenses page and the trakhound licenses commands (and a License Manager's own changes, which read back the same)
+        private static void AddLicensesCheck(TrakHoundFileMonitor fileMonitor)
+        {
+            var signature = TrakHoundFileSignature.Read(TrakHound.Licenses.TrakHoundLicenseManagers.Directory, "*.json");
+            fileMonitor.Add("Licenses", () =>
+            {
+                var current = TrakHoundFileSignature.Read(TrakHound.Licenses.TrakHoundLicenseManagers.Directory, "*.json");
+                if (current == signature) return;
+
+                signature = current;
+                TrakHound.Licenses.TrakHoundLicenseManagers.Refresh();
+            });
+        }
+
         private void AddSettingsCheck(TrakHoundFileMonitor fileMonitor, TrakHoundInstanceConfiguration instanceConfiguration)
         {
             var path = instanceConfiguration.Path;

@@ -180,7 +180,7 @@ The CLI builds the project as a library, leaves out the debug host and the TrakH
 Choose one:
 
 - **Admin interface:** Packages > **Upload**, drop the `.thp` file, then **Install**.
-- **CLI, into an Instance folder:** `th packages install --file ./out/Contoso.Hello-0.0.1.thp -p "C:\Program Files\TrakHound\Instance"`. A running Instance watches its `packages` folder and picks up the package within a few seconds.
+- **Command line, on the Instance's machine:** `trakhound packages install ./out/Contoso.Hello-0.0.1.thp --configure` (the Instance's own command, Installation Guide section 6.5). It checks the package's signature and approvals as the Admin interface does, and `--configure` adds its default configuration. A running Instance watches its `packages` folder and picks up the package within a few seconds.
 - **CLI, to an Instance you can't reach as a folder** (ex. one in a Docker container, or on another machine): push it to the `TrakHound.Packages.Dev.Api` package on that Instance, then install it from Packages > **Browse**.
 
 **Using the Dev Api:** it's a package server for development that the Instance serves itself, keeping each package as a file in its volume, so it needs no other services. It only stores packages; installing one is still done in the Admin interface. In Docker, the `trakhound/instance-dev` image does the setup below for you, without a token (it's the Instance image with `TRAKHOUND_DEV_PACKAGES=true`, which the `trakhound/instance` image also accepts): publish its port on `127.0.0.1` (`-p 127.0.0.1:8472:8472`) so only your machine can upload (see the Instance Installation Guide, section 6.2). Otherwise, set it up once:
@@ -1117,7 +1117,7 @@ The Device ID is the SHA-256 of the machine name, as 52 characters of lower case
 | `dependencies` | No | Packages installed with this one: `id`, `version` and optional `minimumVersion` (see below) |
 | `$schema` | No | The file's JSON Schema, for editors (section 2.11). The CLI and the Instance ignore it |
 
-**MCP Servers:** `.mcpServers` adds MCP Servers (Instance User Guide, section 2.10) when the package is installed from the Admin interface or with `th packages install --configure`. Each is served at `/_mcp/<id>` with only the MCP Tools of the Apis it lists, so an application can give AI clients its own Tools without the rest of the Instance's. Choose each Api by its `packageId`, since the IDs of the configurations created at install aren't known in advance (every Api configuration that runs that package is included). The package with the metadata can be any of the application's packages, ex. its App, which depends on its Apis:
+**MCP Servers:** `.mcpServers` adds MCP Servers (Instance User Guide, section 2.10) when the package is installed from the Admin interface or with `trakhound packages install --configure`. Each is served at `/_mcp/<id>` with only the MCP Tools of the Apis it lists, so an application can give AI clients its own Tools without the rest of the Instance's. Choose each Api by its `packageId`, since the IDs of the configurations created at install aren't known in advance (every Api configuration that runs that package is included). The package with the metadata can be any of the application's packages, ex. its App, which depends on its Apis:
 
 ```json
 "metadata": {
@@ -1261,12 +1261,13 @@ TrakHound itself is only referenced to compile: the Instance provides `TrakHound
 | --- | --- |
 | `th packages publish [path]` | Publish an already-packed package directory |
 | `th packages push <file.thp>` | Upload a `.thp` file to a package server |
-| `th packages install <id>` / `--file <file.thp>` | Install from a package server or a file into `<path>/packages` (`-p`). `--configure` also adds the default configuration for each package, as the Admin interface does, and `--group <id>` puts those configurations in a Group |
-| `th packages uninstall <id>` | Remove an installed package |
 | `th packages pack [path]` | Pack a folder that isn't a .NET project |
 | `th packages verify [id]` / `--file <file.thp>` | Check that a package's files match its manifest, and who signed it |
 | `th packages rebuild <file.thp>` | Build a package's recorded commit again and compare the files |
 | `th packages keygen [name]` | Create a key pair for signing packages |
+| `th deployments create <profileId> [path]` | Create a deployment file (`.thd`) from a directory laid out like an Instance's (`config`, `packages`, `volumes`, `variables`). Secrets are left out unless `--include-secrets` is set |
+
+Packages are installed on an Instance with the Instance's own command, `trakhound packages install` (Installation Guide, section 6.5), not `th`.
 
 **Signing in to a package server:** the CLI reads `packageServer`, `organization` and `apiToken` from `cli.config.yaml` (next to `th.exe`, then `~/.trakhound/cli.config.yaml`) or from the `TRAKHOUND_PACKAGE_SERVER`, `TRAKHOUND_ORGANIZATION` and `TRAKHOUND_API_TOKEN` environment variables.
 
