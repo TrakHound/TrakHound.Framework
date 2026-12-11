@@ -141,6 +141,7 @@
 
 .picker-body {
     flex: 1;
+    font-size: var(--fontSizeMd);
     min-height: 220px;
     max-height: 520px;
     padding: 6px;
@@ -183,8 +184,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 40px;
-    padding: 4px 6px;
+    min-height: 34px;
+    padding: 3px 6px;
     border-radius: 6px;
 }
 
@@ -211,11 +212,11 @@
 
 .tree-icon {
     flex: none;
-    width: 26px;
-    height: 26px;
-    line-height: 26px;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
     text-align: center;
-    font-size: 12px;
+    font-size: 11px;
     border-radius: 6px;
     color: var(--textMild);
     background: var(--panelItemBackground);
@@ -256,7 +257,7 @@ a.tree-name {
 .tree-route {
     overflow-wrap: anywhere;
     font-family: var(--fontFamilyMono, monospace);
-    font-size: var(--fontSizeSm);
+    font-size: var(--fontSizeXs);
     color: var(--textDark);
 }
 
@@ -264,7 +265,7 @@ a.tree-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: var(--fontSizeSm);
+    font-size: var(--fontSizeXs);
     color: var(--textMild);
 }
 
@@ -278,6 +279,7 @@ a.tree-name {
 
 .picker-btn {
     display: inline-flex;
+    font-size: var(--fontSizeXs);
     align-items: center;
     gap: 6px;
     white-space: nowrap;
@@ -292,9 +294,9 @@ a.tree-name {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 2px 9px;
+    padding: 1px 8px;
     border-radius: 10px;
-    font-size: var(--fontSizeSm);
+    font-size: var(--fontSizeXs);
     white-space: nowrap;
 }
 
@@ -328,7 +330,7 @@ a.tree-name {
 /* Tools : the whole row adds or leaves out the Tool */
 
 .tool-row {
-    min-height: 44px;
+    min-height: 36px;
     cursor: pointer;
     user-select: none;
 }
@@ -351,7 +353,7 @@ a.tree-name {
     flex: none;
     width: 20px;
     text-align: center;
-    font-size: 15px;
+    font-size: 13px;
     color: var(--textLight);
 }
 
@@ -381,7 +383,7 @@ a.tree-name {
     flex: none;
     padding: 1px 8px;
     border-radius: 10px;
-    font-size: var(--fontSizeSm);
+    font-size: var(--fontSizeXs);
     color: var(--bs-warning-text-emphasis, #997404);
     background: color-mix(in srgb, var(--bs-warning, #ffc107) 14%, transparent);
 }
@@ -437,7 +439,7 @@ a.tree-name {
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 36px;
+    min-height: 30px;
     padding: 3px 8px 3px 14px;
 }
 
