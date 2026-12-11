@@ -89,15 +89,15 @@ Every `trakhound` command is local and works on files, so it needs access to the
 - [x] `trakhound licenses list | add | import | remove | renew | set-description | assign | unassign`, and a `Licenses` check on `TrakHoundFileMonitor` (`TrakHoundLicenseManagers.Refresh`) so a running Instance reads changed files.
 - [x] Tests (`TrakHound.Instance.Commands.Tests`: packages, deployments, workspaces, licenses; `TrakHound.CLI.Tests`: `th deployments create`, which replaces the old folder-based deployment tests in `TrakHound.Instance.Deployments.Tests`) and docs (Installation Guide 6.5, User Guide, Developer Guide, READMEs).
 
-## Phase 4: Runtime actions
+## Phase 4: Runtime actions (done)
 
-- [ ] System API: `POST _instances/restart` and `POST _instances/stop` (write, `[TrakHoundSystemWrite]`, `[ApiResponse]`s), and the matching methods on `TrakHoundHttpInstancesClient` in place of the stubs (`:63,65`). Restart re-reads `instance.config.yaml` (today it reuses the in-memory one, `TrakHoundInstance.cs:293`). Check TrakHound.Client's sync list for the client change.
-- [ ] `trakhound restart` and `trakhound stop`, and a restart from `trakhound deployments install` when the Instance is running (`--no-restart` to only queue the file): find the running Instance's address from the profile's settings, authenticate with a local token the Instance writes to `.local` (readable only by its own account), and call the routes. Decide at the start of this phase between the local token and requiring an API key.
-- [ ] Workers: a persisted `enabled` property on `TrakHoundWorkerConfiguration` (default `true`, always serialized), using or removing the unused `TrakHoundWorkerStatupType`. `trakhound config set worker <id> --property enabled=false` then covers it.
-- [ ] `POST _functions/runs/{runId}/cancel` on the System API.
-- [ ] `POST _logs/maintenance` and `trakhound logs maintenance` (which calls it), and a server-side `DemandWrite` on the Logs page's Run Maintenance button (today only the CSS hides it).
-- [ ] Optional, decide during the phase: `_apps` routes for Identify, Notify and Send Message, and routes for Notifications read and dismiss. Neither is configuration, so they may stay UI-only.
-- [ ] Tests (`TrakHound.Instance.Http.Tests`) and docs (Developer Guide System API section).
+- [x] System API: `POST _instances/start`, `_instances/stop` and `_instances/restart` (write, 409 when the Instance's state doesn't allow it), and `Start` and `Stop` on `TrakHoundHttpInstancesClient` in place of the stubs (run TrakHound.Client's `sync/sync.ps1`). A restart uses the current settings, since phase 2 applies `instance.config.yaml` changes to the running configuration.
+- [x] `trakhound start`, `stop` and `restart`, and `deployments install` and `restore` stop and start a running Instance as Deploy > Install does (`install --no-restart` only queues the file). Decided: a local control token, not an API Key. The Instance writes its local URL and a new token to `.local/control.json` (owner only) each time it starts and deletes it when it stops; the token is only accepted from the same machine, by the actions marked `[TrakHoundInstanceControl]`.
+- [x] Workers: `enabled` on `TrakHoundWorkerConfiguration` (default `true`, always serialized; **Start Automatically** on the configuration page). A disabled Worker is loaded but not started. The unused `TrakHoundWorkerStatupType` was removed.
+- [x] `POST _functions/runs/{runId}/cancel` on the System API.
+- [x] `POST _logs/maintenance` and `trakhound logs maintenance`, and `DemandWrite` on the Logs page's Run Maintenance.
+- [x] Decided: `_apps` Identify, Notify and Send Message, and Notifications, stay UI-only. They aren't configuration, and act on the people using the Admin interface.
+- [x] Tests (`InstanceControlTests`, worker `enabled`, the commands) and docs (Installation Guide 6.5, User Guide 2.3, Developer Guide 4.3 and 4.4). The command tests now run one at a time, since the commands set process wide paths.
 
 ## Finish
 

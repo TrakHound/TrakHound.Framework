@@ -60,8 +60,19 @@ namespace TrakHound.Clients
 
         public Task<ITrakHoundStream<TrakHoundInstanceInformation>> SubscribeInformation(string instanceId) => null; // Not Implemented
 
-        public Task Start(string instanceId) => Task.CompletedTask; // Not Implemented
+        // The Instance the Client is connected to (an HTTP Client reaches one Instance, so the ID isn't sent)
+        public async Task Start(string instanceId)
+        {
+            var url = Url.Combine(_baseClient.HttpBaseUrl, TrakHoundHttpConstants.InstancesPrefix, "start");
 
-        public Task Stop(string instanceId) => Task.CompletedTask; // Not Implemented
+            await _baseClient.Requests.PostResponse(url, string.Empty);
+        }
+
+        public async Task Stop(string instanceId)
+        {
+            var url = Url.Combine(_baseClient.HttpBaseUrl, TrakHoundHttpConstants.InstancesPrefix, "stop");
+
+            await _baseClient.Requests.PostResponse(url, string.Empty);
+        }
     }
 }

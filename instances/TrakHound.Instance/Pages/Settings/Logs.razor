@@ -184,6 +184,8 @@
 
     private async Task RunMaintenance()
     {
+        TrakHound.Instance.Security.TrakHoundAdminContext.DemandWrite(TrakHound.Instance.Security.TrakHoundAdminSecurity.Settings);
+
         maintenanceRunning = true;
         await InvokeAsync(StateHasChanged);
 

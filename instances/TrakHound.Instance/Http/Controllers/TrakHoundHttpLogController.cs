@@ -2,6 +2,7 @@
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +11,7 @@ using TrakHound.Clients;
 using TrakHound.Controllers.Http;
 using TrakHound.Instances;
 using TrakHound.Logging;
+using TrakHound.Instance.Logging.History;
 using TrakHound.Instance.Security;
 
 namespace TrakHound.Http
@@ -27,6 +29,22 @@ namespace TrakHound.Http
         {
             _instance = instance;
             _webSocketManager = webSocketManager;
+        }
+
+
+        [HttpPost("maintenance")]
+        [TrakHoundSystemWrite]
+        [TrakHoundInstanceControl]
+        [RouteDescription("Applies the Log History Retention and Archiving now, using the saved Log History Settings (as Settings > Logs > Run Maintenance does).")]
+        [RouteResponse(200, typeof(TrakHoundLogMaintenanceResult))]
+        [RouteResponse(404)]
+        public async Task<IActionResult> RunMaintenance()
+        {
+            var logHistory = HttpContext.RequestServices.GetService<TrakHoundLogHistoryService>();
+            var result = logHistory != null ? await logHistory.RunMaintenance() : null;
+            if (result == null) return NotFound("Log History is disabled");
+
+            return Ok(result);
         }
 
 

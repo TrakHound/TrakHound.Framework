@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using TrakHound.Configurations;
 using YamlDotNet.Serialization;
 
@@ -43,6 +44,10 @@ namespace TrakHound.Workers
 
         /// <inheritdoc/>
         public string PackageVersion { get; set; }
+
+        /// <inheritdoc/>
+        [JsonIgnore(Condition = JsonIgnoreCondition.Never)] // Defaults to true, so false must be written
+        public bool Enabled { get; set; } = true;
 
         /// <inheritdoc/>
         public Dictionary<string, object> Parameters { get; set; }
@@ -88,6 +93,7 @@ namespace TrakHound.Workers
                 VolumeId = configuration.VolumeId;
                 RouterId = configuration.RouterId;
                 GroupId = configuration.GroupId;
+                Enabled = configuration.Enabled;
                 Parameters = configuration.Parameters;
             }
         }
@@ -95,7 +101,7 @@ namespace TrakHound.Workers
 
         private string GenerateHash()
         {
-            return $"{Id}:{Name}:{Description}:{VolumeId}:{RouterId}:{GroupId}:{PackageId}:{PackageVersion}:{Parameters?.ToJson()}".ToSHA256Hash();
+            return $"{Id}:{Name}:{Description}:{VolumeId}:{RouterId}:{GroupId}:{PackageId}:{PackageVersion}:{Enabled}:{Parameters?.ToJson()}".ToSHA256Hash();
         }
 
 

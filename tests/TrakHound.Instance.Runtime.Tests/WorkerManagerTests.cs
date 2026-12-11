@@ -39,6 +39,11 @@ namespace TrakHound.Instance.Runtime.Tests
             return new TrakHoundWorkerConfiguration { Id = id, PackageId = "Test.Package", PackageVersion = "1.0.0" };
         }
 
+        private static bool IsRunning(TrakHoundWorkerEngine engine)
+        {
+            return engine.Status == TrakHoundWorkerStatusType.Starting || engine.Status == TrakHoundWorkerStatusType.Started;
+        }
+
         private static async Task<bool> WaitFor(Func<bool> condition)
         {
             var stop = DateTime.UtcNow.AddSeconds(5);
@@ -68,6 +73,36 @@ namespace TrakHound.Instance.Runtime.Tests
             _fixture.ConfigurationProfile.Remove(TrakHoundWorkerConfiguration.ConfigurationCategory, "worker-1");
 
             Assert.True(await WaitFor(() => !_manager.Engines.Any()));
+        }
+
+        [Fact]
+        public async Task StartAll_SkipsDisabledWorkers()
+        {
+            var disabled = CreateConfiguration("worker-disabled");
+            disabled.Enabled = false;
+            _fixture.ConfigurationProfile.Add(CreateConfiguration("worker-enabled"));
+            _fixture.ConfigurationProfile.Add(disabled);
+            Assert.True(await WaitFor(() => _manager.Engines.Count() == 2));
+
+            _manager.StartAll();
+
+            var enabledEngine = _manager.Engines.First(o => o.Worker.Configuration.Id == "worker-enabled");
+            var disabledEngine = _manager.Engines.First(o => o.Worker.Configuration.Id == "worker-disabled");
+            Assert.True(await WaitFor(() => IsRunning(enabledEngine)));
+            await Task.Delay(200);
+            Assert.False(IsRunning(disabledEngine));
+
+            // A disabled Worker can still be started by hand
+            _manager.Start(disabledEngine.EngineId);
+            Assert.True(await WaitFor(() => IsRunning(disabledEngine)));
+        }
+
+        [Fact]
+        public void Enabled_DefaultsToTrueAndIsCopied()
+        {
+            Assert.True(new TrakHoundWorkerConfiguration().Enabled);
+            Assert.False(new TrakHoundWorkerConfiguration(new TrakHoundWorkerConfiguration { Enabled = false }).Enabled);
+            Assert.NotEqual(CreateConfiguration("a").Hash, new TrakHoundWorkerConfiguration(CreateConfiguration("a")) { Enabled = false }.Hash);
         }
 
         [Fact]

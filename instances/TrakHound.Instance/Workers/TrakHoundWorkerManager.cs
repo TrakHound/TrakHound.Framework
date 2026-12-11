@@ -193,11 +193,14 @@ namespace TrakHound.Workers
         }
 
 
+        /// <summary>
+        /// Starts the Workers that are Enabled (a disabled Worker is only started by hand, with Start)
+        /// </summary>
         public void StartAll()
         {
             foreach (var engine in GetEngines())
             {
-                engine.Start();
+                if (engine.Worker?.Configuration?.Enabled != false) engine.Start();
             }
 
             _started = true;
@@ -576,7 +579,7 @@ namespace TrakHound.Workers
 
                 if (EngineAdded != null) EngineAdded.Invoke(this, engine);
 
-                if (startEngine) engine.Start();
+                if (startEngine && configuration.Enabled) engine.Start();
             }
         }
 

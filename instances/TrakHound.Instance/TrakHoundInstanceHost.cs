@@ -80,6 +80,7 @@ namespace TrakHound.Instance
         private string _logHistoryConfigurationPath;
         private ITrakHoundLogStore _logStore;
         private TrakHoundInstance _instance;
+        private TrakHoundInstanceControl _control;
         private TrakHoundHttpWebSocketManager _webSocketManager;
         private bool _instanceStopped;
 
@@ -152,6 +153,12 @@ namespace TrakHound.Instance
                 await app.StartAsync();
                 bootSteps.End();
 
+                // The trakhound commands on this machine find the running Instance (and can start, stop and restart it) with this file
+                if (!_control.Write(TrakHoundModuleTokenManager.GetInstanceUrl(_instance.Configuration)))
+                {
+                    _logger.Warn($"The Control file couldn't be written, so 'trakhound restart' can't reach this Instance : {_control.Path}");
+                }
+
                 // Recorded as the Boot's first Runtime Start
                 await _instance.Start();
 
@@ -174,6 +181,7 @@ namespace TrakHound.Instance
 
                 // Normally Stopped by TrakHoundInstanceShutdownService during Host shutdown. This covers a failed startup
                 if (!_instanceStopped && _instance != null) await StopInstance();
+                _control?.Delete();
 
                 TrakHoundInstanceLifetimeMonitor.OnShutdownComplete();
 
@@ -531,6 +539,8 @@ namespace TrakHound.Instance
             services.AddSingleton(adminAccounts);
             services.AddSingleton(new TrakHoundAdminSessions(_configurationPath, adminAccounts));
             services.AddSingleton(new TrakHoundSignInThrottle());
+            _control = new TrakHoundInstanceControl(_instance.ConfigurationProfile.Path);
+            services.AddSingleton(_control);
             services.AddScoped<AdminAuthenticationService>();
             services.AddScoped<AdminAccess>();
 

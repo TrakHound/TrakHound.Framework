@@ -11,7 +11,7 @@ namespace TrakHound.Instance.Commands
     /// Reads and changes the Log History settings ("[configuration path]/[profile]/logs.config.yaml"), as Settings > Logs does. The Instance reads
     /// the retention settings again before each maintenance run, and the storage settings (provider, path and levels) when it restarts
     /// </summary>
-    [CommandGroup("logs", "Read and Change the Log History Settings (logs.config.yaml)")]
+    [CommandGroup("logs", "Read and Change the Log History Settings (logs.config.yaml), and run Log History Maintenance")]
     public class LogsCommands
     {
         private const string NameDescription = "The name of the Setting (ex. retentionDays). See 'trakhound logs settings'";
@@ -30,6 +30,35 @@ namespace TrakHound.Instance.Commands
             _context = context;
         }
 
+
+        [Command("maintenance", "Apply the Log History Retention and Archiving now in the running Instance, as Settings > Logs > Run Maintenance does")]
+        [CommandHelp(null, "trakhound logs maintenance")]
+        public async Task<bool> Maintenance(
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
+            )
+        {
+            var paths = TrakHoundInstancePaths.Resolve(_context, profile, configurationPath);
+
+            using var client = InstanceControlClient.Open(paths.ProfilePath, out var error);
+            if (client == null)
+            {
+                Error.WriteLine($"Error : {error}");
+                return false;
+            }
+
+            var (result, postError) = await client.Post<TrakHound.Instance.Logging.History.TrakHoundLogMaintenanceResult>("_logs/maintenance");
+            if (result == null)
+            {
+                Error.WriteLine($"Error : {postError}");
+                return false;
+            }
+
+            Out.WriteLine(result.ToString());
+            return true;
+        }
 
         [Command("settings", "Print the Log History Settings")]
         [CommandHelp(null, "trakhound logs settings")]

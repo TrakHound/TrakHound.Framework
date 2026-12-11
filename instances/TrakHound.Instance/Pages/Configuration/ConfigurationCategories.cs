@@ -38,6 +38,11 @@ namespace TrakHound.Instance.Pages.Configuration
         public bool HttpEnabled { get; set; } = true;
 
         /// <summary>
+        /// Whether the Instance starts it when it loads it (Worker only)
+        /// </summary>
+        public bool Enabled { get; set; } = true;
+
+        /// <summary>
         /// Which Endpoints are served as MCP Tools (Api only)
         /// </summary>
         public TrakHoundApiMcpToolsMode McpTools { get; set; } = TrakHoundApiMcpToolsMode.Marked;
@@ -123,7 +128,7 @@ namespace TrakHound.Instance.Pages.Configuration
         public string GetSnapshot()
         {
             var parameters = Parameters != null ? string.Join('\u001e', Parameters.OrderBy(o => o.Key).Select(o => $"{o.Key}={o.Value}")) : "";
-            return string.Join('\u001f', Id, Name, Description, Route, FunctionId, VolumeId, RouterId, GroupId, PackageId, PackageVersion, HttpEnabled, McpTools, JoinLines(SplitLines(McpInclude)), JoinLines(SplitLines(McpExclude)), McpReadOnly, parameters);
+            return string.Join('\u001f', Id, Name, Description, Route, FunctionId, VolumeId, RouterId, GroupId, PackageId, PackageVersion, HttpEnabled, Enabled, McpTools, JoinLines(SplitLines(McpInclude)), JoinLines(SplitLines(McpExclude)), McpReadOnly, parameters);
         }
     }
 
@@ -172,6 +177,8 @@ namespace TrakHound.Instance.Pages.Configuration
         public bool HasGroup { get; init; }
 
         public bool HasHttpEnabled { get; init; }
+
+        public bool HasEnabled { get; init; }
 
         public bool HasMcpTools { get; init; }
 
@@ -292,15 +299,16 @@ namespace TrakHound.Instance.Pages.Configuration
                 Icon = "thi thi-gear",
                 Group = "Applications",
                 HasGroup = true,
+                HasEnabled = true,
                 Load = profile => Map(profile.Get<TrakHoundWorkerConfiguration>(TrakHoundWorkerConfiguration.ConfigurationCategory), o => new ConfigurationModel
                 {
                     Id = o.Id, Name = o.Name, Description = o.Description, VolumeId = o.VolumeId, RouterId = o.RouterId, GroupId = o.GroupId,
-                    PackageId = o.PackageId, PackageVersion = o.PackageVersion, Parameters = CopyParameters(o.Parameters)
+                    PackageId = o.PackageId, PackageVersion = o.PackageVersion, Enabled = o.Enabled, Parameters = CopyParameters(o.Parameters)
                 }),
                 Build = m => new TrakHoundWorkerConfiguration
                 {
                     Id = m.Id, Name = Clean(m.Name), Description = Clean(m.Description), VolumeId = Clean(m.VolumeId), RouterId = Clean(m.RouterId), GroupId = Clean(m.GroupId),
-                    PackageId = m.PackageId, PackageVersion = m.PackageVersion, Parameters = CopyParameters(m.Parameters)
+                    PackageId = m.PackageId, PackageVersion = m.PackageVersion, Enabled = m.Enabled, Parameters = CopyParameters(m.Parameters)
                 }
             },
             new ConfigurationCategoryDefinition

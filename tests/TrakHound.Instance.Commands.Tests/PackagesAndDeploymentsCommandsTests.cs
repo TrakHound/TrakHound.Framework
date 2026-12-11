@@ -124,7 +124,7 @@ namespace TrakHound.Instance.Commands.Tests
         }
 
         [Fact]
-        public void Deployments_InstallIntoARunningInstance_IsQueuedForItsRestart()
+        public void Deployments_InstallIntoARunningInstance_WithNoRestart_IsQueuedForItsRestart()
         {
             var file = Export("1.0.0");
 
@@ -132,11 +132,34 @@ namespace TrakHound.Instance.Commands.Tests
             Directory.CreateDirectory(_target.ProfilePath);
             File.WriteAllText(Path.Combine(_target.ProfilePath, "instance.running"), "");
 
-            var install = RunTarget("deployments", "install", file);
+            var install = RunTarget("deployments", "install", file, "--no-restart");
             Assert.True(install.ExitCode == 0, install.Output + install.Error);
-            Assert.Contains("restart", install.Output, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("next starts", install.Output, StringComparison.OrdinalIgnoreCase);
             Assert.True(File.Exists(Path.Combine(_target.Root, "deployments", Path.GetFileName(file))));
             Assert.False(File.Exists(Path.Combine(_target.ProfilePath, TrakHoundInstanceConfiguration.Filename)));
+        }
+
+        [Fact]
+        public void Deployments_InstallIntoARunningInstance_WithoutItsControlFile_Fails()
+        {
+            var file = Export("1.0.0");
+
+            // Running, but the Control file the Instance writes when it starts can't be read (ex. another account's Instance)
+            Directory.CreateDirectory(_target.ProfilePath);
+            File.WriteAllText(Path.Combine(_target.ProfilePath, "instance.running"), "");
+
+            var install = RunTarget("deployments", "install", file);
+            Assert.Equal(1, install.ExitCode);
+            Assert.Contains("--no-restart", install.Error);
+            Assert.False(File.Exists(Path.Combine(_target.ProfilePath, TrakHoundInstanceConfiguration.Filename)));
+        }
+
+        [Fact]
+        public void Restart_WhenTheInstanceIsNotRunning_Fails()
+        {
+            var restart = _target.Run("restart");
+            Assert.Equal(1, restart.ExitCode);
+            Assert.Contains("isn't running", restart.Error);
         }
     }
 }

@@ -210,6 +210,15 @@ else if (model != null)
                                 </div>
                             </SettingsField>
                         }
+                        @if (category.HasEnabled)
+                        {
+                            <SettingsField Label="Start Automatically" Description="Turn off to keep the Worker stopped when the Instance starts. It can still be started by hand (Explorer > Workers).">
+                                <div class="switch-control">
+                                    <RadzenSwitch @bind-Value="@model.Enabled" />
+                                    <span class="muted">@(model.Enabled ? "Enabled" : "Disabled")</span>
+                                </div>
+                            </SettingsField>
+                        }
                         @if (category.HasMcpTools)
                         {
                             <SettingsField Label="MCP Tools" Description="Serve Endpoints as Tools of the Instance's MCP Server (/_mcp), so AI clients can call them. Marked (the default) serves the Endpoints the package marks for AI clients ([ApiMcpTool]); All serves every Endpoint (ones that aren't GET are treated as changing data). Requires the MCP Server (Settings > Interfaces).">

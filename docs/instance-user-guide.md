@@ -67,7 +67,7 @@ Explorer (`/_admin/explorer`) is the home page. Its tree lists everything on the
 
 Select the Instance at the top of the tree.
 
-- **Start**, **Stop** and **Restart** the Instance. Stop and Restart ask you to confirm. Restart applies settings that need a restart.
+- **Start**, **Stop** and **Restart** the Instance. Stop and Restart ask you to confirm. Restart applies settings that need a restart. Scripts do the same with `trakhound start`, `stop` and `restart` (Installation Guide, section 6.5), or with `POST /_instances/start`, `/_instances/stop` and `/_instances/restart` on the System API (resource `system:instance`, write).
 - Set a display name, or copy the Instance ID.
 - Tabs: **Overview**, **Information** (admin sign-in, Admin port and System API status, and why the previous run stopped if it didn't shut down cleanly), **Monitor**, **Boots** and **Log**.
 - The **Log** tabs of the Instance, an API, an Endpoint and a Worker, and Explorer > Diagnostics > Logs, work the same way. **Live** shows new lines as they're written (it starts when the tab opens; **Unsubscribe** pauses it). **History** shows the lines kept in Log History, newest first, as soon as it opens, and runs again when you change its **Minimum Level**, **Range** (Last hour to Last 30 days, or Custom for a From and To), or search. **Refresh** moves a range like Last hour up to now. Click a level's count to show only that level, or a line's Source to show only that Source (remove it with its **x**). The button on a line's time shows every line a minute either side of it. **Load 500 More** is after the last line, and **Download** saves the lines shown as a `.log` file. Live and History have their own Minimum Level. History only offers the levels Log History keeps (Information and above by default, set in Settings > Logs), so Debug lines (ex. an API's Request lines) show in Live only.
@@ -167,6 +167,8 @@ The Summary, Jobs, Schedule and Schedule Board need the `TrakHound.Functions.Api
 | --- | --- |
 | Worker list | See each Worker's Version, Status, CPU and Last Updated, and Start or Stop it |
 | Worker | **Information**, **Log** (Live and History), **Volume** and **ReadMe** (when the package has one) |
+
+The Instance starts every Worker when it loads it. To keep one stopped, turn off **Start Automatically** on its configuration page (or set `enabled: false` in its configuration file, ex. `trakhound config set worker <id> --property enabled=false`). A disabled Worker is still loaded, and can be started from the Worker list. Starting or stopping a Worker from the list lasts until the Instance restarts.
 
 #### 2.3.6 Services
 

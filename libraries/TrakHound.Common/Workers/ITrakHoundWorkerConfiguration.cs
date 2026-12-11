@@ -31,6 +31,11 @@ namespace TrakHound.Workers
         /// </summary>
         string PackageVersion { get; }
 
+        /// <summary>
+        /// Whether the Instance starts the Worker when it loads it. A disabled Worker is loaded, and can still be started by hand
+        /// </summary>
+        bool Enabled { get; }
+
 
         /// <summary>
         /// The Id of the Volume the Worker uses to store files

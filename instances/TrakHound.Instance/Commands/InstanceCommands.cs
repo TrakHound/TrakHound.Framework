@@ -7,7 +7,7 @@ using TrakHound.Licenses;
 namespace TrakHound.Instance.Commands
 {
     /// <summary>
-    /// The Instance executable's top level commands : run (the default), set-admin and device-id
+    /// The Instance executable's top level commands : run (the default), start, stop, restart, set-admin and device-id
     /// </summary>
     [CommandGroup]
     public class InstanceCommands
@@ -103,6 +103,71 @@ namespace TrakHound.Instance.Commands
             )
         {
             return TrakHoundDeviceIdCommand.Run(_context, json);
+        }
+
+
+        [Command("start", "Start the running Instance's Runtime (its Apps, Apis, Functions, Workers and Services) after a stop, or after it failed to start")]
+        [CommandHelp(null, "trakhound start")]
+        public Task<bool> Start(
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
+            )
+        {
+            return Control(profile, configurationPath, "_instances/start", "Started");
+        }
+
+        [Command("stop", "Stop the running Instance's Runtime. The process (the service) keeps running, with its Admin Interface and System API, so 'trakhound start' starts it again")]
+        [CommandHelp(null, "trakhound stop")]
+        public Task<bool> Stop(
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
+            )
+        {
+            return Control(profile, configurationPath, "_instances/stop", "Stopped");
+        }
+
+        [Command("restart", "Restart the running Instance's Runtime, which applies the Settings and Variables that wait for a restart. Settings the process reads when it starts (ex. ports) need the service restarted")]
+        [CommandHelp(null, "trakhound restart")]
+        public Task<bool> Restart(
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null
+            )
+        {
+            return Control(profile, configurationPath, "_instances/restart", "Restarted");
+        }
+
+        private async Task<bool> Control(string profile, string configurationPath, string route, string done)
+        {
+            var paths = TrakHoundInstancePaths.Resolve(_context, profile, configurationPath);
+
+            using var client = InstanceControlClient.Open(paths.ProfilePath, out var error);
+            if (client == null)
+            {
+                _context.Error.WriteLine($"Error : {error}");
+                return false;
+            }
+
+            var (information, postError) = await client.Post(route);
+            if (information == null)
+            {
+                _context.Error.WriteLine($"Error : {postError}");
+                return false;
+            }
+
+            if (done != "Stopped" && information.Status != TrakHound.Instances.TrakHoundInstanceStatus.Started)
+            {
+                _context.Error.WriteLine($"Error : The Instance didn't start (status : {information.Status}). Check the Instance log");
+                return false;
+            }
+
+            _context.Out.WriteLine($"{done} the Instance{(!string.IsNullOrEmpty(information.Name) ? $" ({information.Name})" : null)}");
+            return true;
         }
 
 

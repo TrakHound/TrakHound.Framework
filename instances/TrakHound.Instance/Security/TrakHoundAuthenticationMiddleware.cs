@@ -68,6 +68,25 @@ namespace TrakHound.Instance.Security
                 return;
             }
 
+            // A trakhound command on the same machine, with the Instance's Control Token (only the Actions that accept it, ex. Restart)
+            if (TrakHoundInstanceControl.HasToken(context) && context.GetEndpoint()?.Metadata.GetMetadata<TrakHoundInstanceControlAttribute>() != null)
+            {
+                var control = context.RequestServices.GetService<TrakHoundInstanceControl>();
+                if (control == null || !control.IsAuthorized(context))
+                {
+                    _logger.LogDebug($"Control Token Rejected : {context.Connection.RemoteIpAddress}");
+                    context.Response.StatusCode = 401;
+                    return;
+                }
+
+                using (TrakHoundSecurityContext.Begin(null, null))
+                using (TrakHound.Instance.Audit.TrakHoundAuditContext.Begin(TrakHound.Instance.Audit.TrakHoundAuditSources.SystemApi, "trakhound command", context.Connection.RemoteIpAddress?.ToString()))
+                {
+                    await _next(context);
+                }
+                return;
+            }
+
             // Identify the caller (null for an anonymous Request). Rejected credentials leave the Request anonymous, so they only
             // matter for protected Resources (a Query Parameter that happens to share a Token's name can't break public pages)
             var (identity, credentialsRejected) = await GetIdentity(context);

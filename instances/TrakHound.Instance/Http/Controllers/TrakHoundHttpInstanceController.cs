@@ -74,6 +74,49 @@ namespace TrakHound.Http
             return Ok(boot);
         }
 
+        [HttpPost("_instances/start")]
+        [TrakHoundSystemWrite]
+        [TrakHoundInstanceControl]
+        [RouteDescription("Starts the Instance Runtime (its Apps, Apis, Functions, Workers and Services) when it is Stopped or in Error. The process and the System API keep running while it's Stopped.")]
+        [RouteResponse(200, typeof(TrakHoundInstanceInformation))]
+        [RouteResponse(409)]
+        public async Task<IActionResult> Start()
+        {
+            if (_instance.Status != TrakHoundInstanceStatus.Stopped && _instance.Status != TrakHoundInstanceStatus.Error) return Conflict($"The Instance is {_instance.Status}");
+
+            await _instance.Start();
+            return Ok(_instance.Information);
+        }
+
+        [HttpPost("_instances/stop")]
+        [TrakHoundSystemWrite]
+        [TrakHoundInstanceControl]
+        [RouteDescription("Stops the Instance Runtime (its Apps, Apis, Functions, Workers and Services). The process, the Admin Interface and the System API keep running, so it can be Started again.")]
+        [RouteResponse(200, typeof(TrakHoundInstanceInformation))]
+        [RouteResponse(409)]
+        public async Task<IActionResult> Stop()
+        {
+            if (_instance.Status != TrakHoundInstanceStatus.Started) return Conflict($"The Instance is {_instance.Status}");
+
+            await _instance.Stop();
+            return Ok(_instance.Information);
+        }
+
+        [HttpPost("_instances/restart")]
+        [TrakHoundSystemWrite]
+        [TrakHoundInstanceControl]
+        [RouteDescription("Stops and Starts the Instance Runtime, which applies the Settings, Variables and Deployment files that wait for a restart. Settings that the process reads when it starts (ex. ports) need the process (the service) restarted.")]
+        [RouteResponse(200, typeof(TrakHoundInstanceInformation))]
+        [RouteResponse(409)]
+        public async Task<IActionResult> Restart()
+        {
+            if (_instance.Status != TrakHoundInstanceStatus.Started && _instance.Status != TrakHoundInstanceStatus.Stopped && _instance.Status != TrakHoundInstanceStatus.Error) return Conflict($"The Instance is {_instance.Status}");
+
+            if (_instance.Status == TrakHoundInstanceStatus.Started) await _instance.Stop();
+            await _instance.Start();
+            return Ok(_instance.Information);
+        }
+
         [HttpGet("_instances/packages/verification")]
         [RouteDescription("Gets the Package Verification Mode in use and the result of the last check of each Package on disk : whether its files match its Manifest, who signed it, the commit it was built from, and whether it was refused.")]
         [RouteResponse(200, typeof(TrakHoundPackageVerificationReport))]

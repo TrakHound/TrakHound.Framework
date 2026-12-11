@@ -27,15 +27,17 @@ namespace TrakHound.Instance.Commands
         }
 
 
-        [Command("install", "Install a Deployment file. A running Instance installs it when it next starts (the file is copied to its Startup Deployment directory)")]
+        [Command("install", "Install a Deployment file. A running Instance is stopped while it's installed and started again, as Deploy > Install does")]
         [CommandHelp(null, "trakhound deployments install ./line1-1.0.0.thd")]
-        public bool Install(
+        public async Task<bool> Install(
             [CommandParameter("The path of the Deployment file (.thd)")]
             string file,
             [CommandOption("Don't create a Backup of what the Deployment replaces (a failed install can't be rolled back then)")]
             bool noBackup = false,
             [CommandOption("Install the file again, even if it was already installed")]
             bool force = false,
+            [CommandOption("Don't stop a running Instance : copy the file to its Startup Deployment directory, to be installed when it next starts")]
+            bool noRestart = false,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
             string profile = null,
             [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
@@ -68,7 +70,8 @@ namespace TrakHound.Instance.Commands
 
             var paths = Resolve(profile, configurationPath, packagePath, volumePath, variablePath, dataPath, deploymentPath);
 
-            if (TrakHoundInstanceLifetimeMonitor.IsRunning(paths.ProfilePath))
+            var running = TrakHoundInstanceLifetimeMonitor.IsRunning(paths.ProfilePath);
+            if (running && noRestart)
             {
                 // Installed by the Instance before it loads anything, the next time it starts
                 var directory = paths.DeploymentPath;
@@ -82,10 +85,17 @@ namespace TrakHound.Instance.Commands
                 var destination = Path.Combine(directory, Path.GetFileName(filePath));
                 File.Copy(filePath, destination, true);
 
-                Out.WriteLine($"The Instance is running, so {information.ProfileId} v{information.Version} was copied to ({destination}). It's installed when the Instance restarts");
+                Out.WriteLine($"Copied {information.ProfileId} v{information.Version} to ({destination}). It's installed when the Instance's process (the service) next starts");
                 return true;
             }
 
+            if (running) return await RunWithInstanceStopped(paths, () => InstallFile(filePath, information, paths, noBackup, force));
+
+            return InstallFile(filePath, information, paths, noBackup, force);
+        }
+
+        private bool InstallFile(string filePath, TrakHoundDeployment information, TrakHoundInstancePaths paths, bool noBackup, bool force)
+        {
             Error.WriteLine($"Installing {information.ProfileId} v{information.Version} from ({filePath})..");
 
             var startupDeployments = new TrakHoundStartupDeployments(filePath, paths.ConfigurationPath);
@@ -239,9 +249,9 @@ namespace TrakHound.Instance.Commands
             return true;
         }
 
-        [Command("restore", "Put back what a Deployment replaced, from its Backup. The Instance must be stopped")]
+        [Command("restore", "Put back what a Deployment replaced, from its Backup. A running Instance is stopped while it's restored and started again")]
         [CommandHelp(null, "trakhound deployments restore 20261211-140312")]
-        public bool Restore(
+        public async Task<bool> Restore(
             [CommandParameter("The ID of the Backup (see 'trakhound deployments backups')")]
             string backup,
             [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
@@ -263,18 +273,63 @@ namespace TrakHound.Instance.Commands
             var item = FindBackup(paths, backup);
             if (item == null) return false;
 
-            if (TrakHoundInstanceLifetimeMonitor.IsRunning(paths.ProfilePath))
+            bool restore()
             {
-                Error.WriteLine("Error : The Instance is running. Stop it first (or restore the Backup from Deploy > Backups in the Admin Interface)");
+                var result = TrakHoundDeployment.Restore(item.Path, CreateInstallOptions(paths, false));
+                foreach (var message in result.Errors ?? Enumerable.Empty<string>()) Error.WriteLine($"Error : {message}");
+                if (!result.Success) return false;
+
+                Out.WriteLine($"Restored ({item.Path})");
+                return true;
+            }
+
+            if (TrakHoundInstanceLifetimeMonitor.IsRunning(paths.ProfilePath)) return await RunWithInstanceStopped(paths, restore);
+
+            return restore();
+        }
+
+        /// <summary>
+        /// Stops the running Instance's Runtime, runs the operation, and starts it again (also if the operation fails), as the Deployments pages do
+        /// </summary>
+        private async Task<bool> RunWithInstanceStopped(TrakHoundInstancePaths paths, Func<bool> operation)
+        {
+            using var client = InstanceControlClient.Open(paths.ProfilePath, out var error);
+            if (client == null)
+            {
+                Error.WriteLine($"Error : {error}. Use --no-restart to install it when the Instance next starts");
                 return false;
             }
 
-            var result = TrakHoundDeployment.Restore(item.Path, CreateInstallOptions(paths, false));
-            foreach (var message in result.Errors ?? Enumerable.Empty<string>()) Error.WriteLine($"Error : {message}");
-            if (!result.Success) return false;
+            Error.WriteLine("Stopping the Instance..");
+            var (stopped, stopError) = await client.Post("_instances/stop");
+            if (stopped == null)
+            {
+                Error.WriteLine($"Error : The Instance couldn't be stopped : {stopError}");
+                return false;
+            }
 
-            Out.WriteLine($"Restored ({item.Path})");
-            return true;
+            var success = false;
+            try
+            {
+                success = operation();
+            }
+            catch (Exception ex)
+            {
+                Error.WriteLine($"Error : {ex.Message}");
+            }
+            finally
+            {
+                // A failed operation must not leave the Instance stopped
+                Error.WriteLine("Starting the Instance..");
+                var (started, startError) = await client.Post("_instances/start");
+                if (started == null || started.Status != TrakHound.Instances.TrakHoundInstanceStatus.Started)
+                {
+                    Error.WriteLine($"Error : The Instance didn't start again ({startError ?? $"status : {started.Status}"}). Check the Instance log, then run 'trakhound start'");
+                    success = false;
+                }
+            }
+
+            return success;
         }
 
         [Command("remove-backup", "Delete a Deployment Backup")]

@@ -693,12 +693,13 @@ public class Function : TrakHoundFunction
 
   The Admin interface shows a field for each one on the Run tab and in the Job editor (with its description, default, and a list for `Options`). When a Run starts, the Instance adds the `DefaultValue` of each Parameter that isn't passed, and refuses the Run (status code 400, with the reason in the log) when a `Required` Parameter is missing or a value doesn't fit its `Type` (`String`, `Integer`, `Number`, `Boolean`, `DateTime` or `Json`) or `Options`. A `Secret` Parameter is masked when it's entered and isn't saved with the Run's Input. Values are still strings in `parameters`, and a Function can be passed Parameters it doesn't describe. The Parameters are listed in the Function's information (`parameters`) and by the MCP Server's `functions_get` tool.
 - Run a Function from the Admin interface (Explorer > Functions > Run), on a schedule (Function > Schedule, or the Schedule Board), or from code with `Client.Functions.Run(functionId, parameters)`.
+- **Cancelling:** `Client.Functions.CancelRun(functionId, runId)`, or `POST /_functions/runs/{runId}/cancel` on the System API (resource `system:functions`, write), asks a running Run to stop. It cancels the `cancellationToken` passed to `OnRun`, so a Function stops when it next checks it, and the Run ends with status code 499. It returns 404 when no Run with that ID is running.
 - **Jobs:** a Job is a named set of Parameters for a Function, saved in the Admin interface (Function > Jobs). A Scheduled Task runs its Job's Parameters, read when each run starts, so editing a Job changes the next run. A Task without a Job runs with no Parameters, so give your Function defaults for missing parameters.
 - **Debugging:** the template's `Program.cs` runs the function once and prints the response, including when the Run fails (it then exits with code 1). It applies the `FunctionParameter` defaults and refuses invalid input (400) the same way the Instance does. The input parameters are `input` in `trakhound.debug.json`, or the JSON in the first argument, ex. `dotnet run -- "{\"name\":\"value\"}"`.
 
 ### 4.4 Worker
 
-Derive from `TrakHoundWorker` (namespace `TrakHound.Workers`) and override the start and stop hooks. A Worker starts with the Instance and runs until it stops:
+Derive from `TrakHoundWorker` (namespace `TrakHound.Workers`) and override the start and stop hooks. A Worker starts with the Instance and runs until it stops (unless its configuration sets `enabled: false`, which keeps it stopped until it's started by hand):
 
 ```csharp
 public class Worker : TrakHoundWorker

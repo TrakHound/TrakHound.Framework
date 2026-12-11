@@ -131,6 +131,20 @@ namespace TrakHound.Http
             return BadRequest();
         }
 
+        [HttpPost("runs/{runId}/cancel")]
+        [TrakHoundSystemWrite]
+        [RouteDescription("Asks a running Function Run to stop. The Function stops when it next checks its CancellationToken, and the Run ends with the status code 499.")]
+        [RouteParameterDescription("runId", "The ID of the Run")]
+        [RouteResponse(200)]
+        [RouteResponse(404)]
+        public async Task<IActionResult> CancelRun(string runId)
+        {
+            var client = _instance.ClientProvider.GetClient(null).WithModuleRequestSource(HttpContext);
+            if (client != null && !string.IsNullOrEmpty(runId) && await client.Functions.CancelRun(null, runId)) return Ok();
+
+            return NotFound();
+        }
+
         [Route("run/{runId}/status/subscribe")]
         [RouteDescription("Streams the Status of a Function Run over a WebSocket.")]
         [RouteParameterDescription("runId", "The ID of the Run")]
