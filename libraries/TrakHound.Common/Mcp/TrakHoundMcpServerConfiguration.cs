@@ -134,14 +134,7 @@ namespace TrakHound.Mcp
             if (ReadOnly && !readOnly) return false;
 
             // An Api can be listed more than once (ex. by its Package and by its Configuration), so any entry that lets the Endpoint through includes it
-            foreach (var entry in GetApiEntries(apiConfigurationId, apiPackageId))
-            {
-                if (!entry.Include.IsNullOrEmpty() && !entry.Include.Any(o => TrakHoundApiMcpPatterns.IsMatch(method, route, o))) continue;
-                if (!entry.Exclude.IsNullOrEmpty() && entry.Exclude.Any(o => TrakHoundApiMcpPatterns.IsMatch(method, route, o))) continue;
-                return true;
-            }
-
-            return false;
+            return GetApiEntries(apiConfigurationId, apiPackageId).Any(o => o.IsEndpointIncluded(method, route));
         }
 
         private string GenerateHash()
@@ -195,6 +188,18 @@ namespace TrakHound.Mcp
             if (!string.IsNullOrEmpty(ConfigurationId)) return string.Equals(ConfigurationId.Trim(), apiConfigurationId, StringComparison.Ordinal);
             if (!string.IsNullOrEmpty(PackageId)) return string.Equals(PackageId.Trim(), apiPackageId, StringComparison.OrdinalIgnoreCase);
             return false;
+        }
+
+        /// <summary>
+        /// Whether the entry's Include and Exclude patterns let an Endpoint of an Api it selects through
+        /// </summary>
+        /// <param name="method">The Endpoint's Method (ex. "GET", or "STREAM" for a Stream Endpoint)</param>
+        /// <param name="route">The Endpoint's Route relative to the Api Route</param>
+        public bool IsEndpointIncluded(string method, string route)
+        {
+            if (!Include.IsNullOrEmpty() && !Include.Any(o => TrakHoundApiMcpPatterns.IsMatch(method, route, o))) return false;
+            if (!Exclude.IsNullOrEmpty() && Exclude.Any(o => TrakHoundApiMcpPatterns.IsMatch(method, route, o))) return false;
+            return true;
         }
     }
 }

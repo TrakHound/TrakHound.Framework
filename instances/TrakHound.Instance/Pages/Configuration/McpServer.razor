@@ -76,139 +76,234 @@ else
                     </SettingsField>
                 </SettingsSection>
 
-                <SettingsSection Title="Apis" Description="The Apis whose MCP Tools it serves. Each Api's own MCP Tools settings (Config > Api) decide which of its Endpoints are Tools; the patterns here can only leave some out. Choose a Package to include every Api that runs it, including ones added later" Icon="thi thi-cloud">
-                    <div class="mcp-add-row">
-                        <select class="form-select dropdown-sm" @bind="addApiKey">
-                            <option value="">Select an Api..</option>
-                            @if (packageIds.Count > 0)
-                            {
-                                <optgroup label="Every Api of a Package">
-                                    @foreach (var packageId in packageIds.Where(o => !entries.Any(e => e.PackageId == o && e.ConfigurationId == null)))
-                                    {
-                                        <option value="@($"package:{packageId}")">@packageId</option>
-                                    }
-                                </optgroup>
-                            }
-                            @if (apis.Count > 0)
-                            {
-                                <optgroup label="One Api">
-                                    @foreach (var api in apis.Where(o => !entries.Any(e => e.ConfigurationId == o.Id)))
-                                    {
-                                        <option value="@($"api:{api.Id}")">@McpServerPages.DescribeApi(api)</option>
-                                    }
-                                </optgroup>
-                            }
-                        </select>
-                        <button class="admin-write btn btn-primary" disabled="@string.IsNullOrEmpty(addApiKey)" @onclick="AddApi"><span class="icon thi thi-plus"></span>Add Api</button>
-                    </div>
-
-                    @if (entries.Count == 0)
-                    {
-                        <span class="muted">No Apis are chosen, so it serves no Tools.</span>
+                <SettingsSection Title="Apis" Description="The Apis whose MCP Tools it serves. Each Api's own MCP Tools settings (Config > Api) decide which of its Endpoints are Tools; an MCP Server can only leave some out. Add a Package to include every Api that runs it, including ones added later, or add an Api or single Tools" Icon="fa-solid fa-sharp fa-cloud">
+                    @{
+                        var current = GetEntries();
+                        var live = configurationsService.Target.IsLive;
+                        var filter = treeFilter?.Trim();
+                        var filtering = !string.IsNullOrEmpty(filter);
                     }
-                    else
-                    {
-                        <table class="mcp-table">
-                            <thead>
-                                <tr>
-                                    <th>Api</th>
-                                    <th>Included Tools</th>
-                                    <th>Excluded Tools</th>
-                                    <th class="col-actions"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var entry in entries)
+                    <div class="mcp-picker">
+
+                        @* Available: Packages, their Apis and the Apis' Tools *@
+                        <div class="picker-panel">
+                            <div class="picker-header">
+                                <span class="picker-title">Available</span>
+                                <input class="form-control form-control-sm picker-search" type="search" placeholder="Search Apis and Tools.." @bind="treeFilter" @bind:event="oninput" />
+                            </div>
+                            <div class="picker-body">
+                                @if (packageIds.Count == 0)
                                 {
-                                    var entryApis = McpServerPages.GetEntryApis(entry.ToApi(), apis);
-
-                                    <tr>
-                                        <td class="col-api">
-                                            @if (entry.ConfigurationId != null)
-                                            {
-                                                <span class="icon thi thi-cloud"></span>
-                                                <a href="@configurationsService.GetLink(ConfigurationCategories.GetLink(TrakHoundApiConfiguration.ConfigurationCategory, entry.ConfigurationId))">@McpServerPages.Describe(entry.ToApi(), apis)</a>
-                                            }
-                                            else
-                                            {
-                                                <span class="icon thi thi-box"></span>
-                                                <span>@entry.PackageId</span>
-                                                <span class="entry-detail">@(entryApis.Count == 1 ? "1 Api" : $"{entryApis.Count} Apis") run this Package</span>
-                                            }
-                                        </td>
-                                        <td class="col-patterns">
-                                            <RadzenTextArea Immediate="true" @bind-Value="@entry.Include" Rows="2" Placeholder="All Tools" />
-                                        </td>
-                                        <td class="col-patterns">
-                                            <RadzenTextArea Immediate="true" @bind-Value="@entry.Exclude" Rows="2" Placeholder="None" />
-                                        </td>
-                                        <td class="col-actions">
-                                            <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => entries.Remove(entry)"><span class="icon thi thi-trash"></span>Remove</button>
-                                        </td>
-                                    </tr>
+                                    <span class="picker-empty">No Apis are configured (Config > Apis).</span>
                                 }
-                            </tbody>
-                        </table>
-                        <span class="field-hint">Patterns, one per line: a route relative to the Api Route ('*' matches anything, ex. /devices/*), optionally after methods and a space (ex. GET * for every GET, or STREAM * for Streams).</span>
-                    }
-                </SettingsSection>
+                                @foreach (var packageId in packageIds)
+                                {
+                                    var packageApis = apis.Where(o => string.Equals(o.PackageId, packageId, StringComparison.OrdinalIgnoreCase)).ToList();
+                                    var packageMatch = Matches(filter, packageId);
+                                    var visibleApis = packageApis.Where(o => packageMatch || Matches(filter, McpServerPages.DescribeApi(o)) || GetApiTools(o.Id).Any(t => MatchesTool(filter, t))).ToList();
+                                    if (visibleApis.Count == 0) continue;
 
-                <SettingsSection Title="Tools" Description="The Tools AI clients get, before each one's access is checked (a caller only sees the Tools whose Api Endpoints it can call). Shows unsaved changes" Icon="thi thi-tools">
-                    @if (!configurationsService.Target.IsLive)
-                    {
-                        <span class="muted">The Tools are listed on the Instance the Workspace is deployed to, since its Apis aren't loaded here.</span>
-                    }
-                    else
-                    {
-                        var preview = Build();
-                        var tools = McpServerPages.GetTools(preview, apiTools);
-                        var writeHidden = McpServerPages.GetWriteToolsHidden(preview, apiTools);
+                                    var packageKey = $"package:{packageId}";
+                                    var packageAdded = current.Any(o => McpServerPages.IsPackageEntry(o, packageId));
+                                    var packageOpen = filtering || expanded.Contains(packageKey);
 
-                        @if (tools.Count == 0)
-                        {
-                            <span class="muted">No Tools. Check that the Apis are loaded and that their MCP Tools setting (Config > Api) isn't Off. With Marked, only the Endpoints the package marks for AI clients are Tools.</span>
-                        }
-                        else
-                        {
-                            <table class="mcp-table">
-                                <thead>
-                                    <tr>
-                                        <th>Tool</th>
-                                        <th>Endpoint</th>
-                                        <th class="col-kind"></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var tool in tools)
+                                    <div class="tree-row tree-level-0">
+                                        <button class="tree-toggle" @onclick="() => Toggle(packageKey)"><span class="fa-solid fa-sharp @(packageOpen ? "fa-chevron-down" : "fa-chevron-right")"></span></button>
+                                        <span class="tree-icon fa-solid fa-sharp fa-box"></span>
+                                        <span class="tree-label" title="@packageId">@packageId<span class="tree-detail">@(packageApis.Count == 1 ? "1 Api" : $"{packageApis.Count} Apis")</span></span>
+                                        @if (packageAdded)
+                                        {
+                                            <span class="tree-state" title="Every Api that runs this Package is added"><span class="fa-solid fa-sharp fa-check"></span>Added</span>
+                                        }
+                                        else
+                                        {
+                                            <button class="admin-write btn btn-sm btn-command tree-add" title="Add every Api that runs this Package, including ones added later" @onclick="() => Change(o => McpServerPages.AddPackage(o, packageId))"><span class="icon fa-solid fa-sharp fa-plus"></span>Add</button>
+                                        }
+                                    </div>
+
+                                    @if (packageOpen)
                                     {
-                                        <tr>
-                                            <td>
-                                                <code>@tool.Name</code>
-                                                @if (!string.IsNullOrEmpty(tool.Title))
+                                        @foreach (var api in visibleApis)
+                                        {
+                                            var apiKey = $"api:{api.Id}";
+                                            var apiTools = GetApiTools(api.Id);
+                                            var visibleTools = packageMatch || Matches(filter, McpServerPages.DescribeApi(api)) ? apiTools : apiTools.Where(t => MatchesTool(filter, t)).ToList();
+                                            var selectedCount = apiTools.Count(t => McpServerPages.IsToolSelected(current, t));
+                                            var apiAdded = current.Any(o => o.ConfigurationId == api.Id && o.Include.IsNullOrEmpty() && o.Exclude.IsNullOrEmpty());
+                                            var apiOpen = apiTools.Count > 0 && (filtering || expanded.Contains(apiKey));
+
+                                            <div class="tree-row tree-level-1">
+                                                @if (apiTools.Count > 0)
                                                 {
-                                                    <span class="entry-detail">@tool.Title</span>
-                                                }
-                                            </td>
-                                            <td><span class="tool-method">@tool.Method</span> <code>@tool.Route</code></td>
-                                            <td class="col-kind">
-                                                @if (tool.ReadOnly)
-                                                {
-                                                    <span class="tool-kind" title="Doesn't change anything">Read</span>
+                                                    <button class="tree-toggle" @onclick="() => Toggle(apiKey)"><span class="fa-solid fa-sharp @(apiOpen ? "fa-chevron-down" : "fa-chevron-right")"></span></button>
                                                 }
                                                 else
                                                 {
-                                                    <span class="tool-kind tool-write" title="@(tool.Destructive ? "Changes or deletes data (AI clients ask first)" : "Changes data")">@(tool.Destructive ? "Destructive" : "Write")</span>
+                                                    <span class="tree-toggle"></span>
                                                 }
-                                            </td>
-                                        </tr>
+                                                <span class="tree-icon fa-solid fa-sharp fa-cloud"></span>
+                                                <span class="tree-label" title="@api.Id">
+                                                    @McpServerPages.DescribeApi(api)
+                                                    @if (!live)
+                                                    {
+                                                    }
+                                                    else if (apiTools.Count == 0)
+                                                    {
+                                                        <span class="tree-detail" title="It isn't loaded, or its MCP Tools setting (Config > Api) is Off">No MCP Tools</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="tree-detail">@selectedCount of @apiTools.Count Tools added</span>
+                                                    }
+                                                </span>
+                                                @if (packageAdded)
+                                                {
+                                                    <span class="tree-state muted" title="Added with its Package">In Package</span>
+                                                }
+                                                else if (apiAdded)
+                                                {
+                                                    <span class="tree-state" title="Every Tool of this Api is added"><span class="fa-solid fa-sharp fa-check"></span>Added</span>
+                                                }
+                                                else
+                                                {
+                                                    <button class="admin-write btn btn-sm btn-command tree-add" title="Add every Tool of this Api" @onclick="() => Change(o => McpServerPages.AddApi(o, api.Id))"><span class="icon fa-solid fa-sharp fa-plus"></span>@(selectedCount > 0 ? "Add All" : "Add")</button>
+                                                }
+                                            </div>
+
+                                            @if (apiOpen)
+                                            {
+                                                @foreach (var tool in visibleTools)
+                                                {
+                                                    var selected = McpServerPages.IsToolSelected(current, tool);
+
+                                                    <div class="tree-row tree-level-2 @(selected ? "selected" : "")" title="@(tool.Description ?? tool.Title)">
+                                                        <span class="tree-toggle"></span>
+                                                        <span class="tree-check fa-solid fa-sharp @(selected ? "fa-square-check" : "fa-square")"></span>
+                                                        <span class="tree-label">
+                                                            <span class="tool-method">@tool.Method</span> <code>@tool.RelativeRoute</code>
+                                                            <span class="tree-detail">@tool.Name</span>
+                                                        </span>
+                                                        @ToolKindBadge(tool)
+                                                        @if (selected)
+                                                        {
+                                                            <button class="admin-write btn btn-sm btn-command tree-add" title="Leave this Tool out" @onclick="() => Change(o => McpServerPages.RemoveTool(o, tool))"><span class="icon fa-solid fa-sharp fa-minus"></span>Remove</button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button class="admin-write btn btn-sm btn-command tree-add" title="Add this Tool" @onclick="() => Change(o => McpServerPages.AddTool(o, tool))"><span class="icon fa-solid fa-sharp fa-plus"></span>Add</button>
+                                                        }
+                                                    </div>
+                                                }
+                                            }
+                                        }
                                     }
-                                </tbody>
-                            </table>
-                        }
-                        @if (writeHidden > 0)
+                                }
+                            </div>
+                        </div>
+
+                        @* Added: the entries, and the Tools each one serves *@
+                        <div class="picker-panel">
+                            <div class="picker-header">
+                                <span class="picker-title">Added</span>
+                                @if (live)
+                                {
+                                    var served = McpServerPages.GetTools(Build(), apiTools).Count;
+                                    <span class="picker-count">@(served == 1 ? "1 Tool" : $"{served} Tools") served</span>
+                                }
+                            </div>
+                            <div class="picker-body">
+                                @if (entries.Count == 0)
+                                {
+                                    <span class="picker-empty">Nothing is added, so it serves no Tools. Add a Package, an Api or Tools from the list.</span>
+                                }
+                                @foreach (var entry in entries)
+                                {
+                                    var entryApi = entry.ToApi();
+                                    var entryKey = entry.Key;
+                                    var entryApis = McpServerPages.GetEntryApis(entryApi, apis);
+                                    var entryTools = live ? allTools.Where(t => McpServerPages.IsToolSelected(entryApi, t)).ToList() : new List<McpServerTool>();
+                                    var showPatterns = !live || patternsOpen.Contains(entryKey) || entry.HasPatterns && entryTools.Count == 0;
+
+                                    <div class="added-entry">
+                                        <div class="added-header">
+                                            @if (entry.ConfigurationId != null)
+                                            {
+                                                <span class="tree-icon fa-solid fa-sharp fa-cloud"></span>
+                                                <span class="tree-label">
+                                                    <a href="@configurationsService.GetLink(ConfigurationCategories.GetLink(TrakHoundApiConfiguration.ConfigurationCategory, entry.ConfigurationId))">@McpServerPages.Describe(entryApi, apis)</a>
+                                                    <span class="tree-detail">@(entry.HasInclude ? "Chosen Tools" : "Every Tool")@(entry.HasExclude ? ", with some left out" : "")</span>
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="tree-icon fa-solid fa-sharp fa-box"></span>
+                                                <span class="tree-label">
+                                                    @entry.PackageId
+                                                    <span class="tree-detail">@(entryApis.Count == 0 ? "No Api runs this Package" : entryApis.Count == 1 ? "Every Api that runs this Package (1 now)" : $"Every Api that runs this Package ({entryApis.Count} now)")</span>
+                                                </span>
+                                            }
+                                            @if (live)
+                                            {
+                                                <button class="btn btn-sm btn-command @(patternsOpen.Contains(entryKey) ? "active" : "")" title="Edit its Included and Excluded patterns" @onclick="() => TogglePatterns(entryKey)"><span class="icon fa-solid fa-sharp fa-code"></span>Patterns</button>
+                                            }
+                                            <button class="admin-write btn btn-sm btn-command btn-remove" @onclick="() => entries.Remove(entry)"><span class="icon fa-regular fa-sharp fa-trash-can"></span>Remove</button>
+                                        </div>
+
+                                        @if (live)
+                                        {
+                                            @if (entryTools.Count == 0)
+                                            {
+                                                <span class="added-empty">No Tools</span>
+                                            }
+                                            @foreach (var tool in entryTools)
+                                            {
+                                                var hidden = readOnly && !tool.ReadOnly;
+
+                                                <div class="added-tool @(hidden ? "hidden-tool" : "")" title="@(hidden ? "Left out by Read-only Tools only" : tool.Description ?? tool.Title)">
+                                                    <span class="tree-label">
+                                                        <span class="tool-method">@tool.Method</span> <code>@tool.RelativeRoute</code>
+                                                        @if (entryApis.Count > 1)
+                                                        {
+                                                            <span class="tree-detail">@tool.Name</span>
+                                                        }
+                                                    </span>
+                                                    @ToolKindBadge(tool)
+                                                    <button class="admin-write btn btn-sm btn-command tree-add" title="Leave this Tool out" @onclick="() => Change(o => McpServerPages.RemoveTool(o, tool))"><span class="fa-solid fa-sharp fa-xmark"></span></button>
+                                                </div>
+                                            }
+                                        }
+
+                                        @if (showPatterns)
+                                        {
+                                            <div class="added-patterns">
+                                                <label>
+                                                    <span>Included</span>
+                                                    <RadzenTextArea Immediate="true" @bind-Value="@entry.Include" Rows="2" Placeholder="All Tools" />
+                                                </label>
+                                                <label>
+                                                    <span>Excluded</span>
+                                                    <RadzenTextArea Immediate="true" @bind-Value="@entry.Exclude" Rows="2" Placeholder="None" />
+                                                </label>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (live)
+                    {
+                        var writeHidden = McpServerPages.GetWriteToolsHidden(Build(), apiTools);
+                        if (writeHidden > 0)
                         {
-                            <span class="field-hint">@writeHidden Tool(s) that change data are left out by Read-only Tools only.</span>
+                            <span class="field-hint">@writeHidden added Tool(s) that change data are left out (greyed) by Read-only Tools only.</span>
                         }
+                        <span class="field-hint">A caller only sees the Tools whose Api Endpoints it can call. Patterns, one per line: a route relative to the Api Route ('*' matches anything, ex. /devices/*), optionally after methods and a space (ex. GET * for every GET, or STREAM * for Streams).</span>
+                    }
+                    else
+                    {
+                        <span class="field-hint">The Apis aren't loaded in a Workspace, so their Tools aren't listed: choose Tools with patterns, one per line: a route relative to the Api Route ('*' matches anything, ex. /devices/*), optionally after methods and a space (ex. GET * for every GET, or STREAM * for Streams).</span>
                     }
                 </SettingsSection>
 
@@ -254,6 +349,12 @@ else
         public string Include { get; set; }
         public string Exclude { get; set; }
 
+        // Keeps a row's Patterns open while it's edited
+        public string Key => ConfigurationId != null ? $"api:{ConfigurationId}" : $"package:{PackageId}";
+        public bool HasInclude => !string.IsNullOrWhiteSpace(Include);
+        public bool HasExclude => !string.IsNullOrWhiteSpace(Exclude);
+        public bool HasPatterns => HasInclude || HasExclude;
+
         public static ApiEntry From(TrakHoundMcpServerApi api) => new ApiEntry
         {
             PackageId = string.IsNullOrEmpty(api.ConfigurationId) ? api.PackageId : null,
@@ -293,7 +394,13 @@ else
     private bool enabled;
     private bool readOnly;
     private List<ApiEntry> entries = new List<ApiEntry>();
-    private string addApiKey;
+
+    // The MCP Tools of the loaded Apis (none in a Workspace, where they aren't loaded)
+    private List<McpServerTool> allTools = new List<McpServerTool>();
+    private Dictionary<string, List<McpServerTool>> toolsByApi = new Dictionary<string, List<McpServerTool>>();
+    private string treeFilter;
+    private HashSet<string> expanded;
+    private HashSet<string> patternsOpen = new HashSet<string>();
 
     private string leaveTarget;
     private bool leaveConfirmed;
@@ -331,6 +438,12 @@ else
         server = McpServerPages.GetServer(profile, McpServerId);
         apis = McpServerPages.GetApis(profile);
         packageIds = apis.Select(o => o.PackageId).Where(o => !string.IsNullOrEmpty(o)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(o => o, StringComparer.OrdinalIgnoreCase).ToList();
+
+        allTools = configurationsService.Target.IsLive ? McpServerPages.GetApiTools(apiTools) : new List<McpServerTool>();
+        toolsByApi = allTools.GroupBy(o => o.ApiId).ToDictionary(o => o.Key, o => o.ToList());
+
+        // Packages start expanded (there are usually few), Apis collapsed
+        expanded ??= new HashSet<string>(packageIds.Select(o => $"package:{o}"));
 
         if (resetFields)
         {
@@ -381,12 +494,33 @@ else
         if (server != null) Reset();
     }
 
-    private void AddApi()
+    private List<TrakHoundMcpServerApi> GetEntries() => entries.Select(o => o.ToApi()).ToList();
+
+    // The picker changes the entries as configurations (the patterns are rewritten as text)
+    private void Change(Action<List<TrakHoundMcpServerApi>> change)
     {
-        if (addApiKey?.StartsWith("package:") == true) entries.Add(new ApiEntry { PackageId = addApiKey["package:".Length..] });
-        else if (addApiKey?.StartsWith("api:") == true) entries.Add(new ApiEntry { ConfigurationId = addApiKey["api:".Length..] });
-        addApiKey = null;
+        var updated = GetEntries().Where(o => !string.IsNullOrEmpty(o.PackageId) || !string.IsNullOrEmpty(o.ConfigurationId)).ToList();
+        change(updated);
+        entries = updated.Select(ApiEntry.From).ToList();
     }
+
+    private List<McpServerTool> GetApiTools(string apiId) => apiId != null && toolsByApi.TryGetValue(apiId, out var tools) ? tools : new List<McpServerTool>();
+
+    private void Toggle(string key)
+    {
+        if (!expanded.Remove(key)) expanded.Add(key);
+    }
+
+    private void TogglePatterns(string key)
+    {
+        if (!patternsOpen.Remove(key)) patternsOpen.Add(key);
+    }
+
+    private static bool Matches(string filter, string value) => string.IsNullOrEmpty(filter) || value?.Contains(filter, StringComparison.OrdinalIgnoreCase) == true;
+
+    private static bool MatchesTool(string filter, McpServerTool tool) => Matches(filter, tool.Name) || Matches(filter, tool.Route) || Matches(filter, tool.Title) || Matches(filter, tool.Method);
+
+    private static RenderFragment ToolKindBadge(McpServerTool tool) => @<span class="tool-kind @(tool.ReadOnly ? "" : "tool-write")" title="@(tool.ReadOnly ? "Doesn't change anything" : tool.Destructive ? "Changes or deletes data (AI clients ask first)" : "Changes data")">@(tool.ReadOnly ? "Read" : tool.Destructive ? "Destructive" : "Write")</span>;
 
     private string GetUrl() => navigationManager.BaseUri + McpServerPages.GetPath(server?.Id);
 

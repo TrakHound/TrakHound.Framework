@@ -22,9 +22,24 @@ namespace TrakHound.Instance.Pages.Configuration
 
         public string ApiId { get; init; }
 
+        public string PackageId { get; init; }
+
+        /// <summary>
+        /// The Method its patterns match (ex. "GET", or "STREAM" for a Stream Endpoint)
+        /// </summary>
         public string Method { get; init; }
 
         public string Route { get; init; }
+
+        /// <summary>
+        /// The Route relative to the Api Route, which its patterns match
+        /// </summary>
+        public string RelativeRoute { get; init; }
+
+        /// <summary>
+        /// The pattern that matches only this Tool (ex. "GET /orders/{id}")
+        /// </summary>
+        public string Pattern => $"{Method} {RelativeRoute}";
 
         public bool ReadOnly { get; init; }
 
@@ -108,23 +123,145 @@ namespace TrakHound.Instance.Pages.Configuration
         /// </summary>
         public static List<McpServerTool> GetTools(TrakHoundMcpServerConfiguration server, TrakHoundMcpApiEndpointTools apiTools)
         {
-            if (server == null || apiTools == null) return new List<McpServerTool>();
+            if (server == null) return new List<McpServerTool>();
+
+            return GetApiTools(apiTools)
+                .Where(o => server.IsToolIncluded(o.ApiId, o.PackageId, o.Method, o.RelativeRoute, o.ReadOnly))
+                .OrderBy(o => o.Name, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Every MCP Tool of the loaded Apis (what their own MCP Tools settings allow), ordered by Route
+        /// </summary>
+        public static List<McpServerTool> GetApiTools(TrakHoundMcpApiEndpointTools apiTools)
+        {
+            if (apiTools == null) return new List<McpServerTool>();
 
             return apiTools.GetTools()
-                .Where(o => server.IsToolIncluded(o.ApiId, o.PackageId, o.PatternMethod, o.RelativeRoute, o.ReadOnly))
                 .Select(o => new McpServerTool
                 {
                     Name = o.Name,
                     Title = o.Definition.Title,
                     Description = o.Definition.Description,
                     ApiId = o.ApiId,
+                    PackageId = o.PackageId,
                     Method = o.PatternMethod,
                     Route = o.Definition.Route,
+                    RelativeRoute = o.RelativeRoute,
                     ReadOnly = o.ReadOnly,
                     Destructive = o.Definition.Destructive
                 })
-                .OrderBy(o => o.Name, StringComparer.Ordinal)
+                .OrderBy(o => o.RelativeRoute, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(o => o.Method, StringComparer.Ordinal)
                 .ToList();
+        }
+
+        /// <summary>
+        /// Whether an entry lets a Tool through (it selects the Tool's Api, and its patterns allow it)
+        /// </summary>
+        public static bool IsToolSelected(TrakHoundMcpServerApi entry, McpServerTool tool)
+        {
+            return entry != null && tool != null && entry.IsMatch(tool.ApiId, tool.PackageId) && entry.IsEndpointIncluded(tool.Method, tool.RelativeRoute);
+        }
+
+        /// <summary>
+        /// Whether any of the entries lets a Tool through (whatever Read-only Tools only is set to)
+        /// </summary>
+        public static bool IsToolSelected(IEnumerable<TrakHoundMcpServerApi> entries, McpServerTool tool) => entries?.Any(o => IsToolSelected(o, tool)) == true;
+
+        /// <summary>
+        /// Changes the entries so that they let a Tool through : a pattern that excludes only this Tool is removed, then the Tool's pattern is
+        /// added to an entry of its Api that lists its Tools, or to a new one
+        /// </summary>
+        public static void AddTool(List<TrakHoundMcpServerApi> entries, McpServerTool tool)
+        {
+            if (entries == null || tool == null || IsToolSelected(entries, tool)) return;
+
+            foreach (var entry in entries.Where(o => o != null && o.IsMatch(tool.ApiId, tool.PackageId) && o.Exclude != null))
+            {
+                entry.Exclude.RemoveAll(o => IsToolPattern(o, tool));
+                if (entry.Exclude.Count == 0) entry.Exclude = null;
+            }
+            if (IsToolSelected(entries, tool)) return;
+
+            var listing = entries.FirstOrDefault(o => o != null && o.ConfigurationId == tool.ApiId && !o.Include.IsNullOrEmpty() &&
+                (o.Exclude.IsNullOrEmpty() || !o.Exclude.Any(p => TrakHoundApiMcpPatterns.IsMatch(tool.Method, tool.RelativeRoute, p))));
+
+            if (listing != null) listing.Include.Add(tool.Pattern);
+            else entries.Add(new TrakHoundMcpServerApi { ConfigurationId = tool.ApiId, Include = new List<string> { tool.Pattern } });
+        }
+
+        /// <summary>
+        /// Changes the entries so that none lets a Tool through : the Tool's own pattern is removed from an entry that lists it (and an entry left
+        /// with no Tools is removed, since no patterns means every Tool), otherwise the Tool's pattern is added to the entry's exclusions
+        /// </summary>
+        public static void RemoveTool(List<TrakHoundMcpServerApi> entries, McpServerTool tool)
+        {
+            if (entries == null || tool == null) return;
+
+            foreach (var entry in entries.Where(o => IsToolSelected(o, tool)).ToList())
+            {
+                // Only the Tool's own patterns include it, so removing them leaves it out
+                if (!entry.Include.IsNullOrEmpty() && entry.Include.Where(o => TrakHoundApiMcpPatterns.IsMatch(tool.Method, tool.RelativeRoute, o)).All(o => IsToolPattern(o, tool)))
+                {
+                    entry.Include.RemoveAll(o => IsToolPattern(o, tool));
+                    if (entry.Include.Count == 0) entries.Remove(entry);
+                }
+                else
+                {
+                    entry.Exclude ??= new List<string>();
+                    entry.Exclude.Add(tool.Pattern);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Adds an entry for every Api of a Package (an entry of its Apis that lists only some Tools is left as it is)
+        /// </summary>
+        public static void AddPackage(List<TrakHoundMcpServerApi> entries, string packageId)
+        {
+            if (entries == null || string.IsNullOrEmpty(packageId) || entries.Any(o => IsPackageEntry(o, packageId))) return;
+            entries.Add(new TrakHoundMcpServerApi { PackageId = packageId });
+        }
+
+        /// <summary>
+        /// Includes every Tool of an Api : an entry for it that lists only some Tools (or excludes some) serves them all
+        /// </summary>
+        public static void AddApi(List<TrakHoundMcpServerApi> entries, string apiId)
+        {
+            if (entries == null || string.IsNullOrEmpty(apiId)) return;
+
+            var existing = entries.Where(o => o?.ConfigurationId == apiId).ToList();
+            if (existing.Count > 0)
+            {
+                foreach (var entry in existing.Skip(1)) entries.Remove(entry);
+                existing[0].Include = null;
+                existing[0].Exclude = null;
+            }
+            else
+            {
+                entries.Add(new TrakHoundMcpServerApi { ConfigurationId = apiId });
+            }
+        }
+
+        public static bool IsPackageEntry(TrakHoundMcpServerApi entry, string packageId)
+        {
+            return entry != null && string.IsNullOrEmpty(entry.ConfigurationId) && string.Equals(entry.PackageId?.Trim(), packageId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Whether a pattern is the one that matches only this Tool (ex. "GET /orders/{id}" for GET /orders/{id}, ignoring case and slashes)
+        /// </summary>
+        public static bool IsToolPattern(string pattern, McpServerTool tool)
+        {
+            if (string.IsNullOrWhiteSpace(pattern) || tool == null) return false;
+
+            var parts = pattern.Trim().Split((char[])null, 2, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 2 || parts[1].Contains('*')) return false;
+
+            return string.Equals(parts[0], tool.Method, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(parts[1].Trim().Trim('/'), (tool.RelativeRoute ?? "").Trim('/'), StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>

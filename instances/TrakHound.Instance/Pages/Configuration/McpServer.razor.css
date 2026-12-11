@@ -63,117 +63,221 @@
 }
 
 .form-content {
-    max-width: 950px;
+    max-width: 1200px;
     padding: 20px 25px 80px;
 }
 
-/* Apis */
+/* Apis : the Available tree and the Added list, side by side */
 
-.mcp-add-row {
+.mcp-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 14px;
+}
+
+.picker-panel {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--borderColor);
+    border-radius: 6px;
+    overflow: hidden;
 }
 
-    .mcp-add-row .form-select {
-        flex: 1;
-        min-width: 220px;
-        max-width: 480px;
-    }
-
-    .mcp-add-row .btn {
-        white-space: nowrap;
-    }
-
-/* Wider than the section body by the cell padding, so the text lines up with the section's fields and the row hover runs past it */
-.mcp-table {
-    width: calc(100% + 24px);
-    margin: 0 -12px;
-    border-collapse: collapse;
-    font-size: var(--fontSizeBase);
+.picker-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 12px;
+    background: var(--panelItemBackground);
+    border-bottom: 1px solid var(--borderColor);
 }
 
-    .mcp-table th {
-        padding: 9px 12px;
-        font-size: var(--fontSizeSm);
-        font-weight: 600;
-        text-align: left;
-        white-space: nowrap;
-        color: var(--textMild);
-        background: transparent;
-        border-bottom: 1px solid var(--borderColor);
-    }
-
-    .mcp-table td {
-        padding: 10px 12px;
-        vertical-align: middle;
-        color: var(--textDark);
-        border-bottom: 1px solid var(--borderColorLight);
-        overflow-wrap: anywhere;
-    }
-
-    .mcp-table tbody tr:hover {
-        background: var(--panelItemBackground);
-    }
-
-        .mcp-table td .icon {
-            width: 18px;
-            margin-right: 6px;
-            color: var(--textMild);
-        }
-
-        .mcp-table td a {
-            color: var(--textDark);
-        }
-
-            .mcp-table td a:hover {
-                color: var(--accentLight);
-            }
-
-.col-actions {
-    width: 1%;
-    text-align: right;
-    white-space: nowrap;
+.picker-title {
+    font-size: var(--fontSizeSm);
+    font-weight: 600;
+    color: var(--textDark);
 }
 
-.mcp-table td.col-api .icon {
-    width: 18px;
-    margin-right: 6px;
+.picker-search {
+    flex: 1;
+    min-width: 0;
+    margin-left: auto;
+    max-width: 260px;
+}
+
+.picker-count {
+    margin-left: auto;
+    font-size: var(--fontSizeSm);
     color: var(--textMild);
 }
 
-.mcp-table td.col-patterns {
-    width: 28%;
-    min-width: 160px;
+.picker-body {
+    height: 460px;
+    padding: 4px 0;
+    overflow: auto;
 }
 
-    .mcp-table td.col-patterns ::deep textarea {
+.picker-empty,
+.added-empty {
+    display: block;
+    padding: 10px 12px;
+    font-size: var(--fontSizeSm);
+    color: var(--textMild);
+}
+
+/* Tree */
+
+.tree-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 2px 10px 2px 6px;
+}
+
+    .tree-row:hover,
+    .added-tool:hover {
+        background: var(--panelItemBackground);
+    }
+
+.tree-level-1 {
+    padding-left: 26px;
+}
+
+.tree-level-2 {
+    padding-left: 46px;
+}
+
+.tree-toggle {
+    flex: none;
+    width: 18px;
+    padding: 0;
+    font-size: 10px;
+    color: var(--textMild);
+    background: none;
+    border: none;
+}
+
+.tree-icon,
+.tree-check {
+    flex: none;
+    width: 16px;
+    text-align: center;
+    color: var(--textMild);
+}
+
+.tree-row.selected .tree-check {
+    color: var(--accentLight);
+}
+
+.tree-label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--textDark);
+}
+
+    .tree-label a {
+        color: var(--textDark);
+    }
+
+        .tree-label a:hover {
+            color: var(--accentLight);
+        }
+
+.tree-detail {
+    display: block;
+    font-size: var(--fontSizeSm);
+    color: var(--textMild);
+}
+
+.tree-state {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--fontSizeSm);
+    color: var(--accentLight);
+    white-space: nowrap;
+}
+
+    .tree-state.muted {
+        color: var(--textMild);
+    }
+
+.tree-add,
+.added-header .btn {
+    flex: none;
+    white-space: nowrap;
+}
+
+    .added-header .btn.active {
+        color: var(--accentLight);
+    }
+
+/* Added */
+
+.added-entry {
+    padding: 4px 0 8px;
+    border-bottom: 1px solid var(--borderColorLight);
+}
+
+    .added-entry:last-child {
+        border-bottom: none;
+    }
+
+.added-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+}
+
+.added-tool {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 2px 10px 2px 32px;
+}
+
+    .added-tool.hidden-tool .tree-label,
+    .added-tool.hidden-tool .tool-kind {
+        opacity: 0.5;
+    }
+
+.added-empty {
+    padding: 4px 32px;
+}
+
+.added-patterns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 6px 10px 0 32px;
+}
+
+    .added-patterns label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: var(--fontSizeSm);
+        color: var(--textMild);
+    }
+
+    .added-patterns ::deep textarea {
         width: 100%;
         font-family: var(--fontFamilyMono, monospace);
         font-size: var(--fontSizeSm);
     }
-
-.entry-detail {
-    display: block;
-    margin-top: 2px;
-    font-size: var(--fontSizeSm);
-    color: var(--textMild);
-}
 
 .field-hint {
     display: block;
     margin-top: 8px;
     font-size: var(--fontSizeSm);
     color: var(--textMild);
-}
-
-/* Tools */
-
-.col-kind {
-    width: 1%;
-    text-align: right;
-    white-space: nowrap;
 }
 
 .tool-method {
@@ -183,6 +287,7 @@
 }
 
 .tool-kind {
+    flex: none;
     display: inline-block;
     padding: 1px 8px;
     border-radius: 10px;
