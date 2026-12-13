@@ -131,6 +131,49 @@
         ".image": {
           "type": "string",
           "description": "The Package image (icon)."
+        },
+        "extension": {
+          "type": "boolean",
+          "description": "Apps only: the App's pages (extensionPages) can be mounted in host Apps."
+        },
+        "extensionPages": {
+          "type": "array",
+          "description": "Apps only: the pages a host App can mount. th pack checks each route is one of the App's @page templates.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "description": "Names the page for the hosts (they choose pages by ID). Keep it when the route changes." },
+              "route": { "type": "string", "description": "One of the App's @page templates (ex. cells/{CellId})." },
+              "title": { "type": "string", "description": "The page's title in a host's nav." },
+              "icon": { "type": "string", "description": "The page's icon in a host's nav (ex. thi thi-list)." },
+              "description": { "type": "string", "description": "What the page shows." },
+              "nav": { "type": "boolean", "default": true, "description": "List the page in a host's nav (false for a page opened from another, ex. a detail page)." }
+            },
+            "required": [ "id", "route" ],
+            "additionalProperties": false
+          }
+        },
+        "extensible": {
+          "type": "boolean",
+          "description": "Apps only: the App accepts extensions (other Apps' pages mounted under its route)."
+        },
+        "extensionNavGroups": {
+          "type": "array",
+          "description": "Apps only: the groups of a host App's nav that included pages can go in.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" }
+            },
+            "required": [ "id" ],
+            "additionalProperties": false
+          }
+        },
+        "extensionManagers": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Apps only: the IDs of other packages that may manage a host App's extensions."
         }
       },
       "additionalProperties": true

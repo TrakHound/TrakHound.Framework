@@ -45,6 +45,14 @@
       "type": "string",
       "enum": [ "light", "dark" ],
       "description": "Apps only: the Theme shown until one is picked."
+    },
+    "extensionPrefix": {
+      "type": "string",
+      "description": "Apps only: for an extension App, the prefix its extensionPages are mounted at in the stand-in host (/host/[prefix]/..., default \"extension\")."
+    },
+    "extensionsFile": {
+      "type": "string",
+      "description": "Apps only: for a host App, the extensions file its editor reads and saves (relative to the project; default: kept in memory)."
     }
   },
   "additionalProperties": false

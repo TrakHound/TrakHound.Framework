@@ -331,6 +331,12 @@ namespace TrakHound.Instance.Commands
             File.Delete(configuration.Path);
             Out.WriteLine("Done");
 
+            // A host App's extensions file goes with it (as the Configuration Profile and the Admin interface remove it)
+            if (configurationCategory.Name == TrakHoundAppConfiguration.ConfigurationCategory)
+            {
+                configurationProfile.Delete(TrakHoundAppExtensionsConfiguration.ConfigurationCategory, configuration.Id);
+            }
+
             return true;
         }
 

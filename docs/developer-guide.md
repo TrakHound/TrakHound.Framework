@@ -27,7 +27,7 @@ Oct 20, 2026 · Patrick Ritchie
     - 3.3 What your code receives
 4. Package types
     - 4.1 Api
-    - 4.2 App (with App styles and Starter templates)
+    - 4.2 App (with App styles, Starter templates and App extensions)
     - 4.3 Function
     - 4.4 Worker
     - 4.5 Service
@@ -662,6 +662,72 @@ To connect a starter to real data:
 
 The operator screens read the machine they're for from the App's `machine` parameter, and the andon call panel its `station` parameter: give each panel its own configuration (section 3.2), or set `parameters` in `trakhound.debug.json` for the debug host.
 
+#### App extensions
+
+A **host App** can mount the pages of other Apps under its own route. They show in the host's layout and nav, and keep the host's sign in, so a set of Apps can look like one application (ex. a reporting App adds its pages to an MES). The included App, the **extension**, still runs with its own context: its own `Client`, `Volume`, `Logger`, `Parameters` and Security resources. Which Apps a host includes is set by an administrator, or by users of the host who are allowed to, not by the packages.
+
+An extension App says which pages it offers in `trakhound.package.json`:
+
+```json
+"metadata": {
+  "extension": true,
+  "extensionPages": [
+    { "id": "cells", "route": "cells", "title": "Cells", "icon": "thi thi-list", "description": "The cells and their status" },
+    { "id": "cell", "route": "cells/{CellId}", "title": "Cell", "nav": false }
+  ]
+}
+```
+
+- `id` names the page for the hosts (they choose pages by ID), so keep it when a route changes. `route` is one of the App's `@page` templates. `nav: false` mounts a page without listing it in the host's nav (ex. a detail page that's opened from a list).
+- A host mounts a page at `/<host route>/<prefix>/<page route>`. Link with `GetPath()` (never `NavigationManager.BaseUri`): `BasePath` includes the prefix, so links stay in the host. A page can read the prefix it's mounted at from the `ExtensionRoute` cascading value (null on the App's own route).
+- An extension App works on its own route too. Give its configuration an empty `route` to have it only reached through its hosts.
+- Its `.css` files are linked into the host's pages while one of its pages is shown, and its `.js` files are loaded with the host's pages.
+- `th pack` fails when an `extensionPages` entry has no `id`, repeats one, or has a `route` that isn't one of the App's `@page` templates.
+
+A host App accepts extensions with `extensible`, and names the groups of its nav that included pages can go in:
+
+```json
+"metadata": {
+  "extensible": true,
+  "extensionNavGroups": [
+    { "id": "reports", "title": "Reports" },
+    { "id": "tools", "title": "Tools" }
+  ],
+  "extensionManagers": [ "Contoso.Mes.Admin.App" ]
+}
+```
+
+Its layout lists the included pages with `ITrakHoundAppExtensions` (namespace `TrakHound.Apps`, injected with `@inject`):
+
+```razor
+@inherits TrakHoundLayoutBase
+@inject ITrakHoundAppExtensions extensions
+
+@foreach (var group in navItems.GroupBy(o => o.NavGroupTitle))
+{
+    <div>@group.Key</div>
+    @foreach (var item in group)
+    {
+        <NavLink href="@GetPath(item.Path)">@item.Title</NavLink>
+    }
+}
+
+@code {
+    private IEnumerable<TrakHoundAppExtensionNavItem> navItems = Enumerable.Empty<TrakHoundAppExtensionNavItem>();
+
+    protected override async Task OnInitializedAsync() => navItems = await extensions.GetNavItems();
+}
+```
+
+- `GetNavItems()` returns only the pages the signed-in user can open. Subscribe to `NavChanged` to rebuild the nav when an extension is added, removed or reordered.
+- `TrakHoundAppExtensionsEditor` (namespace `TrakHound.Blazor.Components`) is a whole editor: the Apps the host can include, and the ones it includes with their prefix, nav group, pages, order and on/off. A host's "Extensions" page can be this component and nothing else. It's styled with the App styles.
+- `GetExtensions()`, `GetAvailable()`, `Add()`, `Update()`, `Remove()` and `Reorder()` do the same from code. Entries are identified by their prefix (`route`). A change is checked as the Admin interface checks it (the App must be an extension, the prefix unused, the nav group and pages offered) and is refused unless the user's Security Profile allows `extensions-manage` on `app:<host configuration ID>:extensions`. A host nobody protected can't be changed from inside it, only from the Admin interface or with `trakhound app-extensions`.
+- `extensionManagers` lists other packages that may manage this host's extensions (ex. an MES's own admin App). From one of them, `GetManageableHosts()` lists the hosts and `ForHost(id)` gets the service for one (`<TrakHoundAppExtensionsEditor HostAppId="..." />`).
+- A host's own routes win over an extension's: a page that would take a route the host (or another App) already has isn't mounted, and its status says why.
+- Page views of an included page count toward the included App in App Metrics, with the host recorded.
+
+**Debugging.** In an extension App's debug host, `TrakHoundDebugExtensionHost` mounts the `extensionPages` in a stand-in host at `/host/<extensionPrefix>/...` (`extensionPrefix` in `trakhound.debug.json`, default `extension`), with a nav rail, so links can be checked as a host shows them. Add `TrakHound.Debug.Apps` to the Router's `AdditionalAssemblies` and to `MapRazorComponents` (`.AddAdditionalAssemblies(typeof(TrakHoundDebugApp).Assembly)`). In a host App's debug host, `ITrakHoundAppExtensions` keeps its entries in memory, or in the file `extensionsFile` names. In unit tests, `TrakHoundTestContext.MountExtension()` mounts an App's pages the same way and `CreateAppExtensions()` creates the service for a host (`TrakHoundAppExtensionsMemory`: add the Apps it can include to `AvailableApps`, and set `CanManageExtensions` to `false` to test a user who can't change them). See `examples/TrakHound.Example.HostApp` and `examples/TrakHound.Example.ExtensionApp`.
+
 ### 4.3 Function
 
 Derive from `TrakHoundFunction` (namespace `TrakHound.Functions`) and override `OnRun`. The function receives string parameters and returns a response:
@@ -1114,7 +1180,7 @@ The Device ID is the SHA-256 of the machine name, as 52 characters of lower case
 | `id` | Yes | The package ID. The project's assembly must be named `<id>.dll` |
 | `category` | Yes | `api`, `app`, `function`, `worker`, `service` or `identity` |
 | `version` | Yes, to build | A two part prefix (ex. `"0.3"`). The CLI adds the git height when it builds the package (ex. `0.3.4`, see below) |
-| `metadata` | No | `publisher`, `description`, `project`, `repository`, `.defaultRoute`, `.defaultVolumeId`, `.configurationParameters`, `.mcpServers` (below), `.image` and your own keys. `.defaultVolumeId` sets the Volume ID of a new configuration, and of an existing configuration with an empty Volume ID when a version it runs is installed. That module then uses the new Volume instead of the one named after its configuration ID, and its files aren't moved |
+| `metadata` | No | `publisher`, `description`, `project`, `repository`, `.defaultRoute`, `.defaultVolumeId`, `.configurationParameters`, `.mcpServers` (below), `.image`, the App extension keys (`extension`, `extensionPages`, `extensible`, `extensionNavGroups`, `extensionManagers`, section 4.2) and your own keys. `.defaultVolumeId` sets the Volume ID of a new configuration, and of an existing configuration with an empty Volume ID when a version it runs is installed. That module then uses the new Volume instead of the one named after its configuration ID, and its files aren't moved |
 | `dependencies` | No | Packages installed with this one: `id`, `version` and optional `minimumVersion` (see below) |
 | `$schema` | No | The file's JSON Schema, for editors (section 2.11). The CLI and the Instance ignore it |
 

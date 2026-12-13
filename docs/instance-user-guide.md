@@ -110,7 +110,7 @@ The Boots are kept in `boots.json` in the configuration profile folder, not in L
 | Page | What you can do |
 | --- | --- |
 | App list | See each App's Route, Version, Status, Views and Last Viewed. Open an App, or use Actions: Identify, Notify Users, Send Message, Reload Configuration, Reload Pages, Access Log, Modules, Edit Configuration |
-| App | Package and repository details. Tabs: **Pages** (Route, Description, ID) and **ReadMe** (when the package has one). The toolbar has the App list's Actions: Refresh, Open, Access Log, Connections, Configuration, Identify, Notify Users, Send Message, Reload Pages and Reload Configuration |
+| App | Package and repository details. Tabs: **Pages** (Route, Description, ID), **Extensions** (the Apps it mounts and the hosts it's mounted in) and **ReadMe** (when the package has one). The toolbar has the App list's Actions: Refresh, Open, Access Log, Connections, Configuration, Identify, Notify Users, Send Message, Reload Pages and Reload Configuration |
 | App page | **Information**, and **Preview** to view the page inside the Admin interface |
 
 Send Message shows a message to everyone using the App: choose Information or Warning, and whether it closes automatically or when the user closes it.
@@ -278,6 +278,14 @@ To add a configuration:
 5. Click **Add**. Later, use **Edit** to change it or **Remove** to delete it, optionally with its package.
 
 To change **Include Prereleases** for several configurations at once, click **Prereleases** on a category's list. Choose the configurations shown (the category, or those matching the search) or every configuration, then click **Include Prereleases** or **Stable Only**. Configurations that use a specific version aren't changed, and nothing is installed: a configuration uses a prerelease once one is installed, and the list offers it as an update.
+
+**App extensions.** An App whose package accepts extensions (a host App) can mount the pages of other Apps (extension Apps) under its own route: they show in the host's layout and nav, and keep the host's sign in. Edit the host's configuration and click **Extensions** (`/_admin/configuration/apps/<id>/extensions`):
+
+1. Click **Add**, choose the App to include, and set its **Route**: the prefix its pages are mounted at under the host's route (ex. `cells` mounts the Cells page at `/<host route>/cells/cells`). Each extension needs its own prefix.
+2. Choose the **Nav group** of the host's nav its pages are listed in, and the **Pages** to mount (all of them by default).
+3. Use **Disable** to stop mounting an extension and keep its settings, and **Remove** to delete it. The host's own routes win: a page whose route the host or another App already has isn't mounted.
+
+The list shows each extension's state (Mounted, Disabled or Unavailable) and why a page isn't mounted. An included App keeps its own configuration (its Parameters, Volume and Router), and its Security Profiles still apply: a user needs access to both the host and the page. To let users of the host change its extensions from inside the App (if it has an editor), give them a Security Profile that allows `extensions-manage` on `app:<host configuration ID>:extensions`. The extensions are stored in the `app-extensions` category (`app-extensions/<host configuration ID>.yaml`), are included in Deployments, and are removed with the host's configuration. Explorer > Apps > an App shows its **Extensions** tab: what it mounts, and where it's mounted.
 
 **Groups** (`/_admin/configuration/groups`) organize Apis, Apps, Functions and Workers, ex. the Api, App, Functions and Workers of one line. Click **Add Group** and give it an ID (Modules and Zones refer to it by ID), then on its page set a Name, Description and **Router**. The Group's Router is used by its Modules that don't name their own; a Zone with a Router still overrides both. Add Modules from the Group's page (**Add Module**) or pick the Group on a Module's configuration page. The Group's page also lists the Zones that refer to it. Removing a Group takes its Modules out of it. Groups are stored in the `group` configuration category.
 
