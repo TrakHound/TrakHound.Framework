@@ -451,6 +451,7 @@ namespace TrakHound.Instances
                 _configurationProfile.Load<TrakHoundServiceRouterConfiguration>(TrakHoundServiceRouterConfiguration.ConfigurationCategory);
                 _configurationProfile.Load<TrakHoundApiConfiguration>(TrakHoundApiConfiguration.ConfigurationCategory);
                 _configurationProfile.Load<TrakHoundAppConfiguration>(TrakHoundAppConfiguration.ConfigurationCategory);
+                _configurationProfile.Load<TrakHoundAppExtensionsConfiguration>(TrakHoundAppExtensionsConfiguration.ConfigurationCategory);
                 _configurationProfile.Load<TrakHoundIdentityProviderConfiguration>(TrakHoundIdentityProviderConfiguration.ConfigurationCategory);
                 _configurationProfile.Load<TrakHound.Zones.TrakHoundZoneConfiguration>(TrakHound.Zones.TrakHoundZoneConfiguration.ConfigurationCategory);
                 _configurationProfile.Load<TrakHound.Groups.TrakHoundGroupConfiguration>(TrakHound.Groups.TrakHoundGroupConfiguration.ConfigurationCategory);

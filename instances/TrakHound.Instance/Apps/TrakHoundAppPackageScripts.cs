@@ -10,11 +10,24 @@ namespace TrakHound.Blazor
 {
     public class TrakHoundAppPackageScripts : ComponentBase
     {
+        private IEnumerable<string> GetAppFiles(Func<string, IEnumerable<string>> getFiles)
+        {
+            var files = getFiles(AppId) ?? Enumerable.Empty<string>();
+            if (ExtensionAppIds != null) foreach (var appId in ExtensionAppIds.Distinct()) files = files.Concat(getFiles(appId) ?? Enumerable.Empty<string>());
+            return files.Distinct().ToList();
+        }
+
         [Inject]
         public ITrakHoundInstance Instance { get; set; }
 
         [Parameter]
         public string AppId { get; set; }
+
+        /// <summary>
+        /// Other Apps whose files are added after the App's (ex. an App mounted in the host)
+        /// </summary>
+        [Parameter]
+        public IEnumerable<string> ExtensionAppIds { get; set; }
 
 
         protected override void BuildRenderTree(RenderTreeBuilder builder)
@@ -29,7 +42,7 @@ namespace TrakHound.Blazor
         {
             if (Instance != null && Instance.AppProvider != null)
             {
-                var scriptFiles = Instance.AppProvider.GetAppScripts(AppId);
+                var scriptFiles = GetAppFiles(Instance.AppProvider.GetAppScripts);
                 if (!scriptFiles.IsNullOrEmpty())
                 {
                     foreach (var scriptFile in scriptFiles)

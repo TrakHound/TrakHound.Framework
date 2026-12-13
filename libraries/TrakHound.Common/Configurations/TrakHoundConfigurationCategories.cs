@@ -25,6 +25,7 @@ namespace TrakHound.Configurations
         {
             Category.Create<TrakHoundApiConfiguration>(TrakHoundApiConfiguration.ConfigurationCategory),
             Category.Create<TrakHoundAppConfiguration>(TrakHoundAppConfiguration.ConfigurationCategory),
+            Category.Create<TrakHoundAppExtensionsConfiguration>(TrakHoundAppExtensionsConfiguration.ConfigurationCategory),
             Category.Create<TrakHoundFunctionConfiguration>(TrakHoundFunctionConfiguration.ConfigurationCategory),
             Category.Create<TrakHoundIdentityProviderConfiguration>(TrakHoundIdentityProviderConfiguration.ConfigurationCategory),
             Category.Create<TrakHoundServiceRouterConfiguration>(TrakHoundServiceRouterConfiguration.ConfigurationCategory),

@@ -26,6 +26,13 @@ namespace TrakHound.Blazor.Routing
         private int _navigationVersion;
         private bool _rendered;
         private string _renderedAppId;
+        private HashSet<string> _renderedExtensionAppIds; // The included Apps whose Scripts were in the page when it loaded
+
+
+        /// <summary>
+        /// The Apps mounted in a host when its page loads (their Scripts are added to it)
+        /// </summary>
+        protected virtual HashSet<string> GetLoadedExtensionAppIds(string appId) => null;
 
 
         protected RenderHandle RenderHandle => _renderHandle;
@@ -246,8 +253,10 @@ namespace TrakHound.Blazor.Routing
 
             var matchedRoute = matchResult.MatchedRoute;
 
-            // The App's Stylesheets and Scripts are part of the page (rendered statically), so a different App is loaded from the server
-            if (!IsPrerendering && _rendered && !string.Equals(matchedRoute.AppId, _renderedAppId, StringComparison.Ordinal))
+            // The App's Stylesheets and Scripts are part of the page (rendered statically), so a different App is loaded from the server.
+            // So is an included App whose Scripts weren't in the page when it loaded (ex. mounted since)
+            if (!IsPrerendering && _rendered && (!string.Equals(matchedRoute.AppId, _renderedAppId, StringComparison.Ordinal) ||
+                (matchedRoute.Extension != null && !(_renderedExtensionAppIds?.Contains(matchedRoute.Extension.AppId) ?? false))))
             {
                 NavigationManager.NavigateTo(_location, forceLoad: true);
                 return;
@@ -275,7 +284,9 @@ namespace TrakHound.Blazor.Routing
 
                 if (ConnectionService.Connection != null && ConnectionManager != null)
                 {
-                    ConnectionManager.SetPath(ConnectionService.Id, GetConnectionPathName(routeData), relativeUri, routeData.AppId, routeData.Package?.Version, routeData.Package?.Hash);
+                    var extension = matchedRoute.Extension;
+                    ConnectionManager.SetPath(ConnectionService.Id, GetConnectionPathName(routeData), relativeUri, routeData.AppId, routeData.Package?.Version, routeData.Package?.Hash,
+                        extension?.AppId, extension?.Package?.Version, extension?.Package?.Hash);
                 }
             }
 
@@ -299,7 +310,7 @@ namespace TrakHound.Blazor.Routing
                     }
                 }
 
-                if (!authorization.IsAllowed)
+                if (!authorization.IsAllowed && matchedRoute.Extension == null)
                 {
                     _logger?.LogDebug(authorization.Message);
                     RenderNotAuthorized();
@@ -307,14 +318,55 @@ namespace TrakHound.Blazor.Routing
                 }
 
                 routeData.Session = session;
+
+                if (matchedRoute.Extension != null)
+                {
+                    // A Page of another App mounted in this host : it must be allowed by the host (above, app:{hostAppId}:{page}) and by the included App itself.
+                    // A denial is shown in the host's layout, and never redirects to another sign in (which would replace the user's identity in the host)
+                    var extension = matchedRoute.Extension.Copy();
+                    extension.Parameters = extension.Parameters != null ? new Dictionary<string, object>(extension.Parameters) : null;
+
+                    if (authorization.IsAllowed)
+                    {
+                        var extensionResourceId = TrakHound.Blazor.Apps.TrakHoundAppProvider.GetSecurityResourceId(extension.AppId, matchedRoute.Handler);
+                        var (extensionSession, extensionAuthorization) = await AuthenticationService.Authorize(extensionResourceId);
+
+                        if (version != _navigationVersion) return;
+
+                        if (extensionAuthorization.IsAllowed) extension.Session = extensionSession;
+                        else
+                        {
+                            _logger?.LogDebug(extensionAuthorization.Message);
+                            extension.NotAuthorized = true;
+                        }
+                    }
+                    else
+                    {
+                        _logger?.LogDebug(authorization.Message);
+                        extension.NotAuthorized = true;
+                    }
+
+                    routeData.Extension = extension;
+                }
+            }
+            else if (matchedRoute.Extension != null)
+            {
+                routeData.Extension = matchedRoute.Extension.Copy();
             }
 
             routeData.BaseUrl = matchedRoute.BaseUrl;
             routeData.BasePath = matchedRoute.BasePath;
             routeData.BaseLocation = matchedRoute.BaseLocation;
-            routeData.Data = new Microsoft.AspNetCore.Components.RouteData(matchedRoute.Handler, parameters);
+            routeData.Data = routeData.Extension != null
+                ? TrakHound.Instance.Pages.AppExtensionView.CreateRouteData(routeData.Extension, matchedRoute.Handler, parameters)
+                : new Microsoft.AspNetCore.Components.RouteData(matchedRoute.Handler, parameters);
             routeData.Data.Template = matchedRoute.Template;
             routeData.DefaultLayout = matchedRoute.DefaultLayout;
+
+            if (!_rendered || !string.Equals(_renderedAppId, routeData.AppId, StringComparison.Ordinal))
+            {
+                _renderedExtensionAppIds = GetLoadedExtensionAppIds(routeData.AppId);
+            }
 
             _rendered = true;
             _renderedAppId = routeData.AppId;

@@ -72,6 +72,24 @@ namespace TrakHound.Apps
         public string PackageHash { get; set; }
 
         /// <summary>
+        /// The App Configuration ID of the included App, when the current Page is another App's mounted in the host (AppId)
+        /// </summary>
+        [JsonPropertyName("extensionAppId")]
+        public string ExtensionAppId { get; set; }
+
+        /// <summary>
+        /// The included App's Package Version the connection is running
+        /// </summary>
+        [JsonPropertyName("extensionPackageVersion")]
+        public string ExtensionPackageVersion { get; set; }
+
+        /// <summary>
+        /// The Hash of the included App's Package the connection is running
+        /// </summary>
+        [JsonPropertyName("extensionPackageHash")]
+        public string ExtensionPackageHash { get; set; }
+
+        /// <summary>
         /// When the Connection was created (UTC)
         /// </summary>
         [JsonPropertyName("created")]

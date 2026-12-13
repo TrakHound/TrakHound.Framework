@@ -134,6 +134,31 @@ namespace TrakHound.Packages
         /// </summary>
         public const string ImageName = ".image";
 
+        /// <summary>
+        /// Metadata key for whether an App can be included in other (host) Apps (see TrakHoundAppExtensionManifest)
+        /// </summary>
+        public const string ExtensionName = "extension";
+
+        /// <summary>
+        /// Metadata key for the Pages an extension App offers its hosts (each with a stable id, its route, and what the host's nav shows)
+        /// </summary>
+        public const string ExtensionPagesName = "extensionPages";
+
+        /// <summary>
+        /// Metadata key for whether an App accepts extensions (other Apps' pages mounted under its route)
+        /// </summary>
+        public const string ExtensibleName = "extensible";
+
+        /// <summary>
+        /// Metadata key for the groups in a host App's nav that extension pages can be put in
+        /// </summary>
+        public const string ExtensionNavGroupsName = "extensionNavGroups";
+
+        /// <summary>
+        /// Metadata key for the Package IDs whose Apps may manage a host App's extensions (ex. a setup App)
+        /// </summary>
+        public const string ExtensionManagersName = "extensionManagers";
+
 
         /// <summary>
         /// Unique identifier of this package version, generated from the ID and Version (see <see cref="GenerateUuid(string, string)"/>)

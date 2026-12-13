@@ -21,7 +21,10 @@ namespace TrakHound.Blazor.Routing
             {
                 if (Handler != null)
                 {
-                    return $"{AppId}:{Handler.FullName}".ToMD5Hash();
+                    // A Page mounted in a host App more than once is a separate Route for each prefix
+                    return Extension != null
+                        ? $"{AppId}:{Extension.AppId}:{Extension.ExtensionRoute}:{Handler.FullName}".ToMD5Hash()
+                        : $"{AppId}:{Handler.FullName}".ToMD5Hash();
                 }
 
                 return null;
@@ -61,6 +64,11 @@ namespace TrakHound.Blazor.Routing
         /// The Layout for Pages that don't set one with @layout (the App's "Layout" component)
         /// </summary>
         public Type DefaultLayout { get; set; }
+
+        /// <summary>
+        /// Set for a Page of another App mounted in this (host) App : the included App's context. The Route's own App context is the host's
+        /// </summary>
+        public TrakHoundRouteExtension Extension { get; set; }
 
 
         public MatchResult Match(string url)

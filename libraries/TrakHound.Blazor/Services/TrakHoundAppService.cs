@@ -15,7 +15,21 @@ namespace TrakHound.Blazor.Services
         public event EventHandler RefreshRequested;
 
 
-        public string AppId { get; set; }
+        private readonly HashSet<string> _appIds = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The App of the components on the page. A page of another App mounted in a host has two (the host's layout and the included App's page), and a Refresh of either reaches it
+        /// </summary>
+        public string AppId
+        {
+            get => _appId;
+            set
+            {
+                _appId = value;
+                if (value != null) lock (_appIds) _appIds.Add(value);
+            }
+        }
+        private string _appId;
 
         public string ConnectionId { get; set; }
 
@@ -40,7 +54,9 @@ namespace TrakHound.Blazor.Services
 
         private void AppRefreshRequested(string appId, int delay)
         {
-            if (AppId == appId) OnRefreshRequested();
+            bool found;
+            lock (_appIds) found = appId != null && _appIds.Contains(appId);
+            if (found) OnRefreshRequested();
         }
 
         private void ConnectionRefreshRequested(string connectionId, int delay)

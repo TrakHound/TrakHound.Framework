@@ -1,0 +1,310 @@
+@using TrakHound.Apps
+@implements IDisposable
+
+@* The editor for a host App's extensions : the Apps it can include, and the ones it includes with their prefix, nav group, pages, order and on/off.
+   Styled with the App styles (th-app.css). A host's "Add extensions" page can be this component and nothing else *@
+
+<div class="th-stack trakhound-app-extensions-editor">
+    @if (!loaded)
+    {
+        <div class="th-muted">Loading...</div>
+    }
+    else if (!extensions.IsExtensible)
+    {
+        <div class="th-message">This App doesn't accept extensions.</div>
+    }
+    else
+    {
+        @if (!canManage)
+        {
+            <div class="th-message">You can see this App's extensions, but changing them needs the "extensions-manage" permission.</div>
+        }
+
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <div class="th-message th-status-alarm">@message</div>
+        }
+
+        <table class="th-table">
+            <thead>
+                <tr>
+                    <th>App</th>
+                    <th>Route</th>
+                    <th>Nav group</th>
+                    <th>Pages</th>
+                    <th>State</th>
+                    @if (canManage)
+                    {
+                        <th></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (current.Count < 1)
+                {
+                    <tr><td colspan="6" class="th-muted">No extensions</td></tr>
+                }
+                @for (var i = 0; i < current.Count; i++)
+                {
+                    var index = i;
+                    var extension = current[index];
+                    <tr>
+                        <td>@(extension.Status?.AppName ?? extension.App)</td>
+                        <td>@extension.Route</td>
+                        <td>@GetNavGroupTitle(extension.NavGroup)</td>
+                        <td>
+                            @(extension.Pages.IsNullOrEmpty() ? "All" : string.Join(", ", extension.Pages))
+                            @if (!(extension.Status?.OtherPages).IsNullOrEmpty())
+                            {
+                                <div class="th-muted">New pages available: @string.Join(", ", extension.Status.OtherPages)</div>
+                            }
+                        </td>
+                        <td>
+                            @(extension.Status?.State.ToString() ?? "")
+                            @if (!string.IsNullOrEmpty(extension.Status?.Message))
+                            {
+                                <div class="th-muted">@extension.Status.Message</div>
+                            }
+                            @if (!(extension.Status?.UnavailablePages).IsNullOrEmpty())
+                            {
+                                <div class="th-muted">Unavailable: @string.Join(", ", extension.Status.UnavailablePages)</div>
+                            }
+                            @if (extension.Status?.ConflictingPages != null)
+                            {
+                                foreach (var conflict in extension.Status.ConflictingPages)
+                                {
+                                    <div class="th-muted">@conflict.Key: @conflict.Value already uses its route</div>
+                                }
+                            }
+                        </td>
+                        @if (canManage)
+                        {
+                            <td>
+                                <div class="th-row">
+                                    <button class="th-button" disabled="@(busy || index == 0)" title="Move up" @onclick="() => Move(index, -1)">Up</button>
+                                    <button class="th-button" disabled="@(busy || index == current.Count - 1)" title="Move down" @onclick="() => Move(index, 1)">Down</button>
+                                    <button class="th-button" disabled="@busy" @onclick="() => SetEnabled(extension, !extension.Enabled)">@(extension.Enabled ? "Disable" : "Enable")</button>
+                                    <button class="th-button" disabled="@busy" @onclick="() => Remove(extension)">Remove</button>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (canManage)
+        {
+            <div class="th-heading">Add extension</div>
+
+            @if (available.Count < 1)
+            {
+                <div class="th-muted">No installed App can be included. An App can be included when its package's manifest says "extension".</div>
+            }
+            else
+            {
+                <div class="th-form">
+                    <div class="th-field">
+                        <label>App</label>
+                        <select value="@newAppId" @onchange="AppChanged">
+                            <option value="">Select an App</option>
+                            @foreach (var app in available)
+                            {
+                                <option value="@app.AppId">@(app.AppName ?? app.AppId) (@app.PackageId v@(app.PackageVersion))</option>
+                            }
+                        </select>
+                        @if (!string.IsNullOrEmpty(SelectedApp?.Warning))
+                        {
+                            <div class="th-message th-status-warning">@SelectedApp.Warning</div>
+                        }
+                    </div>
+                    <div class="th-field">
+                        <label>Route (under this App's route)</label>
+                        <input type="text" @bind="newRoute" placeholder="ex. cell-reports" />
+                    </div>
+                    @if (navGroups.Count > 0)
+                    {
+                        <div class="th-field">
+                            <label>Nav group</label>
+                            <select @bind="newNavGroup">
+                                @foreach (var navGroup in navGroups)
+                                {
+                                    <option value="@navGroup.Id">@(navGroup.Title ?? navGroup.Id)</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    @if (SelectedApp != null && !SelectedApp.Pages.IsNullOrEmpty())
+                    {
+                        <div class="th-field">
+                            <label>Pages (none selected mounts all, including pages a new version adds)</label>
+                            @foreach (var extensionPage in SelectedApp.Pages)
+                            {
+                                <label class="th-row">
+                                    <input type="checkbox" checked="@newPages.Contains(extensionPage.Id)" @onchange="e => TogglePage(extensionPage.Id, (bool)e.Value)" />
+                                    <span>@(extensionPage.Title ?? extensionPage.Id)</span>
+                                    <span class="th-muted">@extensionPage.Route</span>
+                                </label>
+                            }
+                        </div>
+                    }
+                    <div class="th-row">
+                        <button class="th-button th-button-primary" disabled="@(busy || SelectedApp == null || string.IsNullOrWhiteSpace(newRoute))" @onclick="Add">Add extension</button>
+                    </div>
+                </div>
+            }
+        }
+    }
+</div>
+
+@code {
+
+    private ITrakHoundAppExtensions extensions;
+    private List<TrakHoundAppExtension> current = new List<TrakHoundAppExtension>();
+    private List<TrakHoundExtensionApp> available = new List<TrakHoundExtensionApp>();
+    private List<TrakHoundAppExtensionNavGroup> navGroups = new List<TrakHoundAppExtensionNavGroup>();
+    private bool loaded;
+    private bool canManage;
+    private bool busy;
+    private string message;
+
+    private string newAppId;
+    private string newRoute;
+    private string newNavGroup;
+    private HashSet<string> newPages = new HashSet<string>();
+
+
+    [Inject]
+    public ITrakHoundAppExtensions Extensions { get; set; }
+
+    /// <summary>
+    /// The host App Configuration to edit. Empty for the App the page is in (a setup App sets it to an App that names it in extensionManagers)
+    /// </summary>
+    [Parameter]
+    public string HostAppId { get; set; }
+
+    private TrakHoundExtensionApp SelectedApp => available.FirstOrDefault(o => o.AppId == newAppId);
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var target = !string.IsNullOrEmpty(HostAppId) ? Extensions?.ForHost(HostAppId) : Extensions;
+        if (target != extensions)
+        {
+            if (extensions != null) extensions.NavChanged -= NavChanged;
+            extensions = target;
+            if (extensions != null) extensions.NavChanged += NavChanged;
+
+            await Load();
+        }
+    }
+
+    public void Dispose()
+    {
+        if (extensions != null) extensions.NavChanged -= NavChanged;
+    }
+
+    private async void NavChanged(object sender, EventArgs e)
+    {
+        await InvokeAsync(async () =>
+        {
+            await Load();
+            StateHasChanged();
+        });
+    }
+
+    private async Task Load()
+    {
+        if (extensions == null)
+        {
+            loaded = true;
+            return;
+        }
+
+        canManage = await extensions.CanManage();
+        current = (await extensions.GetExtensions())?.ToList() ?? new List<TrakHoundAppExtension>();
+        available = (await extensions.GetAvailable())?.ToList() ?? new List<TrakHoundExtensionApp>();
+        navGroups = extensions.GetNavGroups()?.ToList() ?? new List<TrakHoundAppExtensionNavGroup>();
+        if (newNavGroup == null) newNavGroup = navGroups.FirstOrDefault()?.Id;
+        loaded = true;
+    }
+
+    private string GetNavGroupTitle(string navGroupId)
+    {
+        var navGroup = navGroups.FirstOrDefault(o => string.Equals(o.Id, navGroupId, StringComparison.OrdinalIgnoreCase)) ?? navGroups.FirstOrDefault();
+        return navGroup?.Title ?? navGroup?.Id;
+    }
+
+    private void AppChanged(ChangeEventArgs e)
+    {
+        newAppId = e.Value?.ToString();
+        newPages.Clear();
+
+        // A route from the App's name (ex. "Cell Reports" => "cell-reports"), unless one was typed
+        if (string.IsNullOrWhiteSpace(newRoute) && SelectedApp != null)
+        {
+            var name = SelectedApp.AppName ?? SelectedApp.AppId;
+            newRoute = new string(name.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray()).Trim('-');
+        }
+    }
+
+    private void TogglePage(string pageId, bool selected)
+    {
+        if (selected) newPages.Add(pageId);
+        else newPages.Remove(pageId);
+    }
+
+    private async Task Add()
+    {
+        await Run(() => extensions.Add(new TrakHoundAppExtension
+        {
+            App = newAppId,
+            Route = newRoute,
+            NavGroup = newNavGroup,
+            Pages = newPages.Count > 0 ? newPages.ToList() : null
+        }), () =>
+        {
+            newAppId = null;
+            newRoute = null;
+            newPages.Clear();
+        });
+    }
+
+    private Task SetEnabled(TrakHoundAppExtension extension, bool enabled)
+    {
+        var updated = extension.Copy();
+        updated.Enabled = enabled;
+        return Run(() => extensions.Update(updated));
+    }
+
+    private Task Remove(TrakHoundAppExtension extension) => Run(() => extensions.Remove(extension.Route));
+
+    private Task Move(int index, int offset)
+    {
+        var routes = current.Select(o => o.Route).ToList();
+        var route = routes[index];
+        routes.RemoveAt(index);
+        routes.Insert(index + offset, route);
+        return Run(() => extensions.Reorder(routes));
+    }
+
+    private async Task Run(Func<Task<TrakHoundAppExtensionsResult>> change, Action succeeded = null)
+    {
+        busy = true;
+        message = null;
+
+        try
+        {
+            var result = await change();
+            if (result != null && result.Success) succeeded?.Invoke();
+            else message = result?.Message ?? "The change wasn't made";
+        }
+        catch (Exception ex)
+        {
+            message = ex.Message;
+        }
+
+        await Load();
+        busy = false;
+    }
+}

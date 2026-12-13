@@ -17,13 +17,19 @@
                                                                 @* Records how the page is being used (shown on App Connections) and Cascades "AppActivity" to the App Pages *@
                                                                 <TrakHoundAppActivityTracker>
                                                                     <AppUpdateBanner AppId="@routeData.AppId" AppName="@routeData.AppName" Package="@routeData.Package" Connection="@routeData.AppConnection" />
-                                                                    <AppIdentifyBadge AppId="@routeData.AppId" AppName="@routeData.AppName" PackageId="@routeData.Package?.Id" Connection="@routeData.AppConnection" />
-                                                                    <AppMessageBanner AppId="@routeData.AppId" Connection="@routeData.AppConnection" />
+                                                                    @if (routeData.Extension != null)
+                                                                    {
+                                                                        @* An update to the included App reloads only the pages it is on *@
+                                                                        <AppUpdateBanner @key="@routeData.Extension.AppId" AppId="@routeData.Extension.AppId" AppName="@routeData.Extension.AppName" Package="@routeData.Extension.Package" Connection="@routeData.AppConnection" />
+                                                                    }
+                                                                    <AppIdentifyBadge AppId="@routeData.AppId" ExtensionAppId="@routeData.Extension?.AppId" AppName="@routeData.AppName" PackageId="@routeData.Package?.Id" Connection="@routeData.AppConnection" />
+                                                                    <AppMessageBanner AppId="@routeData.AppId" ExtensionAppId="@routeData.Extension?.AppId" Connection="@routeData.AppConnection" />
                                                                     @* Outside the ErrorBoundary so that an exception doesn't remove the App's Theme, Stylesheets and Scripts *@
                                                                     <TrakHoundAppSessionTracker AppId="@routeData.AppId" Package="@routeData.Package" />
                                                                     <TrakHoundTheme Key="@TrakHound.Blazor.Services.TrakHoundThemeService.GetAppKey(routeData.AppId)" />
-                                                                    <TrakHoundAppPackageStylesheets AppId="@routeData.AppId" />
-                                                                    <TrakHoundAppPackageScripts AppId="@routeData.AppId" />
+                                                                    @* An included App's Stylesheets only on its pages; the Scripts of every App mounted in the host from the start, since a Script added later doesn't run *@
+                                                                    <TrakHoundAppPackageStylesheets AppId="@routeData.AppId" ExtensionAppIds="@(routeData.Extension != null ? new[] { routeData.Extension.AppId } : null)" />
+                                                                    <TrakHoundAppPackageScripts AppId="@routeData.AppId" ExtensionAppIds="@GetMountedAppIds(routeData.AppId)" />
                                                                     @{ RecoverOnNavigation(routeData); }
                                                                     <ErrorBoundary @ref="_errorBoundary">
                                                                         <ChildContent>
@@ -53,9 +59,18 @@
 
 @code {
 
+    [Inject]
+    private TrakHound.Instances.ITrakHoundInstance Instance { get; set; }
+
     private ErrorBoundary _errorBoundary;
     private RouteData _lastRouteData;
 
+
+    private IEnumerable<string> GetMountedAppIds(string hostAppId)
+    {
+        var appProvider = Instance?.AppProvider as TrakHound.Blazor.Apps.TrakHoundAppProvider;
+        return appProvider?.GetExtensionMounts(hostAppId).Where(o => o.Pages.Count > 0).Select(o => o.Extension.App).Distinct().ToList();
+    }
 
     // An ErrorBoundary shows its Error Content until Recover is called, so a new Page clears the previous Page's exception
     // (each Navigation creates new RouteData, so a Page that keeps throwing doesn't loop)

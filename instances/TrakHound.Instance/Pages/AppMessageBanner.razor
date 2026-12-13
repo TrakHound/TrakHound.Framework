@@ -1,4 +1,4 @@
-@implements IDisposable
+﻿@implements IDisposable
 @inject ITrakHoundInstance instance
 @using TrakHound.Apps
 @using TrakHound.Instances
@@ -44,6 +44,12 @@
     public string AppId { get; set; }
 
     /// <summary>
+    /// The included App, on a page of another App mounted in the host (a request for either reaches the page)
+    /// </summary>
+    [Parameter]
+    public string ExtensionAppId { get; set; }
+
+    /// <summary>
     /// The page's Connection (used to receive Messages sent to this page only)
     /// </summary>
     [Parameter]
@@ -68,7 +74,7 @@
 
         var matches = request.ConnectionId != null
             ? Connection != null && request.ConnectionId == Connection.ConnectionId
-            : !string.IsNullOrEmpty(AppId) && request.AppId == AppId;
+            : !string.IsNullOrEmpty(request.AppId) && (request.AppId == AppId || request.AppId == ExtensionAppId);
         if (!matches) return;
 
         var message = new ReceivedMessage

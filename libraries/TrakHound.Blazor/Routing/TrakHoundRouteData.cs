@@ -51,5 +51,10 @@ namespace TrakHound.Blazor.Routing
         /// The Layout for Pages that don't set one with @layout (the App's "Layout" component)
         /// </summary>
         public Type DefaultLayout { get; set; }
+
+        /// <summary>
+        /// Set for a Page of another App mounted in this (host) App : the included App's context, cascaded around the Page (the layout gets the host's)
+        /// </summary>
+        public TrakHoundRouteExtension Extension { get; set; }
     }
 }

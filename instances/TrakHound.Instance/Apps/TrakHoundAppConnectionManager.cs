@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using TrakHound.Apps;
@@ -62,7 +62,7 @@ namespace TrakHound.Instance.Apps
             }
         }
 
-        public void SetPath(string connectionId, string name, string requestPath, string appId = null, string packageVersion = null, string packageHash = null)
+        public void SetPath(string connectionId, string name, string requestPath, string appId = null, string packageVersion = null, string packageHash = null, string extensionAppId = null, string extensionPackageVersion = null, string extensionPackageHash = null)
         {
             if (!string.IsNullOrEmpty(connectionId))
             {
@@ -76,6 +76,9 @@ namespace TrakHound.Instance.Apps
                     connection.AppId = appId;
                     connection.PackageVersion = packageVersion;
                     connection.PackageHash = packageHash;
+                    connection.ExtensionAppId = extensionAppId;
+                    connection.ExtensionPackageVersion = extensionPackageVersion;
+                    connection.ExtensionPackageHash = extensionPackageHash;
                     connection.LastUpdated = DateTime.UtcNow;
                 }
 

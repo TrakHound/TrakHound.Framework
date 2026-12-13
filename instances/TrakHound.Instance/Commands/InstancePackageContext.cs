@@ -45,6 +45,7 @@ namespace TrakHound.Instance.Commands
             configurationProfile.Load<TrakHoundServiceConfiguration>(TrakHoundServiceConfiguration.ConfigurationCategory);
             configurationProfile.Load<TrakHoundApiConfiguration>(TrakHoundApiConfiguration.ConfigurationCategory);
             configurationProfile.Load<TrakHoundAppConfiguration>(TrakHoundAppConfiguration.ConfigurationCategory);
+            configurationProfile.Load<TrakHoundAppExtensionsConfiguration>(TrakHoundAppExtensionsConfiguration.ConfigurationCategory);
             configurationProfile.Load<TrakHoundIdentityProviderConfiguration>(TrakHoundIdentityProviderConfiguration.ConfigurationCategory);
             configurationProfile.Load<TrakHound.Mcp.TrakHoundMcpServerConfiguration>(TrakHound.Mcp.TrakHoundMcpServerConfiguration.ConfigurationCategory);
             configurationProfile.Load<TrakHound.Groups.TrakHoundGroupConfiguration>(TrakHound.Groups.TrakHoundGroupConfiguration.ConfigurationCategory);

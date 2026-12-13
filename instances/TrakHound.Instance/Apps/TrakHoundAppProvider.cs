@@ -57,6 +57,8 @@ namespace TrakHound.Blazor.Apps
         private readonly object _loadLock = new object();
         private readonly Dictionary<string, string> _copiedPackages = new Dictionary<string, string>(); // File Type + Destination Directory => Package Hash + Location (the files already in place)
 
+        private HashSet<string> _extensionResourceIds = new HashSet<string>(StringComparer.Ordinal); // The host Security Resources of the mounted extension Pages
+        private Dictionary<string, string> _extensionSignatures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); // Host App ID => what is mounted (to raise ExtensionsChanged only when it changes)
         private string _loadedState; // The App Configurations and Packages of the last successful Load (to skip a Load when nothing changed)
         private bool _loadFailed; // Set when part of a Load fails, so the next Load runs again instead of being skipped
 
@@ -105,6 +107,11 @@ namespace TrakHound.Blazor.Apps
         /// Raised to show a Message from an Administrator on a connection's page (for one connection, or for every open page of an App)
         /// </summary>
         public event EventHandler<TrakHoundAppMessageRequest> MessageRequested;
+
+        /// <summary>
+        /// Raised (with the host App ID) when a host's mounted extensions change, after the new Routes are in use
+        /// </summary>
+        public event EventHandler<string> ExtensionsChanged;
 
 
         public bool IsRouteValid(string route)
@@ -319,6 +326,11 @@ namespace TrakHound.Blazor.Apps
         {
             if (configuration != null && configuration.Category == TrakHoundAppConfiguration.ConfigurationCategory)
             {
+                _delayLoadEvent.Set();
+            }
+            else if (configuration != null && configuration.Category == TrakHoundAppExtensionsConfiguration.ConfigurationCategory)
+            {
+                // A host's extensions changed (ex. edited in another App, the Admin interface or the file itself) : remount it
                 _delayLoadEvent.Set();
             }
             else if (configuration != null && configuration.Category == TrakHoundGroupConfiguration.ConfigurationCategory)
@@ -858,6 +870,146 @@ namespace TrakHound.Blazor.Apps
                 _routeManager = routeManager;
 
                 _loadedState = !_loadFailed ? loadState : null;
+
+                UpdateExtensionMounts(routeManager);
+            }
+        }
+
+        /// <summary>
+        /// The changes to host Apps' extensions files, checked against the loaded Packages
+        /// </summary>
+        public TrakHoundAppExtensionsChanges GetExtensionsChanges()
+        {
+            return new TrakHoundAppExtensionsChanges(_configurationProfile, app => _moduleManager.Get(app.PackageId, app.PackageVersion)?.Package);
+        }
+
+        /// <summary>
+        /// Makes a change to a host's extensions file, logs it (with who made it and from where) and mounts the result
+        /// </summary>
+        public TrakHoundAppExtensionsResult ChangeExtensions(string hostAppId, string description, Func<TrakHoundAppExtensionsChanges, TrakHoundAppExtensionsResult> change, string user, string from)
+        {
+            TrakHoundAppExtensionsResult result;
+            try
+            {
+                result = change(GetExtensionsChanges()) ?? TrakHoundAppExtensionsResult.Refused("No change");
+            }
+            catch (Exception ex)
+            {
+                result = TrakHoundAppExtensionsResult.Refused(ex.Message);
+            }
+
+            if (result.Success)
+            {
+                _logger?.LogInformation($"App Extensions Changed : Host = {hostAppId} : {description} : User = {user ?? "(anonymous)"} : From = {from}");
+                LoadExtensions();
+            }
+            else
+            {
+                _logger?.LogDebug($"App Extensions Change Refused : Host = {hostAppId} : {description} : User = {user ?? "(anonymous)"} : From = {from} : {result.Message}");
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// The Package the App runs (null when the App or its Package isn't loaded)
+        /// </summary>
+        public TrakHoundPackage GetAppPackage(string appId)
+        {
+            if (string.IsNullOrEmpty(appId)) return null;
+            lock (_lock) return _appPackages.GetValueOrDefault(appId);
+        }
+
+        /// <summary>
+        /// Mounts a host's extensions now (after its extensions file is saved), instead of after the delay for file changes
+        /// </summary>
+        public void LoadExtensions()
+        {
+            try
+            {
+                Load();
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError($"App Extensions Load Error : {TrakHoundLogger.GetExceptionStackTrace(ex)}");
+            }
+        }
+
+        /// <summary>
+        /// The mounted extensions of a host App (empty when it has none)
+        /// </summary>
+        public IEnumerable<TrakHoundAppExtensionMount> GetExtensionMounts(string hostAppId)
+        {
+            return _routeManager?.GetExtensionMounts(hostAppId) ?? Enumerable.Empty<TrakHoundAppExtensionMount>();
+        }
+
+        /// <summary>
+        /// The mounts of an App in every host that includes it
+        /// </summary>
+        public IEnumerable<TrakHoundAppExtensionMount> GetExtensionHosts(string appId)
+        {
+            var mounts = _routeManager?.ExtensionMounts;
+            if (mounts == null || string.IsNullOrEmpty(appId)) return Enumerable.Empty<TrakHoundAppExtensionMount>();
+
+            return mounts.Values.SelectMany(o => o).Where(o => string.Equals(o.Extension.App, appId, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        // Each mounted Page is also a Security Resource of the host (app:{hostAppId}:{page}), so a host's profiles cover what it includes
+        private void UpdateExtensionMounts(TrakHoundAppPageRouteManager routeManager)
+        {
+            var mounts = routeManager.ExtensionMounts;
+
+            var resourceIds = new HashSet<string>(StringComparer.Ordinal);
+            var signatures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var host in mounts)
+            {
+                var signature = new System.Text.StringBuilder();
+                foreach (var mount in host.Value)
+                {
+                    signature.Append(mount.Extension.App).Append('|').Append(mount.Extension.Route).Append('|').Append(mount.Extension.NavGroup).Append('|').Append(mount.Extension.Status?.State).Append('|').Append(mount.Extension.Status?.PackageVersion).Append(';');
+                    foreach (var page in mount.Pages)
+                    {
+                        resourceIds.Add(page.HostResourceId);
+                        signature.Append(page.Page.Id).Append('|').Append(page.Path).Append('|').Append(page.Page.Title).Append('|').Append(page.Page.Icon).Append('|').Append(page.Page.Nav).Append(',');
+                    }
+                    signature.Append('\n');
+                }
+
+                signatures[host.Key] = signature.ToString();
+            }
+
+            List<string> removedResourceIds;
+            List<string> changedHosts;
+            lock (_lock)
+            {
+                removedResourceIds = _extensionResourceIds.Where(o => !resourceIds.Contains(o)).ToList();
+                _extensionResourceIds = resourceIds;
+
+                changedHosts = signatures.Where(o => _extensionSignatures.GetValueOrDefault(o.Key) != o.Value).Select(o => o.Key)
+                    .Concat(_extensionSignatures.Keys.Where(o => !signatures.ContainsKey(o)))
+                    .ToList();
+                _extensionSignatures = signatures;
+            }
+
+            if (_instance != null)
+            {
+                // Not a host's own Page (a resource of both is kept)
+                var pageResourceIds = new HashSet<string>(GetInformation().Where(o => o.Pages != null).SelectMany(a => a.Pages.Select(p => GetSecurityResourceId(a, p))), StringComparer.Ordinal);
+
+                foreach (var resourceId in resourceIds) _instance.SecurityManager.AddResource(Security.TrakHoundIdentityResourceType.App, resourceId);
+                foreach (var resourceId in removedResourceIds) if (!pageResourceIds.Contains(resourceId)) _instance.SecurityManager.RemoveResource(resourceId);
+            }
+
+            foreach (var hostId in changedHosts)
+            {
+                try
+                {
+                    ExtensionsChanged?.Invoke(this, hostId);
+                }
+                catch (Exception ex)
+                {
+                    _logger?.LogError($"App Extensions Changed Error : {hostId} : {ex.Message}");
+                }
             }
         }
 
@@ -892,6 +1044,16 @@ namespace TrakHound.Blazor.Apps
                         // The Module instance too, in case it is reloaded without the Package changing (the Routes hold its Types)
                         state.Append('|').Append(module.Package?.Hash).Append('|').Append(module.Package?.Location).Append('|').Append(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(module));
                     }
+                }
+            }
+
+            // The extensions files (each host's mounts)
+            var extensionsConfigurations = _configurationProfile.Get<TrakHoundAppExtensionsConfiguration>(TrakHoundAppExtensionsConfiguration.ConfigurationCategory);
+            if (!extensionsConfigurations.IsNullOrEmpty())
+            {
+                foreach (var extensionsConfiguration in extensionsConfigurations.OrderBy(o => o.Id, StringComparer.Ordinal))
+                {
+                    state.Append("\nextensions|").Append(extensionsConfiguration.Id).Append('|').Append(extensionsConfiguration.Hash);
                 }
             }
 
@@ -985,6 +1147,8 @@ namespace TrakHound.Blazor.Apps
                     _instance.SecurityManager.RemoveResource(GetSecurityResourceId(appInformation, pageInformation));
                 }
             }
+
+            _instance?.SecurityManager.RemoveResource(TrakHoundAppExtensionsChanges.GetManageResourceId(appInformation.Id));
 
             AppRemoved?.Invoke(this, appInformation.Id);
         }
@@ -1116,6 +1280,11 @@ namespace TrakHound.Blazor.Apps
 
                         _instance.SecurityManager.AddResource(Security.TrakHoundIdentityResourceType.App, resourceId);
                     }
+
+                    // Who can change the App's extensions from inside an App (the Admin interface has its own Roles)
+                    var manageResourceId = TrakHoundAppExtensionsChanges.GetManageResourceId(appInformation.Id);
+                    if (TrakHoundAppExtensionManifest.IsExtensible(module.Package)) _instance.SecurityManager.AddResource(Security.TrakHoundIdentityResourceType.App, manageResourceId, TrakHoundAppExtensionsChanges.ManagePermission);
+                    else _instance.SecurityManager.RemoveResource(manageResourceId);
                 }
 
                 if (AppAdded != null) AppAdded.Invoke(this, appInformation);

@@ -78,6 +78,7 @@ namespace TrakHound.Instance.Pages.Configuration
             _profile.Load<TrakHoundServiceRouterConfiguration>(TrakHoundServiceRouterConfiguration.ConfigurationCategory);
             _profile.Load<TrakHoundApiConfiguration>(TrakHoundApiConfiguration.ConfigurationCategory);
             _profile.Load<TrakHoundAppConfiguration>(TrakHoundAppConfiguration.ConfigurationCategory);
+            _profile.Load<TrakHoundAppExtensionsConfiguration>(TrakHoundAppExtensionsConfiguration.ConfigurationCategory);
             _profile.Load<TrakHoundIdentityProviderConfiguration>(TrakHoundIdentityProviderConfiguration.ConfigurationCategory);
             _profile.Load<TrakHoundZoneConfiguration>(TrakHoundZoneConfiguration.ConfigurationCategory);
             _profile.Load<TrakHoundGroupConfiguration>(TrakHoundGroupConfiguration.ConfigurationCategory);

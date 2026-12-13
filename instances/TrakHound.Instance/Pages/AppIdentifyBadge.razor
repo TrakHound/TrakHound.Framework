@@ -1,4 +1,4 @@
-@implements IDisposable
+﻿@implements IDisposable
 @inject ITrakHoundInstance instance
 @using TrakHound.Apps
 @using TrakHound.Instances
@@ -24,6 +24,12 @@
 
     [Parameter]
     public string AppId { get; set; }
+
+    /// <summary>
+    /// The included App, on a page of another App mounted in the host (a request for either reaches the page)
+    /// </summary>
+    [Parameter]
+    public string ExtensionAppId { get; set; }
 
     [Parameter]
     public string AppName { get; set; }
@@ -59,7 +65,7 @@
 
         var matches = request.ConnectionId != null
             ? request.ConnectionId == Connection.ConnectionId
-            : !string.IsNullOrEmpty(AppId) && request.AppId == AppId;
+            : !string.IsNullOrEmpty(request.AppId) && (request.AppId == AppId || request.AppId == ExtensionAppId);
         if (!matches) return;
 
         // Restart the timer when Identify is requested again while showing

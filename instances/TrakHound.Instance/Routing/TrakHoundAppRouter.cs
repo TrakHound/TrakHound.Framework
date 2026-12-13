@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using TrakHound.Blazor.Apps;
@@ -28,6 +28,12 @@ namespace TrakHound.Blazor.Routing
         protected override string GetConnectionPathName(TRouteData routeData)
         {
             return routeData.Package?.Id;
+        }
+
+        protected override HashSet<string> GetLoadedExtensionAppIds(string appId)
+        {
+            var appProvider = Instance?.AppProvider as TrakHoundAppProvider;
+            return appProvider?.GetExtensionMounts(appId).Where(o => o.Pages.Count > 0).Select(o => o.Extension.App).ToHashSet(StringComparer.Ordinal) ?? new HashSet<string>();
         }
 
         private TrakHoundAppMetricsCollector Metrics => (Instance?.AppProvider as TrakHoundAppProvider)?.Metrics;

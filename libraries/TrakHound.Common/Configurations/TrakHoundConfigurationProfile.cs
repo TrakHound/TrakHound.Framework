@@ -301,6 +301,13 @@ namespace TrakHound.Configurations
 
                     OnConfigurationRemoved(configuration);
                 }
+
+                // A host App's extensions file goes with its App Configuration, so none is left behind (whether or not the category is loaded)
+                if (category == TrakHoundAppConfiguration.ConfigurationCategory)
+                {
+                    if (Get(TrakHoundAppExtensionsConfiguration.ConfigurationCategory, configurationId) != null) Remove(TrakHoundAppExtensionsConfiguration.ConfigurationCategory, configurationId);
+                    else if (File.Exists(GetDefaultFilePath(TrakHoundAppExtensionsConfiguration.ConfigurationCategory, configurationId))) Delete(TrakHoundAppExtensionsConfiguration.ConfigurationCategory, configurationId);
+                }
             }
         }
 

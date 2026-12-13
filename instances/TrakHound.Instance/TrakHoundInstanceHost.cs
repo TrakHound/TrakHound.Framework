@@ -520,6 +520,9 @@ namespace TrakHound.Instance
             services.AddSingleton<TrakHoundAppConnectionManager>();
             services.AddScoped<TrakHoundAppConnectionService>();
 
+            // A host App's extensions, for the App the connection is in
+            services.AddScoped<ITrakHoundAppExtensions, TrakHound.Instance.Apps.TrakHoundAppExtensionsService>();
+
             // Measure the CPU used by each App (and the Admin Interface) in its Blazor Circuits
             services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, TrakHoundAppCpuCircuitHandler>();
             services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, TrakHound.Instance.Audit.TrakHoundAuditCircuitHandler>();
