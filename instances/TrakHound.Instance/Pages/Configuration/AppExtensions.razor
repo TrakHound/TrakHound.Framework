@@ -1,0 +1,237 @@
+@page "/_admin/configuration/apps/{ConfigurationId}/extensions"
+@page "/_admin/workspaces/{WorkspaceId}/configuration/apps/{ConfigurationId}/extensions"
+@attribute [TrakHound.Instance.Security.AdminResource(TrakHound.Instance.Security.TrakHoundAdminSecurity.AppConfigurations)]
+@layout ConfigurationLayout
+@inject ConfigurationsService configurationsService
+@using TrakHound.Apps
+@using TrakHound.Instance.Apps
+@using TrakHound.Instance.Security
+@using TrakHound.Packages
+
+@* A host App's extensions : the other Apps whose pages are mounted under its route (its extensions file, app-extensions/{ConfigurationId}.yaml) *@
+
+@if (host == null)
+{
+    <div class="extensions-page">
+        <div class="empty-state">
+            <span class="empty-title">App '@ConfigurationId' was not found</span>
+            <a class="btn btn-light" href="@configurationsService.GetLink("_admin/configuration/apps")">Back to Apps</a>
+        </div>
+    </div>
+}
+else
+{
+    <TrakHoundPageTitle Text="@($"Extensions - {HostName}")" />
+    <AreaBreadcrumbs Items="@([new("Apps", configurationsService.GetLink("_admin/configuration/apps")), new(HostName, configurationsService.GetLink($"_admin/configuration/apps/{Uri.EscapeDataString(host.Id)}")), new("Extensions")])" />
+
+    <div class="extensions-page">
+        <div class="extensions-header">
+            <span class="title">Extensions of @HostName</span>
+            <span class="muted">Other Apps whose pages are mounted under this App's route, in its layout and sign-in. The App can change them from its own pages too (with the "@TrakHoundAppExtensionsChanges.ManagePermission" permission on @TrakHoundAppExtensionsChanges.GetManageResourceId(host.Id)).</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(hostMessage))
+        {
+            <div class="extensions-message">@hostMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <div class="extensions-message error">@message</div>
+        }
+
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>App</th>
+                    <th>Route</th>
+                    <th>Nav group</th>
+                    <th>Pages</th>
+                    <th>State</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (extensions.Count < 1)
+                {
+                    <tr><td colspan="6" class="muted">No extensions</td></tr>
+                }
+                @foreach (var extension in extensions)
+                {
+                    <tr>
+                        <td>@GetAppName(extension.App)</td>
+                        <td><code>@GetMountedRoute(extension)</code></td>
+                        <td>@extension.NavGroup</td>
+                        <td>@(extension.Pages.IsNullOrEmpty() ? "All" : string.Join(", ", extension.Pages))</td>
+                        <td>
+                            @(extension.Status?.State.ToString() ?? (extension.Enabled ? "" : "Disabled"))
+                            @if (!string.IsNullOrEmpty(extension.Status?.Message))
+                            {
+                                <div class="muted">@extension.Status.Message</div>
+                            }
+                            @if (!(extension.Status?.UnavailablePages).IsNullOrEmpty())
+                            {
+                                <div class="muted">Unavailable : @string.Join(", ", extension.Status.UnavailablePages)</div>
+                            }
+                            @if (extension.Status?.ConflictingPages != null)
+                            {
+                                foreach (var conflict in extension.Status.ConflictingPages)
+                                {
+                                    <div class="muted">@conflict.Key : @conflict.Value already uses its route</div>
+                                }
+                            }
+                        </td>
+                        <td class="buttons">
+                            <button class="admin-write btn btn-sm btn-light" disabled="@busy" @onclick="() => Change(changes => changes.SetEnabled(host.Id, extension.Route, !extension.Enabled))">@(extension.Enabled ? "Disable" : "Enable")</button>
+                            <button class="admin-write btn btn-sm btn-light" disabled="@busy" @onclick="() => Change(changes => changes.Remove(host.Id, extension.Route))">Remove</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="admin-write extensions-add">
+            <span class="subtitle">Add an extension</span>
+            @if (available.Count < 1)
+            {
+                <span class="muted">No configured App can be included : an App can be included when its package's manifest says "extension".</span>
+            }
+            else
+            {
+                <div class="extensions-add-fields">
+                    <select @bind="newAppId">
+                        <option value="">Select an App</option>
+                        @foreach (var app in available)
+                        {
+                            <option value="@app.AppId">@(app.AppName ?? app.AppId) (@app.PackageId v@(app.PackageVersion))</option>
+                        }
+                    </select>
+                    <input type="text" @bind="newRoute" placeholder="Route (ex. cell-reports)" />
+                    @if (navGroups.Count > 0)
+                    {
+                        <select @bind="newNavGroup">
+                            @foreach (var navGroup in navGroups)
+                            {
+                                <option value="@navGroup.Id">@(navGroup.Title ?? navGroup.Id)</option>
+                            }
+                        </select>
+                    }
+                    <button class="btn btn-primary" disabled="@(busy || string.IsNullOrEmpty(newAppId) || string.IsNullOrWhiteSpace(newRoute))" @onclick="Add">Add</button>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+
+    private TrakHoundAppConfiguration host;
+    private TrakHoundPackage hostPackage;
+    private List<TrakHoundAppExtension> extensions = new List<TrakHoundAppExtension>();
+    private List<TrakHoundExtensionApp> available = new List<TrakHoundExtensionApp>();
+    private List<TrakHoundAppExtensionNavGroup> navGroups = new List<TrakHoundAppExtensionNavGroup>();
+    private string hostMessage;
+    private string message;
+    private bool busy;
+
+    private string newAppId;
+    private string newRoute;
+    private string newNavGroup;
+
+
+    [Parameter]
+    public string WorkspaceId { get; set; }
+
+    [Parameter]
+    public string ConfigurationId { get; set; }
+
+    private string HostName => !string.IsNullOrEmpty(host?.Name) ? host.Name : host?.Id;
+
+    private TrakHound.Blazor.Apps.TrakHoundAppProvider LiveAppProvider => configurationsService.Target.IsLive ? configurationsService.Instance?.AppProvider as TrakHound.Blazor.Apps.TrakHoundAppProvider : null;
+
+
+    protected override void OnParametersSet()
+    {
+        Load();
+    }
+
+    private TrakHoundAppExtensionsChanges GetChanges()
+    {
+        // Checked against the installed Packages, for the Instance or the Workspace being edited
+        return new TrakHoundAppExtensionsChanges(configurationsService.ConfigurationProfile, app => configurationsService.PackageManager?.Resolve(app.PackageId, app.PackageVersion));
+    }
+
+    private void Load()
+    {
+        host = configurationsService.ConfigurationProfile.Get<TrakHoundAppConfiguration>(TrakHoundAppConfiguration.ConfigurationCategory, ConfigurationId);
+        if (host == null) return;
+
+        var changes = GetChanges();
+        hostPackage = changes.GetPackage(host.Id);
+        hostMessage = changes.CheckHost(host.Id).Message;
+
+        // The live Instance knows how each entry is mounted; a Workspace only has the file
+        var appProvider = LiveAppProvider;
+        extensions = appProvider != null
+            ? TrakHoundAppExtensionsService.GetExtensions(appProvider, host.Id).ToList()
+            : changes.Read(host.Id).GetOrdered().ToList();
+
+        available = changes.GetAvailable(host.Id).ToList();
+        navGroups = TrakHoundAppExtensionManifest.GetNavGroups(hostPackage).ToList();
+        if (newNavGroup == null) newNavGroup = navGroups.FirstOrDefault()?.Id;
+    }
+
+    private string GetAppName(string appId)
+    {
+        var app = configurationsService.ConfigurationProfile.Get<TrakHoundAppConfiguration>(TrakHoundAppConfiguration.ConfigurationCategory, appId);
+        return !string.IsNullOrEmpty(app?.Name) ? app.Name : appId;
+    }
+
+    private string GetMountedRoute(TrakHoundAppExtension extension)
+    {
+        return "/" + Url.Combine(host?.Route, extension.Route);
+    }
+
+    private Task Add()
+    {
+        var extension = new TrakHoundAppExtension { App = newAppId, Route = newRoute, NavGroup = newNavGroup };
+        return Change(changes => changes.Add(host.Id, extension), () =>
+        {
+            newAppId = null;
+            newRoute = null;
+        });
+    }
+
+    private async Task Change(Func<TrakHoundAppExtensionsChanges, TrakHoundAppExtensionsResult> change, Action succeeded = null)
+    {
+        busy = true;
+        message = null;
+
+        try
+        {
+            // The same Admin Resource as the App Configuration itself (a Workspace's changes are part of Deployments)
+            configurationsService.DemandWrite(TrakHoundAdminSecurity.AppConfigurations);
+
+            TrakHoundAppExtensionsResult result;
+            var appProvider = LiveAppProvider;
+            if (appProvider != null)
+            {
+                var admin = TrakHoundAdminContext.Current?.Username;
+                result = await Task.Run(() => appProvider.ChangeExtensions(host.Id, "Admin interface", change, admin, "admin"));
+            }
+            else
+            {
+                result = await Task.Run(() => change(GetChanges()));
+            }
+
+            if (result.Success) succeeded?.Invoke();
+            else message = result.Message;
+        }
+        catch (Exception ex)
+        {
+            message = ex.Message;
+        }
+
+        Load();
+        busy = false;
+    }
+}

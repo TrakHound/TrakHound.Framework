@@ -1,4 +1,4 @@
-// Copyright (c) 2025 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2025 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System.Diagnostics;
@@ -286,6 +286,14 @@ namespace TrakHound.Packages
 
                     TrakHoundFiles.Zip(srcZipTemp, Path.Combine(packageTempDir, $"{TrakHoundPackage.SourceDirectory}.zip"));
                     Directory.Delete(srcZipTemp, true);
+                }
+
+                // An extension App's pages (the IDs and routes its hosts rely on), against the assembly just built
+                var extensionErrors = TrakHound.CLI.Packages.AppExtensionPackCheck.Check(package.Category, package.Metadata, distDir);
+                if (extensionErrors.Count > 0)
+                {
+                    foreach (var extensionError in extensionErrors) Console.Error.WriteLine($"Error : {extensionError}");
+                    return null;
                 }
 
                 WriteSbom(newProjectTempPath, package, Path.Combine(packageTempDir, TrakHoundPackage.SbomFilename));

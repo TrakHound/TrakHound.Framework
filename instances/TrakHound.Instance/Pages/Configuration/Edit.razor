@@ -1,4 +1,4 @@
-@page "/_admin/configuration/{CategoryKey}/{ConfigurationId}"
+﻿@page "/_admin/configuration/{CategoryKey}/{ConfigurationId}"
 @page "/_admin/workspaces/{WorkspaceId}/configuration/{CategoryKey}/{ConfigurationId}"
 @attribute [TrakHound.Instance.Security.AdminResourceDynamic]
 @layout ConfigurationLayout
@@ -271,6 +271,13 @@ else if (model != null)
                         {
                             <SettingsField Label="Router" Description="@(category.HasGroup ? "The Router used to route requests to Services. Leave empty to use the Group's Router (or the default Router)" : "The Router used to route requests to Services")">
                                 <RadzenDropDown TValue="string" Data="@routerIds" @bind-Value="@model.RouterId" AllowClear="true" Placeholder="@RouterPlaceholder" />
+                            </SettingsField>
+                        }
+                        @if (!isNew && category.ConfigurationCategory == TrakHound.Apps.TrakHoundAppConfiguration.ConfigurationCategory && TrakHound.Apps.TrakHoundAppExtensionManifest.IsExtensible(resolvedPackage))
+                        {
+                            var extensionCount = configurationsService.ConfigurationProfile.Get<TrakHound.Apps.TrakHoundAppExtensionsConfiguration>(TrakHound.Apps.TrakHoundAppExtensionsConfiguration.ConfigurationCategory, model.Id)?.Extensions?.Count ?? 0;
+                            <SettingsField Label="Extensions" Description="Other Apps whose pages are mounted under this App's route, in its layout and sign-in">
+                                <a href="@configurationsService.GetLink($"_admin/configuration/apps/{Uri.EscapeDataString(model.Id)}/extensions")">@(extensionCount == 1 ? "1 extension" : $"{extensionCount} extensions")</a>
                             </SettingsField>
                         }
                         @if (!isNew && IsZoneCategory)

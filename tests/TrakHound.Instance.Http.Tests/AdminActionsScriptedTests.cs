@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using Microsoft.AspNetCore.Mvc;
@@ -28,7 +28,7 @@ namespace TrakHound.Instance.Http.Tests
             [TrakHoundAdminSecurity.Logs] = new[] { "GET _logs/query", "trakhound logs maintenance", "POST _logs/maintenance" },
             [TrakHoundAdminSecurity.Packages] = new[] { "trakhound packages install", "trakhound packages uninstall", "trakhound packages revert", "trakhound packages clean" },
             [TrakHoundAdminSecurity.PackageSources] = new[] { "trakhound sources add", "trakhound sources set", "trakhound sources remove" },
-            [TrakHoundAdminSecurity.AppConfigurations] = ConfigCommands,
+            [TrakHoundAdminSecurity.AppConfigurations] = ConfigCommands.Concat(new[] { "trakhound app-extensions add", "trakhound app-extensions enable", "trakhound app-extensions disable", "trakhound app-extensions remove" }).ToArray(),
             [TrakHoundAdminSecurity.ApiConfigurations] = ConfigCommands,
             [TrakHoundAdminSecurity.FunctionConfigurations] = ConfigCommands,
             [TrakHoundAdminSecurity.WorkerConfigurations] = ConfigCommands,

@@ -761,6 +761,14 @@ namespace TrakHound.CLI.Packages
                 }
             }
 
+            // An extension App's pages (the IDs and routes its hosts rely on)
+            var extensionErrors = AppExtensionPackCheck.Check(category, metadata, rootPath);
+            if (extensionErrors.Count > 0)
+            {
+                foreach (var extensionError in extensionErrors) Console.Error.WriteLine($"Error : {extensionError}");
+                return null;
+            }
+
             var (gitBranch, gitCommit, gitDirty) = GitCommands.GetBranchAndCommit(rootPath);
             if (!CheckWorkingTree(gitCommit, gitDirty, signer, allowDirty)) return null;
 

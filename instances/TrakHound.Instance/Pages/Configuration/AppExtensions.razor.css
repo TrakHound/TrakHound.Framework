@@ -1,0 +1,65 @@
+.extensions-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 25px;
+    overflow: auto;
+    height: 100%;
+}
+
+.extensions-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+    .extensions-header .title {
+        font-size: var(--fontSizeMd, 15px);
+        font-weight: bold;
+        color: var(--textDark);
+    }
+
+.muted {
+    color: var(--textMild);
+}
+
+.extensions-message {
+    padding: 8px 12px;
+    border-left: 4px solid var(--bs-warning, #ffc107);
+    background: var(--backgroundLight, transparent);
+}
+
+    .extensions-message.error {
+        border-left-color: var(--bs-danger, #dc3545);
+    }
+
+.buttons {
+    white-space: nowrap;
+    text-align: right;
+}
+
+.extensions-add {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .extensions-add .subtitle {
+        font-weight: bold;
+        color: var(--textDark);
+    }
+
+.extensions-add-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 40px;
+}

@@ -198,6 +198,41 @@
 
                     </RadzenTabsItem>
 
+                    @{
+                        var hostMounts = GetHostMounts();
+                        var includedIn = GetIncludedIn();
+                    }
+                    @if (hostMounts.Count > 0 || includedIn.Count > 0)
+                    {
+                        <RadzenTabsItem Text="@($"Extensions ({hostMounts.Count + includedIn.Count:N0})")">
+                            <div class="pages-panel">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Host</th>
+                                            <th>Included App</th>
+                                            <th>Route</th>
+                                            <th>State</th>
+                                            <th>Pages</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var mount in hostMounts.Concat(includedIn))
+                                        {
+                                            <tr>
+                                                <td>@GetAppName(mount.HostAppId)</td>
+                                                <td>@GetAppName(mount.Extension.App)</td>
+                                                <td class="route">/@Url.Combine(instance.AppProvider?.GetInformation(mount.HostAppId)?.Route, mount.Extension.Route)</td>
+                                                <td>@mount.Extension.Status?.State@(!string.IsNullOrEmpty(mount.Extension.Status?.Message) ? $" : {mount.Extension.Status.Message}" : "")</td>
+                                                <td>@string.Join(", ", mount.Pages.Select(o => o.Page.Id))</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </RadzenTabsItem>
+                    }
+
                     @if (!string.IsNullOrEmpty(appInformation.PackageReadMe))
                     {
                         <RadzenTabsItem Text="ReadMe">
@@ -499,6 +534,25 @@ else
         if (!IsLocal || appInformation == null) return null;
         // In the App itself, or on its pages mounted in a host
         return connectionManager.GetConnections()?.Where(o => o.AppId == appInformation.Id || o.ExtensionAppId == appInformation.Id).ToList();
+    }
+
+    // What this App mounts as a host, and where it is mounted in other hosts (on this Instance)
+    private List<TrakHoundAppExtensionMount> GetHostMounts()
+    {
+        var appProvider = IsLocal ? instance.AppProvider as TrakHound.Blazor.Apps.TrakHoundAppProvider : null;
+        return appProvider?.GetExtensionMounts(appInformation.Id).ToList() ?? new List<TrakHoundAppExtensionMount>();
+    }
+
+    private List<TrakHoundAppExtensionMount> GetIncludedIn()
+    {
+        var appProvider = IsLocal ? instance.AppProvider as TrakHound.Blazor.Apps.TrakHoundAppProvider : null;
+        return appProvider?.GetExtensionHosts(appInformation.Id).ToList() ?? new List<TrakHoundAppExtensionMount>();
+    }
+
+    private string GetAppName(string appId)
+    {
+        var information = instance.AppProvider?.GetInformation(appId);
+        return !string.IsNullOrEmpty(information?.Name) ? information.Name : appId;
     }
 
     private int GetOpenConnections() => GetConnections()?.Count ?? 0;

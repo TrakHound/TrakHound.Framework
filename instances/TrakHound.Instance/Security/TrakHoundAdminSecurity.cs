@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using TrakHound.Zones;
@@ -338,6 +338,7 @@ namespace TrakHound.Instance.Security
             {
                 case "identity": return IdentityProviders;
                 case "zone": return Zones;
+                case "app-extensions": return AppConfigurations; // A host App's extensions are part of its App Configuration's administration
                 default: return ConfigurationPrefix + configurationCategory.ToLowerInvariant();
             }
         }

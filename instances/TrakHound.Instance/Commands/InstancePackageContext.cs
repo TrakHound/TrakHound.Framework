@@ -26,6 +26,11 @@ namespace TrakHound.Instance.Commands
         public List<string> Messages { get; } = new List<string>();
 
         private TrakHoundConfigurationProfile _profile;
+
+        /// <summary>
+        /// The Configuration Profile, with its Configurations loaded
+        /// </summary>
+        public TrakHoundConfigurationProfile Profile => _profile;
         private RemotesConfiguration _remotes;
 
 

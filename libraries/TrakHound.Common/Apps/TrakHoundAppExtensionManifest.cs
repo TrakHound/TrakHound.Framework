@@ -86,6 +86,19 @@ namespace TrakHound.Apps
         }
 
         /// <summary>
+        /// Whether manifest metadata (ex. from trakhound.package.json, before it is packed) makes the App an extension
+        /// </summary>
+        public static bool IsExtension(IDictionary<string, object> metadata) => GetBool(metadata, TrakHoundPackage.ExtensionName);
+
+        /// <summary>
+        /// The extensionPages of manifest metadata, as they are written (including entries without an ID or Route, so they can be reported)
+        /// </summary>
+        public static IEnumerable<TrakHoundAppExtensionPage> GetDeclaredPages(IDictionary<string, object> metadata)
+        {
+            return GetList<TrakHoundAppExtensionPage>(metadata, TrakHoundPackage.ExtensionPagesName);
+        }
+
+        /// <summary>
         /// The groups in a host App's nav that extension Pages can be put in
         /// </summary>
         public static IEnumerable<TrakHoundAppExtensionNavGroup> GetNavGroups(TrakHoundPackage package)
@@ -112,9 +125,12 @@ namespace TrakHound.Apps
 
 
         // Metadata read from trakhound.package.json holds JsonElements; Metadata set in code can hold the objects themselves
-        private static bool GetBool(TrakHoundPackage package, string name)
+        private static bool GetBool(TrakHoundPackage package, string name) => GetBool(package?.Metadata, name);
+
+        private static bool GetBool(IDictionary<string, object> metadata, string name)
         {
-            var value = package?.Metadata?.GetValueOrDefault(name);
+            object value = null;
+            metadata?.TryGetValue(name, out value);
             if (value == null) return false;
 
             if (value is bool b) return b;
@@ -128,9 +144,12 @@ namespace TrakHound.Apps
             return bool.TryParse(value.ToString(), out var result) && result;
         }
 
-        private static IEnumerable<T> GetList<T>(TrakHoundPackage package, string name)
+        private static IEnumerable<T> GetList<T>(TrakHoundPackage package, string name) => GetList<T>(package?.Metadata, name);
+
+        private static IEnumerable<T> GetList<T>(IDictionary<string, object> metadata, string name)
         {
-            var value = package?.Metadata?.GetValueOrDefault(name);
+            object value = null;
+            metadata?.TryGetValue(name, out value);
             if (value == null) return Enumerable.Empty<T>();
 
             try
