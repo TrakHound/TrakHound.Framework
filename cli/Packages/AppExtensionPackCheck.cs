@@ -46,7 +46,7 @@ namespace TrakHound.CLI.Packages
                 }
                 else if (templates != null && !templates.Contains(NormalizeRoute(page.Route)))
                 {
-                    errors.Add($"The extensionPages entry \"{page.Id}\" has the route \"{page.Route}\", which isn't one of the App's @page templates (build the App first)");
+                    errors.Add($"The extensionPages entry \"{page.Id}\" has the route \"{page.Route}\", which isn't one of the App's @page templates");
                 }
             }
 
