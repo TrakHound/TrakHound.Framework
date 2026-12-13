@@ -1,0 +1,9 @@
+@rendermode InteractiveServer
+@using TrakHound.Blazor.Apps
+
+@* TrakHound.Debug.Apps adds the stand-in host : the extensionPages mounted at /host/[extensionPrefix]/... (see Program.cs) *@
+<Router AppAssembly="@typeof(Program).Assembly" AdditionalAssemblies="@(new[] { typeof(TrakHoundDebugApp).Assembly })">
+    <Found Context="routeData">
+        <TrakHoundDebugApp RouteData="@routeData" DefaultLayout="typeof(Layout)" />
+    </Found>
+</Router>

@@ -1,0 +1,53 @@
+/*
+    TrakHound App theme: Standard 0.1.0
+    The Admin interface's colors, so an App looks like part of the Instance, also where it runs without one.
+
+    Sets the --th-* colors for Light and Dark (<html data-th-mode="dark">) inside :where(), so a rule in the App's own
+    CSS always wins. Don't edit this file: put the App's changes in its own CSS file.
+*/
+
+:where(.th-app) {
+    --th-primary: #2870bd;
+    --th-primary-hover: #428ad7;
+    --th-on-primary: #fff;
+    --th-logo: #2870bd;
+    --th-background: #f1f4f8;
+    --th-surface: #fff;
+    --th-surface-alt: #e8edf3;
+    --th-border: #c5cfdc;
+    --th-border-light: #d9e0e8;
+    --th-text: #1e293b;
+    --th-text-muted: #64748b;
+    --th-link: #2870bd;
+    --th-input-background: #fff;
+    --th-input-border: #a3b1c4;
+    --th-focus: #428ad7;
+    --th-status-running: #2f9e44;
+    --th-status-idle: #e8a800;
+    --th-status-warning: #e67e00;
+    --th-status-alarm: #d92b2b;
+    --th-status-offline: #94a3b8;
+}
+
+:where([data-th-mode="dark"] .th-app) {
+    --th-primary: #2870bd;
+    --th-primary-hover: #428ad7;
+    --th-on-primary: #fff;
+    --th-logo: #fff;
+    --th-background: #131a22;
+    --th-surface: #1b2431;
+    --th-surface-alt: #2c3a4e;
+    --th-border: #374862;
+    --th-border-light: #253041;
+    --th-text: #d0d9e6;
+    --th-text-muted: #7389a9;
+    --th-link: #5aa2e8;
+    --th-input-background: #0e141b;
+    --th-input-border: #4a5f80;
+    --th-focus: #428ad7;
+    --th-status-running: #51cf66;
+    --th-status-idle: #fcc419;
+    --th-status-warning: #ffa94d;
+    --th-status-alarm: #ff6b6b;
+    --th-status-offline: #7389a9;
+}

@@ -45,3 +45,6 @@ libraries/TrakHound.Blazor.Hosting/wwwroot/css/trakhound/trakhound.css
 
 # Ignore user-specific project files
 *.user
+
+# The extensions a host App saves in its debug host (extensionsFile in trakhound.debug.json)
+extensions.debug.yaml

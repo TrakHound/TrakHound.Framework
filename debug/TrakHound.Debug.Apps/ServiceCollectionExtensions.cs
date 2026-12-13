@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using Blazored.LocalStorage;
@@ -22,6 +22,16 @@ namespace TrakHound.Blazor.Apps
 
             // Read by TrakHoundDebugApp (the values the Instance cascades to App pages)
             services.AddSingleton(host);
+
+            // A host App ("extensible": true) gets ITrakHoundAppExtensions, kept in memory or in "extensionsFile" (no Apps to include, but its editor and nav work)
+            var package = TrakHoundDebugManifest.Read(Directory.GetCurrentDirectory());
+            if (TrakHoundAppExtensionManifest.IsExtensible(package))
+            {
+                var extensionsFile = !string.IsNullOrEmpty(host.Configuration.ExtensionsFile) ? Path.GetFullPath(host.Configuration.ExtensionsFile) : null;
+                var extensions = new TrakHoundAppExtensionsMemory(host.Configuration.ConfigurationId, extensionsFile);
+                extensions.NavGroups.AddRange(TrakHoundAppExtensionManifest.GetNavGroups(package));
+                services.AddSingleton<ITrakHoundAppExtensions>(extensions);
+            }
 
             // The Theme shown until one is picked (TrakHoundThemeService keeps the picked Theme in local storage)
             var theme = string.Equals(host.Configuration.Theme, "dark", StringComparison.OrdinalIgnoreCase) ? TrakHoundThemes.Dark : TrakHoundThemes.Light;

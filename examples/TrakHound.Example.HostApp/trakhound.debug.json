@@ -1,0 +1,11 @@
+{
+  // Settings for the local debug host (Program.cs, Debug.razor and DebugRoutes.razor). Left out of the package
+  "instanceUrl": "http://localhost:8472",
+  "apiKey": "",
+
+  // The extensions file the Extensions page reads and saves (the Instance keeps it in the Configuration Profile's app-extensions folder)
+  "extensionsFile": "extensions.debug.yaml",
+
+  // The Theme shown until one is picked: "light" or "dark"
+  "theme": "light"
+}

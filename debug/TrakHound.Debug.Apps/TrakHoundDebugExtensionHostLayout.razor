@@ -1,0 +1,39 @@
+@inherits LayoutComponentBase
+@inject TrakHoundDebugHost host
+
+@* The stand-in host's frame : a nav rail of the mounted Pages (those with "nav" not false) next to the Page *@
+
+<div class="th-app" style="display: flex; min-height: 100vh;">
+    <nav style="width: 220px; flex-shrink: 0; padding: 1rem; border-right: 1px solid var(--th-border, #ccc);">
+        <div style="font-weight: 600; margin-bottom: 0.25rem;">Stand-in host</div>
+        <div style="font-size: 0.8rem; opacity: 0.7; margin-bottom: 1rem;">/@(TrakHoundDebugExtensionHost.HostRoute)/@(_mount?.Prefix)</div>
+        @if (_mount != null)
+        {
+            @foreach (var mountedPage in _mount.Pages.Where(o => o.Page.Nav && !o.Template.Contains('{')))
+            {
+                <div style="margin-bottom: 0.5rem;">
+                    <NavLink href="@mountedPage.Template.TrimStart('/')" Match="NavLinkMatch.All">
+                        @if (!string.IsNullOrEmpty(mountedPage.Page.Icon))
+                        {
+                            <span class="@mountedPage.Page.Icon" style="margin-right: 0.4rem;"></span>
+                        }
+                        @(mountedPage.Page.Title ?? mountedPage.Page.Id)
+                    </NavLink>
+                </div>
+            }
+        }
+    </nav>
+    <main style="flex: 1; min-width: 0;">
+        @Body
+    </main>
+</div>
+
+@code {
+
+    private TrakHound.Apps.TrakHoundAppExtensionStandIn _mount;
+
+    protected override void OnInitialized()
+    {
+        _mount = TrakHoundDebugExtensionMount.Get(host);
+    }
+}

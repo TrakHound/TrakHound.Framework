@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System.Text.Json.Nodes;
@@ -126,6 +126,8 @@ namespace TrakHound.Instance.Http.Tests
 
         [Theory]
         [InlineData("examples/TrakHound.Example.App")]
+        [InlineData("examples/TrakHound.Example.HostApp")]
+        [InlineData("examples/TrakHound.Example.ExtensionApp")]
         [InlineData("modules/TrakHound.Agents.App")]
         [InlineData("templates/TrakHound.DotNet.Templates/content/TrakHound.App.Template")]
         public void Project_HasUnchangedCopiesOfTheAppStyles(string project)

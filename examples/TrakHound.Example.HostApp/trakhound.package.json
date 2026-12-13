@@ -1,0 +1,20 @@
+{
+  "id": "TrakHound.Example.HostApp",
+  "category": "app",
+  "version": "0.1",
+  "metadata": {
+    "publisher": "TrakHound Inc.",
+    "description": "Example host App : other Apps (ex. TrakHound.Example.ExtensionApp) can be mounted under its route and shown in its nav",
+    "repository": "https://github.com/TrakHound/TrakHound.Framework",
+    "repositoryDirectory": "examples/TrakHound.Example.HostApp",
+    ".image": "https://static.trakhound.com/brand/icon/trakhound-icon-background.svg",
+    ".defaultName": "Example Host",
+    ".defaultRoute": "example-host",
+
+    "extensible": true,
+    "extensionNavGroups": [
+      { "id": "reports", "title": "Reports" },
+      { "id": "tools", "title": "Tools" }
+    ]
+  }
+}

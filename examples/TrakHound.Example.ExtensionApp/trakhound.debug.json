@@ -1,0 +1,11 @@
+{
+  // Settings for the local debug host (Program.cs, Debug.razor and DebugRoutes.razor). Left out of the package
+  "instanceUrl": "http://localhost:8472",
+  "apiKey": "",
+
+  // The extensionPages are also mounted in a stand-in host, at /host/[extensionPrefix]/... (ex. /host/cells-demo/cells)
+  "extensionPrefix": "cells-demo",
+
+  // The Theme shown until one is picked: "light" or "dark"
+  "theme": "light"
+}

@@ -1,0 +1,21 @@
+@page "/cells"
+@inherits TrakHoundComponentBase
+
+@* GetPath() keeps links in the App that is showing the page : on its own route, or under the prefix it was given in a host *@
+<div class="th-stack">
+    <h1>Cells</h1>
+    <table class="th-table">
+        <thead>
+            <tr><th>Cell</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var cell in Cells.All)
+            {
+                <tr>
+                    <td><a href="@GetPath($"cells/{cell.Id}")">@cell.Name</a></td>
+                    <td>@cell.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,28 @@
+@page "/cells/{CellId}"
+@inherits TrakHoundComponentBase
+
+<div class="th-stack">
+    <a href="@GetPath("cells")">Cells</a>
+    @if (cell != null)
+    {
+        <h1>@cell.Name</h1>
+        <p>Status : @cell.Status</p>
+    }
+    else
+    {
+        <div class="th-message">Cell not found : @CellId</div>
+    }
+</div>
+
+@code {
+
+    private Cell cell;
+
+    [Parameter]
+    public string CellId { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        cell = Cells.All.FirstOrDefault(o => o.Id == CellId);
+    }
+}

@@ -1,0 +1,11 @@
+@page "/"
+@inherits TrakHoundComponentBase
+
+<div class="th-stack">
+    <h1>Example Host</h1>
+    <p>
+        This App accepts extensions : other Apps whose packages are marked <code>"extension": true</code> can be mounted under its route.
+        Their pages show in this App's nav and layout, and keep this App's sign in.
+    </p>
+    <p>Add one on the <a href="@GetPath("extensions")">Extensions</a> page, or in the Admin interface (Configuration &gt; Apps &gt; this App &gt; Extensions).</p>
+</div>

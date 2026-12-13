@@ -1,8 +1,10 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System.Collections.Concurrent;
+using System.Reflection;
 using TrakHound.Api;
+using TrakHound.Apps;
 using TrakHound.Debug;
 using TrakHound.Functions;
 using TrakHound.Hosting;
@@ -183,6 +185,31 @@ namespace TrakHound.Testing
         public TrakHoundIdentityContext CreateIdentityContext(TrakHoundDebugIdentityRequest request = null, string baseUrl = "http://localhost:8472")
         {
             return new TrakHoundIdentityContext(request ?? new TrakHoundDebugIdentityRequest(), new TrakHoundDebugIdentityStateStore(), baseUrl, null);
+        }
+
+        #endregion
+
+        #region "App Extensions"
+
+        /// <summary>
+        /// Mounts an extension App's Pages under "/[hostRoute]/[prefix]" the way a host does, from the App's manifest (trakhound.package.json, ex. read with
+        /// TrakHoundPackageJson). Check Errors for an extensionPages route that isn't one of the App's @page templates, and GetLink for the links a host makes
+        /// </summary>
+        public TrakHoundAppExtensionStandIn MountExtension(Assembly appAssembly, Packages.TrakHoundPackage package, string prefix = "extension", string hostRoute = "host")
+        {
+            return TrakHoundAppExtensionStandIn.Mount(TrakHoundAppExtensionStandIn.GetPageTypes(appAssembly), TrakHoundAppExtensionManifest.GetPages(package), prefix, hostRoute);
+        }
+
+        /// <summary>
+        /// An ITrakHoundAppExtensions for testing a host App (or an App that manages a host's extensions), with the host's nav groups from its manifest.
+        /// Add the Apps it can include to AvailableApps; set CanManageExtensions to false to test a user who can't change them
+        /// </summary>
+        public TrakHoundAppExtensionsMemory CreateAppExtensions(Packages.TrakHoundPackage hostPackage = null)
+        {
+            var extensions = new TrakHoundAppExtensionsMemory(ConfigurationId);
+            extensions.IsExtensible = hostPackage == null || TrakHoundAppExtensionManifest.IsExtensible(hostPackage);
+            extensions.NavGroups.AddRange(TrakHoundAppExtensionManifest.GetNavGroups(hostPackage));
+            return extensions;
         }
 
         #endregion

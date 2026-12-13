@@ -1,0 +1,68 @@
+@inherits TrakHoundLayoutBase
+@inject ITrakHoundAppExtensions extensions
+@implements IDisposable
+
+@* The host's layout : its own pages, then the pages of the Apps mounted in it, grouped by its extensionNavGroups.
+   An included App's pages render in this layout too, with their own App's context (BasePath includes their prefix) *@
+<div class="th-app">
+    <div style="display: flex; min-height: 100vh;">
+        <nav class="th-stack" style="width: 220px; flex-shrink: 0; padding: 1rem; border-right: 1px solid var(--th-border);">
+            <strong>Example Host</strong>
+
+            <NavLink href="@GetPath("")" Match="NavLinkMatch.All">Home</NavLink>
+
+            @foreach (var group in navItems.GroupBy(o => o.NavGroupTitle ?? o.NavGroup))
+            {
+                <div class="th-muted" style="margin-top: 0.5rem;">@group.Key</div>
+                @foreach (var item in group)
+                {
+                    <NavLink href="@GetPath(item.Path)">
+                        @if (!string.IsNullOrEmpty(item.Icon))
+                        {
+                            <span class="@item.Icon" style="margin-right: 0.4rem;"></span>
+                        }
+                        @item.Title
+                    </NavLink>
+                }
+            }
+
+            <NavLink href="@GetPath("extensions")" style="margin-top: 1rem;">Extensions</NavLink>
+        </nav>
+        <main style="flex: 1; min-width: 0; padding: 1rem;">
+            @Body
+        </main>
+    </div>
+</div>
+
+@code {
+
+    private IEnumerable<TrakHoundAppExtensionNavItem> navItems = Enumerable.Empty<TrakHoundAppExtensionNavItem>();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        extensions.NavChanged += OnNavChanged;
+        await LoadNav();
+    }
+
+    // The nav only lists the pages the user can open; it changes when an extension is added, removed or reordered
+    private async Task LoadNav()
+    {
+        navItems = (await extensions.GetNavItems())?.ToList() ?? new List<TrakHoundAppExtensionNavItem>();
+    }
+
+    private async void OnNavChanged(object sender, EventArgs e)
+    {
+        await InvokeAsync(async () =>
+        {
+            await LoadNav();
+            StateHasChanged();
+        });
+    }
+
+    void IDisposable.Dispose()
+    {
+        extensions.NavChanged -= OnNavChanged;
+        base.Dispose();
+    }
+}

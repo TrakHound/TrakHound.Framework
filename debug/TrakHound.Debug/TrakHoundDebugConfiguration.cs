@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System.Text.Json;
@@ -70,6 +70,18 @@ namespace TrakHound.Debug
         /// </summary>
         [JsonPropertyName("theme")]
         public string Theme { get; set; }
+
+        /// <summary>
+        /// Apps only: for an extension App, the prefix its pages are mounted at in the stand-in host ("/host/[prefix]/...", default "extension")
+        /// </summary>
+        [JsonPropertyName("extensionPrefix")]
+        public string ExtensionPrefix { get; set; }
+
+        /// <summary>
+        /// Apps only: for a host App, the extensions file its "Add extensions" page reads and saves (relative to the project; default : kept in memory)
+        /// </summary>
+        [JsonPropertyName("extensionsFile")]
+        public string ExtensionsFile { get; set; }
 
 
         /// <summary>

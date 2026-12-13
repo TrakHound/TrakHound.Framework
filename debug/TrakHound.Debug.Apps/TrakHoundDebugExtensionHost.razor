@@ -1,0 +1,84 @@
+@page "/host/{*Path}"
+@layout TrakHoundDebugExtensionHostLayout
+@using TrakHound.Apps
+@using TrakHound.Blazor.Routing
+@inject TrakHoundDebugHost host
+@inject NavigationManager navigationManager
+
+@* A stand-in host for an extension App ("extension": true in trakhound.package.json) : its extensionPages are mounted at "/host/[prefix]/...",
+   in a frame with a nav rail (TrakHoundDebugExtensionHostLayout), the way a host App mounts them : BasePath includes the prefix, so GetPath() links
+   stay in the host. The prefix is "extensionPrefix" in trakhound.debug.json (default "extension").
+   To use it, add this assembly to the Router (AdditionalAssemblies) and to MapRazorComponents (AddAdditionalAssemblies) *@
+
+@if (_page != null)
+{
+    <CascadingValue Name="BasePath" Value="@_mount.BasePath">
+        <CascadingValue Name="BaseLocation" Value="@_mount.BasePath">
+            <CascadingValue Name="ExtensionRoute" Value="@_mount.Prefix">
+                @* Keyed by Page, as the Instance does, so moving between two Pages creates the new one *@
+                <DynamicComponent @key="@_page.PageType" Type="@_page.PageType" Parameters="@_parameters" />
+            </CascadingValue>
+        </CascadingValue>
+    </CascadingValue>
+}
+else
+{
+    <div style="padding: 1rem;">
+        <h3>Page not found</h3>
+        @if (_mount == null)
+        {
+            <p>The stand-in host only mounts the pages of an extension App ("extension": true in trakhound.package.json).</p>
+        }
+        else
+        {
+            <p>The stand-in host mounts this App's extensionPages:</p>
+            <ul>
+                @foreach (var mountedPage in _mount.Pages)
+                {
+                    <li><a href="@mountedPage.Template.TrimStart('/')">@(mountedPage.Page.Title ?? mountedPage.Page.Id)</a> (@mountedPage.Template)</li>
+                }
+            </ul>
+            @foreach (var error in _mount.Errors)
+            {
+                <p style="color: var(--th-status-alarm, red);">@error</p>
+            }
+        }
+    </div>
+}
+
+@code {
+
+    /// <summary>
+    /// The path the stand-in host is at
+    /// </summary>
+    public const string HostRoute = "host";
+
+    private TrakHoundAppExtensionStandIn _mount;
+    private TrakHoundAppExtensionStandInPage _page;
+    private Dictionary<string, object> _parameters;
+
+
+    [Parameter]
+    public string Path { get; set; }
+
+
+    protected override void OnParametersSet()
+    {
+        _mount = TrakHoundDebugExtensionMount.Get(host);
+        _page = null;
+        _parameters = null;
+        if (_mount == null) return;
+
+        var path = "/" + HostRoute + "/" + (Path ?? "");
+        foreach (var page in _mount.Pages)
+        {
+            var template = TrakHoundRouteTemplate.Parse(page.Template);
+            if (template.TryMatch(path, out var values))
+            {
+                _page = page;
+                _parameters = TrakHoundRouteParameters.GetRouteParameters(page.PageType, MatchResult.Match(null, template, values));
+                return;
+            }
+        }
+    }
+}

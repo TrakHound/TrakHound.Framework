@@ -12,6 +12,8 @@
     { "path": "TrakHound.Example.Api" },
     { "path": "TrakHound.Example.App" },
     { "path": "TrakHound.Example.ReactApp" },
+    { "path": "TrakHound.Example.HostApp" },
+    { "path": "TrakHound.Example.ExtensionApp" },
     // Used by the plant stack in docker/compose/plant
     { "path": "TrakHound.Example.MqttToTimeSeries" },
     { "path": "TrakHound.Example.AlarmTriage" }

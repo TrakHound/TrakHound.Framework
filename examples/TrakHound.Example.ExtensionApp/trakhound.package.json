@@ -1,0 +1,20 @@
+{
+  "id": "TrakHound.Example.ExtensionApp",
+  "category": "app",
+  "version": "0.1",
+  "metadata": {
+    "publisher": "TrakHound Inc.",
+    "description": "Example extension App : its Cell pages can be mounted in a host App (ex. TrakHound.Example.HostApp)",
+    "repository": "https://github.com/TrakHound/TrakHound.Framework",
+    "repositoryDirectory": "examples/TrakHound.Example.ExtensionApp",
+    ".image": "https://static.trakhound.com/brand/icon/trakhound-icon-background.svg",
+    ".defaultName": "Example Cells",
+    ".defaultRoute": "example-cells",
+
+    "extension": true,
+    "extensionPages": [
+      { "id": "cells", "route": "cells", "title": "Cells", "icon": "thi thi-list", "description": "The cells and their status" },
+      { "id": "cell", "route": "cells/{CellId}", "title": "Cell", "nav": false }
+    ]
+  }
+}

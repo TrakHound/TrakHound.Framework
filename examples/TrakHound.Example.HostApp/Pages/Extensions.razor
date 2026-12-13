@@ -1,0 +1,8 @@
+@page "/extensions"
+@inherits TrakHoundComponentBase
+
+@* The editor lists the Apps this host can include and the ones it includes. Changing them needs the "extensions-manage" permission on app:[this App]:extensions *@
+<div class="th-stack">
+    <h1>Extensions</h1>
+    <TrakHoundAppExtensionsEditor />
+</div>

@@ -68,6 +68,28 @@
       "autoPort": false
     },
     {
+      "name": "example-host-app-debug",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [ "run", "--no-launch-profile", "--project", "TrakHound.Example.HostApp.csproj", "--urls", "http://localhost:49792" ],
+      "cwd": "examples/TrakHound.Example.HostApp",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "port": 49792,
+      "autoPort": false
+    },
+    {
+      "name": "example-extension-app-debug",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [ "run", "--no-launch-profile", "--project", "TrakHound.Example.ExtensionApp.csproj", "--urls", "http://localhost:49793" ],
+      "cwd": "examples/TrakHound.Example.ExtensionApp",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "port": 49793,
+      "autoPort": false
+    },
+    {
       "name": "example-react-app-debug",
       "runtimeExecutable": "dotnet",
       "runtimeArgs": [ "run", "--no-launch-profile", "--project", "TrakHound.Example.ReactApp.csproj", "--urls", "http://localhost:5093" ],
