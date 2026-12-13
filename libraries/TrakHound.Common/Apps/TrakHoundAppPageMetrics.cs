@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System;
@@ -23,6 +23,12 @@ namespace TrakHound.Apps
         /// </summary>
         [JsonPropertyName("appName")]
         public string AppName { get; set; }
+
+        /// <summary>
+        /// The host App the Page was viewed in, for a Page of another App mounted in a host (the views count toward AppId, the included App)
+        /// </summary>
+        [JsonPropertyName("hostAppId")]
+        public string HostAppId { get; set; }
 
         /// <summary>
         /// The Route Template of the Page (ex. "/orders/{id}")

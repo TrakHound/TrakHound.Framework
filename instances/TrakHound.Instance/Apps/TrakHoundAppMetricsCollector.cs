@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using TrakHound.Apps;
@@ -38,6 +38,7 @@ namespace TrakHound.Instance.Apps
             public string AppId;
             public string AppName;
             public string PackageId;
+            public string HostAppId; // Set for a Page of an App mounted in a host (the Page counts toward its own App)
             public string Route;
             public string LastPath;
             public long Views;
@@ -71,7 +72,8 @@ namespace TrakHound.Instance.Apps
         /// Record that a Connection navigated to an App Page.
         /// Navigating to the same Path again (ex. only the Query changed) continues the current Page View.
         /// </summary>
-        public void PageViewed(string id, TrakHoundAppConnection connection, string appId, string appName, string packageId, string route, string path)
+        /// <param name="hostAppId">The host, for a Page of another App mounted in it (appId is the included App's, so the view counts once, toward that App)</param>
+        public void PageViewed(string id, TrakHoundAppConnection connection, string appId, string appName, string packageId, string route, string path, string hostAppId = null)
         {
             if (!Enabled || string.IsNullOrEmpty(id) || string.IsNullOrEmpty(appId)) return;
 
@@ -100,6 +102,7 @@ namespace TrakHound.Instance.Apps
                 }
                 page.AppName = appName;
                 page.PackageId = packageId;
+                page.HostAppId = hostAppId;
                 page.LastPath = path;
                 page.LastViewed = now;
                 page.Views++;
@@ -117,12 +120,13 @@ namespace TrakHound.Instance.Apps
                 }
                 connectionPage.AppName = appName;
                 connectionPage.PackageId = packageId;
+                connectionPage.HostAppId = hostAppId;
                 connectionPage.LastPath = path;
                 connectionPage.LastViewed = now;
                 connectionPage.Views++;
 
                 state.Views++;
-                state.Current = new PageStats { AppId = appId, AppName = appName, PackageId = packageId, Route = route, LastPath = path };
+                state.Current = new PageStats { AppId = appId, AppName = appName, PackageId = packageId, HostAppId = hostAppId, Route = route, LastPath = path };
                 state.CurrentStarted = now;
             }
 
@@ -255,6 +259,7 @@ namespace TrakHound.Instance.Apps
             view.AppId = current.AppId;
             view.AppName = current.AppName;
             view.PackageId = current.PackageId;
+            view.HostAppId = current.HostAppId;
             view.Route = current.Route;
             view.Path = current.LastPath;
             view.Started = state.CurrentStarted;
@@ -353,6 +358,7 @@ namespace TrakHound.Instance.Apps
             var metrics = new TrakHoundAppPageMetrics();
             metrics.AppId = page.AppId;
             metrics.AppName = page.AppName;
+            metrics.HostAppId = page.HostAppId;
             metrics.Route = page.Route;
             metrics.LastPath = page.LastPath;
             metrics.TotalViews = page.Views;

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
+﻿// Copyright (c) 2026 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using TrakHound.Apps;
@@ -22,6 +22,11 @@ namespace TrakHound.Instance.Apps
         public string AppName { get; set; }
 
         public string PackageId { get; set; }
+
+        /// <summary>
+        /// The host the Page was viewed in, for a Page of another App mounted in a host (AppId is the included App)
+        /// </summary>
+        public string HostAppId { get; set; }
 
         public string Route { get; set; }
 

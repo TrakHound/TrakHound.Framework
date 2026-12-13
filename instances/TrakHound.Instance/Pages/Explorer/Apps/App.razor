@@ -497,7 +497,8 @@ else
     private List<TrakHoundAppConnection> GetConnections()
     {
         if (!IsLocal || appInformation == null) return null;
-        return connectionManager.GetConnections()?.Where(o => o.AppId == appInformation.Id).ToList();
+        // In the App itself, or on its pages mounted in a host
+        return connectionManager.GetConnections()?.Where(o => o.AppId == appInformation.Id || o.ExtensionAppId == appInformation.Id).ToList();
     }
 
     private int GetOpenConnections() => GetConnections()?.Count ?? 0;

@@ -1,4 +1,4 @@
-@page "/_admin/explorer/{instanceId}/diagnostics/connections/apps/pages"
+﻿@page "/_admin/explorer/{instanceId}/diagnostics/connections/apps/pages"
 @implements IDisposable
 @inject ITrakHoundInstance instance
 @inject TrakHoundAppConnectionManager connectionManager
@@ -177,6 +177,11 @@
                         <RadzenDataGridColumn TItem="TableItem" Property="AppName" Title="App" Width="200px">
                             <Template Context="context">
                                 <span title="@context.Name">@context.AppName</span>
+                                @if (!string.IsNullOrEmpty(context.ExtensionAppName))
+                                {
+                                    @* On a page of another App mounted in this one *@
+                                    <span class="extension-app" title="@context.ExtensionAppId"> &gt; @context.ExtensionAppName</span>
+                                }
                             </Template>
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="TableItem" Property="PackageVersion" SortProperty="VersionSort" Title="Version" Width="90px" />
@@ -304,6 +309,13 @@
         public string AppName { get; set; }
 
         /// <summary>
+        /// The included App, on a page of another App mounted in the host (AppId)
+        /// </summary>
+        public string ExtensionAppId { get; set; }
+
+        public string ExtensionAppName { get; set; }
+
+        /// <summary>
         /// The Hostname, or the Address when there is no Reverse DNS entry
         /// </summary>
         public string ClientDisplay => !string.IsNullOrEmpty(ClientHostname) ? ClientHostname : ClientAddress;
@@ -357,6 +369,8 @@
             Name = connection.Name;
             RequestedPath = connection.RequestedPath;
             AppId = connection.AppId;
+            ExtensionAppId = connection.ExtensionAppId;
+            ExtensionAppName = connection.ExtensionAppId;
             PackageVersion = connection.PackageVersion;
             PackageHash = connection.PackageHash;
             Created = connection.Created;
@@ -518,6 +532,12 @@
                     var appInformation = appProvider?.GetInformation(connection.AppId);
                     if (!string.IsNullOrEmpty(appInformation?.Name)) tableItem.AppName = appInformation.Name;
 
+                    if (!string.IsNullOrEmpty(connection.ExtensionAppId))
+                    {
+                        var extensionInformation = appProvider?.GetInformation(connection.ExtensionAppId);
+                        if (!string.IsNullOrEmpty(extensionInformation?.Name)) tableItem.ExtensionAppName = extensionInformation.Name;
+                    }
+
                     if (appInformation != null && appInformation.PackageVersion == connection.PackageVersion && appInformation.PackageHash == connection.PackageHash)
                     {
                         tableItem.Status = CurrentStatus;
@@ -537,7 +557,7 @@
             }
         }
 
-        if (AppFilter != null) tableItems = tableItems.Where(o => o.AppId == AppFilter).ToList();
+        if (AppFilter != null) tableItems = tableItems.Where(o => o.AppId == AppFilter || o.ExtensionAppId == AppFilter).ToList();
 
         _allItems = tableItems;
         _appItems = tableItems.Where(o => o.AppId != null).ToList();

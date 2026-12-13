@@ -1,4 +1,4 @@
-@page "/_admin/explorer/{instanceId}/apps"
+﻿@page "/_admin/explorer/{instanceId}/apps"
 @implements IDisposable
 @inject ITrakHoundInstance instance
 @inject TrakHoundAppConnectionManager connectionManager
@@ -444,12 +444,15 @@
 
             if (connections != null)
             {
-                var appConnections = connections.Where(o => o.AppId == item.Id).ToList();
+                // In the App itself, or on its pages mounted in a host
+                var appConnections = connections.Where(o => o.AppId == item.Id || o.ExtensionAppId == item.Id).ToList();
                 item.OpenConnections = appConnections.Count;
 
                 // Connections whose page was loaded before a newer Version was loaded
                 var retired = item.IsLoaded
-                    ? appConnections.Where(o => o.PackageVersion != null && (o.PackageVersion != item.PackageVersion || o.PackageHash != item.PackageHash)).ToList()
+                    ? appConnections.Where(o => o.AppId == item.Id
+                        ? o.PackageVersion != null && (o.PackageVersion != item.PackageVersion || o.PackageHash != item.PackageHash)
+                        : o.ExtensionPackageVersion != null && (o.ExtensionPackageVersion != item.PackageVersion || o.ExtensionPackageHash != item.PackageHash)).ToList()
                     : new List<TrakHoundAppConnection>();
                 item.RetiredConnections = retired.Count;
                 item.RetiredVersions = string.Join(", ", retired.Select(o => $"v{o.PackageVersion}").Distinct());
@@ -690,7 +693,7 @@
     {
         if (!IsLocal) return null;
 
-        var connections = connectionManager.GetConnections()?.Where(o => o.AppId == item.Id).ToList();
+        var connections = connectionManager.GetConnections()?.Where(o => o.AppId == item.Id || o.ExtensionAppId == item.Id).ToList();
         var summary = TrakHoundAppConnectionActivity.Summarize(connections, DateTime.UtcNow);
         return summary != null ? $" : {summary}" : null;
     }

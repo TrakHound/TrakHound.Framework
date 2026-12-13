@@ -45,7 +45,10 @@ namespace TrakHound.Blazor.Routing
 
             if (routeData != null)
             {
-                Metrics?.PageViewed(ConnectionId, Connection, routeData.AppId, routeData.AppName, routeData.Package?.Id, routeData.Data?.Template, relativeUri);
+                // A Page of another App mounted in the host counts toward that App, with the host recorded
+                var extension = routeData.Extension;
+                if (extension != null) Metrics?.PageViewed(ConnectionId, Connection, extension.AppId, extension.AppName, extension.Package?.Id, routeData.Data?.Template, relativeUri, routeData.AppId);
+                else Metrics?.PageViewed(ConnectionId, Connection, routeData.AppId, routeData.AppName, routeData.Package?.Id, routeData.Data?.Template, relativeUri);
             }
             else
             {
