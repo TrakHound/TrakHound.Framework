@@ -15,7 +15,7 @@
 		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
 	</PropertyGroup>
 
-	<!-- No reference to TrakHound.Common : the rules read assemblies and files only, so the analyzer (phase 5) can share them -->
+	<!-- No reference to TrakHound.Common : the rules read assemblies and files only, so TrakHound.Conformance.Analyzers can share them -->
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="TrakHound.Conformance.Tests" />

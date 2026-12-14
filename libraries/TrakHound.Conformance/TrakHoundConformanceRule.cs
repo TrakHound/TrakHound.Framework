@@ -83,10 +83,13 @@ namespace TrakHound.Conformance
         /// </summary>
         public string[] MethodStrings { get; init; }
 
+#if !TRAKHOUND_ANALYZER
         /// <summary>
-        /// A check that the lists above can't express. Returns the evidence it found (empty for none)
+        /// A check that the lists above can't express. Returns the evidence it found (empty for none).
+        /// The analyzer has its own check for each of these (it reads source, not assemblies)
         /// </summary>
         internal Func<TrakHoundAssemblyInfo, IEnumerable<string>> Inspect { get; init; }
+#endif
 
 
         /// <summary>

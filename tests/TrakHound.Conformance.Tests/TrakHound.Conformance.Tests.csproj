@@ -25,6 +25,8 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\libraries\TrakHound.Conformance\TrakHound.Conformance.csproj" />
+		<!-- Aliased : it compiles its own copy of the rule types (TrakHound.Conformance's files), which would clash with the library's -->
+		<ProjectReference Include="..\..\libraries\TrakHound.Conformance.Analyzers\TrakHound.Conformance.Analyzers.csproj" Aliases="analyzers" />
 	</ItemGroup>
 
 	<ItemGroup>

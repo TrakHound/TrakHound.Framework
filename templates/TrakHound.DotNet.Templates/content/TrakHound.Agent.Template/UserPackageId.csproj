@@ -12,6 +12,11 @@
 		<PackageReference Include="TrakHound.Agents.Anthropic" Version="{trakhoundVersion}" />
 	</ItemGroup>
 
+	<!-- Reports the conformance rules (TH1001...) in the editor, with the reasons in trakhound.package.json (Developer Guide, section 9) -->
+	<ItemGroup>
+		<PackageReference Include="TrakHound.Conformance.Analyzers" Version="{trakhoundVersion}" PrivateAssets="all" />
+	</ItemGroup>
+
 	<!-- The system prompt, built into the assembly -->
 	<ItemGroup>
 		<EmbeddedResource Include="prompt.md" LogicalName="prompt.md" />

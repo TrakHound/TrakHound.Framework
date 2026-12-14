@@ -13,7 +13,10 @@ namespace TrakHound.Conformance.Tests
     /// </summary>
     internal sealed class FixturePackage : IDisposable
     {
-        private static readonly Lazy<List<MetadataReference>> _platformReferences = new Lazy<List<MetadataReference>>(() =>
+        /// <summary>
+        /// The runtime's assemblies (with ASP.NET Core), to compile fixtures against
+        /// </summary>
+        internal static readonly Lazy<List<MetadataReference>> PlatformReferences = new Lazy<List<MetadataReference>>(() =>
             ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
                 .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
                 .Select(o => (MetadataReference)MetadataReference.CreateFromFile(o))
@@ -99,7 +102,7 @@ namespace TrakHound.Conformance.Tests
 
         private static void Compile(string assemblyName, string source, string outputPath, params string[] references)
         {
-            var references_ = _platformReferences.Value.Concat(references.Select(o => (MetadataReference)MetadataReference.CreateFromFile(o)));
+            var references_ = PlatformReferences.Value.Concat(references.Select(o => (MetadataReference)MetadataReference.CreateFromFile(o)));
             var compilation = CSharpCompilation.Create(
                 assemblyName,
                 new[] { CSharpSyntaxTree.ParseText(source) },

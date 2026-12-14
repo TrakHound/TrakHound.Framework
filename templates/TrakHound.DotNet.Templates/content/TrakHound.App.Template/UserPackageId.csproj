@@ -9,6 +9,11 @@
 		<PackageReference Include="TrakHound.Debug.Apps" Version="{trakhoundVersion}" />
 	</ItemGroup>
 
+	<!-- Reports the conformance rules (TH1001...) in the editor, with the reasons in trakhound.package.json (Developer Guide, section 9) -->
+	<ItemGroup>
+		<PackageReference Include="TrakHound.Conformance.Analyzers" Version="{trakhoundVersion}" PrivateAssets="all" />
+	</ItemGroup>
+
 	<!-- Settings for the debug host (Program.cs). th packages dotnet removes this when it builds the package -->
 	<ItemGroup Label="files-trakhound-debug">
 		<Content Update="trakhound.debug.json" CopyToOutputDirectory="PreserveNewest" />

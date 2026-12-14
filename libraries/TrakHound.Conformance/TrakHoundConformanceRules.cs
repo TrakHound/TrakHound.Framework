@@ -43,6 +43,9 @@ namespace TrakHound.Conformance
         public const string HostAssemblyCopyId = "TH9003";
         public const string UnknownOriginId = "TH9004";
 
+        // Checked by Inspect (and by its own check in the analyzer)
+        public const string UndescribedApiEndpointsId = "TH7001";
+
 
         public static readonly IReadOnlyList<TrakHoundConformanceRule> All = new List<TrakHoundConformanceRule>
         {
@@ -323,13 +326,15 @@ namespace TrakHound.Conformance
 
             new TrakHoundConformanceRule
             {
-                Id = "TH7001",
+                Id = UndescribedApiEndpointsId,
                 Title = "Has undescribed Api endpoints",
                 Description = "Descriptions are shown in the Api Information, the OpenAPI Document and to AI agents (MCP)",
                 Fix = "Give each endpoint and parameter a Description, and an [ApiResponse] for each status code it returns",
                 Severity = TrakHoundConformanceSeverity.Warning,
                 Categories = new[] { Api },
+#if !TRAKHOUND_ANALYZER
                 Inspect = info => info.UndescribedApiEndpoints
+#endif
             },
 
             // 8 : Manifest

@@ -1,0 +1,13 @@
+<Project>
+
+	<!-- The analyzer reads the Package's category, capabilities and conformance exceptions from its trakhound.package.json -->
+	<ItemGroup>
+		<AdditionalFiles Include="$(MSBuildProjectDirectory)\trakhound.package.json" Condition="Exists('$(MSBuildProjectDirectory)\trakhound.package.json')" />
+	</ItemGroup>
+
+	<!-- So it can leave out the files th leaves out of the Package (ex. the debug host's Program.cs) -->
+	<ItemGroup>
+		<CompilerVisibleProperty Include="MSBuildProjectDirectory" />
+	</ItemGroup>
+
+</Project>
