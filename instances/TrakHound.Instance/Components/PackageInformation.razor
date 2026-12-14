@@ -32,6 +32,7 @@
         .ToList();
 
     var canCheck = PackageManager != null && PackageClient != null;
+    var showVerification = canCheck || PackageClient != null;
 
     <div class="package-information">
 
@@ -78,22 +79,6 @@
                 <p class="description">@description</p>
             }
 
-            @* License *@
-            @if (licenseRequired)
-            {
-                <div class="license-panel">
-                    <span class="license-icon thi thi-key"></span>
-                    <div class="license-text">
-                        <span class="license-title">License required</span>
-                        <span class="license-description">This Package requires a License for Product ID <span class="license-product-id">@licenseProductId</span></span>
-                    </div>
-                    @if (IsWebUrl(licenseRequestUrl))
-                    {
-                        <a href="@licenseRequestUrl" target="_blank" class="btn btn-sm btn-light btn-license">Request License<span class="icon-right thi thi-arrow-up-right-from-square"></span></a>
-                    }
-                </div>
-            }
-
             @* Version *@
             <div class="version-panel">
                 <span class="field-label">Version</span>
@@ -101,253 +86,289 @@
                 <span class="build-date" title="@Package.BuildDate.ToLocalTime()">Built @Package.BuildDate.ToLocalTime().ToString("g")</span>
             </div>
 
-            @* Verification *@
-            @if (canCheck)
-            {
-                <div class="section">
-                    <span class="section-title">Verification</span>
-                    @if (verification == null)
-                    {
-                        var manifest = ManifestCheck?.Manifest;
+            @* Tabs : the details, the Readme, and the checks of the selected Version *@
+            <div class="information-tabs">
+                <RadzenTabs @bind-SelectedIndex="selectedTab">
+                    <Tabs>
+                        <RadzenTabsItem Text="Information">
+                            <div class="tab-content">
+                                @* License *@
+                                @if (licenseRequired)
+                                {
+                                    <div class="license-panel">
+                                        <span class="license-icon thi thi-key"></span>
+                                        <div class="license-text">
+                                            <span class="license-title">License required</span>
+                                            <span class="license-description">This Package requires a License for Product ID <span class="license-product-id">@licenseProductId</span></span>
+                                        </div>
+                                        @if (IsWebUrl(licenseRequestUrl))
+                                        {
+                                            <a href="@licenseRequestUrl" target="_blank" class="btn btn-sm btn-light btn-license">Request License<span class="icon-right thi thi-arrow-up-right-from-square"></span></a>
+                                        }
+                                    </div>
+                                }
 
-                        @if (ManifestCheck?.State == TrakHoundPackageManifestState.Trusted)
-                        {
-                            <p class="verification-hint">Signed by a Trusted Publisher. The details below are from the signed Manifest. Its files haven't been checked: use Check Package, or install it, which always checks them.</p>
-                            <div class="properties verification-properties">
-                                <span class="property-label">Signed by</span>
-                                <span class="property-value">@ManifestCheck.Publisher?.Name</span>
-                                @if (manifest.RepositoryCommit != null)
-                                {
-                                    <span class="property-label">Built from</span>
-                                    <span class="property-value"><span class="mono" title="@manifest.RepositoryCommit">@GetSourceDisplay(TrakHoundPackage.RepositoryCommitName, manifest.RepositoryCommit)</span>@(manifest.RepositoryDirty == true ? " with uncommitted changes" : "")</span>
-                                }
-                                @if (manifest.Builder != null)
-                                {
-                                    <span class="property-label">Built by</span>
-                                    <span class="property-value">
-                                        @if (IsWebUrl(manifest.Builder))
-                                        {
-                                            <a href="@manifest.Builder" target="_blank" rel="noopener noreferrer">@manifest.Builder</a>
-                                        }
-                                        else
-                                        {
-                                            @manifest.Builder
-                                        }
-                                    </span>
-                                }
-                                @if (manifest.BuildConfiguration != null)
-                                {
-                                    <span class="property-label">Build</span>
-                                    <span class="property-value">@manifest.BuildConfiguration@(manifest.DotnetSdkVersion != null ? $" · .NET SDK {manifest.DotnetSdkVersion}" : "")</span>
-                                }
-                            </div>
-                        }
-                        else if (ManifestCheck?.State == TrakHoundPackageManifestState.Invalid)
-                        {
-                            <p class="verification-hint">The Manifest from the Package Source can't be trusted.</p>
-                            @foreach (var error in ManifestCheck.Errors)
-                            {
-                                <span class="verification-problem">@error</span>
-                            }
-                        }
-                        else
-                        {
-                            <p class="verification-hint">The details on this page come from the Package Source and aren't proven. Download v@(Package.Version) to check its files and who signed it, without installing it.</p>
-                        }
-                    }
-                    else
-                    {
-                        <div class="verification-result">
-                            <span class="verification @GetVerificationClass(verification)" title="@verification.Description">@TrakHoundPackageVerificationPolicy.GetStateText(verification.State)</span>
-                            <span class="verification-version">v@(checkedVersion)</span>
-                            @if (verification.Refused)
-                            {
-                                <span class="verification-problem">This Instance would refuse this Package</span>
-                            }
-                        </div>
-                        <div class="properties verification-properties">
-                            @* The signature only covers the Manifest, so a Modified Package isn't what the Publisher signed *@
-                            @if (verification.Publisher != null && verification.State != TrakHoundPackageVerificationState.Modified)
-                            {
-                                <span class="property-label">Signed by</span>
-                                <span class="property-value">@verification.Publisher</span>
-                            }
-                            else if (verification.KeyId != null)
-                            {
-                                <span class="property-label">Signing key</span>
-                                <span class="property-value mono">@verification.KeyId</span>
-                            }
-                            @if (verification.RepositoryCommit != null)
-                            {
-                                <span class="property-label">Built from</span>
-                                <span class="property-value"><span class="mono" title="@verification.RepositoryCommit">@GetSourceDisplay(TrakHoundPackage.RepositoryCommitName, verification.RepositoryCommit)</span>@(verification.RepositoryDirty == true ? " with uncommitted changes" : "")</span>
-                            }
-                            @if (verification.Builder != null)
-                            {
-                                <span class="property-label">Built by</span>
-                                <span class="property-value">
-                                    @if (IsWebUrl(verification.Builder))
+                                @* Dependencies *@
+                                <div class="section">
+                                    <span class="section-title">Dependencies</span>
+                                    @if (!Package.Dependencies.IsNullOrEmpty())
                                     {
-                                        <a href="@verification.Builder" target="_blank" rel="noopener noreferrer">@verification.Builder</a>
+                                        <div class="dependencies">
+                                            @foreach (var dependency in Package.Dependencies)
+                                            {
+                                                <span class="dependency-chip" title="Installed with this Package">
+                                                    <span class="dependency-id">@dependency.Id</span>
+                                                    <span class="dependency-version">@TrakHoundPackageDependency.ToVersionString(dependency)</span>
+                                                </span>
+                                            }
+                                        </div>
                                     }
                                     else
                                     {
-                                        @verification.Builder
+                                        <span class="none">None</span>
                                     }
-                                </span>
-                            }
-                            @if (verification.BuildConfiguration != null)
-                            {
-                                <span class="property-label">Build</span>
-                                <span class="property-value">@verification.BuildConfiguration@(verification.DotnetSdkVersion != null ? $" · .NET SDK {verification.DotnetSdkVersion}" : "")</span>
-                            }
-                            @if (verificationComponents != null)
-                            {
-                                <span class="property-label">NuGet Packages</span>
-                                <span class="property-value">
-                                    <details>
-                                        <summary>@verificationComponents.Count listed in the SBOM</summary>
-                                        @foreach (var component in verificationComponents)
-                                        {
-                                            <span class="sbom-component">@component.Name <span class="dependency-version">@component.Version</span></span>
-                                        }
-                                    </details>
-                                </span>
-                            }
-                        </div>
-                        @foreach (var problem in GetProblems(verification))
-                        {
-                            <span class="verification-problem">@problem</span>
-                        }
-                    }
-                    @if (verificationError != null)
-                    {
-                        <span class="verification-problem">@verificationError</span>
-                    }
-                </div>
-            }
+                                </div>
 
-            @* Conformance : the Source's check until Check Package downloads the file, then this Instance's *@
-            @if (PackageClient != null && (conformanceLoading || conformance != null))
-            {
-                <div class="section">
-                    <span class="section-title">Conformance</span>
-                    @if (conformanceLoading)
-                    {
-                        <span class="conformance-hint"><span class="icon thi thi-spinner spin"></span>Loading..</span>
-                    }
-                    else
-                    {
-                        <p class="conformance-hint">@(conformanceFromInstance
-                            ? $"Checked by this Instance, in the file Check Package downloaded (v{conformanceVersion})."
-                            : "As the Package Source checked it. This Instance checks the Package itself before it installs it, and shows anything it doesn't simply conform with first.")</p>
-                        <TrakHound.Instance.Pages.Packages.PackageConformanceView Result="@conformance" />
-                    }
-                </div>
-            }
-
-            @* Dependencies *@
-            <div class="section">
-                <span class="section-title">Dependencies</span>
-                @if (!Package.Dependencies.IsNullOrEmpty())
-                {
-                    <div class="dependencies">
-                        @foreach (var dependency in Package.Dependencies)
-                        {
-                            <span class="dependency-chip" title="Installed with this Package">
-                                <span class="dependency-id">@dependency.Id</span>
-                                <span class="dependency-version">@TrakHoundPackageDependency.ToVersionString(dependency)</span>
-                            </span>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <span class="none">None</span>
-                }
-            </div>
-
-            @* Source *@
-            @if (sourceMetadata.Count > 0)
-            {
-                <div class="section">
-                    <span class="section-title">Source</span>
-                    <div class="properties">
-                        @foreach (var key in sourceMetadata)
-                        {
-                            var value = Package.GetMetadata(key);
-                            var link = GetSourceLink(Package, key);
-
-                            <span class="property-label">@GetLabel(key)</span>
-                            <span class="property-value @(key == TrakHoundPackage.RepositoryCommitName ? "mono" : "")">
-                                @if (IsWebUrl(link))
+                                @* Source *@
+                                @if (sourceMetadata.Count > 0)
                                 {
-                                    <a href="@link" target="_blank" title="@value">@GetSourceDisplay(key, value)</a>
+                                    <div class="section">
+                                        <span class="section-title">Source</span>
+                                        <div class="properties">
+                                            @foreach (var key in sourceMetadata)
+                                            {
+                                                var value = Package.GetMetadata(key);
+                                                var link = GetSourceLink(Package, key);
+
+                                                <span class="property-label">@GetLabel(key)</span>
+                                                <span class="property-value @(key == TrakHoundPackage.RepositoryCommitName ? "mono" : "")">
+                                                    @if (IsWebUrl(link))
+                                                    {
+                                                        <a href="@link" target="_blank" title="@value">@GetSourceDisplay(key, value)</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @GetSourceDisplay(key, value)
+                                                    }
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+
+                                @* Details *@
+                                @if (!otherMetadata.IsNullOrEmpty())
+                                {
+                                    <div class="section">
+                                        <span class="section-title">Details</span>
+                                        <div class="properties">
+                                            @foreach (var metadata in otherMetadata)
+                                            {
+                                                <span class="property-label">@GetLabel(metadata.Key)</span>
+                                                <span class="property-value">@metadata.Value</span>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+
+                                @* Identifiers *@
+                                <div class="section">
+                                    <span class="section-title">Identifiers</span>
+                                    <div class="properties identifiers">
+                                        <span class="property-label">UUID</span>
+                                        <span class="property-value mono">@Package.Uuid</span>
+                                        <span class="property-label">Hash</span>
+                                        <span class="property-value mono">@Package.Hash</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </RadzenTabsItem>
+                        <RadzenTabsItem Text="ReadMe">
+                            <div class="tab-content">
+                                @if (readMeLoading)
+                                {
+                                    <span class="none"><span class="icon thi thi-spinner spin"></span>Loading..</span>
+                                }
+                                else if (readMe?.Content != null)
+                                {
+                                    <div class="readme">
+                                        @if (IsMarkdown(readMe.Filename))
+                                        {
+                                            <MarkdownContent Markdown="@readMe.Content" Untrusted="@readMeUntrusted" />
+                                        }
+                                        else
+                                        {
+                                            <pre class="readme-text">@readMe.Content</pre>
+                                        }
+                                    </div>
+                                }
+                                else if (readMe?.Error != null)
+                                {
+                                    <span class="verification-problem">@readMe.Error</span>
                                 }
                                 else
                                 {
-                                    @GetSourceDisplay(key, value)
+                                    <span class="none">This Package has no Readme</span>
                                 }
-                            </span>
-                        }
-                    </div>
-                </div>
-            }
+                            </div>
+                        </RadzenTabsItem>
 
-            @* Details *@
-            @if (!otherMetadata.IsNullOrEmpty())
-            {
-                <div class="section">
-                    <span class="section-title">Details</span>
-                    <div class="properties">
-                        @foreach (var metadata in otherMetadata)
+                        @if (showVerification)
                         {
-                            <span class="property-label">@GetLabel(metadata.Key)</span>
-                            <span class="property-value">@metadata.Value</span>
-                        }
-                    </div>
-                </div>
-            }
+                            <RadzenTabsItem Text="Verification">
+                                <div class="tab-content">
+                                    @if (canCheck)
+                                    {
+                                        <div class="section">
+                                            <span class="section-title">Signature</span>
+                                            @if (verification == null)
+                                            {
+                                                var manifest = ManifestCheck?.Manifest;
 
-            @* Identifiers *@
-            <div class="section">
-                <span class="section-title">Identifiers</span>
-                <div class="properties identifiers">
-                    <span class="property-label">UUID</span>
-                    <span class="property-value mono">@Package.Uuid</span>
-                    <span class="property-label">Hash</span>
-                    <span class="property-value mono">@Package.Hash</span>
-                </div>
+                                                @if (ManifestCheck?.State == TrakHoundPackageManifestState.Trusted)
+                                                {
+                                                    <p class="verification-hint">Signed by a Trusted Publisher. The details below are from the signed Manifest. Its files haven't been checked: use Check Package, or install it, which always checks them.</p>
+                                                    <div class="properties verification-properties">
+                                                        <span class="property-label">Signed by</span>
+                                                        <span class="property-value">@ManifestCheck.Publisher?.Name</span>
+                                                        @if (manifest.RepositoryCommit != null)
+                                                        {
+                                                            <span class="property-label">Built from</span>
+                                                            <span class="property-value"><span class="mono" title="@manifest.RepositoryCommit">@GetSourceDisplay(TrakHoundPackage.RepositoryCommitName, manifest.RepositoryCommit)</span>@(manifest.RepositoryDirty == true ? " with uncommitted changes" : "")</span>
+                                                        }
+                                                        @if (manifest.Builder != null)
+                                                        {
+                                                            <span class="property-label">Built by</span>
+                                                            <span class="property-value">
+                                                                @if (IsWebUrl(manifest.Builder))
+                                                                {
+                                                                    <a href="@manifest.Builder" target="_blank" rel="noopener noreferrer">@manifest.Builder</a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @manifest.Builder
+                                                                }
+                                                            </span>
+                                                        }
+                                                        @if (manifest.BuildConfiguration != null)
+                                                        {
+                                                            <span class="property-label">Build</span>
+                                                            <span class="property-value">@manifest.BuildConfiguration@(manifest.DotnetSdkVersion != null ? $" · .NET SDK {manifest.DotnetSdkVersion}" : "")</span>
+                                                        }
+                                                    </div>
+                                                }
+                                                else if (ManifestCheck?.State == TrakHoundPackageManifestState.Invalid)
+                                                {
+                                                    <p class="verification-hint">The Manifest from the Package Source can't be trusted.</p>
+                                                    @foreach (var error in ManifestCheck.Errors)
+                                                    {
+                                                        <span class="verification-problem">@error</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <p class="verification-hint">The details on this page come from the Package Source and aren't proven. Download v@(Package.Version) to check its files and who signed it, without installing it.</p>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <div class="verification-result">
+                                                    <span class="verification @GetVerificationClass(verification)" title="@verification.Description">@TrakHoundPackageVerificationPolicy.GetStateText(verification.State)</span>
+                                                    <span class="verification-version">v@(checkedVersion)</span>
+                                                    @if (verification.Refused)
+                                                    {
+                                                        <span class="verification-problem">This Instance would refuse this Package</span>
+                                                    }
+                                                </div>
+                                                <div class="properties verification-properties">
+                                                    @* The signature only covers the Manifest, so a Modified Package isn't what the Publisher signed *@
+                                                    @if (verification.Publisher != null && verification.State != TrakHoundPackageVerificationState.Modified)
+                                                    {
+                                                        <span class="property-label">Signed by</span>
+                                                        <span class="property-value">@verification.Publisher</span>
+                                                    }
+                                                    else if (verification.KeyId != null)
+                                                    {
+                                                        <span class="property-label">Signing key</span>
+                                                        <span class="property-value mono">@verification.KeyId</span>
+                                                    }
+                                                    @if (verification.RepositoryCommit != null)
+                                                    {
+                                                        <span class="property-label">Built from</span>
+                                                        <span class="property-value"><span class="mono" title="@verification.RepositoryCommit">@GetSourceDisplay(TrakHoundPackage.RepositoryCommitName, verification.RepositoryCommit)</span>@(verification.RepositoryDirty == true ? " with uncommitted changes" : "")</span>
+                                                    }
+                                                    @if (verification.Builder != null)
+                                                    {
+                                                        <span class="property-label">Built by</span>
+                                                        <span class="property-value">
+                                                            @if (IsWebUrl(verification.Builder))
+                                                            {
+                                                                <a href="@verification.Builder" target="_blank" rel="noopener noreferrer">@verification.Builder</a>
+                                                            }
+                                                            else
+                                                            {
+                                                                @verification.Builder
+                                                            }
+                                                        </span>
+                                                    }
+                                                    @if (verification.BuildConfiguration != null)
+                                                    {
+                                                        <span class="property-label">Build</span>
+                                                        <span class="property-value">@verification.BuildConfiguration@(verification.DotnetSdkVersion != null ? $" · .NET SDK {verification.DotnetSdkVersion}" : "")</span>
+                                                    }
+                                                    @if (verificationComponents != null)
+                                                    {
+                                                        <span class="property-label">NuGet Packages</span>
+                                                        <span class="property-value">
+                                                            <details>
+                                                                <summary>@verificationComponents.Count listed in the SBOM</summary>
+                                                                @foreach (var component in verificationComponents)
+                                                                {
+                                                                    <span class="sbom-component">@component.Name <span class="dependency-version">@component.Version</span></span>
+                                                                }
+                                                            </details>
+                                                        </span>
+                                                    }
+                                                </div>
+                                                @foreach (var problem in GetProblems(verification))
+                                                {
+                                                    <span class="verification-problem">@problem</span>
+                                                }
+                                            }
+                                            @if (verificationError != null)
+                                            {
+                                                <span class="verification-problem">@verificationError</span>
+                                            }
+                                        </div>
+                                    }
+
+                                    @* Conformance : the Source's check until Check Package downloads the file, then this Instance's *@
+                                    <div class="section">
+                                        <span class="section-title">Conformance</span>
+                                        @if (conformanceLoading)
+                                        {
+                                            <span class="conformance-hint"><span class="icon thi thi-spinner spin"></span>Loading..</span>
+                                        }
+                                        else if (conformance != null)
+                                        {
+                                            <p class="conformance-hint">@(conformanceFromInstance
+                                                ? $"Checked by this Instance, in the file Check Package downloaded (v{conformanceVersion})."
+                                                : "As the Package Source checked it. This Instance checks the Package itself before it installs it, and shows anything it doesn't simply conform with first.")</p>
+                                            <TrakHound.Instance.Pages.Packages.PackageConformanceView Result="@conformance" />
+                                        }
+                                        else
+                                        {
+                                            <p class="conformance-hint">The Package Source doesn't check its Packages against the framework's design.@(canCheck ? " Check Package checks this version here, and installing it always does." : "")</p>
+                                        }
+                                    </div>
+                                </div>
+                            </RadzenTabsItem>
+                        }
+
+                    </Tabs>
+                </RadzenTabs>
             </div>
 
-            @* Readme : last, since it's usually the longest *@
-            @if (readMeLoading || readMe?.Content != null || readMe?.Error != null)
-            {
-                <div class="section readme-section">
-                    <span class="section-title">Readme</span>
-                    @if (readMeLoading)
-                    {
-                        <span class="none"><span class="icon thi thi-spinner spin"></span>Loading..</span>
-                    }
-                    else if (readMe.Content != null)
-                    {
-                        <div class="readme">
-                            @if (IsMarkdown(readMe.Filename))
-                            {
-                                <MarkdownContent Markdown="@readMe.Content" Untrusted="@readMeUntrusted" />
-                            }
-                            else
-                            {
-                                <pre class="readme-text">@readMe.Content</pre>
-                            }
-                        </div>
-                    }
-                    else
-                    {
-                        <span class="verification-problem">@readMe.Error</span>
-                    }
-                </div>
-            }
 
         </div>
 
@@ -366,6 +387,9 @@
         TrakHoundPackage.RepositoryDirectoryName,
         TrakHoundPackage.ProjectName
     };
+
+    // Information, ReadMe, Verification (the last isn't shown for a Package that isn't from a Source)
+    int selectedTab;
 
     IEnumerable<string> versions;
     string selectedVersion;
@@ -426,6 +450,7 @@
         if (Package != null)
         {
             selectedVersion = Package.Version;
+            if (PackageClient == null && selectedTab > 1) selectedTab = 0;
 
             // A result only applies to the Package it was checked for
             if (Package.Uuid != verificationPackageUuid)
@@ -583,6 +608,7 @@
 
         verifying = true;
         verificationError = null;
+        selectedTab = 2; // Where the results are shown
 
         TrakHoundPackageVerificationInformation result = null;
         List<TrakHoundPackageSbomComponent> components = null;

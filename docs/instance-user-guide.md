@@ -234,7 +234,7 @@ Packages (`/_admin/packages`) installs, updates and removes packages. Choose the
 | --- | --- |
 | Installed | Search installed packages and see Category, Version, Used by, Size and Latest. **Remove** versions, **Revert** to the previous version, or install an update. **Clean Unused** removes packages no configuration uses |
 | Updates | The installed packages that have a newer version |
-| Browse | Packages on the source, by category, with **Install**. Select a package to see its versions, dependencies, source and Readme. **All Organizations** lists the packages of every organization on the source's server instead (its search), with each package's organization. Search there matches a package ID or description |
+| Browse | Packages on the source, by category, with **Install**. Select a package to see its details, with a version picker and three tabs: **Information** (license, dependencies, source, details and identifiers), **ReadMe** and **Verification** (who signed it and how it conforms to the framework's design, below). **All Organizations** lists the packages of every organization on the source's server instead (its search), with each package's organization. Search there matches a package ID or description |
 | Upload | Drop `.thp` package files, then click **Install** |
 | Sources | **Add Source** (Name, Base URL, Organization, Access Token Name, Access Token, TrakHound Package Manager), **Edit**, **Copy** (opens a new Source with the same settings, including the Access Token), **Remove** and **Test Connection** |
 
@@ -244,7 +244,7 @@ Sources are kept in `remotes.config.yaml` in the configuration folder. `trakhoun
 
 Installing a package doesn't run it. Add a configuration that uses it (section 2.5).
 
-**Readme:** Browse shows the Readme in the package (`Readme.md` or `Readme.txt`) for the selected version, from the installed copy if that version is installed, else from the package server. A package server (or TrakHound Package Manager) from before Readmes doesn't provide them, so the section isn't shown. A Readme from a package server is shown without any HTML in it, and its links open in a new tab.
+**Readme:** Browse shows the Readme in the package (`Readme.md` or `Readme.txt`) for the selected version, from the installed copy if that version is installed, else from the package server. A package server (or TrakHound Package Manager) from before Readmes doesn't provide them, so the ReadMe tab says the package has none. A Readme from a package server is shown without any HTML in it, and its links open in a new tab.
 
 **Other organizations:** a package installed from **All Organizations** is downloaded from its own organization, with the source's access token, and so are its dependencies. A package server from before search (or a TrakHound Package Manager) can't list every organization, and Browse says so.
 
@@ -901,7 +901,7 @@ To turn on `Require`:
 
 Under `Require`, every badge except `Signed by` also says this Instance would refuse the package. Under `RequireApproval`, so does `Signed by` when the build isn't on a valid attestation list. No badges means the source doesn't provide manifests, or they couldn't be read.
 
-A badge isn't the same as `Verified`, because it doesn't look at the files. A server could offer a genuine manifest with different files. To check the files, select the package and click **Check Package**. The Instance downloads that version and shows its status, who signed it, the commit and build it came from and the NuGet packages in its SBOM. Nothing is installed, and this works in any mode. Installing a package always checks its files, unless the mode is `Off`.
+A badge isn't the same as `Verified`, because it doesn't look at the files. A server could offer a genuine manifest with different files. To check the files, select the package and click **Check Package**. The Instance downloads that version and shows, in the **Verification** tab, its status, who signed it, the commit and build it came from and the NuGet packages in its SBOM. Nothing is installed, and this works in any mode. Installing a package always checks its files, unless the mode is `Off`.
 
 Only trust the publisher named in the badge. The "by" name beside a package ID, and the rest of what Browse lists, come from the package's source and aren't proven. The details under **Verification** come from the signed manifest when the badge says `Signed by`.
 
@@ -967,7 +967,7 @@ Not conforming doesn't stop a package from being installed or run. In industrial
 
 **Packages > Installed:** a package whose latest version doesn't simply conform shows its grade under its ID. Expanding it shows each version's grade, and clicking the grade shows what was found: each rule, the evidence (the types and files it was found in), the reason the package gives or what's expected instead, and the files it bundles with their NuGet package and license.
 
-**Packages > Browse:** a Package Source that checks its packages (a package server running `TrakHound.Packages.Api` or `TrakHound.Packages.Dev.Api`) shows the grade of each listed package that doesn't simply conform, and its findings on the package's page. That's the Source's check of its own copy. **Check Package** downloads the file and replaces it with this Instance's check, and installing it checks it again. A Source that doesn't check packages shows no grades.
+**Packages > Browse:** a Package Source that checks its packages (a package server running `TrakHound.Packages.Api` or `TrakHound.Packages.Dev.Api`) shows the grade of each listed package that doesn't simply conform, and its findings in the package's **Verification** tab. That's the Source's check of its own copy. **Check Package** downloads the file and replaces it with this Instance's check, and installing it checks it again. A Source that doesn't check packages shows no grades, and the tab says so.
 
 **Before installing:** installing or updating a package from Browse, Updates or Upload checks the downloaded file first. If it doesn't simply conform, or an update changes its grade or findings, a dialog shows them (for an update, what changed from the installed version) and the package is only installed after you click **Install** or **Update**. Packages installed as its dependencies aren't reviewed, since they're only known once they're downloaded. Installs by a Deployment or `trakhound packages install` aren't asked about: the command prints the grade of each package it installs.
 

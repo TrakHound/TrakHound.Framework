@@ -195,6 +195,32 @@
 }
 
 
+/* Tabs : the panel scrolls as a whole, so they grow with their content (the shared Radzen styles fill a fixed height) */
+
+.information-tabs {
+    margin-top: 20px;
+}
+
+    .information-tabs ::deep .rz-tabview,
+    .information-tabs ::deep .rz-tabview-panels,
+    .information-tabs ::deep .rz-tabview-panel {
+        height: auto;
+        overflow: visible;
+    }
+
+.tab-content {
+    padding-top: 18px;
+}
+
+    .tab-content > :first-child {
+        margin-top: 0;
+    }
+
+    .tab-content > .readme {
+        padding-top: 0;
+    }
+
+
 /* Sections */
 
 .section {
@@ -346,7 +372,6 @@
 
 .readme {
     padding-top: 12px;
-    border-top: 1px solid var(--borderColorLight);
 }
 
 .readme-text {
