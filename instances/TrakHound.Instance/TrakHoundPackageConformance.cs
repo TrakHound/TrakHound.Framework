@@ -108,15 +108,15 @@ namespace TrakHound.Instances
                 .ThenByDescending(o => o.Version, VersionComparer.Default)
                 .Select(o =>
                 {
-                    var result = Check(packageManager, o);
+                    var summary = TrakHoundConformanceSummary.Create(Check(packageManager, o));
                     return new TrakHoundPackageConformanceInformation
                     {
                         Id = o.Id,
                         Version = o.Version,
                         Category = o.Category,
-                        Grade = result?.Grade,
-                        FindingCount = result?.Findings.Count(TrakHoundConformanceScanner.CountsTowardGrade) ?? 0,
-                        UnexplainedCount = result != null ? TrakHoundConformanceScanner.GetUnexplained(result).Count() : 0
+                        Grade = summary?.Grade,
+                        FindingCount = summary?.FindingCount ?? 0,
+                        UnexplainedCount = summary?.UnexplainedCount ?? 0
                     };
                 })
                 .ToList();

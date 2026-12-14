@@ -753,6 +753,28 @@ namespace TrakHound.Packages
             RemoveReference(xml, "TrakHound.Debug.AspNetCore");
             RemoveReference(xml, "TrakHound.Debug");
             RemoveReference(xml, "TrakHound.Drivers");
+
+            // Referenced only by Packages that grade others (ex. a Package Server). The Instance has its own copy, so it's kept to compile against but not bundled
+            ExcludeRuntime(xml, "TrakHound.Conformance");
+        }
+
+        /// <summary>
+        /// Keep a reference to compile against, without copying it into the Package (the Instance provides it at runtime)
+        /// </summary>
+        private static void ExcludeRuntime(XmlDocument xml, string packageName)
+        {
+            foreach (XmlElement x in xml.SelectNodes($"//PackageReference[@Include='{packageName}']"))
+            {
+                x.SetAttribute("ExcludeAssets", "runtime");
+            }
+
+            foreach (XmlElement x in xml.SelectNodes($"//ProjectReference[contains(@Include, '\\{packageName}.csproj')]"))
+            {
+                foreach (XmlNode existing in x.SelectNodes("Private")) x.RemoveChild(existing);
+                var privateNode = xml.CreateElement("Private");
+                privateNode.InnerText = "false";
+                x.AppendChild(privateNode);
+            }
         }
 
 

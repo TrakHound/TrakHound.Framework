@@ -1,3 +1,4 @@
+@using TrakHound.Conformance
 @using TrakHound.Packages;
 @implements IDisposable
 
@@ -79,6 +80,7 @@
                                                 IsUpdated="@updated"
                                                 ManifestCheck="@manifestChecks?.GetValueOrDefault(package.Uuid)"
                                                 WouldRefuse="@PackageManager.WouldRefuse(manifestChecks?.GetValueOrDefault(package.Uuid))"
+                                                Conformance="@conformanceSummaries?.GetValueOrDefault(package.Uuid)"
                                                 Selected="async () => await InstallPackage(package)"
                                                 />
                         }
@@ -156,6 +158,7 @@
     Dictionary<string, string> packageOrganizations; // Package UUID => Organization, when listing every Organization
     Dictionary<string, TrakHoundPackageClient> organizationClients = new Dictionary<string, TrakHoundPackageClient>(); // Kept, so the details don't reload for a new Client each render
     Dictionary<string, TrakHoundPackageManifestCheck> manifestChecks;
+    Dictionary<string, TrakHoundConformanceSummary> conformanceSummaries; // Package UUID => the Source's Grade
     TrakHoundPackage selectedPackage;
     string selectedUuid;
 
@@ -371,12 +374,14 @@
                         packages = result;
                         packageOrganizations = organizations;
                         manifestChecks = null;
+                        conformanceSummaries = null;
                         loadError = error;
                         loading = false;
                         StateHasChanged();
                     });
 
-                    await LoadManifests(result, version);
+                    // Loaded together : a Source that checks Packages for the first time downloads each one, which mustn't hold up the signatures
+                    await Task.WhenAll(LoadManifests(result, version), LoadConformance(result, version));
                 }
                 catch (ObjectDisposedException) { } // Component or Circuit disposed during the Query
             });
@@ -418,6 +423,41 @@
             if (version != loadVersion) return;
 
             manifestChecks = checks;
+            StateHasChanged();
+        });
+    }
+
+    /// <summary>
+    /// Read the Source's Grades of the listed Packages after the list is shown. A Source that doesn't check Packages shows no badges
+    /// </summary>
+    private async Task LoadConformance(IEnumerable<TrakHoundPackage> listed, int version)
+    {
+        if (listed.IsNullOrEmpty()) return;
+
+        Dictionary<string, TrakHoundConformanceSummary> summaries = null;
+
+        foreach (var group in listed.GroupBy(o => GetClient(o)))
+        {
+            if (group.Key == null) continue;
+
+            try
+            {
+                var groupSummaries = await group.Key.GetConformanceSummaries<TrakHoundConformanceSummary>(group.Select(o => o.Uuid));
+                if (groupSummaries == null) continue;
+
+                summaries ??= new Dictionary<string, TrakHoundConformanceSummary>();
+                foreach (var summary in groupSummaries.Where(o => o?.PackageUuid != null)) summaries[summary.PackageUuid] = summary;
+            }
+            catch { } // The badges are optional : the Instance checks each Package itself before it installs it
+        }
+
+        if (summaries == null || disposed || version != System.Threading.Volatile.Read(ref loadVersion)) return;
+
+        await InvokeAsync(() =>
+        {
+            if (version != loadVersion) return;
+
+            conformanceSummaries = summaries;
             StateHasChanged();
         });
     }

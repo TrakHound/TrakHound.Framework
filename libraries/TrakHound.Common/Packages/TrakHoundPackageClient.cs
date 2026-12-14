@@ -337,6 +337,51 @@ namespace TrakHound.Packages
         }
 
         /// <summary>
+        /// Gets the Source's check of a Package against the framework's design (TrakHound.Conformance's TrakHoundConformanceResult, which Common doesn't
+        /// reference). Null if the Package isn't found or the server doesn't check Packages. It's what the Source found : an Instance checks a Package itself before it installs it
+        /// </summary>
+        public async Task<T> GetConformance<T>(string packageId, string packageVersion)
+        {
+            if (!string.IsNullOrEmpty(Organization) && !string.IsNullOrEmpty(packageId) && !string.IsNullOrEmpty(packageVersion))
+            {
+                var url = Url.Combine(BaseUrl, "packages");
+                url = Url.Combine(url, Organization);
+                url = Url.Combine(url, packageId);
+                url = Url.Combine(url, packageVersion);
+                url = Url.Combine(url, "conformance");
+
+                return await TrakHoundHttpRequests.Get<T>(url, ApiTokenHeader);
+            }
+
+            return default;
+        }
+
+        /// <summary>
+        /// Gets the Source's Grades of multiple Packages, without their Findings (TrakHound.Conformance's TrakHoundConformanceSummary). A Package that
+        /// isn't found or can't be checked is left out. Null if the server doesn't check Packages
+        /// </summary>
+        public async Task<IEnumerable<T>> GetConformanceSummaries<T>(IEnumerable<string> packageUuids)
+        {
+            if (!string.IsNullOrEmpty(Organization) && !packageUuids.IsNullOrEmpty())
+            {
+                var url = Url.Combine(BaseUrl, "packages");
+                url = Url.Combine(url, Organization);
+                url = Url.Combine(url, "conformance");
+
+                List<T> summaries = null;
+                foreach (var chunk in packageUuids.Distinct().Chunk(_maxManifestRequest))
+                {
+                    var responses = await TrakHoundHttpRequests.Post<IEnumerable<T>>(url, chunk, headers: ApiTokenHeader);
+                    if (responses != null) (summaries ??= new List<T>()).AddRange(responses);
+                }
+
+                return summaries;
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// Gets the Manifests and signatures of multiple Packages without downloading them. A Package that isn't found is left out.
         /// Null if the server doesn't provide Manifests
         /// </summary>

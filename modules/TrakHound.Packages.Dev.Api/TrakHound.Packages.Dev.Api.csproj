@@ -12,6 +12,8 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\..\debug\TrakHound.Debug.AspNetCore\TrakHound.Debug.AspNetCore.csproj" />
+	  <!-- Checks the stored Packages. The Instance provides it, so th packages dotnet doesn't bundle it -->
+	  <ProjectReference Include="..\..\libraries\TrakHound.Conformance\TrakHound.Conformance.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

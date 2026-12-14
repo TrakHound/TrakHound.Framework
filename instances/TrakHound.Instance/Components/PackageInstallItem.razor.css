@@ -125,6 +125,30 @@
                 color: var(--textDark);
             }
 
+        /* The Grade from the Source, the same pill (its icon colored as on the Installed page) */
+        .package-install-item .identity-container .conformance-state {
+            padding: 0 6px;
+            font-size: 11px;
+            color: var(--textMild);
+            border: 1px solid var(--borderColor);
+            border-radius: 2px;
+        }
+
+            .package-install-item .identity-container .conformance-state .icon {
+                margin-right: 6px;
+                font-size: 10px;
+            }
+
+            .package-install-item .identity-container .conformance-state.declared .icon { color: var(--accentLight); }
+            .package-install-item .identity-container .conformance-state.warnings .icon { color: var(--statusWarning); }
+            .package-install-item .identity-container .conformance-state.intentional .icon { color: var(--colorOrange); }
+            .package-install-item .identity-container .conformance-state.nonconforming .icon { color: var(--statusError); }
+
+        .package-install-item.active .identity-container .conformance-state {
+            border-color: var(--accentLight);
+            color: var(--textDark);
+        }
+
         .package-install-item .identity-container .signature-refused {
             font-size: 11px;
             color: var(--statusError);

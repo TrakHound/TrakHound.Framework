@@ -1,3 +1,4 @@
+@using TrakHound.Conformance
 @using TrakHound.Packages
 
 @if (Package != null)
@@ -38,7 +39,11 @@
                 }
             </div>
             @* What installing it involves, on its own line so the long Version doesn't make it wrap. The signature loads after the list, beside a License label that's already shown *@
-            @if (licenseRequired || ManifestCheck != null)
+            @{
+                // A Package that simply conforms isn't labeled, as on the Installed page
+                var conformance = Conformance != null && Conformance.Grade != TrakHoundConformanceGrade.Conforms ? Conformance : null;
+            }
+            @if (licenseRequired || ManifestCheck != null || conformance != null)
             {
                 <div class="labels">
                     @if (licenseRequired)
@@ -53,6 +58,10 @@
                         {
                             <span class="signature-refused">This Instance would refuse it</span>
                         }
+                    }
+                    @if (conformance != null)
+                    {
+                        <span class="conformance-state @TrakHound.Instance.Pages.Packages.PackageConformanceView.GetGradeClass(conformance.Grade)" title="@GetConformanceTitle(conformance)"><span class="icon thi @TrakHound.Instance.Pages.Packages.PackageConformanceView.GetGradeIcon(conformance.Grade)"></span>@TrakHoundConformanceResult.GetTitle(conformance.Grade)</span>
                     }
                 </div>
             }
@@ -118,6 +127,12 @@
     [Parameter]
     public TrakHoundPackageManifestCheck ManifestCheck { get; set; }
 
+    /// <summary>
+    /// The Package's Grade as the Source checked it (null if the Source doesn't check Packages or it hasn't loaded). The Instance checks it again before installing it
+    /// </summary>
+    [Parameter]
+    public TrakHoundConformanceSummary Conformance { get; set; }
+
     [Parameter]
     public bool WouldRefuse { get; set; }
 
@@ -178,4 +193,11 @@
         await Selected.InvokeAsync();
     }
 
+
+    private static string GetConformanceTitle(TrakHoundConformanceSummary conformance)
+    {
+        var findings = conformance.FindingCount == 1 ? "1 finding" : $"{conformance.FindingCount:N0} findings";
+        var unexplained = conformance.UnexplainedCount > 0 ? $", {conformance.UnexplainedCount:N0} with no reason given" : "";
+        return $"As the Package Source checked it: {findings}{unexplained}. Select the Package to see them. This Instance checks it again before installing it";
+    }
 }

@@ -772,6 +772,78 @@ namespace TrakHound.Packages.Api
         }
 
         /// <summary>
+        /// Check a Package against the framework's design, as this server's Instance would. A Version with a wildcard (ex. 1.*) checks the highest matching Version
+        /// </summary>
+        /// <param name="organization">Organization the Package belongs to</param>
+        /// <param name="id">ID of the Package</param>
+        /// <param name="version">Version of the Package (ex. 1.2.3 or 1.*)</param>
+        /// <returns>The Grade, each Finding (with the Package's reason, if it gives one) and the assemblies it bundles</returns>
+        [ApiGet("{organization}/{id}/{version}/conformance", Description = "Checks a package version against the framework's design, as this server's Instance would: its grade, each finding (with the package's reason, if it gives one) and the assemblies it bundles. The server checks the file itself and never reads the conformance.json saved in it. A version with a * wildcard checks the highest matching version.")]
+        [ApiMcpTool]
+        [ApiResponse(200, typeof(TrakHound.Conformance.TrakHoundConformanceResult), Description = "The package's conformance")]
+        [ApiResponse(404, typeof(string), Description = "There's no matching package version, or its file can't be checked")]
+        public async Task<TrakHoundApiResponse> GetConformance(
+            [FromRoute(Description = "The organization the packages belong to")] string organization,
+            [FromRoute(Description = "The package ID, ex. TrakHound.Functions.Api")] string id,
+            [FromRoute(Description = "The version, ex. 1.2.3, 1.* or *")] string version
+            )
+        {
+            organization = await ResolveOrganization(organization);
+
+            if (!string.IsNullOrEmpty(organization) && !string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(version))
+            {
+                string uuid;
+                if (version.Contains('*'))
+                {
+                    var (success, packageUuid, message) = await FindMatchingPackage(organization, id, version);
+                    if (!success) return InternalError(message);
+                    uuid = packageUuid;
+                }
+                else
+                {
+                    uuid = TrakHoundPackage.GenerateUuid(id, version);
+                }
+
+                var result = !string.IsNullOrEmpty(uuid) ? await new PackageConformanceStore(Client).Read(organization, uuid) : null;
+                if (result != null) return Ok(result);
+
+                return NotFound("Package Not Found");
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+        /// <summary>
+        /// Get the Grades of multiple Packages (without their Findings). A Package that isn't found or can't be checked is left out of the result
+        /// </summary>
+        /// <param name="organization">Organization the Packages belong to</param>
+        /// <param name="packageUuids">UUIDs of the Packages (up to 200)</param>
+        [ApiPost("{organization}/conformance", Description = "Gets the conformance grades of up to 200 package versions, without their findings. A package that isn't found or can't be checked is left out of the result.")]
+        [ApiResponse(200, typeof(IEnumerable<TrakHound.Conformance.TrakHoundConformanceSummary>), Description = "The grades of the packages that were found")]
+        [ApiResponse(400, typeof(string), Description = "More than 200 packages were requested")]
+        public async Task<TrakHoundApiResponse> GetConformanceSummaries(
+            [FromRoute(Description = "The organization the packages belong to")] string organization,
+            [FromBody(Description = "The UUIDs of the package versions (up to 200)")] IEnumerable<string> packageUuids
+            )
+        {
+            organization = await ResolveOrganization(organization);
+
+            if (!string.IsNullOrEmpty(organization) && !packageUuids.IsNullOrEmpty())
+            {
+                var uuids = packageUuids.Distinct().ToList();
+                if (uuids.Count > _maxManifestRequest) return BadRequest($"Up to {_maxManifestRequest} Packages can be requested");
+
+                return Ok(await new PackageConformanceStore(Client).ReadSummaries(organization, uuids));
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+        /// <summary>
         /// Get the Manifests and signatures of multiple Packages. A Package that isn't found is left out of the result
         /// </summary>
         /// <param name="organization">Organization the Packages belong to</param>
@@ -850,6 +922,10 @@ namespace TrakHound.Packages.Api
                                     if (!await new PackageReadMeStore(Client).Remove(organization, package.Uuid))
                                     {
                                         Log(TrakHoundLogLevel.Warning, $"Unable to remove the cached Readme of {package.Id} v{package.Version}, so the previous one may still be returned");
+                                    }
+                                    if (!await new PackageConformanceStore(Client).Remove(organization, package.Uuid))
+                                    {
+                                        Log(TrakHoundLogLevel.Warning, $"Unable to remove the cached Conformance of {package.Id} v{package.Version}, so the previous one may still be returned");
                                     }
 
                                     return Ok(package);
@@ -949,7 +1025,7 @@ namespace TrakHound.Packages.Api
                     {
                         var cacheKey = $"{organization}:{packageUuid}";
 
-                        var cacheResponse = await Client.Services.KeyValues.Delete("trakhound.packages", new[] { cacheKey, PackageManifestStore.GetCacheKey(organization, packageUuid), PackageReadMeStore.GetCacheKey(organization, packageUuid) });
+                        var cacheResponse = await Client.Services.KeyValues.Delete("trakhound.packages", new[] { cacheKey, PackageManifestStore.GetCacheKey(organization, packageUuid), PackageReadMeStore.GetCacheKey(organization, packageUuid), PackageConformanceStore.GetCacheKey(organization, packageUuid) });
                         if (cacheResponse.Success)
                         {
                             return Ok();

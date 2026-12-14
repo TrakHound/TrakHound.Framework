@@ -2,11 +2,13 @@
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using TrakHound.Conformance;
 using TrakHound.Volumes;
 
 namespace TrakHound.Packages.Dev.Api
@@ -99,6 +101,10 @@ namespace TrakHound.Packages.Dev.Api
         private HashSet<string> _unreadable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         private DateTime _lastScan = DateTime.MinValue;
+
+        // Conformance results by file and build, so a Package is checked once (and again when it's uploaded over)
+        private readonly ConcurrentDictionary<string, TrakHoundConformanceResult> _conformance = new ConcurrentDictionary<string, TrakHoundConformanceResult>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Lazy<TrakHoundConformanceHost> _conformanceHost = new Lazy<TrakHoundConformanceHost>(TrakHoundConformanceHost.ForInstance);
 
 
         /// <param name="volume">The Volume the files are kept in</param>
@@ -247,6 +253,43 @@ namespace TrakHound.Packages.Dev.Api
 
                 return TrakHoundPackageReadMeJson.ReadFromArchive(stream, entry.Uuid);
             }
+        }
+
+        /// <summary>
+        /// The Package checked against the Conformance Rules, as an Instance would (the conformance.json saved in it is never read). Null if the file
+        /// can't be read or checked
+        /// </summary>
+        public async Task<TrakHoundConformanceResult> ReadConformance(DevPackageEntry entry)
+        {
+            if (entry == null) return null;
+
+            var key = $"{entry.Path}:{entry.Package.Hash ?? entry.Package.BuildDate.Ticks.ToString()}:{TrakHoundConformanceRules.Version}";
+            if (_conformance.TryGetValue(key, out var cached)) return cached;
+
+            byte[] packageBytes;
+            using (var stream = await _volume.ReadStream(entry.Path))
+            {
+                if (stream == null) return null;
+
+                using (var memoryStream = new MemoryStream())
+                {
+                    await stream.CopyToAsync(memoryStream);
+                    packageBytes = memoryStream.ToArray();
+                }
+            }
+
+            var package = entry.Package;
+            var result = await Task.Run(() => TrakHoundConformanceScanner.ScanArchive(packageBytes, TrakHoundPackage.DistributableDirectory, new TrakHoundConformanceOptions
+            {
+                PackageId = package.Id,
+                Category = package.Category,
+                Capabilities = package.Capabilities,
+                Exceptions = package.ConformanceExceptions,
+                Host = _conformanceHost.Value
+            }));
+
+            if (result != null) _conformance[key] = result;
+            return result;
         }
 
         #endregion

@@ -249,6 +249,17 @@
 
 /* Verification */
 
+.conformance-hint {
+    display: block;
+    margin: 0 0 8px;
+    font-size: var(--fontSizeSm, 12px);
+    color: var(--textMild);
+}
+
+    .conformance-hint .icon {
+        margin-right: 6px;
+    }
+
 .verification-hint {
     margin: 0 0 8px;
     font-size: var(--fontSizeSm, 12px);

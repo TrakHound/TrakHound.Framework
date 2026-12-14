@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using TrakHound.Api;
+using TrakHound.Conformance;
 using TrakHound.Security;
 
 namespace TrakHound.Packages.Dev.Api
@@ -293,6 +294,52 @@ namespace TrakHound.Packages.Dev.Api
 
             var readMe = await Store.ReadReadMe(await FindPackage(organization, id, version));
             return readMe != null ? Ok(readMe) : NotFound("Package Not Found");
+        }
+
+        /// <summary>
+        /// Check a Package against the framework's design, as an Instance would. A Version with a wildcard (ex. 1.*) checks the highest matching Version
+        /// </summary>
+        [ApiGet("{organization}/{id}/{version}/conformance", Description = "Checks a package version against the framework's design, as an Instance would: its grade, each finding (with the package's reason, if it gives one) and the assemblies it bundles. The server checks the file itself and never reads the conformance.json saved in it. A version with a * wildcard checks the highest matching version.")]
+        [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(TrakHoundConformanceResult), Description = "The package's conformance")]
+        [ApiResponse(404, typeof(string), Description = "There's no matching package version, or its file can't be checked")]
+        public async Task<TrakHoundApiResponse> GetConformance(
+            [FromRoute(Description = "The organization the packages belong to")] string organization,
+            [FromRoute(Description = "The package ID, ex. Contoso.Hello.App")] string id,
+            [FromRoute(Description = "The version, ex. 1.2.3, 1.* or *")] string version
+            )
+        {
+            if (string.IsNullOrEmpty(organization) || string.IsNullOrEmpty(id) || string.IsNullOrEmpty(version)) return BadRequest();
+
+            var result = await Store.ReadConformance(await FindPackage(organization, id, version));
+            return result != null ? Ok(result) : NotFound("Package Not Found");
+        }
+
+        /// <summary>
+        /// Get the Grades of multiple Packages (without their Findings). A Package that isn't found or can't be checked is left out of the result
+        /// </summary>
+        [ApiPost("{organization}/conformance", Description = "Gets the conformance grades of up to 200 package versions, without their findings. A package that isn't found or can't be checked is left out of the result.")]
+        [TrakHoundPermission("read")]
+        [ApiResponse(200, typeof(IEnumerable<TrakHoundConformanceSummary>), Description = "The grades of the packages that were found")]
+        [ApiResponse(400, typeof(string), Description = "No packages, or more than 200, were requested")]
+        public async Task<TrakHoundApiResponse> GetConformanceSummaries(
+            [FromRoute(Description = "The organization the packages belong to")] string organization,
+            [FromBody(Description = "The UUIDs of the package versions (up to 200)")] IEnumerable<string> packageUuids
+            )
+        {
+            if (string.IsNullOrEmpty(organization) || packageUuids.IsNullOrEmpty()) return BadRequest();
+
+            var uuids = packageUuids.Where(o => !string.IsNullOrEmpty(o)).Distinct().ToList();
+            if (uuids.Count > _maxManifestRequest) return BadRequest($"Up to {_maxManifestRequest} Packages can be requested");
+
+            var summaries = new List<TrakHoundConformanceSummary>();
+            foreach (var uuid in uuids)
+            {
+                var summary = TrakHoundConformanceSummary.Create(await Store.ReadConformance(await Store.Find(organization, uuid)), uuid);
+                if (summary != null) summaries.Add(summary);
+            }
+
+            return Ok(summaries);
         }
 
         /// <summary>

@@ -227,6 +227,25 @@
                 </div>
             }
 
+            @* Conformance : the Source's check until Check Package downloads the file, then this Instance's *@
+            @if (PackageClient != null && (conformanceLoading || conformance != null))
+            {
+                <div class="section">
+                    <span class="section-title">Conformance</span>
+                    @if (conformanceLoading)
+                    {
+                        <span class="conformance-hint"><span class="icon thi thi-spinner spin"></span>Loading..</span>
+                    }
+                    else
+                    {
+                        <p class="conformance-hint">@(conformanceFromInstance
+                            ? $"Checked by this Instance, in the file Check Package downloaded (v{conformanceVersion})."
+                            : "As the Package Source checked it. This Instance checks the Package itself before it installs it, and shows anything it doesn't simply conform with first.")</p>
+                        <TrakHound.Instance.Pages.Packages.PackageConformanceView Result="@conformance" />
+                    }
+                </div>
+            }
+
             @* Dependencies *@
             <div class="section">
                 <span class="section-title">Dependencies</span>
@@ -361,6 +380,13 @@
     string readMePackageUuid;
     int readMeLoad;
 
+    TrakHound.Conformance.TrakHoundConformanceResult conformance;
+    bool conformanceFromInstance;
+    bool conformanceLoading;
+    string conformanceVersion;
+    string conformancePackageUuid;
+    int conformanceLoad;
+
     TrakHoundPackageVerificationInformation verification;
     List<TrakHoundPackageSbomComponent> verificationComponents;
     string verificationError;
@@ -410,6 +436,13 @@
                 verificationComponents = null;
                 verificationError = null;
                 verifying = false;
+            }
+
+            // Not awaited, like the Readme
+            if (Package.Uuid != conformancePackageUuid)
+            {
+                conformancePackageUuid = Package.Uuid;
+                _ = LoadConformance(Package, PackageClient);
             }
 
             // Not awaited, so the Versions don't wait for the Readme
@@ -496,6 +529,32 @@
         await InvokeAsync(StateHasChanged);
     }
 
+    private async Task LoadConformance(TrakHoundPackage package, TrakHoundPackageClient packageClient)
+    {
+        var load = ++conformanceLoad;
+        conformance = null;
+        conformanceFromInstance = false;
+        conformanceLoading = packageClient != null;
+        if (packageClient == null) return;
+
+        await InvokeAsync(StateHasChanged);
+
+        TrakHound.Conformance.TrakHoundConformanceResult result = null;
+        try
+        {
+            result = await packageClient.GetConformance<TrakHound.Conformance.TrakHoundConformanceResult>(package.Id, package.Version);
+        }
+        catch { } // A Source that doesn't check Packages (or is unreachable) shows no Conformance
+
+        // Another Package was selected, or Check Package finished, while it was loading
+        if (load != conformanceLoad) return;
+
+        conformance = result;
+        conformanceVersion = package.Version;
+        conformanceLoading = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
     private TrakHoundPackageReadMeJson GetInstalledReadMe(TrakHoundPackage package)
     {
         foreach (var extension in TrakHoundPackage.ReadMeFileExtensions)
@@ -527,6 +586,7 @@
 
         TrakHoundPackageVerificationInformation result = null;
         List<TrakHoundPackageSbomComponent> components = null;
+        TrakHound.Conformance.TrakHoundConformanceResult checkedConformance = null;
         string error = null;
 
         try
@@ -538,6 +598,7 @@
                 {
                     result = PackageManager.CheckPackageFile(packageBytes);
                     components = TrakHoundPackageSbom.ReadArchive(packageBytes)?.ToList();
+                    checkedConformance = TrakHound.Instances.TrakHoundPackageConformance.CheckFile(packageBytes);
                 });
 
                 // The Source chose what to send, so the result says nothing about the Package that was asked for
@@ -560,6 +621,16 @@
 
         // Another Package was selected during the check
         if (load != verificationLoad) return;
+
+        // This Instance's own check replaces the Source's (not when the Source sent another Package)
+        if (result != null && checkedConformance != null)
+        {
+            conformanceLoad++;
+            conformance = checkedConformance;
+            conformanceFromInstance = true;
+            conformanceVersion = package.Version;
+            conformanceLoading = false;
+        }
 
         verification = result;
         verificationComponents = components;

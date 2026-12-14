@@ -181,6 +181,22 @@ The Readme is `Readme.md` (else `Readme.txt`) at the root of the package, where 
 
 `filename` and `content` are null for a package without a Readme (the response is still 200, since the package was found). `error` is set if the Readme couldn't be read, ex. it's over the 1 MB limit. Like the manifests, each Readme is read from the stored file once and cached; uploading the version again or deleting it clears the cache.
 
+### Read Conformance
+| Method | Route | Description |
+|---|---|---|
+| GET | `{organization}/{id}/{version}/conformance` | Check a package version against the framework's design: its grade, each finding (with the package's reason, if it gives one) and the assemblies it bundles. A version with a `*` wildcard checks the highest matching version. |
+| POST | `{organization}/conformance` | The grades of up to 200 package UUIDs (the request body), without their findings. A package that isn't found or can't be checked is left out. |
+
+The server checks the stored file itself with the conformance rules, the way an Instance checks a package (User Guide, section 3.8), and never reads the `conformance.json` the package was packed with. Instances show the grade in Packages > Browse and the findings on the package's page:
+
+```json
+[
+  { "packageUuid": "...", "rulesVersion": 1, "grade": "DoesNotConformIntentional", "findingCount": 1, "unexplainedCount": 0 }
+]
+```
+
+The grades are `Conforms`, `ConformsWithDeclaredCapabilities`, `ConformsWithWarnings`, `DoesNotConformIntentional` and `DoesNotConform`. Each package is checked the first time it's asked for and the result is cached, like the Readmes. Uploading the version again or deleting it clears the cache, and a result from older rules is checked again. An Instance checks a package again before it installs it, so this is for browsing, not a substitute for that check.
+
 ### Upload Packages
 | Method | Route | Description |
 |---|---|---|
