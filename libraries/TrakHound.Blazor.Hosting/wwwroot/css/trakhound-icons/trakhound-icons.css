@@ -154,9 +154,17 @@
 .thi-cloud::before { content: "\e03a"; }
 .thi-cmm::before { content: "\e137"; }
 .thi-code-branch::before { content: "\e03b"; }
+.thi-code-cherry-pick::before { content: "\e214"; }
 .thi-code-commit::before { content: "\e128"; }
 .thi-code-compare::before { content: "\e10a"; }
+.thi-code-conflict::before { content: "\e215"; }
+.thi-code-fork::before { content: "\e216"; }
+.thi-code-graph::before { content: "\e21a"; }
 .thi-code-merge::before { content: "\e129"; }
+.thi-code-pull-request::before { content: "\e217"; }
+.thi-code-repository::before { content: "\e218"; }
+.thi-code-stash::before { content: "\e219"; }
+.thi-code-worktree::before { content: "\e21b"; }
 .thi-code::before { content: "\e03c"; }
 .thi-coins::before { content: "\e12a"; }
 .thi-collet::before { content: "\e204"; }
