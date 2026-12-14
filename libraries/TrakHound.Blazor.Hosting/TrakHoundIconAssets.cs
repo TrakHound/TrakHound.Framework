@@ -2,6 +2,7 @@
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using Microsoft.Extensions.FileProviders;
+using System.Security.Cryptography;
 
 namespace TrakHound.Blazor
 {
@@ -19,6 +20,20 @@ namespace TrakHound.Blazor
 
         public static string[] GetStylesheets(IFileProvider files) => _stylesheets;
 
-        public static string[] GetFonts(IFileProvider files) => _fonts;
+        /// <summary>
+        /// The Fonts' URLs as the Stylesheet references them: with the first 8 hex characters of a SHA-256 hash of the font's contents (TrakHound.Icons' build/font.py adds the same),
+        /// so a preload is for the same URL the Stylesheet loads, and a browser fetches the font again when the icons change
+        /// </summary>
+        public static string[] GetFonts(IFileProvider files) => _fonts.Select(o => AddHash(files, o)).ToArray();
+
+
+        private static string AddHash(IFileProvider files, string path)
+        {
+            var file = files?.GetFileInfo(path);
+            if (file == null || !file.Exists || file.IsDirectory) return path;
+
+            using var stream = file.CreateReadStream();
+            return $"{path}?v={Convert.ToHexString(SHA256.HashData(stream))[..8].ToLowerInvariant()}";
+        }
     }
 }
