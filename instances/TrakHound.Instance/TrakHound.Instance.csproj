@@ -61,6 +61,7 @@
 		<ProjectReference Include="..\..\libraries\TrakHound.Blazor.Diagrams\TrakHound.Blazor.Diagrams.csproj" />
 		<ProjectReference Include="..\..\libraries\TrakHound.Blazor.Hosting\TrakHound.Blazor.Hosting.csproj" />
 		<ProjectReference Include="..\..\libraries\TrakHound.Blazor\TrakHound.Blazor.csproj" />
+		<ProjectReference Include="..\..\libraries\TrakHound.Conformance\TrakHound.Conformance.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

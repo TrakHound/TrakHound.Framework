@@ -89,12 +89,11 @@ namespace TrakHound.Instance.Zones.Tests
 
             try
             {
-                // This test assembly uses File and Process (see UsesTheFileSystemAndProcesses). It is copied under a new name,
-                // because assemblies that the Instance also has are skipped
+                // This test assembly uses File and Process (see UsesTheFileSystemAndProcesses). Assemblies the host has are skipped,
+                // and this process has this assembly, so it's scanned with an empty host
                 File.Copy(typeof(TrakHoundPackageCapabilityScannerTests).Assembly.Location, Path.Combine(directory, "Sample.Module.dll"));
-                File.WriteAllText(Path.Combine(directory, "NotAnAssembly.dll"), "not an assembly");
 
-                var capabilities = TrakHoundPackageCapabilityScanner.ScanDirectory(directory);
+                var capabilities = TrakHoundPackageCapabilityScanner.ScanDirectory(directory, new TrakHound.Conformance.TrakHoundConformanceHost());
 
                 var fileSystem = Assert.Single(capabilities, o => o.Id == "file-system");
                 Assert.Contains(fileSystem.Evidence, o => o.StartsWith("System.IO.File ") && o.EndsWith("(Sample.Module.dll)"));

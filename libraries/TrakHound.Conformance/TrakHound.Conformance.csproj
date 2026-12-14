@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>$(TrakHoundTargetFramework)</TargetFrameworks>
+		<AssemblyName>TrakHound.Conformance</AssemblyName>
+		<RootNamespace>TrakHound.Conformance</RootNamespace>
+		<Configurations>Debug;Release;Package</Configurations>
+		<Description>Checks a TrakHound Package against the framework's design (ex. it doesn't host its own web server or use its own connections) and grades it. Used by 'th packages check' and the Instance</Description>
+		<RunAnalyzersDuringLiveAnalysis>False</RunAnalyzersDuringLiveAnalysis>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)'=='Release'">
+		<Optimize>true</Optimize>
+		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+	</PropertyGroup>
+
+	<!-- No reference to TrakHound.Common : the rules read assemblies and files only, so the analyzer (phase 5) can share them -->
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="TrakHound.Conformance.Tests" />
+	</ItemGroup>
+
+</Project>

@@ -29,6 +29,7 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\libraries\TrakHound.Common\TrakHound.Common.csproj" />
+	  <ProjectReference Include="..\libraries\TrakHound.Conformance\TrakHound.Conformance.csproj" />
 	</ItemGroup>
 
 	<!-- The command parser and attributes ('th' and the Instance executable share them) -->

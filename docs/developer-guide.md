@@ -1308,6 +1308,39 @@ It clones the recorded `repository`, checks out the commit, builds the project i
 
 `th packages dotnet` also adds `sbom.cdx.json`, a CycloneDX list of the NuGet packages and versions the package was built with. It's covered by the manifest and signature. Set the `TRAKHOUND_BUILDER` environment variable to record what built the package, ex. the URL of a CI run.
 
+**Checking a package against the framework's design:** `th packages check` builds the project the same way as `th packages dotnet` (or reads a `.thp` file with `--file`) and checks what it would install against a set of rules. The rules check that a package uses what the Instance provides instead of building its own: the Instance's web server, the package's Volume, Services and the Instance's security. Each rule has an ID (`TH1001`) that never changes.
+
+```bash
+th packages check
+th packages check --file ./MyPackage-1.0.0.thp --json
+```
+
+The result is a grade and the findings that set it. Each finding says what the package does, the evidence (a type, member or file in an assembly) and what the framework expects instead.
+
+| Grade | When |
+| --- | --- |
+| Conforms | No errors or warnings |
+| Conforms with declared capabilities | No errors or warnings once declared capabilities are applied |
+| Conforms with warnings | Warnings, but no errors |
+| Does not conform, intentional | Errors or warnings, each with the author's reason |
+| Does not conform | Errors with no reason given. `th packages check` exits with an error |
+
+Not conforming is allowed. Industrial systems often have to be met on their own terms: a controller that only speaks a vendor protocol through the vendor's native library, an MES reachable only through its own database, or older equipment on a serial port or a drop folder. The grade makes that visible to whoever installs the package, with the reason. Declaring capabilities and exceptions in `trakhound.package.json` comes in a later release; until then the grade shows each finding as unexplained.
+
+The rules depend on the package type: a Service is expected to open database connections, and a Worker to start its own threads. Assemblies the package bundles are listed (with their NuGet package, version and license, where known), and findings in them are shown under "Bundled assemblies" without setting the grade. Bundling native libraries, a copy of an assembly the Instance provides, or an assembly that isn't from NuGet or the package's own projects does count.
+
+| Area | Rules |
+| --- | --- |
+| Hosting | TH1001 hosts its own web server · TH1002 listens on a port · TH1003 hosts its own gRPC or SignalR server |
+| Files | TH2001 files outside its Volume · TH2002 paths on the machine (temp, user folders) · TH2003 reads its own configuration files |
+| Connections | TH3001 database drivers · TH3002 message broker clients · TH3003 time series clients · TH3004 connection strings in code · TH3005 its own network connections · TH3006 calls the Instance over HTTP instead of the Client |
+| Security | TH4001 its own authentication · TH4002 handles passwords · TH4003 reads the Authorization header · TH4004 keys in code |
+| Runtime | TH5001 processes · TH5002 ends the process · TH5003 writes to the console · TH5004 its own threads or timers · TH5005 native code · TH5006 loads assemblies at runtime · TH5007 environment variables · TH5008 the Windows Registry |
+| Apps and Apis | TH6001 uses `NavigationManager.BaseUri` (build links with `GetPath()`) · TH7001 undescribed Api endpoints, parameters or responses (section 4.1) |
+| Bundled files | TH8001 declares a capability it doesn't use · TH9001 lists the third-party assemblies · TH9002 native libraries · TH9003 a copy of an Instance assembly · TH9004 an assembly of unknown origin |
+
+The check reads assemblies without running them, so it finds what code refers to, not what it does at runtime: code can reach the same things through reflection or another library. Treat the grade as "follows the framework's design", not "safe".
+
 **Reading manifests from a package server:** IT tools can see who signed a package without downloading it, using the `TrakHound.Packages.Api` module:
 
 | Endpoint | Returns |
@@ -1330,6 +1363,7 @@ TrakHound itself is only referenced to compile: the Instance provides `TrakHound
 | `th packages push <file.thp>` | Upload a `.thp` file to a package server |
 | `th packages pack [path]` | Pack a folder that isn't a .NET project |
 | `th packages verify [id]` / `--file <file.thp>` | Check that a package's files match its manifest, and who signed it |
+| `th packages check [path]` / `--file <file.thp>` | Check a package against the framework's design and show how it doesn't conform |
 | `th packages rebuild <file.thp>` | Build a package's recorded commit again and compare the files |
 | `th packages keygen [name]` | Create a key pair for signing packages |
 | `th deployments create <profileId> [path]` | Create a deployment file (`.thd`) from a directory laid out like an Instance's (`config`, `packages`, `volumes`, `variables`). Secrets are left out unless `--include-secrets` is set |

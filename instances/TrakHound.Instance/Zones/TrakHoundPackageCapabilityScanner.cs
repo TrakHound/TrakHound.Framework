@@ -2,10 +2,7 @@
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System.Collections.Concurrent;
-using System.Reflection;
-using System.Reflection.Metadata;
-using System.Reflection.PortableExecutable;
-using TrakHound.Extensions;
+using TrakHound.Conformance;
 using TrakHound.Packages;
 
 namespace TrakHound.Zones
@@ -28,78 +25,15 @@ namespace TrakHound.Zones
     }
 
     /// <summary>
-    /// Reads a Package's assemblies (without loading them) to find code that reaches outside of the TrakHound Client, such as the file system,
-    /// the network or other processes. Zones only govern calls made through the Client, so these are shown as warnings for Zone Members.
+    /// Finds code in a Package that reaches outside of the TrakHound Client, such as the file system, the network or other processes,
+    /// using the Conformance Rules (TrakHound.Conformance). Zones only govern calls made through the Client, so these are shown as warnings for Zone Members.
     /// </summary>
     /// <remarks>
     /// This is a guide, not a guarantee: code can reach the same things indirectly (ex. through another library or by reflection).
     /// </remarks>
     public class TrakHoundPackageCapabilityScanner
     {
-        private class CapabilityDefinition
-        {
-            public string Id;
-            public string Title;
-            public string Description;
-            public string[] Types;
-            public string[] Members; // "Namespace.Type::Member"
-        }
-
-        private static readonly CapabilityDefinition[] _definitions = new[]
-        {
-            new CapabilityDefinition
-            {
-                Id = "file-system",
-                Title = "File System",
-                Description = "Reads or writes files directly (not through a Volume)",
-                Types = new[] { "System.IO.File", "System.IO.Directory", "System.IO.FileInfo", "System.IO.DirectoryInfo", "System.IO.FileStream", "System.IO.DriveInfo", "System.IO.FileSystemWatcher" }
-            },
-            new CapabilityDefinition
-            {
-                Id = "network",
-                Title = "Network",
-                Description = "Makes network connections directly (not through an Api or Service)",
-                Types = new[] { "System.Net.Http.HttpClient", "System.Net.Http.HttpClientHandler", "System.Net.Http.SocketsHttpHandler", "System.Net.WebClient", "System.Net.WebRequest", "System.Net.HttpWebRequest", "System.Net.Sockets.Socket", "System.Net.Sockets.TcpClient", "System.Net.Sockets.TcpListener", "System.Net.Sockets.UdpClient", "System.Net.WebSockets.ClientWebSocket", "System.Net.Dns" }
-            },
-            new CapabilityDefinition
-            {
-                Id = "processes",
-                Title = "Processes",
-                Description = "Starts or controls other processes",
-                Types = new[] { "System.Diagnostics.Process", "System.Diagnostics.ProcessStartInfo" }
-            },
-            new CapabilityDefinition
-            {
-                Id = "native-code",
-                Title = "Native Code",
-                Description = "Calls native (unmanaged) code",
-                Types = new[] { "System.Runtime.InteropServices.NativeLibrary", "System.Runtime.InteropServices.Marshal" }
-            },
-            new CapabilityDefinition
-            {
-                Id = "dynamic-code",
-                Title = "Dynamic Code Loading",
-                Description = "Loads other assemblies at runtime",
-                Types = new[] { "System.Runtime.Loader.AssemblyLoadContext" },
-                Members = new[] { "System.Reflection.Assembly::Load", "System.Reflection.Assembly::LoadFrom", "System.Reflection.Assembly::LoadFile", "System.Reflection.Assembly::UnsafeLoadFrom" }
-            },
-            new CapabilityDefinition
-            {
-                Id = "environment",
-                Title = "Environment",
-                Description = "Reads environment variables or exits the process",
-                Members = new[] { "System.Environment::GetEnvironmentVariable", "System.Environment::GetEnvironmentVariables", "System.Environment::SetEnvironmentVariable", "System.Environment::Exit", "System.Environment::FailFast" }
-            },
-            new CapabilityDefinition
-            {
-                Id = "registry",
-                Title = "Registry",
-                Description = "Reads or writes the Windows Registry",
-                Types = new[] { "Microsoft.Win32.Registry", "Microsoft.Win32.RegistryKey" }
-            }
-        };
-
-        private const string _nativeCodeId = "native-code";
+        private static readonly Lazy<TrakHoundConformanceHost> _host = new Lazy<TrakHoundConformanceHost>(TrakHoundConformanceHost.FromCurrentProcess);
 
         private readonly TrakHoundPackageManager _packageManager;
         private readonly ConcurrentDictionary<string, IReadOnlyList<TrakHoundPackageCapability>> _cache = new ConcurrentDictionary<string, IReadOnlyList<TrakHoundPackageCapability>>(); // Package Hash => Capabilities
@@ -136,119 +70,36 @@ namespace TrakHound.Zones
         }
 
         /// <summary>
-        /// Scans every assembly in the directory (and its subdirectories)
+        /// Scans every assembly in the directory (and its subdirectories). Assemblies the host (this Instance) also has are skipped
         /// </summary>
-        public static IReadOnlyList<TrakHoundPackageCapability> ScanDirectory(string directory)
+        public static IReadOnlyList<TrakHoundPackageCapability> ScanDirectory(string directory) => ScanDirectory(directory, _host.Value);
+
+        /// <summary>
+        /// Scans every assembly in the directory (and its subdirectories), skipping the assemblies the host has
+        /// </summary>
+        public static IReadOnlyList<TrakHoundPackageCapability> ScanDirectory(string directory, TrakHoundConformanceHost host)
         {
             if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory)) return Array.Empty<TrakHoundPackageCapability>();
 
-            var evidence = new Dictionary<string, SortedSet<string>>(); // Capability.Id => Evidence
+            // No Category : a Zone is about what the code reaches, whatever kind of Package it is (ex. a Service's network connections)
+            var result = TrakHoundConformanceScanner.Scan(directory, new TrakHoundConformanceOptions { Host = host });
 
-            foreach (var file in Directory.EnumerateFiles(directory, "*.dll", SearchOption.AllDirectories))
-            {
-                // Assemblies the Instance also has (ex. TrakHound.Common) are shared with the Instance, not part of the Package's own code
-                var fileName = System.IO.Path.GetFileName(file);
-                if (File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, fileName))) continue;
-
-                try
+            return result.Findings
+                .Where(o => o.Capability != null)
+                .GroupBy(o => o.Capability)
+                .Select(g =>
                 {
-                    ScanAssembly(file, fileName, evidence);
-                }
-                catch
-                {
-                    // Not a .NET assembly (ex. a native library), or unreadable
-                }
-            }
-
-            return _definitions
-                .Where(o => evidence.ContainsKey(o.Id))
-                .Select(o => new TrakHoundPackageCapability
-                {
-                    Id = o.Id,
-                    Title = o.Title,
-                    Description = o.Description,
-                    Evidence = evidence[o.Id].ToList()
+                    var capability = TrakHoundConformanceCapability.Get(g.Key);
+                    return new TrakHoundPackageCapability
+                    {
+                        Id = g.Key,
+                        Title = capability?.Title ?? g.Key,
+                        Description = capability?.Description,
+                        Evidence = g.SelectMany(o => o.Evidence).Distinct().Take(20).ToList()
+                    };
                 })
+                .OrderBy(o => TrakHoundConformanceCapability.All.ToList().FindIndex(c => c.Id == o.Id))
                 .ToList();
-        }
-
-        private static void ScanAssembly(string path, string fileName, Dictionary<string, SortedSet<string>> evidence)
-        {
-            void Add(string capabilityId, string item) => AddEvidence(evidence, capabilityId, $"{item} ({fileName})");
-
-            using var stream = File.OpenRead(path);
-            using var peReader = new PEReader(stream);
-            if (!peReader.HasMetadata) return;
-
-            var reader = peReader.GetMetadataReader();
-
-            // Types the assembly refers to
-            var referencedTypes = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var handle in reader.TypeReferences)
-            {
-                referencedTypes.Add(GetTypeName(reader, reader.GetTypeReference(handle)));
-            }
-
-            foreach (var definition in _definitions)
-            {
-                if (definition.Types == null) continue;
-
-                foreach (var type in definition.Types)
-                {
-                    if (referencedTypes.Contains(type)) Add(definition.Id, type);
-                }
-            }
-
-            // Members the assembly calls
-            foreach (var handle in reader.MemberReferences)
-            {
-                var member = reader.GetMemberReference(handle);
-                if (member.Parent.Kind != HandleKind.TypeReference) continue;
-
-                var memberName = $"{GetTypeName(reader, reader.GetTypeReference((TypeReferenceHandle)member.Parent))}::{reader.GetString(member.Name)}";
-                foreach (var definition in _definitions)
-                {
-                    if (definition.Members != null && definition.Members.Contains(memberName)) Add(definition.Id, memberName);
-                }
-            }
-
-            // Methods implemented in native code (DllImport / LibraryImport)
-            foreach (var handle in reader.MethodDefinitions)
-            {
-                var method = reader.GetMethodDefinition(handle);
-                if ((method.Attributes & MethodAttributes.PinvokeImpl) != 0)
-                {
-                    var import = method.GetImport();
-                    var moduleName = !import.Module.IsNil ? reader.GetString(reader.GetModuleReference(import.Module).Name) : "native";
-                    Add(_nativeCodeId, $"{moduleName}::{reader.GetString(method.Name)}");
-                }
-            }
-        }
-
-        private static string GetTypeName(MetadataReader reader, TypeReference type)
-        {
-            var name = reader.GetString(type.Name);
-
-            // Nested types are named by their declaring type
-            if (type.ResolutionScope.Kind == HandleKind.TypeReference)
-            {
-                return $"{GetTypeName(reader, reader.GetTypeReference((TypeReferenceHandle)type.ResolutionScope))}+{name}";
-            }
-
-            var ns = reader.GetString(type.Namespace);
-            return string.IsNullOrEmpty(ns) ? name : $"{ns}.{name}";
-        }
-
-        private static void AddEvidence(Dictionary<string, SortedSet<string>> evidence, string capabilityId, string item)
-        {
-            if (!evidence.TryGetValue(capabilityId, out var items))
-            {
-                items = new SortedSet<string>(StringComparer.Ordinal);
-                evidence.Add(capabilityId, items);
-            }
-
-            // Keep the list readable
-            if (items.Count < 20) items.Add(item);
         }
     }
 }
