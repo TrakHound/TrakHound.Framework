@@ -11,7 +11,7 @@
 
     @* Header : Title and the page's Breadcrumbs (the same as the other areas) *@
     <div class="explorer-header">
-        <AreaHeader Icon="thi thi-sitemap" Title="Explorer" Subtitle="Browse App, API, Functions, Workers, & Services" Link="_admin/explorer" />
+        <AreaHeader Icon="thi thi-tree-list" Title="Explorer" Subtitle="Browse App, API, Functions, Workers, & Services" Link="_admin/explorer" />
         <ExplorerBreadcrumbs />
     </div>
 
@@ -21,7 +21,7 @@
         {
             <div class="explorer-navigation-sidebar">
                 <button class="btn btn-light" title="Show the Explorer Sidebar" aria-label="Show the Explorer Sidebar" @onclick="() => SetSidebarCollapsed(false)">
-                    <span class="icon thi thi-sitemap"></span>
+                    <span class="icon thi thi-tree-list"></span>
                 </button>
                 <button class="btn btn-light" title="Refresh" aria-label="Refresh the Explorer" @onclick="Refresh" disabled="@loading">
                     <span class="icon thi @(loading ? "thi-spinner spin" : "thi-arrows-rotate")"></span>
