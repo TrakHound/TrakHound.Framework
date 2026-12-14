@@ -30,13 +30,15 @@ namespace TrakHound.CLI.Packages
             [CommandOption(TargetDescription + " (for each Project that publishes)", "-t")]
             string target = null,
             [CommandOption(SkipExistingDescription + " (for each Project that publishes)")]
-            bool skipExisting = false
+            bool skipExisting = false,
+            [CommandOption(AllowNonconformingDescription + " (for each Project that publishes)")]
+            bool allowNonconforming = false
             )
         {
-            return await BuildProjects(path, only, project, failFast, dryRun, versionSuffix, signKey, allowDirty, target, skipExisting);
+            return await BuildProjects(path, only, project, failFast, dryRun, versionSuffix, signKey, allowDirty, target, skipExisting, allowNonconforming);
         }
 
-        private static async Task<bool> BuildProjects(string path, string only, string[] projectNames, bool failFast, bool dryRun, string versionSuffix, string signKey, bool allowDirty, string target, bool skipExisting = false)
+        private static async Task<bool> BuildProjects(string path, string only, string[] projectNames, bool failFast, bool dryRun, string versionSuffix, string signKey, bool allowDirty, string target, bool skipExisting = false, bool allowNonconforming = false)
         {
             // Checked before anything is built (each Project would otherwise fail with the same error)
             if (!IsValidVersionSuffix(versionSuffix)) return false;
@@ -256,7 +258,8 @@ namespace TrakHound.CLI.Packages
                         signKey: signKey,
                         allowDirty: allowDirty,
                         target: target,
-                        skipExisting: skipExisting
+                        skipExisting: skipExisting,
+                        allowNonconforming: allowNonconforming
                         );
                 }
                 catch (Exception ex)

@@ -23,6 +23,11 @@ namespace TrakHound.Packages
 
         public TrakHoundPackageSigner Signer { get; set; }
 
+        /// <summary>
+        /// Set by packing : how the Package follows the framework's design (also saved in the Package as conformance.json)
+        /// </summary>
+        public TrakHound.Conformance.TrakHoundConformanceResult Conformance { get; set; }
+
 
         public TrakHoundDotNetPackageSettings()
         {

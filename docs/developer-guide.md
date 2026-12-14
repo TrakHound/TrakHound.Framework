@@ -1254,6 +1254,7 @@ The CLI uses the nearest `trakhound.package.publish.json`, looking in the packag
 | `--version-suffix` | The Target's `versionSuffix` | A prerelease label added to the version (ex. `dev.{timestamp}` gives `0.3.14-dev.20261111224029`) |
 | `--server`, `-s` / `--organization` | | Where to upload. With a Publish Target, they replace its destinations (section 8) |
 | `--skip-existing` | `false` | Skip a destination that already has the version when it was published from the same commit (see below) |
+| `--allow-nonconforming` | `false` | Publish a package that doesn't conform to the framework's design, with no reason given (see "Checking a package against the framework's design") |
 
 Options also work in camel case (`--projectConfiguration`). The version is `--version` if set, otherwise the manifest's prefix and the git height (section 8). Before uploading, the CLI reads the versions on each of the Target's destinations: it stops if the version is already published (unless `--skip-existing` applies), and publishes nothing if a destination can't be read (ex. an unreachable server), so a package goes to all of them or none. The Target is checked before building too: its Api Tokens, its signing key (`requireSigning`) and uncommitted changes (`allowDirty`).
 
@@ -1323,7 +1324,7 @@ The result is a grade and the findings that set it. Each finding says what the p
 | Conforms with declared capabilities | No errors or warnings once declared capabilities are applied |
 | Conforms with warnings | Warnings, but no errors |
 | Does not conform, intentional | Errors or warnings, each with the author's reason |
-| Does not conform | Errors with no reason given. `th packages check` exits with an error |
+| Does not conform | Errors with no reason given. `th packages check` exits with an error, and the package isn't published |
 
 Not conforming is allowed. Industrial systems often have to be met on their own terms: a controller that only speaks a vendor protocol through the vendor's native library, an MES reachable only through its own database, or older equipment on a serial port or a drop folder. The grade makes that visible to whoever installs the package, with the reason. Declaring capabilities and exceptions in `trakhound.package.json` comes in a later release; until then the grade shows each finding as unexplained.
 
@@ -1338,6 +1339,8 @@ The rules depend on the package type: a Service is expected to open database con
 | Runtime | TH5001 processes · TH5002 ends the process · TH5003 writes to the console · TH5004 its own threads or timers · TH5005 native code · TH5006 loads assemblies at runtime · TH5007 environment variables · TH5008 the Windows Registry |
 | Apps and Apis | TH6001 uses `NavigationManager.BaseUri` (build links with `GetPath()`) · TH7001 undescribed Api endpoints, parameters or responses (section 4.1) |
 | Bundled files | TH8001 declares a capability it doesn't use · TH9001 lists the third-party assemblies · TH9002 native libraries · TH9003 a copy of an Instance assembly · TH9004 an assembly of unknown origin |
+
+**When packing and publishing:** `th packages dotnet` runs the same check on every package it builds. It prints the grade and the findings that set it, and saves the result in the package as `conformance.json` for its author and for listings (an Instance checks a package again itself, so the file is never trusted). Packing never fails because of the grade. Publishing (`dotnet --publish`, `publish`, `push` and `build`) refuses a package that doesn't conform with no reason given, before anything is uploaded, so `build` publishes none of its packages if one is refused. `--allow-nonconforming` publishes it anyway and says so. A package that doesn't conform for a reason is published, and warnings never stop publishing. `push` checks the `.thp` file again rather than reading its `conformance.json`, and `rebuild` leaves `conformance.json` out of the comparison, because it depends on the machine that packed it (its NuGet cache and .NET version). `th packages pack` and `publish` show the grade of a folder's `dist` directory but don't add the file, since a folder is packed as it is.
 
 The check reads assemblies without running them, so it finds what code refers to, not what it does at runtime: code can reach the same things through reflection or another library. Treat the grade as "follows the framework's design", not "safe".
 

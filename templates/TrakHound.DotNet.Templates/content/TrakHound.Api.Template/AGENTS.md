@@ -11,6 +11,7 @@ Developer guide: https://github.com/TrakHound/TrakHound.Framework/blob/main/docs
 | Build | `dotnet build` |
 | Run the debug host (http://localhost:5091, Api Debugger at /_debug) | `dotnet run` |
 | Build the package file (`.thp`) | `th packages dotnet --output ./out` |
+| Check it against the framework's design | `th packages check` (the grade, and each finding with what to use instead) |
 | Publish to the Publish Target in the nearest `trakhound.package.publish.json` | `th packages dotnet --publish [--target <name>]` (or `publish-package.bat` / `.sh`) |
 
 `th` is the TrakHound CLI. The version is the `version` prefix in `trakhound.package.json` plus the git height (the commits since the prefix changed), so commit before publishing. Change the prefix to start a new version line.
@@ -102,6 +103,7 @@ Put tests in a separate test project that references this project and the `TrakH
 - **Package ID:** don't rename the project or assembly without changing `id` in `trakhound.package.json` to match.
 - **Debug host:** the debug host files are left out of the package by `th packages dotnet`. Don't put package code in them.
 - **Readme:** `README.md` is copied to the package as `Readme.md` and shown with the package on the Instance and on the package server (ex. packages.trakhound.com). Write it for the people who install the package: what it does, its configuration parameters, and what it calls through `Client`. Replace the placeholder text, keep its tables the same as the code, and use absolute links (`https://...`), since relative links and HTML don't work there.
+- **Conformance:** before you say the work is done, run `th packages check` and fix each finding in the package's own code. It says what to use instead (the Volume, a Service through `Client`, the Instance's security). If the package has to break a rule to work with a particular or older system (a vendor's native library, a database that is the only way into an MES), leave it and tell the user which rule and why. Never hide it or work around the check. `th packages dotnet --publish` refuses a package with errors that have no reason given.
 - **Source control:** `bin`, `obj`, the debug `volume` folder and `.thp` files stay out of it (see `.gitignore`).
 
 ## Troubleshooting

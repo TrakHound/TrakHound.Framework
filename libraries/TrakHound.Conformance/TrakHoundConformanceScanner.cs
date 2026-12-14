@@ -337,9 +337,7 @@ namespace TrakHound.Conformance
         /// </summary>
         public static TrakHoundConformanceGrade GetGrade(IEnumerable<TrakHoundConformanceFinding> findings)
         {
-            var counted = findings?
-                .Where(o => o.Source == TrakHoundConformanceSource.Own || _packageChoiceRules.Contains(o.RuleId))
-                .ToList() ?? new List<TrakHoundConformanceFinding>();
+            var counted = findings?.Where(CountsTowardGrade).ToList() ?? new List<TrakHoundConformanceFinding>();
 
             var problems = counted.Where(o => o.Severity >= TrakHoundConformanceSeverity.Warning).ToList();
 
@@ -348,6 +346,25 @@ namespace TrakHound.Conformance
             if (problems.Count > 0) return TrakHoundConformanceGrade.ConformsWithWarnings;
             if (counted.Any(o => o.Declaration != null)) return TrakHoundConformanceGrade.ConformsWithDeclaredCapabilities;
             return TrakHoundConformanceGrade.Conforms;
+        }
+
+        /// <summary>
+        /// Whether a Finding counts toward the Grade : the Package's own code, or its own choice to bundle a file
+        /// </summary>
+        public static bool CountsTowardGrade(TrakHoundConformanceFinding finding)
+        {
+            return finding != null && (finding.Source == TrakHoundConformanceSource.Own || _packageChoiceRules.Contains(finding.RuleId));
+        }
+
+        /// <summary>
+        /// The Findings that keep a Package from conforming with no reason given (Errors without an Exception). A Package with any isn't published
+        /// unless its author says to
+        /// </summary>
+        public static IEnumerable<TrakHoundConformanceFinding> GetUnexplained(TrakHoundConformanceResult result)
+        {
+            return result?.Findings?
+                .Where(o => CountsTowardGrade(o) && o.Severity == TrakHoundConformanceSeverity.Error && !o.IsIntentional)
+                ?? Enumerable.Empty<TrakHoundConformanceFinding>();
         }
 
         // The license a NuGet Package's .nuspec reports (an expression, a file or a URL). Null if it can't be read

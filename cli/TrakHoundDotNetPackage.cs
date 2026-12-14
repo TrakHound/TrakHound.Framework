@@ -296,6 +296,12 @@ namespace TrakHound.Packages
                     return null;
                 }
 
+                // How the Package follows the framework's design, kept in the Package for its author and listings (an Instance checks it again itself)
+                var conformance = TrakHound.CLI.Packages.Packages.CheckConformance(distDir, package.Id, package.Category);
+                File.WriteAllText(Path.Combine(packageTempDir, TrakHound.Conformance.TrakHoundConformanceResult.Filename), conformance.ToJson());
+                TrakHound.CLI.Packages.Packages.WriteConformanceSummary(conformance);
+                settings.Conformance = conformance;
+
                 WriteSbom(newProjectTempPath, package, Path.Combine(packageTempDir, TrakHoundPackage.SbomFilename));
 
                 return package.Package(packageTempDir, settings.Signer);

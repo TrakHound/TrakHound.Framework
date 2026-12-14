@@ -285,6 +285,24 @@ public class Caller
         }
 
         [Fact]
+        public void Only_The_Packages_Own_Errors_Without_A_Reason_Are_Unexplained()
+        {
+            var result = new TrakHoundConformanceResult
+            {
+                Findings = new List<TrakHoundConformanceFinding>
+                {
+                    new TrakHoundConformanceFinding { RuleId = "TH1001", Severity = TrakHoundConformanceSeverity.Error, Source = TrakHoundConformanceSource.Own },
+                    new TrakHoundConformanceFinding { RuleId = "TH3001", Severity = TrakHoundConformanceSeverity.Error, Source = TrakHoundConformanceSource.Own, Exception = "The MES is only reachable through its database" },
+                    new TrakHoundConformanceFinding { RuleId = "TH4002", Severity = TrakHoundConformanceSeverity.Error, Source = TrakHoundConformanceSource.Dependency },
+                    new TrakHoundConformanceFinding { RuleId = "TH2001", Severity = TrakHoundConformanceSeverity.Warning, Source = TrakHoundConformanceSource.Own }
+                }
+            };
+
+            Assert.Equal(new[] { "TH1001" }, TrakHoundConformanceScanner.GetUnexplained(result).Select(o => o.RuleId));
+            Assert.Empty(TrakHoundConformanceScanner.GetUnexplained(null));
+        }
+
+        [Fact]
         public void A_Result_Reads_Back_From_Json()
         {
             using var package = new FixturePackage();

@@ -171,13 +171,19 @@ namespace TrakHound.CLI.Packages
             return Uri.TryCreate(repository, UriKind.Absolute, out var uri) && !uri.IsFile ? repository : CliPath.Resolve(repository);
         }
 
-        private static List<string> CompareFiles(byte[] packageBytes, TrakHoundPackageManifest manifest, byte[] rebuiltBytes, TrakHoundPackageManifest rebuilt)
+        internal static List<string> CompareFiles(byte[] packageBytes, TrakHoundPackageManifest manifest, byte[] rebuiltBytes, TrakHoundPackageManifest rebuilt)
         {
             var differences = new List<string>();
             var rebuiltFiles = rebuilt.Files.ToDictionary(o => o.Path, StringComparer.OrdinalIgnoreCase);
 
+            // The conformance result is checked on the machine that packs (its NuGet cache and .NET versions), not built from the source,
+            // and a package packed before it existed doesn't have one
+            rebuiltFiles.Remove(TrakHound.Conformance.TrakHoundConformanceResult.Filename);
+
             foreach (var file in manifest.Files)
             {
+                if (string.Equals(file.Path, TrakHound.Conformance.TrakHoundConformanceResult.Filename, StringComparison.OrdinalIgnoreCase)) continue;
+
                 if (!rebuiltFiles.TryGetValue(file.Path, out var rebuiltFile))
                 {
                     differences.Add($"Not in the rebuild : {file.Path}");

@@ -11,6 +11,12 @@ namespace TrakHound.Conformance
     /// </summary>
     public class TrakHoundConformanceResult
     {
+        /// <summary>
+        /// The file a Package keeps its result in (at its root), written when it's packed. For its author and listings only :
+        /// an Instance or Package Server checks the Package itself
+        /// </summary>
+        public const string Filename = "conformance.json";
+
         private static readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions { WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
 

@@ -31,20 +31,92 @@ namespace TrakHound.CLI.Packages
 
                 if (package == null) return false;
 
-                var options = new TrakHoundConformanceOptions
-                {
-                    PackageId = package.Id,
-                    Category = package.Category,
-                    Host = TrakHoundConformanceHost.ForInstance(),
-                    NuGetPackagesPath = TrakHoundConformanceScanner.GetDefaultNuGetPackagesPath()
-                };
-
-                var result = TrakHoundConformanceScanner.Scan(Path.Combine(tempDirectory, TrakHoundPackage.DistributableDirectory), options);
+                var result = CheckConformance(Path.Combine(tempDirectory, TrakHoundPackage.DistributableDirectory), package.Id, package.Category);
 
                 if (json) Console.WriteLine(result.ToJson());
                 else WriteConformance(result);
 
                 return result.Grade != TrakHoundConformanceGrade.DoesNotConform;
+            }
+            finally
+            {
+                try { Directory.Delete(tempDirectory, true); } catch { }
+            }
+        }
+
+        private const string AllowNonconformingDescription = "Publish the Package even if it doesn't conform to the framework's design with no reason given (see 'th packages check')";
+
+        /// <summary>
+        /// Checks a Package's files (its 'dist' directory) the way an Instance would see them
+        /// </summary>
+        internal static TrakHoundConformanceResult CheckConformance(string distDirectory, string packageId, string category)
+        {
+            var options = new TrakHoundConformanceOptions
+            {
+                PackageId = packageId,
+                Category = category,
+                Host = TrakHoundConformanceHost.ForInstance(),
+                NuGetPackagesPath = TrakHoundConformanceScanner.GetDefaultNuGetPackagesPath()
+            };
+
+            return TrakHoundConformanceScanner.Scan(distDirectory, options);
+        }
+
+        /// <summary>
+        /// Writes the Grade and the Findings that set it, one line each (packing shows this; 'th packages check' shows the evidence)
+        /// </summary>
+        internal static void WriteConformanceSummary(TrakHoundConformanceResult result)
+        {
+            if (result == null) return;
+
+            Console.WriteLine($"Conformance : {TrakHoundConformanceResult.GetTitle(result.Grade)}");
+
+            var counted = result.Findings
+                .Where(o => TrakHoundConformanceScanner.CountsTowardGrade(o) && o.Severity >= TrakHoundConformanceSeverity.Warning)
+                .ToList();
+
+            foreach (var finding in counted)
+            {
+                var reason = finding.IsIntentional ? $" : intentional ({finding.Exception})" : "";
+                Console.WriteLine($"  {finding.RuleId}  {finding.Severity,-7}  {finding.Title}{reason}");
+            }
+
+            if (counted.Count > 0) Console.WriteLine("  Run 'th packages check' for the evidence and what to use instead");
+        }
+
+        /// <summary>
+        /// Whether a Package can be published : a Package that doesn't conform with no reason given is refused unless allowNonconforming is set.
+        /// Writes why
+        /// </summary>
+        internal static bool AllowsPublish(TrakHoundConformanceResult result, bool allowNonconforming)
+        {
+            var unexplained = TrakHoundConformanceScanner.GetUnexplained(result).ToList();
+            if (unexplained.Count == 0) return true;
+
+            var rules = string.Join(", ", unexplained.Select(o => $"{o.RuleId} {o.Title}"));
+
+            if (allowNonconforming)
+            {
+                Console.WriteLine($"Warning : Publishing a Package that doesn't conform, with no reason given (--allow-nonconforming) : {rules}");
+                return true;
+            }
+
+            Console.Error.WriteLine($"Error : Not Published : The Package doesn't conform, with no reason given : {rules}. Fix them, or publish it as it is with --allow-nonconforming. 'th packages check' shows the evidence");
+            return false;
+        }
+
+        /// <summary>
+        /// Checks a Package file the way an Instance would see it (extracted to a temporary directory)
+        /// </summary>
+        internal static TrakHoundConformanceResult CheckPackageConformance(byte[] packageBytes)
+        {
+            var tempDirectory = TrakHoundTemp.CreateDirectory();
+            try
+            {
+                var package = ExtractPackage(packageBytes, tempDirectory);
+                if (package == null) return null;
+
+                return CheckConformance(Path.Combine(tempDirectory, TrakHoundPackage.DistributableDirectory), package.Id, package.Category);
             }
             finally
             {

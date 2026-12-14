@@ -1,6 +1,7 @@
 ﻿// Copyright (c) 2024 TrakHound Inc., All Rights Reserved.
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
+using TrakHound.Conformance;
 using TrakHound.Configurations;
 using TrakHound.Extensions;
 using TrakHound.Packages;
@@ -224,7 +225,9 @@ namespace TrakHound.CLI.Packages
             [CommandOption(TargetDescription, "-t")]
             string target = null,
             [CommandOption(SkipExistingDescription)]
-            bool skipExisting = false
+            bool skipExisting = false,
+            [CommandOption(AllowNonconformingDescription)]
+            bool allowNonconforming = false
             )
         {
             if (!IsValidVersionSuffix(versionSuffix)) return false;
@@ -260,8 +263,10 @@ namespace TrakHound.CLI.Packages
                 return true;
             }
 
-            var packageBytes = CreatePackage(sourcePath, configurationPath, category, id, packageVersion, description, publisher, signer, allowDirty);
+            TrakHoundConformanceResult conformance = null;
+            var packageBytes = CreatePackage(sourcePath, configurationPath, category, id, packageVersion, description, publisher, signer, allowDirty, o => conformance = o);
             if (packageBytes.IsNullOrEmpty()) return false;
+            if (!AllowsPublish(conformance, allowNonconforming)) return false;
 
             return await PublishPackage(packageBytes, publishDestinations.Destinations);
         }
@@ -275,7 +280,9 @@ namespace TrakHound.CLI.Packages
             [CommandOption("The URL of the TrakHound Package Server to upload the package to", "-s")]
             string server = null,
             [CommandOption("The Organization to upload the package to")]
-            string organization = null
+            string organization = null,
+            [CommandOption(AllowNonconformingDescription)]
+            bool allowNonconforming = false
             )
         {
             var filePath = CliPath.Resolve(path);
@@ -285,7 +292,15 @@ namespace TrakHound.CLI.Packages
                 return false;
             }
 
-            return await UploadPackage(await File.ReadAllBytesAsync(filePath), organization, server);
+            var packageBytes = await File.ReadAllBytesAsync(filePath);
+
+            // Checked again rather than read from the Package's conformance.json, which could be out of date or edited
+            var conformance = CheckPackageConformance(packageBytes);
+            if (conformance == null) return false;
+            WriteConformanceSummary(conformance);
+            if (!AllowsPublish(conformance, allowNonconforming)) return false;
+
+            return await UploadPackage(packageBytes, organization, server);
         }
 
 
@@ -319,14 +334,17 @@ namespace TrakHound.CLI.Packages
             [CommandOption(TargetDescription + " (with --publish)", "-t")]
             string target = null,
             [CommandOption(SkipExistingDescription + " (with --publish)")]
-            bool skipExisting = false
+            bool skipExisting = false,
+            [CommandOption(AllowNonconformingDescription + " (with --publish)")]
+            bool allowNonconforming = false
             )
         {
             if (!IsValidVersionSuffix(versionSuffix)) return false;
             if (!string.IsNullOrEmpty(target) && !publish) throw new CommandException("--target is only used with --publish");
             if (skipExisting && !publish) throw new CommandException("--skip-existing is only used with --publish");
+            if (allowNonconforming && !publish) throw new CommandException("--allow-nonconforming is only used with --publish");
 
-            var build = await BuildDotNet(path, output, projectConfiguration, includeDebugSymbols, includeSource, publish, version, versionSuffix, server, organization, signKey, allowDirty, target, skipExisting);
+            var build = await BuildDotNet(path, output, projectConfiguration, includeDebugSymbols, includeSource, publish, version, versionSuffix, server, organization, signKey, allowDirty, target, skipExisting, allowNonconforming);
             if (build == null) return false;
 
             return !publish || await PublishDotNet(build);
@@ -367,7 +385,8 @@ namespace TrakHound.CLI.Packages
             string signKey,
             bool allowDirty,
             string target = null,
-            bool skipExisting = false
+            bool skipExisting = false,
+            bool allowNonconforming = false
             )
         {
             var rootPath = CliPath.Resolve(path);
@@ -446,6 +465,9 @@ namespace TrakHound.CLI.Packages
             {
                 if (WritePackageFile(packageBytes, outputPath) == null) return null;
             }
+
+            // Checked before anything is uploaded, so 'th packages build' publishes none of its Packages if one is refused
+            if (publish && !AllowsPublish(dotnetSettings.Conformance, allowNonconforming)) return null;
 
             return new DotNetBuild
             {
@@ -709,7 +731,8 @@ namespace TrakHound.CLI.Packages
             string description = null,
             string publisher = null,
             TrakHoundPackageSigner signer = null,
-            bool allowDirty = false
+            bool allowDirty = false,
+            Action<TrakHoundConformanceResult> onConformance = null
             )
         {
             Console.WriteLine($"Package Source = \"{rootPath}\"");
@@ -771,6 +794,11 @@ namespace TrakHound.CLI.Packages
 
             var (gitBranch, gitCommit, gitDirty) = GitCommands.GetBranchAndCommit(rootPath);
             if (!CheckWorkingTree(gitCommit, gitDirty, signer, allowDirty)) return null;
+
+            // A folder is packed as it is, so its result is shown (and checked before publishing) but not added to it
+            var conformance = CheckConformance(Path.Combine(rootPath, TrakHoundPackage.DistributableDirectory), id, category);
+            WriteConformanceSummary(conformance);
+            onConformance?.Invoke(conformance);
 
             Console.Write($"Packing Files...");
 
