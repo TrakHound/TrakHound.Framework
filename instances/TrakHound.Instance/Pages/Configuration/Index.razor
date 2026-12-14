@@ -50,7 +50,7 @@
                 {
                     var routerCount = configurationsService.ConfigurationProfile.Get<TrakHoundServiceRouterConfiguration>(TrakHoundServiceRouterConfiguration.ConfigurationCategory)?.Count() ?? 0;
 
-                    @PageCard("_admin/configuration/routing", "thi thi-nodes", "Routers", "Route requests from Apps, Api, Functions and Workers to Services", routerCount, "Router", "Routers")
+                    @PageCard("_admin/configuration/routing", "thi thi-arrows-split", "Routers", "Route requests from Apps, Api, Functions and Workers to Services", routerCount, "Router", "Routers")
                 }
 
                 @* Security Profiles are edited through the running Instance's Security Manager (not in a Workspace yet) *@

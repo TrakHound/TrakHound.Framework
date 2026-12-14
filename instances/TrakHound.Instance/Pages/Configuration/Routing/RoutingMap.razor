@@ -132,7 +132,7 @@
                             @foreach (var user in users.Where(o => o.Kind == RoutingMapNodeKind.Target))
                             {
                                 var fromRouter = (user.Item as TargetItem)?.GetRouter();
-                                <button class="panel-link" @onclick="() => Select(user.Key)"><span class="thi thi-nodes"></span>Router Target in @(fromRouter != null ? graph.GetNode(fromRouter.Id)?.Title : "another Router")</button>
+                                <button class="panel-link" @onclick="() => Select(user.Key)"><span class="thi thi-arrows-split"></span>Router Target in @(fromRouter != null ? graph.GetNode(fromRouter.Id)?.Title : "another Router")</button>
                             }
                         </div>
                         break;

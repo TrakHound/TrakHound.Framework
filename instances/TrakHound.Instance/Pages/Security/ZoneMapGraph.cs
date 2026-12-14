@@ -202,7 +202,7 @@ namespace TrakHound.Instance.Pages.Security
                             Kind = ZoneMapNodeKind.Router,
                             Title = zone.RouterId,
                             Subtitle = "Service Router",
-                            Icon = "thi thi-nodes",
+                            Icon = "thi thi-arrows-split",
                             Link = "_admin/configuration/routing"
                         });
                     }

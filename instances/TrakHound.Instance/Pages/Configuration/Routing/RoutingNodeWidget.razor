@@ -126,9 +126,9 @@
     {
         switch (item)
         {
-            case RouterItem: return "thi thi-nodes";
+            case RouterItem: return "thi thi-arrows-split";
             case RouteItem: return "thi thi-filter";
-            case TargetItem target: return target.IsRouter ? "thi thi-nodes" : "thi thi-arrows-swap";
+            case TargetItem target: return target.IsRouter ? "thi thi-arrows-split" : "thi thi-arrows-swap";
             default: return null;
         }
     }

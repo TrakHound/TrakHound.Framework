@@ -153,7 +153,7 @@
             @if (!model.Items.Any())
             {
                 <div class="empty-state">
-                    <span class="empty-icon thi thi-nodes"></span>
+                    <span class="empty-icon thi thi-arrows-split"></span>
                     <span class="empty-title">No Routers</span>
                     <span class="empty-description">A Router sends each Request to the Services whose Route Pattern matches it. Add a Router, then a Route, then the Services it sends Requests to.</span>
                     <button class="admin-write btn btn-primary" @onclick="() => Add(new PaletteEntry { Type = PaletteEntryType.Router })"><span class="icon thi thi-plus"></span>Add Router</button>
