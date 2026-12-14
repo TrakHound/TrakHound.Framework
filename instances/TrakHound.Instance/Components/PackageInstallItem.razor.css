@@ -209,7 +209,9 @@
             font-size: 13px;
             border: 1px solid var(--borderColorMedium);
             border-radius: 0;
-            width: 90px;
+            /* The same width for Install and Update, growing rather than wrapping when a label needs more room */
+            min-width: 90px;
+            white-space: nowrap;
             /* Install and Update keep their own size, not the shared .btn size */
             height: auto;
             padding: .375rem .75rem;
