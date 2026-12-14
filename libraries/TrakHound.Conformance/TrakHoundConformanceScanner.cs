@@ -2,6 +2,7 @@
 // TrakHound Inc. licenses this file to you under the Apache License, Version 2.0.
 
 using System.Collections.Concurrent;
+using System.IO.Compression;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -23,6 +24,49 @@ namespace TrakHound.Conformance
         // Bundled file Rules that count toward the Grade : bundling them is the Package's own choice
         private static readonly string[] _packageChoiceRules = new[] { TrakHoundConformanceRules.BundledNativeLibrariesId, TrakHoundConformanceRules.HostAssemblyCopyId, TrakHoundConformanceRules.UnknownOriginId };
 
+
+        /// <summary>
+        /// Checks the files in a folder of a zip archive (ex. a Package file's "dist") without installing it. They're extracted to a
+        /// temporary directory, which is removed afterwards. Null if the archive can't be read
+        /// </summary>
+        public static TrakHoundConformanceResult ScanArchive(byte[] archiveBytes, string archiveDirectory, TrakHoundConformanceOptions options = null)
+        {
+            if (archiveBytes == null) return null;
+
+            var directory = Path.Combine(Path.GetTempPath(), $"trakhound-conformance-{Guid.NewGuid():N}");
+            try
+            {
+                var root = Path.GetFullPath(directory) + Path.DirectorySeparatorChar;
+                var prefix = string.IsNullOrEmpty(archiveDirectory) ? "" : archiveDirectory.Trim('/', '\\') + "/";
+
+                using (var stream = new MemoryStream(archiveBytes))
+                using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
+                {
+                    foreach (var entry in archive.Entries)
+                    {
+                        var name = entry.FullName.Replace('\\', '/');
+                        if (string.IsNullOrEmpty(entry.Name) || !name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+
+                        // An entry outside the directory (ex. "../x") is never written
+                        var path = Path.GetFullPath(Path.Combine(root, name.Substring(prefix.Length)));
+                        if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return null;
+
+                        Directory.CreateDirectory(Path.GetDirectoryName(path));
+                        entry.ExtractToFile(path, true);
+                    }
+                }
+
+                return Scan(directory, options);
+            }
+            catch (InvalidDataException)
+            {
+                return null;
+            }
+            finally
+            {
+                try { if (Directory.Exists(directory)) Directory.Delete(directory, true); } catch { }
+            }
+        }
 
         /// <summary>
         /// Checks every file in the directory (and its subdirectories)

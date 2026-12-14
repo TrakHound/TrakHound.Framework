@@ -1,3 +1,4 @@
+@using TrakHound.Conformance
 @using TrakHound.Instances
 @using TrakHound.Packages
 
@@ -142,6 +143,14 @@
                                     {
                                         <span class="verification @GetVerificationClass(rowVerification)" title="@rowVerification.Description"><span class="icon thi @GetVerificationIcon(rowVerification)"></span>@GetVerificationText(rowVerification)</span>
                                     }
+                                    @{
+                                        // The latest version's Grade, when there's something to look at (a Package that Conforms shows none)
+                                        var rowConformance = row.Versions.FirstOrDefault(o => o.IsLatest)?.Conformance;
+                                    }
+                                    @if (rowConformance != null && rowConformance.Grade != TrakHoundConformanceGrade.Conforms)
+                                    {
+                                        <span class="conformance-badge @PackageConformanceView.GetGradeClass(rowConformance.Grade)" title="@PackageConformanceView.GetGradeDescription(rowConformance.Grade) Expand the Package to see why."><span class="icon thi @PackageConformanceView.GetGradeIcon(rowConformance.Grade)"></span>@TrakHoundConformanceResult.GetTitle(rowConformance.Grade)</span>
+                                    }
                                     @if (!string.IsNullOrEmpty(row.Description))
                                     {
                                         <span class="package-description">@row.Description</span>
@@ -227,6 +236,7 @@
                                                     <th>Size</th>
                                                     <th>From</th>
                                                     <th>Used by</th>
+                                                    <th>Conformance</th>
                                                     <th>Verification</th>
                                                 </tr>
                                             </thead>
@@ -271,6 +281,20 @@
                                                             else
                                                             {
                                                                 <span class="muted">Not used</span>
+                                                            }
+                                                        </td>
+                                                        <td class="col-conformance">
+                                                            @if (version.Conformance != null)
+                                                            {
+                                                                <button class="btn btn-sm btn-command conformance-button @PackageConformanceView.GetGradeClass(version.Conformance.Grade)" @onclick="() => OpenConformance(row.Id, version)" title="Show how this version follows the framework's design"><span class="icon thi @PackageConformanceView.GetGradeIcon(version.Conformance.Grade)"></span>@TrakHoundConformanceResult.GetTitle(version.Conformance.Grade)</button>
+                                                            }
+                                                            else if (version.ConformanceChecked)
+                                                            {
+                                                                <span class="muted">Couldn't be checked</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="muted"><span class="icon thi thi-spinner spin"></span> Checking..</span>
                                                             }
                                                         </td>
                                                         <td class="col-verification">
@@ -383,6 +407,20 @@
         </BodyContent>
         <FooterContent>
             <button class="btn btn-secondary" @onclick="CloseSbom"><span class="icon thi thi-x"></span>Close</button>
+        </FooterContent>
+    </Modal>
+
+    @* Conformance Dialog *@
+    <Modal Class="packages-modal" Visible="@(conformanceTitle != null)">
+        <HeaderContent>
+            <span class="modal-header-icon thi thi-clipboard-check"></span>
+            <span class="modal-header-title">Conformance : @conformanceTitle</span>
+        </HeaderContent>
+        <BodyContent>
+            <PackageConformanceView Result="@conformanceResult" />
+        </BodyContent>
+        <FooterContent>
+            <button class="btn btn-secondary" @onclick="CloseConformance"><span class="icon thi thi-x"></span>Close</button>
         </FooterContent>
     </Modal>
 
@@ -566,6 +604,8 @@
         public bool IsRevertTarget { get; set; } // Not used, but kept so the Package can be reverted to it
         public List<TrakHoundPackageUsage> Usages { get; set; } = new List<TrakHoundPackageUsage>();
         public TrakHoundPackageVerificationInformation Verification { get; set; }
+        public TrakHoundConformanceResult Conformance { get; set; }
+        public bool ConformanceChecked { get; set; }
     }
 
     private class PackageRow
@@ -614,6 +654,10 @@
     private string sbomTitle;
     private List<TrakHoundPackageSbomComponent> sbomComponents;
 
+    private string conformanceTitle;
+    private TrakHoundConformanceResult conformanceResult;
+    private int conformanceLoad; // Increased by each Load, so an older check stops filling in rows that were replaced
+
     private PackageRow removeRow;
     private readonly HashSet<string> removeSelection = new HashSet<string>();
     private bool removing;
@@ -660,6 +704,7 @@
         try
         {
             rows = await Task.Run(CreateRows);
+            _ = LoadConformance(rows);
         }
         catch (Exception ex)
         {
@@ -855,6 +900,47 @@
     {
         sbomTitle = null;
         sbomComponents = null;
+    }
+
+    // Checks every installed version after the page shows them (latest first), since reading a Package's assemblies takes a moment.
+    // The results are kept for each build, so this is only slow the first time
+    private async Task LoadConformance(List<PackageRow> loadedRows)
+    {
+        var load = Interlocked.Increment(ref conformanceLoad);
+        var versions = loadedRows.SelectMany(r => r.Versions.Select(v => (Row: r, Version: v))).OrderByDescending(o => o.Version.IsLatest).ToList();
+
+        var lastRender = DateTime.UtcNow;
+        foreach (var item in versions)
+        {
+            if (load != conformanceLoad) return;
+
+            try
+            {
+                item.Version.Conformance = await Task.Run(() => TrakHoundPackageConformance.Check(Packages.PackageManager, Packages.PackageManager?.Get(item.Row.Id, item.Version.Version)));
+            }
+            catch { }
+            item.Version.ConformanceChecked = true;
+
+            if (DateTime.UtcNow - lastRender > TimeSpan.FromMilliseconds(500))
+            {
+                lastRender = DateTime.UtcNow;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void OpenConformance(string packageId, VersionItem version)
+    {
+        conformanceResult = version.Conformance;
+        conformanceTitle = $"{packageId} v{version.Version}";
+    }
+
+    private void CloseConformance()
+    {
+        conformanceTitle = null;
+        conformanceResult = null;
     }
 
     private static IEnumerable<string> GetProblems(TrakHoundPackageVerificationInformation verification)

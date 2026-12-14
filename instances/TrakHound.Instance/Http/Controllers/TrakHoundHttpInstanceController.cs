@@ -140,6 +140,31 @@ namespace TrakHound.Http
             return Ok(information);
         }
 
+        [HttpGet("_instances/packages/conformance")]
+        [RouteDescription("Lists the Conformance Grade of each installed Package version : how it follows the framework's design (hosted by the Instance, using its Volumes, Services and security), with the number of Findings that set it.")]
+        [RouteResponse(200, typeof(IEnumerable<TrakHoundPackageConformanceInformation>))]
+        public IActionResult GetPackageConformance()
+        {
+            return Ok(TrakHoundPackageConformance.GetInformation(_instance.PackageManager));
+        }
+
+        [HttpGet("_instances/packages/conformance/{packageId}/{packageVersion}")]
+        [RouteDescription("Gets the Conformance of an installed Package version : its Grade, each Finding with its evidence, the reason the Package gives (a declared Capability or an Exception) or what's expected instead, and the files it bundles.")]
+        [RouteParameterDescription("packageId", "The ID of the Package")]
+        [RouteParameterDescription("packageVersion", "The Version of the Package")]
+        [RouteResponse(200, typeof(TrakHound.Conformance.TrakHoundConformanceResult))]
+        [RouteResponse(404)]
+        public IActionResult GetPackageConformance(string packageId, string packageVersion)
+        {
+            var package = _instance.PackageManager.Get(packageId, packageVersion);
+            if (package == null || !string.Equals(package.Version, packageVersion, StringComparison.OrdinalIgnoreCase)) return NotFound();
+
+            var result = TrakHoundPackageConformance.Check(_instance.PackageManager, package);
+            if (result == null) return NotFound();
+
+            return Ok(result);
+        }
+
         [HttpGet("_instances/openapi")]
         [RouteDescription("Gets the OpenAPI Document for the System API (every Area).")]
         [RouteResponse(200, typeof(object))]

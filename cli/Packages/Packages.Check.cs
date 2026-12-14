@@ -228,44 +228,6 @@ namespace TrakHound.CLI.Packages
             return information;
         }
 
-        private static void WriteConformance(TrakHoundConformanceResult result)
-        {
-            Console.WriteLine();
-            Console.WriteLine($"Package : {result.PackageId} ({result.Category})");
-            Console.WriteLine($"Grade : {TrakHoundConformanceResult.GetTitle(result.Grade)}");
-
-            var own = result.Findings.Where(o => o.Source == TrakHoundConformanceSource.Own).ToList();
-            var dependencies = result.Findings.Where(o => o.Source == TrakHoundConformanceSource.Dependency).ToList();
-
-            WriteFindings("The Package's code", own);
-            WriteFindings("Bundled assemblies", dependencies);
-
-            if (result.Findings.Count == 0)
-            {
-                Console.WriteLine();
-                Console.WriteLine("No Findings");
-            }
-        }
-
-        private static void WriteFindings(string heading, List<TrakHoundConformanceFinding> findings)
-        {
-            if (findings.Count == 0) return;
-
-            Console.WriteLine();
-            Console.WriteLine(heading);
-
-            foreach (var finding in findings)
-            {
-                Console.WriteLine();
-                Console.WriteLine($"  {finding.RuleId}  {finding.Severity,-7}  {finding.Title}");
-
-                foreach (var evidence in finding.Evidence) Console.WriteLine($"      {evidence}");
-
-                if (finding.Declaration != null) Console.WriteLine($"      Declared ({finding.Capability}) : {finding.Declaration}");
-                if (finding.Undeclared) Console.WriteLine($"      Undeclared : uses '{finding.Capability}' without declaring it, so it's an error");
-                if (finding.Exception != null) Console.WriteLine($"      Intentional : {finding.Exception}");
-                else if (finding.Severity >= TrakHoundConformanceSeverity.Warning) Console.WriteLine($"      Instead : {finding.Fix}");
-            }
-        }
+        private static void WriteConformance(TrakHoundConformanceResult result) => TrakHoundConformanceReport.WriteText(Console.Out, result);
     }
 }

@@ -1,0 +1,249 @@
+@using TrakHound.Conformance
+
+@* A Package's Conformance : its Grade, what it does that the framework's design doesn't expect (with its author's reasons), and the
+   files it bundles. Shown on Packages > Installed and before a Package is installed or updated *@
+
+@if (Result == null)
+{
+    <p class="conformance-empty">The Package's files couldn't be checked.</p>
+}
+else
+{
+    var own = Result.Findings.Where(o => o.Source == TrakHoundConformanceSource.Own).ToList();
+    var bundled = Result.Findings.Where(o => o.Source == TrakHoundConformanceSource.Dependency).ToList();
+
+    <div class="conformance-view">
+
+        <div class="conformance-grade @GetGradeClass(Result.Grade)">
+            <span class="icon thi @GetGradeIcon(Result.Grade)"></span>
+            <div class="conformance-grade-text">
+                <span class="conformance-grade-title">@TrakHoundConformanceResult.GetTitle(Result.Grade)</span>
+                <span class="conformance-grade-description">@GetGradeDescription(Result.Grade)</span>
+            </div>
+        </div>
+
+        @if (Changes?.HasChanges == true)
+        {
+            <div class="conformance-section">
+                <span class="conformance-section-title">Changes from v@(Changes.PreviousVersion)</span>
+                <div class="conformance-changes">
+                    @if (Changes.GradeChanged)
+                    {
+                        <span class="conformance-change">Grade : @TrakHoundConformanceResult.GetTitle(Changes.PreviousGrade)<span class="change-arrow thi thi-arrow-right"></span>@TrakHoundConformanceResult.GetTitle(Changes.Grade)</span>
+                    }
+                    @foreach (var finding in Changes.Added)
+                    {
+                        <span class="conformance-change added"><span class="change-label">New</span><code>@finding.RuleId</code> @finding.Title@GetSourceSuffix(finding)</span>
+                    }
+                    @foreach (var finding in Changes.Changed)
+                    {
+                        <span class="conformance-change changed"><span class="change-label">Changed</span><code>@finding.RuleId</code> @finding.Title@GetSourceSuffix(finding) : @GetState(finding)</span>
+                    }
+                    @foreach (var finding in Changes.Removed)
+                    {
+                        <span class="conformance-change removed"><span class="change-label">Removed</span><code>@finding.RuleId</code> @finding.Title@GetSourceSuffix(finding)</span>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (own.Count > 0)
+        {
+            <div class="conformance-section">
+                <span class="conformance-section-title">The Package's code</span>
+                @foreach (var finding in own)
+                {
+                    @RenderFinding(finding)
+                }
+            </div>
+        }
+
+        @if (bundled.Count > 0)
+        {
+            <div class="conformance-section">
+                <span class="conformance-section-title" title="Found in assemblies the Package bundles (ex. NuGet Packages). Only bundling native libraries, unknown files or copies of the Instance's assemblies counts toward the Grade">Bundled assemblies</span>
+                @foreach (var finding in bundled)
+                {
+                    @RenderFinding(finding)
+                }
+            </div>
+        }
+
+        @if (Result.Findings.Count == 0)
+        {
+            <p class="conformance-empty">Nothing found : the Package uses what the Instance provides.</p>
+        }
+
+        @if (ShowBundledFiles && Result.BundledAssemblies.Count > 0)
+        {
+            <div class="conformance-section">
+                <span class="conformance-section-title">Bundled files (@Result.BundledAssemblies.Count)</span>
+                <table class="conformance-files">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Version</th>
+                            <th>From</th>
+                            <th>License</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var file in Result.BundledAssemblies)
+                        {
+                            <tr>
+                                <td class="col-file">@file.File@(!file.Managed ? " (native)" : "")</td>
+                                <td>@(file.AssemblyVersion ?? "–")</td>
+                                <td>@GetOrigin(file)</td>
+                                <td>@(file.License ?? "–")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <p class="conformance-limits">Found by reading the Package's assemblies, not by running them : a guide to how it follows the framework's design, not a guarantee of what it does.</p>
+
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public TrakHoundConformanceResult Result { get; set; }
+
+    /// <summary>
+    /// How the Package's Conformance changes from the installed version (for an update)
+    /// </summary>
+    [Parameter]
+    public TrakHoundConformanceChanges Changes { get; set; }
+
+    [Parameter]
+    public bool ShowBundledFiles { get; set; } = true;
+
+
+    private const int MaxEvidence = 8;
+
+
+    private RenderFragment RenderFinding(TrakHoundConformanceFinding finding) => __builder =>
+    {
+        <div class="conformance-finding @GetSeverityClass(finding)">
+            <div class="finding-header">
+                <span class="icon thi @GetSeverityIcon(finding)"></span>
+                <code class="finding-rule">@finding.RuleId</code>
+                <span class="finding-title">@finding.Title</span>
+                <span class="finding-severity">@GetState(finding)</span>
+            </div>
+            @if (finding.Declaration != null)
+            {
+                <span class="finding-reason"><span class="reason-label">Declared (@finding.Capability) :</span> @finding.Declaration</span>
+            }
+            @if (finding.Exception != null)
+            {
+                <span class="finding-reason"><span class="reason-label">Intentional :</span> @finding.Exception</span>
+            }
+            else if (finding.Undeclared)
+            {
+                <span class="finding-reason undeclared">Uses '@finding.Capability' without declaring it in its trakhound.package.json</span>
+            }
+            @if (finding.Exception == null && finding.Declaration == null && finding.Severity >= TrakHoundConformanceSeverity.Warning && !string.IsNullOrEmpty(finding.Fix))
+            {
+                <span class="finding-fix"><span class="reason-label">Expected :</span> @finding.Fix</span>
+            }
+            @if (finding.Evidence.Count > 0)
+            {
+                <div class="finding-evidence">
+                    @foreach (var evidence in finding.Evidence.Take(MaxEvidence))
+                    {
+                        <code>@evidence</code>
+                    }
+                    @if (finding.Evidence.Count > MaxEvidence)
+                    {
+                        <span class="finding-more" title="@string.Join(Environment.NewLine, finding.Evidence.Skip(MaxEvidence))">+@(finding.Evidence.Count - MaxEvidence) more</span>
+                    }
+                </div>
+            }
+        </div>
+    };
+
+
+    public static string GetGradeClass(TrakHoundConformanceGrade grade)
+    {
+        switch (grade)
+        {
+            case TrakHoundConformanceGrade.Conforms: return "conforms";
+            case TrakHoundConformanceGrade.ConformsWithDeclaredCapabilities: return "declared";
+            case TrakHoundConformanceGrade.ConformsWithWarnings: return "warnings";
+            case TrakHoundConformanceGrade.DoesNotConformIntentional: return "intentional";
+            default: return "nonconforming";
+        }
+    }
+
+    public static string GetGradeIcon(TrakHoundConformanceGrade grade)
+    {
+        switch (grade)
+        {
+            case TrakHoundConformanceGrade.Conforms: return "thi-circle-check";
+            case TrakHoundConformanceGrade.ConformsWithDeclaredCapabilities: return "thi-circle-info";
+            case TrakHoundConformanceGrade.ConformsWithWarnings: return "thi-triangle-alert";
+            case TrakHoundConformanceGrade.DoesNotConformIntentional: return "thi-circle-exclamation";
+            default: return "thi-circle-x";
+        }
+    }
+
+    public static string GetGradeDescription(TrakHoundConformanceGrade grade)
+    {
+        switch (grade)
+        {
+            case TrakHoundConformanceGrade.Conforms: return "It's hosted by the Instance and uses its Volumes, Services and security.";
+            case TrakHoundConformanceGrade.ConformsWithDeclaredCapabilities: return "It uses things the Instance doesn't provide, and says what for.";
+            case TrakHoundConformanceGrade.ConformsWithWarnings: return "It does things the framework's design doesn't expect. Check them before relying on it.";
+            case TrakHoundConformanceGrade.DoesNotConformIntentional: return "It breaks rules of the framework's design on purpose, and says why (ex. to work with an older system).";
+            default: return "It breaks rules of the framework's design without saying why.";
+        }
+    }
+
+    private static string GetSeverityClass(TrakHoundConformanceFinding finding)
+    {
+        if (finding.IsIntentional) return "intentional";
+        if (finding.Declaration != null) return "declared";
+
+        switch (finding.Severity)
+        {
+            case TrakHoundConformanceSeverity.Error: return "error";
+            case TrakHoundConformanceSeverity.Warning: return "warning";
+            default: return "info";
+        }
+    }
+
+    private static string GetSeverityIcon(TrakHoundConformanceFinding finding)
+    {
+        if (finding.IsIntentional) return "thi-circle-exclamation";
+
+        switch (finding.Severity)
+        {
+            case TrakHoundConformanceSeverity.Error: return "thi-circle-x";
+            case TrakHoundConformanceSeverity.Warning: return "thi-triangle-alert";
+            default: return "thi-circle-info";
+        }
+    }
+
+    private static string GetState(TrakHoundConformanceFinding finding)
+    {
+        if (finding.IsIntentional) return "Intentional";
+        if (finding.Declaration != null) return "Declared";
+        return finding.Severity.ToString();
+    }
+
+    private static string GetSourceSuffix(TrakHoundConformanceFinding finding) => finding.Source == TrakHoundConformanceSource.Dependency ? " (bundled assemblies)" : null;
+
+    private static string GetOrigin(TrakHoundBundledAssembly file)
+    {
+        switch (file.Origin)
+        {
+            case TrakHoundBundledAssemblyOrigin.NuGet: return $"NuGet {file.NuGetPackage} {file.NuGetVersion}";
+            default: return "Unknown (not from NuGet)";
+        }
+    }
+
+}

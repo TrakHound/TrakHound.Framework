@@ -151,6 +151,29 @@
         color: var(--statusError);
     }
 
+/* The latest version's Grade (only when it isn't "Conforms") */
+.conformance-badge {
+    display: inline-block;
+    margin-top: 2px;
+    margin-left: 4px;
+    padding: 0 6px;
+    font-size: var(--fontSizeSm);
+    border: 1px solid var(--borderColor);
+    border-radius: 2px;
+}
+
+    .conformance-badge .icon,
+    .conformance-button .icon {
+        margin-right: 6px;
+        font-size: 10px;
+    }
+
+.conformance-badge.declared .icon, .conformance-button.declared .icon { color: var(--accentLight); }
+.conformance-badge.warnings .icon, .conformance-button.warnings .icon { color: var(--statusWarning); }
+.conformance-badge.intentional .icon, .conformance-button.intentional .icon { color: var(--colorOrange); }
+.conformance-badge.nonconforming .icon, .conformance-button.nonconforming .icon { color: var(--statusError); }
+.conformance-button.conforms .icon { color: var(--statusSuccess); }
+
 .col-verification .btn {
     margin-left: 6px;
 }

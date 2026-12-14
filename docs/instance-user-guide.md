@@ -29,6 +29,7 @@ Oct 20, 2026 · Patrick Ritchie
     - 3.5 Rate limits
     - 3.6 Custom Initialization Page
     - 3.7 Package verification (3.7.1 Packages approved by a TrakHound Package Manager)
+    - 3.8 Package conformance
 4. Troubleshooting
 
 ## 1. Overview
@@ -421,7 +422,7 @@ The log is `audit.jsonl` in the configuration profile folder, and `audit.snapsho
 
 Profiles control what people and API keys can reach. Zones control what *packages* can reach: a Zone lists Member Modules (Apis, Apps, Functions, Workers and Services) and Rules for what they can call through the Instance: APIs, Functions, Workers, Service operations, Volumes and management. A call that no Rule allows is denied. A Module that isn't in any Zone isn't restricted.
 
-Zones guard against a package reaching something by accident, ex. one in development or written with an AI coding tool. They aren't a security boundary against deliberately hostile code: a package can still use the file system, network or processes directly. The Zone page flags Members whose packages do this (**Reaches outside its Client**).
+Zones guard against a package reaching something by accident, ex. one in development or written with an AI coding tool. They aren't a security boundary against deliberately hostile code: a package can still use the file system, network or processes directly. The Zone page flags Members whose packages do this (**Reaches outside its Client**). A package can say what it uses each one for (section 3.8): the Zone page shows that reason under the Member, and flags what the package gives no reason for as a warning.
 
 A package that runs code in its own process (ex. a Python worker) can give that process a Module Token, so its calls to the System API are made as the package and its Zone applies to them too. Module Tokens are only accepted from the same machine and stop working when the Instance restarts. They aren't accepted by the MCP Servers (`/_mcp` and `/_mcp/<id>`). Behind a reverse proxy on the same machine, list the proxy in **Trusted Proxies** (section 2.9), or requests through it count as coming from the same machine.
 
@@ -949,6 +950,35 @@ A package is used under `RequireApproval` if its files match its manifest, it's 
 | The Package Manager can't be reached | The last valid list is used. Startup and installs don't wait for it |
 
 `trakhound packages install` uses the last list the Instance kept, since the command doesn't read the Package Manager itself.
+
+### 3.8 Package conformance
+
+The Instance checks each package against the framework's design: that it's hosted by the Instance instead of its own web server, keeps its files in its Volume, uses Services instead of its own database and broker connections, and uses the Instance's security. It reads the package's assemblies without running them, with the rules developers check their packages with (`th packages check`, Developer Guide section 9), and grades it:
+
+| Grade | Meaning |
+| --- | --- |
+| Conforms | It uses what the Instance provides |
+| Conforms with declared capabilities | It uses things the Instance doesn't provide (ex. files outside its Volume, a vendor's native library), and says what for |
+| Conforms with warnings | It does things the framework's design doesn't expect. Check them before relying on it |
+| Does not conform, intentional | It breaks a rule on purpose, and says why (ex. to work with an older system) |
+| Does not conform | It breaks a rule without saying why |
+
+Not conforming doesn't stop a package from being installed or run. In industrial sites a package often has to break a rule to work with a particular or older system: the grade makes that visible, with the reason its author gives.
+
+**Packages > Installed:** a package whose latest version doesn't simply conform shows its grade under its ID. Expanding it shows each version's grade, and clicking the grade shows what was found: each rule, the evidence (the types and files it was found in), the reason the package gives or what's expected instead, and the files it bundles with their NuGet package and license.
+
+**Before installing:** installing or updating a package from Browse, Updates or Upload checks the downloaded file first. If it doesn't simply conform, or an update changes its grade or findings, a dialog shows them (for an update, what changed from the installed version) and the package is only installed after you click **Install** or **Update**. Packages installed as its dependencies aren't reviewed, since they're only known once they're downloaded. Installs by a Deployment or `trakhound packages install` aren't asked about: the command prints the grade of each package it installs.
+
+**Commands and System API:** `trakhound packages conformance` lists the grade of each installed version, and `trakhound packages conformance <id>` prints a version's findings (Installation Guide, section 6.5). It exits with 1 if a package doesn't conform and gives no reason, for scripts. `trakhound packages list` shows the grade too.
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /_instances/packages/conformance` | The grade of every installed version, with the number of findings that set it |
+| `GET /_instances/packages/conformance/{packageId}/{version}` | One version's grade, findings and bundled files |
+
+They're protected by the `Instance` System Resource (section 2.7). The Instance checks each package itself and never reads the result saved in it (`conformance.json`). Results are kept for each build until the Instance restarts.
+
+**What it doesn't do:** the grade is a guide to how a package follows the framework's design, not a guarantee of what it does. Code can reach the same things indirectly (by reflection, or through another library), so the grade says nothing about hostile code. Use Package verification (section 3.7) to control which packages run, and Zones (section 2.7.1) to limit what they reach through their Client.
 
 ## 4. Troubleshooting
 

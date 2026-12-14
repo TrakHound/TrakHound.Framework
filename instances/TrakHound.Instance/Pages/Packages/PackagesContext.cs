@@ -586,6 +586,26 @@ namespace TrakHound.Instance.Pages.Packages
             return await PackageManager.Install(packageBytes, packageClient: packageClient ?? PackageClient, origin: origin);
         }
 
+        /// <summary>
+        /// Shows a Package's Conformance before it's installed and returns whether to install it. Set by the Packages page (its review dialog)
+        /// </summary>
+        public Func<TrakHoundPackageConformanceReview, Task<bool>> ConfirmInstall { get; set; }
+
+        /// <summary>
+        /// Checks a Package file before it's installed and, unless there's nothing to look at (it Conforms, and an update changes nothing about
+        /// its Conformance), asks the Admin to confirm. A file that can't be read isn't asked about, since it won't install. Dependencies
+        /// installed with the Package aren't reviewed : they're only known once they're downloaded
+        /// </summary>
+        public async Task<bool> ReviewInstall(byte[] packageBytes)
+        {
+            if (ConfirmInstall == null || packageBytes == null) return true;
+
+            var review = await Task.Run(() => TrakHoundPackageConformance.Review(PackageManager, packageBytes));
+            if (review == null || review.IsQuiet) return true;
+
+            return await ConfirmInstall(review);
+        }
+
         public bool Uninstall(string packageId, string packageVersion)
         {
             TrakHoundAdminContext.DemandWrite(TrakHoundAdminSecurity.Packages);
@@ -625,6 +645,8 @@ namespace TrakHound.Instance.Pages.Packages
                     Notify(PackageNotificationType.Error, $"Install {package.Id} Failed", $"Could not download v{package.Version} from {from}");
                     return false;
                 }
+
+                if (!await ReviewInstall(packageBytes)) return false;
 
                 var results = await Install(packageBytes, client.Origin, client);
                 return await ReportInstallResults(results, package.Id, package.Version);

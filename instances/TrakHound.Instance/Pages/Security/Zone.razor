@@ -206,7 +206,19 @@
                                                                 <span class="zone-capabilities-label" title="The Package's code does these directly, not through its Client, so a Zone can't restrict them">Reaches outside its Client:</span>
                                                                 @foreach (var capability in capabilities)
                                                                 {
-                                                                    <span class="chip warning" title="@($"{capability.Description}. A Zone can't restrict this.\n{string.Join("\n", capability.Evidence)}")"><span class="icon thi thi-triangle-alert"></span>@capability.Title</span>
+                                                                    @if (capability.IsDeclared)
+                                                                    {
+                                                                        @* Declared : the Package says what it uses it for, so the reason is shown with what was found *@
+                                                                        <span class="chip accent" title="@($"{capability.Description}. A Zone can't restrict this.\nDeclared :\n{string.Join("\n", capability.Declarations)}\n\nFound :\n{string.Join("\n", capability.Evidence)}")"><span class="icon thi thi-circle-info"></span>@capability.Title</span>
+                                                                        @foreach (var declaration in capability.Declarations)
+                                                                        {
+                                                                            <span class="zone-capability-declaration">@declaration</span>
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <span class="chip warning" title="@($"{capability.Description}. A Zone can't restrict this. The Package gives no reason for it.\n{string.Join("\n", capability.Evidence)}")"><span class="icon thi thi-triangle-alert"></span>@capability.Title</span>
+                                                                    }
                                                                 }
                                                             </div>
                                                         }
@@ -737,7 +749,15 @@
             .Where(o => !string.IsNullOrEmpty(o.PackageId))
             .SelectMany(o => scanner.Scan(o.PackageId, o.PackageVersion))
             .GroupBy(o => o.Id)
-            .Select(g => new TrakHoundPackageCapability { Id = g.Key, Title = g.First().Title, Description = g.First().Description, Evidence = g.SelectMany(o => o.Evidence).Distinct().ToList() })
+            .Select(g => new TrakHoundPackageCapability
+            {
+                Id = g.Key,
+                Title = g.First().Title,
+                Description = g.First().Description,
+                Evidence = g.SelectMany(o => o.Evidence).Distinct().ToList(),
+                // Declared only if every matched Package that uses it declares it
+                Declarations = g.All(o => o.IsDeclared) ? g.SelectMany(o => o.Declarations).Distinct().ToList() : null
+            })
             .ToList();
     }
 

@@ -4,6 +4,7 @@
 using TrakHound.Api;
 using TrakHound.Apps;
 using TrakHound.Configurations;
+using TrakHound.Conformance;
 using TrakHound.Extensions;
 using TrakHound.Functions;
 using TrakHound.Instance.Configurations;
@@ -68,12 +69,14 @@ namespace TrakHound.Instance.Commands
                     var usedBy = usages.Where(u => u.PackageUuid == o.Package.Uuid).Select(u => $"{u.ConfigurationCategory}:{u.ConfigurationId}").ToList();
                     if (packages.Packages.IsProfilePackage(o.Package)) usedBy.Add("(Configuration Profile)");
                     var origin = packages.PackageManager.GetOrigin(o.Package.Id, o.Package.Version);
+                    var conformance = TrakHoundPackageConformance.Check(packages.PackageManager, o.Package);
                     return new
                     {
                         o.Package.Category,
                         o.Package.Id,
                         o.Package.Version,
                         Status = o.Refused ? "Refused" : "Installed",
+                        Conformance = conformance != null ? conformance.Grade.ToString() : null,
                         UsedBy = usedBy,
                         Origin = origin?.ToString()
                     };
@@ -86,8 +89,8 @@ namespace TrakHound.Instance.Commands
             }
             else if (rows.Count > 0)
             {
-                CommandOutput.Table(Out, new[] { "Category", "ID", "Version", "Status", "Used By", "Origin" },
-                    rows.Select(o => new[] { o.Category, o.Id, o.Version, o.Status, string.Join(", ", o.UsedBy), o.Origin }));
+                CommandOutput.Table(Out, new[] { "Category", "ID", "Version", "Status", "Conformance", "Used By", "Origin" },
+                    rows.Select(o => new[] { o.Category, o.Id, o.Version, o.Status, GetGradeTitle(o.Conformance), string.Join(", ", o.UsedBy), o.Origin }));
             }
             else
             {
@@ -95,6 +98,71 @@ namespace TrakHound.Instance.Commands
             }
 
             return true;
+        }
+
+        [Command("conformance", "Show how the installed Packages follow the framework's design, as Packages > Installed does : the Grade of each, or for one Package what it does that the design doesn't expect (with the reasons its author gives) and the files it bundles. Exits with 1 if a Package doesn't conform and gives no reason")]
+        [CommandHelp(null, "trakhound packages conformance  |  trakhound packages conformance MyCompany.MyApi --version 1.0.0 --json")]
+        public bool Conformance(
+            [CommandParameter("The ID of the Package (every Package if not specified)")]
+            string package = null,
+            [CommandOption("Only this version (with a Package, the latest if not specified)", "-v")]
+            string version = null,
+            [CommandOption(TrakHoundInstancePaths.ProfileDescription)]
+            string profile = null,
+            [CommandOption(TrakHoundInstancePaths.ConfigurationPathDescription)]
+            string configurationPath = null,
+            [CommandOption(PackagePathDescription)]
+            string packagePath = null,
+            [CommandOption("Print JSON instead of text")]
+            bool json = false
+            )
+        {
+            using var packages = InstancePackageContext.Open(_context, profile, configurationPath, packagePath);
+
+            var items = packages.PackageManager.Packages.Concat(packages.PackageManager.RefusedPackages)
+                .Where(o => string.IsNullOrEmpty(package) || string.Equals(o.Id, package, StringComparison.OrdinalIgnoreCase))
+                .Where(o => string.IsNullOrEmpty(version) || o.Version == version)
+                .OrderBy(o => o.Id, StringComparer.OrdinalIgnoreCase)
+                .ThenByDescending(o => o.Version, VersionComparer.Default)
+                .ToList();
+
+            // One Package : its latest version, unless a version is given
+            if (!string.IsNullOrEmpty(package) && string.IsNullOrEmpty(version)) items = items.Take(1).ToList();
+
+            if (items.Count == 0)
+            {
+                Error.WriteLine($"Error : No Packages Found{(!string.IsNullOrEmpty(package) ? $" : {package}" : null)}");
+                return false;
+            }
+
+            var results = items.Select(o => (Package: o, Result: TrakHoundPackageConformance.Check(packages.PackageManager, o))).ToList();
+
+            if (!string.IsNullOrEmpty(package))
+            {
+                foreach (var item in results)
+                {
+                    if (item.Result == null) Error.WriteLine($"Error : {item.Package.Id} v{item.Package.Version} couldn't be checked");
+                    else if (json) CommandOutput.Json(Out, item.Result);
+                    else TrakHoundConformanceReport.WriteText(Out, item.Result);
+                }
+            }
+            else if (json)
+            {
+                CommandOutput.Json(Out, results.Select(o => new
+                {
+                    o.Package.Id,
+                    o.Package.Version,
+                    Grade = o.Result?.Grade.ToString(),
+                    Findings = o.Result?.Findings.Count(TrakHoundConformanceScanner.CountsTowardGrade)
+                }));
+            }
+            else
+            {
+                CommandOutput.Table(Out, new[] { "ID", "Version", "Conformance", "Findings" },
+                    results.Select(o => new[] { o.Package.Id, o.Package.Version, GetGradeTitle(o.Result?.Grade.ToString()), o.Result?.Findings.Count(TrakHoundConformanceScanner.CountsTowardGrade).ToString() }));
+            }
+
+            return results.All(o => o.Result == null || o.Result.Grade != TrakHoundConformanceGrade.DoesNotConform);
         }
 
         [Command("install", "Download a Package (and its Dependencies) from a Package Source and install it, or install a Package file (.thp)")]
@@ -375,6 +443,11 @@ namespace TrakHound.Instance.Commands
         }
 
 
+        private static string GetGradeTitle(string grade)
+        {
+            return Enum.TryParse<TrakHoundConformanceGrade>(grade, out var value) ? TrakHoundConformanceResult.GetTitle(value) : "Not checked";
+        }
+
         private bool Report(InstancePackageContext packages, List<TrakHoundPackageInstallResult> results, string packageId, bool configure, string group)
         {
             if (results.IsNullOrEmpty())
@@ -394,6 +467,13 @@ namespace TrakHound.Instance.Commands
                 }
 
                 Out.WriteLine($"Installed {result.PackageId} v{result.PackageVersion}");
+
+                // Installed either way (as from the Admin Interface), but the Grade is shown so it's seen
+                var conformance = TrakHoundPackageConformance.Check(packages.PackageManager, result.PackageId, result.PackageVersion);
+                if (conformance != null && conformance.Grade != TrakHoundConformanceGrade.Conforms)
+                {
+                    Out.WriteLine($"  Conformance : {TrakHoundConformanceResult.GetTitle(conformance.Grade)} (see 'trakhound packages conformance {result.PackageId} --version {result.PackageVersion}')");
+                }
 
                 if (configure)
                 {

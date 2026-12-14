@@ -1,0 +1,80 @@
+@using TrakHound.Conformance
+@using TrakHound.Instances
+@implements IDisposable
+
+@* Shown before a Package is installed or updated (from a Source, an update or an upload) when there's something to look at : how it
+   doesn't follow the framework's design (with its author's reasons), and for an update what changed from the installed version *@
+
+<Modal Class="packages-modal" Visible="@(review != null)">
+    <HeaderContent>
+        <span class="modal-header-icon thi thi-clipboard-check"></span>
+        <span class="modal-header-title">@(review?.Changes != null ? "Update" : "Install") @review?.Package?.Id v@(review?.Package?.Version)</span>
+    </HeaderContent>
+    <BodyContent>
+        @if (review != null)
+        {
+            <p class="modal-description">
+                @if (review.Changes?.HasChanges == true)
+                {
+                    <span>Its Conformance changes from the installed v@(review.Changes.PreviousVersion). Check what it does before installing it.</span>
+                }
+                else
+                {
+                    <span>Check what it does before installing it. This is also shown on Packages &gt; Installed once it's installed.</span>
+                }
+            </p>
+            <PackageConformanceView Result="@review.Result" Changes="@review.Changes" ShowBundledFiles="false" />
+        }
+    </BodyContent>
+    <FooterContent>
+        <button class="btn btn-secondary" @onclick="() => Close(false)"><span class="icon thi thi-x"></span>Cancel</button>
+        <button class="admin-write btn btn-primary" @onclick="() => Close(true)"><span class="icon thi thi-download"></span>@(review?.Changes != null ? "Update" : "Install")</button>
+    </FooterContent>
+</Modal>
+
+@code {
+
+    private TrakHoundPackageConformanceReview review;
+    private TaskCompletionSource<bool> completion;
+
+
+    [Parameter]
+    public PackagesContext Context { get; set; }
+
+
+    protected override void OnParametersSet()
+    {
+        if (Context != null) Context.ConfirmInstall = Confirm;
+    }
+
+    public void Dispose()
+    {
+        if (Context != null && Context.ConfirmInstall == Confirm) Context.ConfirmInstall = null;
+
+        // Leaving the page doesn't install a Package the Admin didn't confirm
+        completion?.TrySetResult(false);
+    }
+
+
+    private async Task<bool> Confirm(TrakHoundPackageConformanceReview packageReview)
+    {
+        // One review at a time (ex. several uploaded files are installed one after another)
+        completion?.TrySetResult(false);
+
+        var current = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        completion = current;
+        review = packageReview;
+        await InvokeAsync(StateHasChanged);
+
+        return await current.Task;
+    }
+
+    private void Close(bool install)
+    {
+        var current = completion;
+        completion = null;
+        review = null;
+        current?.TrySetResult(install);
+    }
+
+}

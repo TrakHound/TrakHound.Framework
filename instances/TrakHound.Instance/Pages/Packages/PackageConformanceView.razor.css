@@ -1,0 +1,185 @@
+.conformance-view {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.conformance-grade {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--borderColorLight);
+    border-left-width: 3px;
+    border-radius: 4px;
+    background: var(--panelItemBackgroundLight);
+}
+
+    .conformance-grade .icon {
+        margin-top: 3px;
+    }
+
+.conformance-grade-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.conformance-grade-title {
+    font-weight: bold;
+    color: var(--textDark);
+}
+
+.conformance-grade-description {
+    font-size: var(--fontSizeSm);
+    color: var(--textMild);
+}
+
+.conformance-grade.conforms { border-left-color: var(--statusSuccess); }
+.conformance-grade.conforms .icon { color: var(--statusSuccess); }
+.conformance-grade.declared { border-left-color: var(--accentLight); }
+.conformance-grade.declared .icon { color: var(--accentLight); }
+.conformance-grade.warnings { border-left-color: var(--statusWarning); }
+.conformance-grade.warnings .icon { color: var(--statusWarning); }
+.conformance-grade.intentional { border-left-color: var(--colorOrange); }
+.conformance-grade.intentional .icon { color: var(--colorOrange); }
+.conformance-grade.nonconforming { border-left-color: var(--statusError); }
+.conformance-grade.nonconforming .icon { color: var(--statusError); }
+
+.conformance-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.conformance-section-title {
+    font-size: var(--fontSizeSm);
+    font-weight: bold;
+    text-transform: uppercase;
+    color: var(--textMild);
+}
+
+.conformance-changes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.conformance-change {
+    overflow-wrap: anywhere;
+}
+
+    .conformance-change .change-label {
+        display: inline-block;
+        min-width: 68px;
+        font-size: var(--fontSizeSm);
+        color: var(--textMild);
+    }
+
+    .conformance-change.added .change-label { color: var(--statusError); }
+    .conformance-change.removed .change-label { color: var(--statusSuccess); }
+
+    .conformance-change code {
+        margin-right: 6px;
+    }
+
+.conformance-finding {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 1px solid var(--borderColorLight);
+    border-radius: 4px;
+}
+
+.finding-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.finding-title {
+    flex: 1;
+    color: var(--textDark);
+}
+
+.finding-severity {
+    font-size: var(--fontSizeSm);
+    color: var(--textMild);
+}
+
+.conformance-finding.error .finding-header .icon { color: var(--statusError); }
+.conformance-finding.warning .finding-header .icon { color: var(--statusWarning); }
+.conformance-finding.info .finding-header .icon,
+.conformance-finding.declared .finding-header .icon { color: var(--accentLight); }
+.conformance-finding.intentional .finding-header .icon { color: var(--colorOrange); }
+
+.finding-reason,
+.finding-fix {
+    font-size: var(--fontSizeSm);
+    color: var(--textDark);
+    overflow-wrap: anywhere;
+}
+
+    .finding-reason .reason-label,
+    .finding-fix .reason-label {
+        color: var(--textMild);
+    }
+
+    .finding-reason.undeclared {
+        color: var(--statusError);
+    }
+
+.finding-evidence {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: var(--fontSizeSm);
+    overflow-wrap: anywhere;
+}
+
+    .finding-evidence code {
+        color: var(--textMild);
+    }
+
+.finding-more {
+    color: var(--accentLight);
+    cursor: help;
+}
+
+.conformance-files {
+    width: 100%;
+    font-size: var(--fontSizeSm);
+    border-collapse: collapse;
+}
+
+    .conformance-files th {
+        padding: 4px 6px;
+        text-align: left;
+        font-weight: normal;
+        color: var(--textMild);
+        border-bottom: 1px solid var(--borderColorLight);
+    }
+
+    .conformance-files td {
+        padding: 3px 6px;
+        color: var(--textDark);
+        border-bottom: 1px solid var(--borderColorLight);
+    }
+
+    .conformance-files .col-file {
+        overflow-wrap: anywhere;
+    }
+
+.conformance-empty,
+.conformance-limits {
+    margin: 0;
+    font-size: var(--fontSizeSm);
+    color: var(--textMild);
+}
+
+.conformance-change .change-arrow {
+    margin: 0 8px;
+    font-size: 10px;
+    color: var(--textMild);
+}

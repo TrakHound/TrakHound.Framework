@@ -30,7 +30,9 @@ namespace TrakHound.Instance.Commands.Tests
         // Run with the Package directory in the test's Root (the default is next to the program)
         private CommandResult Run(params string[] args) => _runner.Run(args.Concat(new[] { "--package-path", PackagePath }).ToArray());
 
-        private string WritePackage(string version)
+        // nativeLibrary : bundles a native library (TH9002), which counts toward the Grade. declaration : the reason given for it (native-code),
+        // exception : the reason it breaks TH9002 on purpose
+        private string WritePackage(string version, bool nativeLibrary = false, string declaration = null, string exception = null)
         {
             var path = Path.Combine(_runner.Root, $"{PackageId}-{version}.thp");
             using (var stream = File.Create(path))
@@ -39,11 +41,19 @@ namespace TrakHound.Instance.Commands.Tests
                 var information = archive.CreateEntry(TrakHoundPackage.InformationFilename);
                 using (var writer = new StreamWriter(information.Open(), new UTF8Encoding(false)))
                 {
-                    writer.Write($"{{\"id\":\"{PackageId}\",\"category\":\"function\",\"version\":\"{version}\",\"buildDate\":\"{DateTime.UtcNow:o}\"}}");
+                    var capabilities = declaration != null ? $",\"capabilities\":{{\"native-code\":\"{declaration}\"}}" : null;
+                    var conformance = exception != null ? $",\"conformance\":{{\"exceptions\":{{\"TH9002\":\"{exception}\"}}}}" : null;
+                    writer.Write($"{{\"id\":\"{PackageId}\",\"category\":\"function\",\"version\":\"{version}\",\"buildDate\":\"{DateTime.UtcNow:o}\"{capabilities}{conformance}}}");
                 }
 
                 var file = archive.CreateEntry("dist/readme.txt");
                 using (var writer = new StreamWriter(file.Open(), new UTF8Encoding(false))) writer.Write(version);
+
+                if (nativeLibrary)
+                {
+                    var library = archive.CreateEntry("dist/vendor.dll");
+                    using (var stream2 = library.Open()) stream2.Write(new byte[] { 0x4D, 0x5A, 0, 0, 1, 2, 3, 4 });
+                }
             }
             return path;
         }
@@ -63,6 +73,71 @@ namespace TrakHound.Instance.Commands.Tests
             var uninstall = Run("packages", "uninstall", PackageId, "--all");
             Assert.True(uninstall.ExitCode == 0, uninstall.Output + uninstall.Error);
             Assert.False(Directory.Exists(Path.Combine(PackagePath, "function", PackageId, "1.0.0")));
+        }
+
+        [Fact]
+        public void Packages_Conformance_ShowsTheGradeAndTheReasonGiven()
+        {
+            Assert.Equal(0, Run("packages", "install", WritePackage("1.0.0", nativeLibrary: true, declaration: "Calls the vendor's machine library")).ExitCode);
+
+            var conformance = Run("packages", "conformance", PackageId);
+            Assert.True(conformance.ExitCode == 0, conformance.Output + conformance.Error);
+            Assert.Contains("Grade : Conforms with declared capabilities", conformance.Output);
+            Assert.Contains("TH9002", conformance.Output);
+            Assert.Contains("Calls the vendor's machine library", conformance.Output);
+
+            var list = Run("packages", "list");
+            Assert.Contains("Conforms with declared capabilities", list.Output);
+        }
+
+        [Fact]
+        public void Packages_Conformance_WithNoReasonGiven_ExitsWith1()
+        {
+            var install = Run("packages", "install", WritePackage("1.0.0", nativeLibrary: true));
+            Assert.Equal(0, install.ExitCode);
+            Assert.Contains("Conformance : Does not conform", install.Output);
+
+            var all = Run("packages", "conformance");
+            Assert.Equal(1, all.ExitCode);
+            Assert.Contains("Does not conform", all.Output);
+
+            var json = Run("packages", "conformance", PackageId, "--json");
+            Assert.Contains("\"grade\": \"DoesNotConform\"", json.Output);
+            Assert.Contains("\"undeclared\": true", json.Output);
+        }
+
+        [Fact]
+        public void Packages_AnUpdate_IsReviewedWithItsReasonsAndChangesBeforeItsInstalled()
+        {
+            Assert.Equal(0, Run("packages", "install", WritePackage("1.0.0", nativeLibrary: true, declaration: "Calls the vendor's machine library")).ExitCode);
+
+            var update = File.ReadAllBytes(WritePackage("1.1.0", nativeLibrary: true, exception: "Ships the vendor's library for older controls"));
+            var packageManager = new TrakHoundPackageManager(PackagePath);
+            packageManager.Load();
+            var review = TrakHound.Instances.TrakHoundPackageConformance.Review(packageManager, update);
+
+            Assert.NotNull(review);
+            Assert.Equal("1.1.0", review.Package.Version);
+            Assert.False(review.IsQuiet);
+            Assert.Equal(TrakHound.Conformance.TrakHoundConformanceGrade.DoesNotConformIntentional, review.Result.Grade);
+            Assert.Equal("Ships the vendor's library for older controls", review.Result.Findings.Single(o => o.RuleId == "TH9002").Exception);
+
+            // Changed from the installed version : the reason given and the Grade
+            Assert.Equal("1.0.0", review.Changes.PreviousVersion);
+            Assert.True(review.Changes.GradeChanged);
+            Assert.Contains(review.Changes.Changed, o => o.RuleId == "TH9002");
+
+            // Nothing is installed by a review
+            Assert.False(Directory.Exists(Path.Combine(PackagePath, "function", PackageId, "1.1.0")));
+        }
+
+        [Fact]
+        public void Packages_APackageThatConforms_HasNothingToReview()
+        {
+            var review = TrakHound.Instances.TrakHoundPackageConformance.Review(new TrakHoundPackageManager(PackagePath), File.ReadAllBytes(WritePackage("1.0.0")));
+
+            Assert.Equal(TrakHound.Conformance.TrakHoundConformanceGrade.Conforms, review.Result.Grade);
+            Assert.True(review.IsQuiet);
         }
 
         [Fact]

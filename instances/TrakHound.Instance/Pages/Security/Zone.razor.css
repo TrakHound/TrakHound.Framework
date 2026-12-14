@@ -83,6 +83,11 @@
     color: var(--textMild);
 }
 
+.zone-capability-declaration {
+    font-size: var(--fontSizeSm);
+    color: var(--textMild);
+}
+
 .zone-empty-text {
     display: block;
     padding: 12px;

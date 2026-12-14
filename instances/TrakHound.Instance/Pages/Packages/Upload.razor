@@ -206,6 +206,15 @@
 
             try
             {
+                if (!await Packages.ReviewInstall(item.Bytes))
+                {
+                    // Left in the list, so it can be installed later
+                    item.Status = UploadStatus.Ready;
+                    item.Message = "Not installed (cancelled after reviewing its Conformance)";
+                    await InvokeAsync(StateHasChanged);
+                    continue;
+                }
+
                 // An uploaded file has no origin, so its Updates are checked with the selected Source (its Dependencies are downloaded from there)
                 var results = (await Packages.Install(item.Bytes, null))?.ToList();
                 var success = await Packages.ReportInstallResults(results, item.Package.Id, item.Package.Version);

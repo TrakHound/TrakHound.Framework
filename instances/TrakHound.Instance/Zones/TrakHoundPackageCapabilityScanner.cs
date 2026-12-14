@@ -22,6 +22,15 @@ namespace TrakHound.Zones
         /// The .NET types or members that were found (ex. "System.IO.File")
         /// </summary>
         public IReadOnlyList<string> Evidence { get; set; }
+
+        /// <summary>
+        /// What the Package says it uses the Capability for (its declaration in trakhound.package.json, or the reason for an Exception to a
+        /// Rule about it), or null when it gives none.
+        /// For a Zone listing several Packages, each Package's reason (ex. "MyCompany.MyWorker : Polls the machines over FOCAS")
+        /// </summary>
+        public IReadOnlyList<string> Declarations { get; set; }
+
+        public bool IsDeclared => Declarations?.Count > 0;
     }
 
     /// <summary>
@@ -33,8 +42,6 @@ namespace TrakHound.Zones
     /// </remarks>
     public class TrakHoundPackageCapabilityScanner
     {
-        private static readonly Lazy<TrakHoundConformanceHost> _host = new Lazy<TrakHoundConformanceHost>(TrakHoundConformanceHost.FromCurrentProcess);
-
         private readonly TrakHoundPackageManager _packageManager;
         private readonly ConcurrentDictionary<string, IReadOnlyList<TrakHoundPackageCapability>> _cache = new ConcurrentDictionary<string, IReadOnlyList<TrakHoundPackageCapability>>(); // Package Hash => Capabilities
 
@@ -57,8 +64,37 @@ namespace TrakHound.Zones
             return _cache.GetOrAdd(key, _ =>
             {
                 var directory = TrakHoundPackage.GetPackageVersionDistributableDirectory(_packageManager.Path, package.Category, package.Id, package.Version);
-                return ScanDirectory(directory);
+                var capabilities = ScanDirectory(directory);
+
+                foreach (var capability in capabilities)
+                {
+                    var reasons = GetReasons(package, capability.Id).ToList();
+                    if (reasons.Count > 0) capability.Declarations = reasons;
+                }
+
+                return capabilities;
             });
+        }
+
+        // What the Package says about a Capability : its declaration, or an Exception for a Rule about it (ex. bundling a native library
+        // for an older system), each with its reason
+        private static IEnumerable<string> GetReasons(TrakHoundPackage package, string capabilityId)
+        {
+            if (package.Capabilities != null && package.Capabilities.TryGetValue(capabilityId, out var declaration) && !string.IsNullOrWhiteSpace(declaration))
+            {
+                yield return $"{package.Id} : {declaration}";
+            }
+
+            if (package.ConformanceExceptions != null)
+            {
+                foreach (var rule in TrakHoundConformanceRules.All.Where(o => o.Capability == capabilityId))
+                {
+                    if (package.ConformanceExceptions.TryGetValue(rule.Id, out var exception) && !string.IsNullOrWhiteSpace(exception))
+                    {
+                        yield return $"{package.Id} : {exception} (exception for {rule.Id})";
+                    }
+                }
+            }
         }
 
         // Configurations can use a wildcard Version ("*" = the latest installed Version), the same as when their Module is loaded
@@ -72,7 +108,7 @@ namespace TrakHound.Zones
         /// <summary>
         /// Scans every assembly in the directory (and its subdirectories). Assemblies the host (this Instance) also has are skipped
         /// </summary>
-        public static IReadOnlyList<TrakHoundPackageCapability> ScanDirectory(string directory) => ScanDirectory(directory, _host.Value);
+        public static IReadOnlyList<TrakHoundPackageCapability> ScanDirectory(string directory) => ScanDirectory(directory, TrakHound.Instances.TrakHoundPackageConformance.Host);
 
         /// <summary>
         /// Scans every assembly in the directory (and its subdirectories), skipping the assemblies the host has
