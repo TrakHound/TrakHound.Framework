@@ -201,10 +201,12 @@
           "type": "object",
           "description": "The Conformance Rules the Package breaks on purpose (rule ID => reason, ex. \"TH1002\": \"Serves OPC UA discovery on port 4840\"). The finding is still shown, marked intentional, with the reason.",
           "propertyNames": { "pattern": "^TH[0-9]{4}$" },
-          "additionalProperties": { "type": "string", "minLength": 1 }
+          "additionalProperties": { "type": "string", "minLength": 1 },
+          "examples": [ { "TH1002": "Serves OPC UA discovery on port 4840 for older clients" } ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "examples": [ { "exceptions": { "TH1002": "Serves OPC UA discovery on port 4840 for older clients" } } ]
     },
     "dependencies": {
       "type": "array",

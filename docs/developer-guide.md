@@ -1351,7 +1351,7 @@ A rule the package breaks on purpose (its own web server, a direct connection to
 }
 ```
 
-Each declaration needs a known capability or rule ID and a reason, or packing stops: the reason is what an admin reads. An Instance shows the grade with these reasons on Packages > Installed and on the Zone page, and before a package is installed or updated (User Guide, section 3.8). A declaration nothing needs is reported (TH8001, TH8002) so they don't build up after the code changes. Declarations are part of the signed manifest, so one added after signing fails verification.
+The package templates start with an empty `exceptions`, and the schema they point at suggests an example. An empty one is left out of the package. Each declaration needs a known capability or rule ID and a reason, or packing stops: the reason is what an admin reads. An Instance shows the grade with these reasons on Packages > Installed and on the Zone page, and before a package is installed or updated (User Guide, section 3.8). A declaration nothing needs is reported (TH8001, TH8002) so they don't build up after the code changes. Declarations are part of the signed manifest, so one added after signing fails verification.
 
 The rules depend on the package type: a Service is expected to open database connections, and a Worker to start its own threads. Assemblies the package bundles are listed (with their NuGet package, version and license, where known), and findings in them are shown under "Bundled assemblies" without setting the grade. Bundling native libraries, a copy of an assembly the Instance provides, or an assembly that isn't from NuGet or the package's own projects does count.
 

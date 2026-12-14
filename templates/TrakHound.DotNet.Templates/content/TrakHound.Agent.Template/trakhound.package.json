@@ -7,5 +7,8 @@
     "publisher": "{publisher}",
     "description": "{description}",
     ".configurationParameters": "anthropicApiKey,model,effort,refusalFallback,apis,writePolicy,maxTurns,routerId"
+  },
+  "conformance": {
+    "exceptions": {}
   }
 }

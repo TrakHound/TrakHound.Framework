@@ -6,5 +6,8 @@
   "metadata": {
     "publisher": "{publisher}",
     "description": "{description}"
+  },
+  "conformance": {
+    "exceptions": {}
   }
 }
