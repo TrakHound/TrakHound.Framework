@@ -31,10 +31,11 @@
 			<Private>false</Private>
 			<ExcludeAssets>runtime</ExcludeAssets>
 		</PackageReference>
-		<!--<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.10">
+		<!-- Radzen references an older version, which brings in a vulnerable Microsoft.Extensions.Validation -->
+		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16">
 			<Private>false</Private>
 			<ExcludeAssets>runtime</ExcludeAssets>
-		</PackageReference>-->
+		</PackageReference>
 		<PackageReference Include="Radzen.Blazor" Version="11.2.0">
 			<Private>false</Private>
 			<ExcludeAssets>runtime</ExcludeAssets>

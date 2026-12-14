@@ -19,7 +19,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.12" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
 		<PackageReference Include="SvgPathProperties" Version="1.1.2" />
 	</ItemGroup>
 

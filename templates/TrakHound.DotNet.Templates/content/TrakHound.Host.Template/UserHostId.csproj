@@ -20,11 +20,11 @@
 		<PackageReference Include="TrakHound.Hosting.AspNetCore" Version="{trakhoundVersion}" />
 <!--#else -->
 		<PackageReference Include="TrakHound.Hosting" Version="{trakhoundVersion}" />
-		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
 <!--#endif -->
 <!--#if (!isFunction) -->
-		<PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.0" />
-		<PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.16" />
+		<PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
 <!--#endif -->
 	</ItemGroup>
 <!--#if (isApi) -->
