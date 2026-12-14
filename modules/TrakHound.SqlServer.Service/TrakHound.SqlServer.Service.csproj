@@ -16,6 +16,14 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
+		<!-- The Instance has the 10.0 versions: without these the Package bundles the older ones its dependencies reference (TH9003) -->
+		<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.12" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
+		<PackageReference Include="Microsoft.Extensions.Options" Version="10.0.12" />
+		<PackageReference Include="Microsoft.Extensions.Primitives" Version="10.0.12" />
+		<PackageReference Include="System.Diagnostics.EventLog" Version="10.0.12" />
+		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.12" />
 	</ItemGroup>
 
 	<ItemGroup>

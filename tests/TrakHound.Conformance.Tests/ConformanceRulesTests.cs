@@ -36,6 +36,24 @@ namespace TrakHound.Conformance.Tests
         }
 
         [Fact]
+        public void Declarations_Need_A_Known_Name_And_A_Reason()
+        {
+            Assert.Empty(TrakHoundConformanceRules.ValidateDeclarations(
+                new Dictionary<string, string> { ["network"] = "Polls machines", ["Native-Code"] = "FOCAS library" },
+                new Dictionary<string, string> { ["TH1002"] = "OPC UA discovery" }));
+
+            var errors = TrakHoundConformanceRules.ValidateDeclarations(
+                new Dictionary<string, string> { ["internet"] = "Polls machines", ["network"] = " " },
+                new Dictionary<string, string> { ["TH0000"] = "Mistyped", ["TH1002"] = "" });
+
+            Assert.Equal(4, errors.Count);
+            Assert.Contains(errors, o => o.Contains("'internet'"));
+            Assert.Contains(errors, o => o.Contains("'network' capability has no reason"));
+            Assert.Contains(errors, o => o.Contains("'TH0000'"));
+            Assert.Contains(errors, o => o.Contains("TH1002 exception has no reason"));
+        }
+
+        [Fact]
         public void Every_String_Pattern_Is_A_Valid_Regular_Expression()
         {
             var patterns = TrakHoundConformanceRules.All.SelectMany(o => (o.Strings ?? Array.Empty<string>()).Concat(o.MethodStrings ?? Array.Empty<string>()));

@@ -37,6 +37,7 @@ namespace TrakHound.Conformance
 
         // Manifest and bundled assembly Rules are checked by the scanner itself (they're about the Package, not its code)
         public const string DeclaredNotUsedId = "TH8001";
+        public const string ExceptionNotUsedId = "TH8002";
         public const string BundledAssembliesId = "TH9001";
         public const string BundledNativeLibrariesId = "TH9002";
         public const string HostAssemblyCopyId = "TH9003";
@@ -341,6 +342,14 @@ namespace TrakHound.Conformance
                 Fix = "Remove the declaration",
                 Severity = TrakHoundConformanceSeverity.Info
             },
+            new TrakHoundConformanceRule
+            {
+                Id = ExceptionNotUsedId,
+                Title = "Has an exception for a rule it doesn't break",
+                Description = "An exception left after the code changed (or a mistyped rule ID) tells an admin the Package breaks a rule it doesn't",
+                Fix = "Remove the exception",
+                Severity = TrakHoundConformanceSeverity.Info
+            },
 
             // 9 : Bundled assemblies (checked by the scanner, listed here for their text)
 
@@ -384,5 +393,46 @@ namespace TrakHound.Conformance
         /// The Rule with the ID, or null
         /// </summary>
         public static TrakHoundConformanceRule Get(string id) => All.FirstOrDefault(o => string.Equals(o.Id, id, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// What's wrong with a Package's declarations (its Capabilities and Exceptions), so packing can refuse them : each needs a reason,
+        /// since the reason is what an admin reads, and must name a known Capability or Rule. Empty when they're valid
+        /// </summary>
+        public static List<string> ValidateDeclarations(IReadOnlyDictionary<string, string> capabilities, IReadOnlyDictionary<string, string> exceptions)
+        {
+            var errors = new List<string>();
+
+            if (capabilities != null)
+            {
+                foreach (var capability in capabilities)
+                {
+                    if (!Capabilities.Contains(capability.Key, StringComparer.OrdinalIgnoreCase))
+                    {
+                        errors.Add($"'{capability.Key}' in capabilities isn't a capability (one of {string.Join(", ", Capabilities)})");
+                    }
+                    else if (string.IsNullOrWhiteSpace(capability.Value))
+                    {
+                        errors.Add($"The '{capability.Key}' capability has no reason : say what the Package uses it for");
+                    }
+                }
+            }
+
+            if (exceptions != null)
+            {
+                foreach (var exception in exceptions)
+                {
+                    if (Get(exception.Key) == null)
+                    {
+                        errors.Add($"'{exception.Key}' in conformance.exceptions isn't a rule ID (ex. TH1002)");
+                    }
+                    else if (string.IsNullOrWhiteSpace(exception.Value))
+                    {
+                        errors.Add($"The {exception.Key} exception has no reason : say why the Package breaks the rule (ex. the system it has to work with)");
+                    }
+                }
+            }
+
+            return errors;
+        }
     }
 }

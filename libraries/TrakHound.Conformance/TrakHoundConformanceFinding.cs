@@ -59,6 +59,13 @@ namespace TrakHound.Conformance
         public string Declaration { get; set; }
 
         /// <summary>
+        /// The Package uses the Capability without declaring it, which made the Finding an Error
+        /// </summary>
+        [JsonPropertyName("undeclared")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Undeclared { get; set; }
+
+        /// <summary>
         /// The reason the Package gave for breaking the Rule on purpose (an Exception). Never hides the Finding
         /// </summary>
         [JsonPropertyName("exception")]

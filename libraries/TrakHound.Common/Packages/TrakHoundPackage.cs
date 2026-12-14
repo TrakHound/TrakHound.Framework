@@ -210,6 +210,17 @@ namespace TrakHound.Packages
         /// </summary>
         public IEnumerable<ITrakHoundPackageDependency> Dependencies { get; }
 
+        /// <summary>
+        /// The Capabilities the package declares (ex. "network" => what it connects to and why). Shown to admins with the package's conformance, and
+        /// a capability the package uses without declaring doesn't conform. Null if it declares none
+        /// </summary>
+        public IReadOnlyDictionary<string, string> Capabilities { get; }
+
+        /// <summary>
+        /// The Conformance Rules the package breaks on purpose (Rule ID => reason). Null if it has none
+        /// </summary>
+        public IReadOnlyDictionary<string, string> ConformanceExceptions { get; }
+
 
         internal TrakHoundPackage(TrakHoundPackageBuilder builder)
         {
@@ -223,7 +234,22 @@ namespace TrakHound.Packages
                 ContentHash = builder.ContentHash;
                 Metadata = builder.Metadata?.OrderBy(o => o.Key).ToDictionary();
                 Dependencies = builder.Dependencies?.ToList();
+                Capabilities = CopyDeclarations(builder.Capabilities);
+                ConformanceExceptions = CopyDeclarations(builder.ConformanceExceptions);
             }
+        }
+
+        // Ordered (so the package.json and Manifest are the same on every build) and looked up without case (rule IDs and capability names)
+        private static IReadOnlyDictionary<string, string> CopyDeclarations(IDictionary<string, string> values)
+        {
+            if (values == null || values.Count == 0) return null;
+
+            var copy = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var value in values)
+            {
+                if (!string.IsNullOrEmpty(value.Key)) copy[value.Key] = value.Value;
+            }
+            return copy.Count > 0 ? copy : null;
         }
 
         /// <summary>

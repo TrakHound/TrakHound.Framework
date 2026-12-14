@@ -2,6 +2,9 @@
   "id": "TrakHound.Mqtt.Service",
   "category": "service",
   "version": "0.4",
+  "capabilities": {
+    "file-system": "Reads the TLS certificate and key files named by its clientCertificate, clientKey and caCertificate parameters"
+  },
   "metadata": {
     "publisher": "TrakHound Inc.",
     "description": "MQTT Message Services for the TrakHound Framework",

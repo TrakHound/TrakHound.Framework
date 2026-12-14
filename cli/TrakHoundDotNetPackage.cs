@@ -174,6 +174,9 @@ namespace TrakHound.Packages
                 return null;
             }
 
+            // Before building : the reasons are what an admin reads, so a declaration without one isn't packed
+            if (!TrakHound.CLI.Packages.Packages.CheckDeclarations(packageConfiguration.Capabilities, packageConfiguration.ConformanceExceptions)) return null;
+
             string packageTempDir = null;
             string newProjectTempPath = null;
             var projectMoved = false;
@@ -297,7 +300,7 @@ namespace TrakHound.Packages
                 }
 
                 // How the Package follows the framework's design, kept in the Package for its author and listings (an Instance checks it again itself)
-                var conformance = TrakHound.CLI.Packages.Packages.CheckConformance(distDir, package.Id, package.Category);
+                var conformance = TrakHound.CLI.Packages.Packages.CheckConformance(distDir, package);
                 File.WriteAllText(Path.Combine(packageTempDir, TrakHound.Conformance.TrakHoundConformanceResult.Filename), conformance.ToJson());
                 TrakHound.CLI.Packages.Packages.WriteConformanceSummary(conformance);
                 settings.Conformance = conformance;

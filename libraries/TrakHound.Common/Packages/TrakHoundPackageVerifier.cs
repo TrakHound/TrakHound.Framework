@@ -376,6 +376,8 @@ namespace TrakHound.Packages
             var informationJson = new TrakHoundPackageJson(information);
             if (!JsonEquals(informationJson.Metadata, manifest.Metadata)) result.Errors.Add("The Metadata doesn't match the Manifest");
             if (!JsonEquals(informationJson.Dependencies, manifest.Dependencies)) result.Errors.Add("The Dependencies don't match the Manifest");
+            if (!JsonEquals(informationJson.Capabilities, manifest.Capabilities)) result.Errors.Add("The Capabilities don't match the Manifest");
+            if (!JsonEquals(informationJson.Conformance, manifest.Conformance)) result.Errors.Add("The Conformance Exceptions don't match the Manifest");
 
             var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var file in manifest.Files)

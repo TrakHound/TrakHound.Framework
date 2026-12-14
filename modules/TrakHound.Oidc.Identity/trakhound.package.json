@@ -2,6 +2,9 @@
   "id": "TrakHound.Oidc.Identity",
   "category": "identity",
   "version": "0.2",
+  "capabilities": {
+    "network": "Exchanges sign-in codes for tokens at the OpenID Connect server's token endpoint"
+  },
   "metadata": {
     "publisher": "TrakHound Inc.",
     "description": "Sign in with an OpenID Connect server (ex. Microsoft Entra ID, Okta, Keycloak) and accept its Bearer Tokens",

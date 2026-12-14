@@ -52,6 +52,7 @@ namespace TrakHound.Conformance
 
             AddBundledList(result, findings);
             AddUnusedDeclarations(options, findings);
+            AddUnusedExceptions(options, findings);
 
             result.Findings = findings.Values
                 .OrderBy(o => o.Source)
@@ -282,14 +283,21 @@ namespace TrakHound.Conformance
                 };
 
                 // A declared Capability makes the Finding Info, with the reason shown
-                if (rule.Capability != null && options.Capabilities != null && options.Capabilities.TryGetValue(rule.Capability, out var declaration))
+                if (rule.Capability != null && TryGetIgnoreCase(options.Capabilities, rule.Capability, out var declaration))
                 {
                     finding.Severity = TrakHoundConformanceSeverity.Info;
                     finding.Declaration = string.IsNullOrWhiteSpace(declaration) ? "No reason given" : declaration;
                 }
+                // An undeclared Capability is an Error in the Package's own code (or its own choice to bundle a file) : an admin should only
+                // find out what a Package can reach from its declarations, so one it uses without saying so doesn't conform
+                else if (rule.Capability != null && finding.Severity == TrakHoundConformanceSeverity.Warning && CountsTowardGrade(finding))
+                {
+                    finding.Severity = TrakHoundConformanceSeverity.Error;
+                    finding.Undeclared = true;
+                }
 
                 // An Exception marks the Finding intentional. It's still shown, with its Severity
-                if (options.Exceptions != null && options.Exceptions.TryGetValue(rule.Id, out var exception))
+                if (TryGetIgnoreCase(options.Exceptions, rule.Id, out var exception))
                 {
                     finding.Exception = string.IsNullOrWhiteSpace(exception) ? null : exception;
                 }
@@ -316,6 +324,36 @@ namespace TrakHound.Conformance
                 Source = TrakHoundConformanceSource.Dependency,
                 Evidence = managed.Select(DescribeBundled).ToList() // Every one, not limited : this is the list
             };
+        }
+
+        private static bool TryGetIgnoreCase(IReadOnlyDictionary<string, string> values, string key, out string value)
+        {
+            value = null;
+            if (values == null || key == null) return false;
+            if (values.TryGetValue(key, out value)) return true;
+
+            foreach (var entry in values)
+            {
+                if (string.Equals(entry.Key, key, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = entry.Value;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // TH8002 : an Exception for a Rule that no Finding breaks (an Exception left behind after the code changed, or a mistyped Rule ID)
+        private static void AddUnusedExceptions(TrakHoundConformanceOptions options, Dictionary<(string, TrakHoundConformanceSource), TrakHoundConformanceFinding> findings)
+        {
+            if (options.Exceptions == null) return;
+
+            var used = new HashSet<string>(findings.Values.Select(o => o.RuleId), StringComparer.OrdinalIgnoreCase);
+            foreach (var ruleId in options.Exceptions.Keys.Where(o => !used.Contains(o)).OrderBy(o => o, StringComparer.Ordinal))
+            {
+                var description = TrakHoundConformanceRules.Get(ruleId) != null ? ruleId : $"{ruleId} (not a rule)";
+                AddEvidence(findings, options, TrakHoundConformanceRules.ExceptionNotUsedId, TrakHoundConformanceSource.Own, description);
+            }
         }
 
         // TH8001 : a declared Capability that no Finding needs

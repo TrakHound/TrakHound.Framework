@@ -1182,6 +1182,8 @@ The Device ID is the SHA-256 of the machine name, as 52 characters of lower case
 | `version` | Yes, to build | A two part prefix (ex. `"0.3"`). The CLI adds the git height when it builds the package (ex. `0.3.4`, see below) |
 | `metadata` | No | `publisher`, `description`, `project`, `repository`, `.defaultRoute`, `.defaultVolumeId`, `.configurationParameters`, `.mcpServers` (below), `.image`, the App extension keys (`extension`, `extensionPages`, `extensible`, `extensionNavGroups`, `extensionManagers`, section 4.2) and your own keys. `.defaultVolumeId` sets the Volume ID of a new configuration, and of an existing configuration with an empty Volume ID when a version it runs is installed. That module then uses the new Volume instead of the one named after its configuration ID, and its files aren't moved |
 | `dependencies` | No | Packages installed with this one: `id`, `version` and optional `minimumVersion` (see below) |
+| `capabilities` | No | What the package uses that the framework allows for a reason, each with that reason: `file-system`, `network`, `listen`, `processes`, `native-code`, `dynamic-code`, `environment`, `registry` (section 9, "Checking a package against the framework's design") |
+| `conformance` | No | `exceptions`: the conformance rules the package breaks on purpose, each with the reason (section 9) |
 | `$schema` | No | The file's JSON Schema, for editors (section 2.11). The CLI and the Instance ignore it |
 
 **MCP Servers:** `.mcpServers` adds MCP Servers (Instance User Guide, section 2.10) when the package is installed from the Admin interface or with `trakhound packages install --configure`. Each is served at `/_mcp/<id>` with only the MCP Tools of the Apis it lists, so an application can give AI clients its own Tools without the rest of the Instance's. Choose each Api by its `packageId`, since the IDs of the configurations created at install aren't known in advance (every Api configuration that runs that package is included). The package with the metadata can be any of the application's packages, ex. its App, which depends on its Apis:
@@ -1326,7 +1328,30 @@ The result is a grade and the findings that set it. Each finding says what the p
 | Does not conform, intentional | Errors or warnings, each with the author's reason |
 | Does not conform | Errors with no reason given. `th packages check` exits with an error, and the package isn't published |
 
-Not conforming is allowed. Industrial systems often have to be met on their own terms: a controller that only speaks a vendor protocol through the vendor's native library, an MES reachable only through its own database, or older equipment on a serial port or a drop folder. The grade makes that visible to whoever installs the package, with the reason. Declaring capabilities and exceptions in `trakhound.package.json` comes in a later release; until then the grade shows each finding as unexplained.
+Not conforming is allowed. Industrial systems often have to be met on their own terms: a controller that only speaks a vendor protocol through the vendor's native library, an MES reachable only through its own database, or older equipment on a serial port or a drop folder. The grade makes that visible to whoever installs the package, with the reason.
+
+**Declaring capabilities and exceptions:** some findings are things the framework allows when there's a reason, like a Worker that polls machines over the network or a Service that keeps its database in a folder. Declare each capability the package needs in `trakhound.package.json`, with what it's for. A declared capability shows as Info with its reason, and the package conforms with declared capabilities. A capability the package's own code uses without declaring it is an error, so an admin learns what a package can reach from its declarations. The same applies to native libraries the package bundles (`native-code`). A finding in a bundled assembly stays a warning and doesn't set the grade.
+
+A rule the package breaks on purpose (its own web server, a direct connection to a legacy system's database) gets an exception with the reason, under `conformance`. The finding is still shown with its severity, marked intentional, and the package doesn't conform, intentionally. It can be published.
+
+```json
+{
+  "id": "Fanuc.Focas.Worker",
+  "category": "worker",
+  "version": "1.2",
+  "capabilities": {
+    "network": "Polls FOCAS on the machines in its configuration",
+    "native-code": "Calls Fwlib64.dll, the FOCAS library"
+  },
+  "conformance": {
+    "exceptions": {
+      "TH1002": "Serves OPC UA discovery on port 4840 for older clients"
+    }
+  }
+}
+```
+
+Each declaration needs a known capability or rule ID and a reason, or packing stops: the reason is what an admin reads. A declaration nothing needs is reported (TH8001, TH8002) so they don't build up after the code changes. Declarations are part of the signed manifest, so one added after signing fails verification.
 
 The rules depend on the package type: a Service is expected to open database connections, and a Worker to start its own threads. Assemblies the package bundles are listed (with their NuGet package, version and license, where known), and findings in them are shown under "Bundled assemblies" without setting the grade. Bundling native libraries, a copy of an assembly the Instance provides, or an assembly that isn't from NuGet or the package's own projects does count.
 
@@ -1338,7 +1363,7 @@ The rules depend on the package type: a Service is expected to open database con
 | Security | TH4001 its own authentication · TH4002 handles passwords · TH4003 reads the Authorization header · TH4004 keys in code |
 | Runtime | TH5001 processes · TH5002 ends the process · TH5003 writes to the console · TH5004 its own threads or timers · TH5005 native code · TH5006 loads assemblies at runtime · TH5007 environment variables · TH5008 the Windows Registry |
 | Apps and Apis | TH6001 uses `NavigationManager.BaseUri` (build links with `GetPath()`) · TH7001 undescribed Api endpoints, parameters or responses (section 4.1) |
-| Bundled files | TH8001 declares a capability it doesn't use · TH9001 lists the third-party assemblies · TH9002 native libraries · TH9003 a copy of an Instance assembly · TH9004 an assembly of unknown origin |
+| Declarations and bundled files | TH8001 declares a capability it doesn't use · TH8002 has an exception for a rule it doesn't break · TH9001 lists the third-party assemblies · TH9002 native libraries · TH9003 a copy of an Instance assembly · TH9004 an assembly of unknown origin |
 
 **When packing and publishing:** `th packages dotnet` runs the same check on every package it builds. It prints the grade and the findings that set it, and saves the result in the package as `conformance.json` for its author and for listings (an Instance checks a package again itself, so the file is never trusted). Packing never fails because of the grade. Publishing (`dotnet --publish`, `publish`, `push` and `build`) refuses a package that doesn't conform with no reason given, before anything is uploaded, so `build` publishes none of its packages if one is refused. `--allow-nonconforming` publishes it anyway and says so. A package that doesn't conform for a reason is published, and warnings never stop publishing. `push` checks the `.thp` file again rather than reading its `conformance.json`, and `rebuild` leaves `conformance.json` out of the comparison, because it depends on the machine that packed it (its NuGet cache and .NET version). `th packages pack` and `publish` show the grade of a folder's `dist` directory but don't add the file, since a folder is packed as it is.
 

@@ -101,6 +101,14 @@ namespace TrakHound.Packages
         [JsonPropertyName("dependencies")]
         public IEnumerable<TrakHoundPackageDependency> Dependencies { get; set; }
 
+        [JsonPropertyName("capabilities")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, string> Capabilities { get; set; }
+
+        [JsonPropertyName("conformance")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public TrakHoundPackageConformanceJson Conformance { get; set; }
+
         [JsonPropertyName("files")]
         public List<TrakHoundPackageManifestFile> Files { get; set; }
 
@@ -131,6 +139,8 @@ namespace TrakHound.Packages
             var json = new TrakHoundPackageJson(package);
             manifest.Metadata = json.Metadata;
             manifest.Dependencies = json.Dependencies;
+            manifest.Capabilities = json.Capabilities;
+            manifest.Conformance = json.Conformance;
 
             manifest.Files = files
                 .Select(o =>

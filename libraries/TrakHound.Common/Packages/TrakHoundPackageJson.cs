@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace TrakHound.Packages
@@ -66,6 +67,20 @@ namespace TrakHound.Packages
         [JsonPropertyName("dependencies")]
         public IEnumerable<TrakHoundPackageDependency> Dependencies { get; set; }
 
+        /// <summary>
+        /// The Capabilities the Package declares (capability => reason, ex. "network" => "Polls FOCAS on the machines in its configuration")
+        /// </summary>
+        [JsonPropertyName("capabilities")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, string> Capabilities { get; set; }
+
+        /// <summary>
+        /// The Conformance Rules the Package breaks on purpose, with the reasons
+        /// </summary>
+        [JsonPropertyName("conformance")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public TrakHoundPackageConformanceJson Conformance { get; set; }
+
 
         /// <summary>
         /// Create an empty Package JSON
@@ -87,6 +102,11 @@ namespace TrakHound.Packages
                 Hash = package.Hash;
                 ContentHash = package.ContentHash;
                 Metadata = package.Metadata;
+                Capabilities = package.Capabilities?.ToDictionary(o => o.Key, o => o.Value);
+                if (package.ConformanceExceptions != null)
+                {
+                    Conformance = new TrakHoundPackageConformanceJson { Exceptions = package.ConformanceExceptions.ToDictionary(o => o.Key, o => o.Value) };
+                }
 
                 if (!package.Dependencies.IsNullOrEmpty())
                 {
@@ -114,6 +134,8 @@ namespace TrakHound.Packages
             builder.BuildDate = BuildDate;
             builder.ContentHash = ContentHash;
             builder.SetMetadata(Metadata);
+            builder.Capabilities = Capabilities;
+            builder.ConformanceExceptions = Conformance?.Exceptions;
 
             if (!Dependencies.IsNullOrEmpty())
             {

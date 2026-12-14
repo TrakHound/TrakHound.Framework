@@ -2,6 +2,9 @@
   "id": "TrakHound.SqlServer.Service",
   "category": "service",
   "version": "0.5",
+  "capabilities": {
+    "native-code": "Bundles the MSAL runtime (Microsoft.Identity.Client.NativeInterop) that Microsoft.Data.SqlClient uses for Microsoft Entra ID sign-in"
+  },
   "metadata": {
     "publisher": "TrakHound Inc.",
     "description": "SQL Server Table Services for the TrakHound Framework",

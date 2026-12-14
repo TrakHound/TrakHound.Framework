@@ -46,6 +46,15 @@ namespace TrakHound.CLI.Tests
         }
 
         [Fact]
+        public void PackageSchema_ListsTheCapabilities()
+        {
+            using var schema = ReadSchema("trakhound.package.schema.json");
+
+            var capabilities = schema.RootElement.GetProperty("properties").GetProperty("capabilities");
+            AssertSameProperties(TrakHound.Conformance.TrakHoundConformanceRules.Capabilities, capabilities);
+        }
+
+        [Fact]
         public void PackageSchema_ListsTheMetadataKeys()
         {
             using var schema = ReadSchema("trakhound.package.schema.json");

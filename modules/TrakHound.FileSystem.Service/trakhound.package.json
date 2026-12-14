@@ -2,6 +2,9 @@
   "id": "TrakHound.FileSystem.Service",
   "category": "service",
   "version": "0.5",
+  "capabilities": {
+    "file-system": "Stores blobs as files in the folder of its directory parameter, which can be outside its Volume (ex. D:\\TrakHound\\blobs)"
+  },
   "metadata": {
     "publisher": "TrakHound Inc.",
     "description": "File System Blob Services for the TrakHound Framework",

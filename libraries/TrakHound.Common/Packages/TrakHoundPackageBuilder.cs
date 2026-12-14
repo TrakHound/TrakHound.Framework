@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TrakHound.Packages
 {
@@ -61,6 +62,17 @@ namespace TrakHound.Packages
 
 
         /// <summary>
+        /// The Capabilities the package declares (capability => reason)
+        /// </summary>
+        public IDictionary<string, string> Capabilities { get; set; }
+
+        /// <summary>
+        /// The Conformance Rules the package breaks on purpose (Rule ID => reason)
+        /// </summary>
+        public IDictionary<string, string> ConformanceExceptions { get; set; }
+
+
+        /// <summary>
         /// Create an empty builder
         /// </summary>
         public TrakHoundPackageBuilder() { }
@@ -80,6 +92,8 @@ namespace TrakHound.Packages
                 ContentHash = package.ContentHash;
                 SetMetadata(package.Metadata);
                 Dependencies = package.Dependencies;
+                Capabilities = package.Capabilities?.ToDictionary(o => o.Key, o => o.Value);
+                ConformanceExceptions = package.ConformanceExceptions?.ToDictionary(o => o.Key, o => o.Value);
             }
         }
 

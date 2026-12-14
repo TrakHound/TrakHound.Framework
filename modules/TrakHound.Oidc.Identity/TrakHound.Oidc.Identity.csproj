@@ -21,6 +21,9 @@
 
 	<ItemGroup>
 	  <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.23.0" />
+	  <!-- The Instance has the 10.0 versions: without these the Package bundles the older ones its dependencies reference (TH9003) -->
+	  <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
+	  <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
 	</ItemGroup>
 
 	<ItemGroup>

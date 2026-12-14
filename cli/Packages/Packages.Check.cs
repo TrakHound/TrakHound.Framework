@@ -31,7 +31,7 @@ namespace TrakHound.CLI.Packages
 
                 if (package == null) return false;
 
-                var result = CheckConformance(Path.Combine(tempDirectory, TrakHoundPackage.DistributableDirectory), package.Id, package.Category);
+                var result = CheckConformance(Path.Combine(tempDirectory, TrakHoundPackage.DistributableDirectory), package);
 
                 if (json) Console.WriteLine(result.ToJson());
                 else WriteConformance(result);
@@ -49,17 +49,43 @@ namespace TrakHound.CLI.Packages
         /// <summary>
         /// Checks a Package's files (its 'dist' directory) the way an Instance would see them
         /// </summary>
-        internal static TrakHoundConformanceResult CheckConformance(string distDirectory, string packageId, string category)
+        internal static TrakHoundConformanceResult CheckConformance(string distDirectory, TrakHoundPackage package)
+        {
+            return CheckConformance(distDirectory, package?.Id, package?.Category, package?.Capabilities, package?.ConformanceExceptions);
+        }
+
+        /// <summary>
+        /// Checks a Package's files (its 'dist' directory) the way an Instance would see them, with the Capabilities and Exceptions it declares
+        /// </summary>
+        internal static TrakHoundConformanceResult CheckConformance(
+            string distDirectory,
+            string packageId,
+            string category,
+            IReadOnlyDictionary<string, string> capabilities,
+            IReadOnlyDictionary<string, string> exceptions
+            )
         {
             var options = new TrakHoundConformanceOptions
             {
                 PackageId = packageId,
                 Category = category,
+                Capabilities = capabilities,
+                Exceptions = exceptions,
                 Host = TrakHoundConformanceHost.ForInstance(),
                 NuGetPackagesPath = TrakHoundConformanceScanner.GetDefaultNuGetPackagesPath()
             };
 
             return TrakHoundConformanceScanner.Scan(distDirectory, options);
+        }
+
+        /// <summary>
+        /// Checks a Package's Capabilities and Exceptions before it's packed (each needs a known name and a reason). Writes each problem
+        /// </summary>
+        internal static bool CheckDeclarations(IReadOnlyDictionary<string, string> capabilities, IReadOnlyDictionary<string, string> exceptions)
+        {
+            var errors = TrakHoundConformanceRules.ValidateDeclarations(capabilities, exceptions);
+            foreach (var error in errors) Console.Error.WriteLine($"Error : {error} ({TrakHoundPackage.PackageConfigurationFilename})");
+            return errors.Count == 0;
         }
 
         /// <summary>
@@ -77,7 +103,7 @@ namespace TrakHound.CLI.Packages
 
             foreach (var finding in counted)
             {
-                var reason = finding.IsIntentional ? $" : intentional ({finding.Exception})" : "";
+                var reason = finding.IsIntentional ? $" : intentional ({finding.Exception})" : finding.Undeclared ? $" : declare '{finding.Capability}' in capabilities, with what it's for" : "";
                 Console.WriteLine($"  {finding.RuleId}  {finding.Severity,-7}  {finding.Title}{reason}");
             }
 
@@ -116,7 +142,7 @@ namespace TrakHound.CLI.Packages
                 var package = ExtractPackage(packageBytes, tempDirectory);
                 if (package == null) return null;
 
-                return CheckConformance(Path.Combine(tempDirectory, TrakHoundPackage.DistributableDirectory), package.Id, package.Category);
+                return CheckConformance(Path.Combine(tempDirectory, TrakHoundPackage.DistributableDirectory), package);
             }
             finally
             {
@@ -236,6 +262,7 @@ namespace TrakHound.CLI.Packages
                 foreach (var evidence in finding.Evidence) Console.WriteLine($"      {evidence}");
 
                 if (finding.Declaration != null) Console.WriteLine($"      Declared ({finding.Capability}) : {finding.Declaration}");
+                if (finding.Undeclared) Console.WriteLine($"      Undeclared : uses '{finding.Capability}' without declaring it, so it's an error");
                 if (finding.Exception != null) Console.WriteLine($"      Intentional : {finding.Exception}");
                 else if (finding.Severity >= TrakHoundConformanceSeverity.Warning) Console.WriteLine($"      Instead : {finding.Fix}");
             }

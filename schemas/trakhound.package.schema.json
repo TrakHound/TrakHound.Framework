@@ -178,6 +178,34 @@
       },
       "additionalProperties": true
     },
+    "capabilities": {
+      "type": "object",
+      "description": "What the Package uses that the framework allows for a reason, each with that reason (shown to admins). Code that uses one without declaring it doesn't conform. Check with 'th packages check' (Developer Guide, section 9).",
+      "properties": {
+        "file-system": { "type": "string", "minLength": 1, "description": "Reads or writes files outside its Volume (ex. a drop folder another system writes to)." },
+        "network": { "type": "string", "minLength": 1, "description": "Opens its own network connections (ex. polling machines over a vendor protocol)." },
+        "listen": { "type": "string", "minLength": 1, "description": "Listens on a port (ex. a protocol a device connects to)." },
+        "processes": { "type": "string", "minLength": 1, "description": "Starts other processes." },
+        "native-code": { "type": "string", "minLength": 1, "description": "Calls or bundles native code (ex. a vendor's device library)." },
+        "dynamic-code": { "type": "string", "minLength": 1, "description": "Loads assemblies at runtime." },
+        "environment": { "type": "string", "minLength": 1, "description": "Reads environment variables." },
+        "registry": { "type": "string", "minLength": 1, "description": "Reads or writes the Windows Registry." }
+      },
+      "additionalProperties": false
+    },
+    "conformance": {
+      "type": "object",
+      "description": "How the Package departs from the framework's design on purpose.",
+      "properties": {
+        "exceptions": {
+          "type": "object",
+          "description": "The Conformance Rules the Package breaks on purpose (rule ID => reason, ex. \"TH1002\": \"Serves OPC UA discovery on port 4840\"). The finding is still shown, marked intentional, with the reason.",
+          "propertyNames": { "pattern": "^TH[0-9]{4}$" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      },
+      "additionalProperties": false
+    },
     "dependencies": {
       "type": "array",
       "description": "Packages installed with this one.",

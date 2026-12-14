@@ -181,6 +181,42 @@ namespace TrakHound.Common.Tests
         }
 
 
+        [Fact]
+        public void Installed_WithCapabilitiesAndExceptions_KeepsThemAndIsValid()
+        {
+            var builder = new TrakHoundPackageBuilder { Category = "function", Id = "Test.Function", Version = "1.0.0" };
+            builder.Capabilities = new Dictionary<string, string> { ["network"] = "Polls the machines in its configuration" };
+            builder.ConformanceExceptions = new Dictionary<string, string> { ["TH1002"] = "Serves OPC UA discovery on port 4840" };
+            var packageBytes = builder.Build().Package(_source);
+
+            var read = TrakHoundPackage.ReadInformationFromPackage(packageBytes);
+            Assert.Equal("Polls the machines in its configuration", read.Capabilities["NETWORK"]);
+            Assert.Equal("Serves OPC UA discovery on port 4840", read.ConformanceExceptions["TH1002"]);
+
+            var result = TrakHoundPackageVerifier.VerifyDirectory(Install(packageBytes));
+
+            Assert.Empty(result.Errors);
+            Assert.Equal(TrakHoundPackageVerificationStatus.Valid, result.Status);
+        }
+
+        [Fact]
+        public void Archive_ExceptionsNotMatchingManifest_AreRejected()
+        {
+            // An exception added after signing would mark a finding intentional without the publisher saying so
+            var packageBytes = Pack();
+            var information = new TrakHoundPackageJson(TrakHoundPackage.ReadInformationFromPackage(packageBytes));
+            information.Conformance = new TrakHoundPackageConformanceJson { Exceptions = new Dictionary<string, string> { ["TH1001"] = "Added later" } };
+            information.Capabilities = new Dictionary<string, string> { ["network"] = "Added later" };
+            var json = System.Text.Json.JsonSerializer.Serialize(information);
+
+            var result = TrakHoundPackageVerifier.VerifyArchive(Rewrite(packageBytes, new() { [TrakHoundPackage.InformationFilename] = json }));
+
+            Assert.Equal(TrakHoundPackageVerificationStatus.Invalid, result.Status);
+            Assert.Contains(result.Errors, o => o.Contains("Capabilities"));
+            Assert.Contains(result.Errors, o => o.Contains("Conformance Exceptions"));
+        }
+
+
         private static TrakHoundTrustedPublishers Trust(TrakHoundPackageSigner signer, params string[] prefixes)
         {
             var publisher = new TrakHoundTrustedPublisher

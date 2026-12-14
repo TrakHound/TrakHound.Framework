@@ -745,6 +745,8 @@ namespace TrakHound.CLI.Packages
 
             Dictionary<string, object> metadata = null;
             IEnumerable<TrakHoundPackageDependency> dependencies = null;
+            Dictionary<string, string> capabilities = null;
+            Dictionary<string, string> conformanceExceptions = null;
 
             // Read Configuration File (command options take priority over the configuration file)
             if (!string.IsNullOrEmpty(configurationPath) && File.Exists(configurationPath))
@@ -763,6 +765,8 @@ namespace TrakHound.CLI.Packages
 
                     metadata = configuration.Metadata;
                     dependencies = configuration.Dependencies;
+                    capabilities = configuration.Capabilities;
+                    conformanceExceptions = configuration.Conformance?.Exceptions;
                 }
             }
             else if (!string.IsNullOrEmpty(configurationPath))
@@ -796,7 +800,9 @@ namespace TrakHound.CLI.Packages
             if (!CheckWorkingTree(gitCommit, gitDirty, signer, allowDirty)) return null;
 
             // A folder is packed as it is, so its result is shown (and checked before publishing) but not added to it
-            var conformance = CheckConformance(Path.Combine(rootPath, TrakHoundPackage.DistributableDirectory), id, category);
+            if (!CheckDeclarations(capabilities, conformanceExceptions)) return null;
+
+            var conformance = CheckConformance(Path.Combine(rootPath, TrakHoundPackage.DistributableDirectory), id, category, capabilities, conformanceExceptions);
             WriteConformanceSummary(conformance);
             onConformance?.Invoke(conformance);
 
@@ -828,6 +834,8 @@ namespace TrakHound.CLI.Packages
             }
 
             packageBuilder.Dependencies = dependencies;
+            packageBuilder.Capabilities = capabilities;
+            packageBuilder.ConformanceExceptions = conformanceExceptions;
 
             var package = packageBuilder.Build();
 
